@@ -227,6 +227,12 @@ const postMat = new THREE.ShaderMaterial({
       e+=step(thr,texture2D(dep,vUv+vec2(0.,px.y)).r-d);
       e+=step(thr,texture2D(dep,vUv-vec2(0.,px.y)).r-d);
       c=mix(c,c*vec3(.32,.26,.3),clamp(e,0.,1.)*.85);
+      // 밝은 곳 주변이 은은하게 번짐 (불꽃·검·용암·눈빛)
+      vec3 bl = vec3(0.);
+      for (int i = 0; i < 8; i++) { float a = float(i) * .785; vec2 o = vec2(cos(a), sin(a)) * px * 2.5;
+        vec3 q = toSRGB(texture2D(tex, vUv + o).rgb); bl += max(q - .78, 0.);
+        vec3 q2 = toSRGB(texture2D(tex, vUv + o * 2.2).rgb); bl += max(q2 - .78, 0.) * .5; }
+      c += bl * .22;
       // 색 보정: 그늘은 푸르게, 밝은 곳은 따뜻하게
       float l=dot(c,vec3(.299,.587,.114));
       c=mix(vec3(l),c,1.2);
@@ -274,6 +280,7 @@ Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, n
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 const sunOff = new THREE.Vector3(-16, 30, 12);
+const rim = new THREE.DirectionalLight(0x9cc0ff, .7); rim.position.set(10, 14, -18); scene.add(rim);   // 뒤쪽 테두리 빛
 
 /* ───────── 재질 도우미 ───────── */
 const matCache = new Map();
@@ -604,13 +611,20 @@ const MODEL_FACTORY = {
   _flash(mats) { return v => { for (const m of mats) { if (v > 0) m.emissive.setScalar(v * .95); else if (m.userData.glow) m.emissive.setHex(m.userData.glow).multiplyScalar(.55); else m.emissive.setScalar(0); } }; },
 
   /* 주인공: 어두운 판금 기사 (금테 갑옷, 붉은 머리, 빛나는 투구 눈, 불꽃 검, 2단 망토) */
-  hero() {
+  // look: 0 = Lv1~49 가죽 차림 · 1 = Lv50~ 강철 갑옷 · 2 = Lv100~ 어두운 판금 기사 · 3 = Lv150~ 황금 장식 기사
+  hero(look = 2) {
     const P = this._part.bind(this), mats = [];
-    const D = 0x2b2c36, D2 = 0x3b3d4a, D3 = 0x1c1d25, G = 0xd8a640, G2 = 0x9c6f24, W = 0xd9dde4, HAIR = 0xc8322a, CAPE = 0x9a1c24;
+    const { D, D2, D3, G, G2, W, CAPE } = [
+      { D: 0x7a5232, D2: 0x8e6a46, D3: 0x4a3220, G: 0xa88a5a, G2: 0x6a4a2a, W: 0xe8dcc0, CAPE: 0x5a6e34 },
+      { D: 0x8a95a6, D2: 0xa6b0be, D3: 0x56606e, G: 0xc8a050, G2: 0x8a6a30, W: 0xdfe4ea, CAPE: 0x2a4a8a },
+      { D: 0x2b2c36, D2: 0x3b3d4a, D3: 0x1c1d25, G: 0xd8a640, G2: 0x9c6f24, W: 0xd9dde4, CAPE: 0x9a1c24 },
+      { D: 0x1c1824, D2: 0x2c2636, D3: 0x100c16, G: 0xffcf55, G2: 0xd89a30, W: 0xf2e8d2, CAPE: 0x8a1420 }][look];
+    const HAIR = 0xc8322a, SKIN = 0xf0c49c;
     const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), upper = new THREE.Group(), head = new THREE.Group();
     root.add(pose); pose.add(body); body.add(upper); upper.add(head);
     const glowM = c => { const m = new THREE.MeshBasicMaterial({ color: c }); return m; };
     const eyeM = glowM(0xff3a1a), gemM = glowM(0xff3a1a);
+    const wingM = new THREE.MeshBasicMaterial({ color: 0xff5a1a, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
     // 다리: 어두운 정강이받이 + 금색 무릎 + 뾰족한 쇠신
     const leg = x => {
       const hip = new THREE.Group(); hip.position.set(x, .78, 0); body.add(hip);
@@ -630,18 +644,20 @@ const MODEL_FACTORY = {
     P(upper, .5, .08, .34, G2, 0, .82, 0, mats);
     P(upper, .14, .1, .36, G, 0, .82, .01, mats);
     P(upper, .44, .34, .05, W, 0, .62, .13, mats);
-    P(upper, .2, .3, .04, D2, .12, .63, .16, mats).rotation.z = .08;
-    P(upper, .2, .3, .04, D2, -.12, .63, .16, mats).rotation.z = -.08;
-    P(upper, .02, .3, .045, G, .02, .63, .17, mats); P(upper, .02, .3, .045, G, -.02, .63, .17, mats);
-    P(upper, .46, .32, .04, D2, 0, .64, -.15, mats);
-    [.27, -.27].forEach(x => { const t = P(upper, .07, .3, .26, D, x, .66, 0, mats); t.rotation.z = Math.sign(x) * .18; P(upper, .075, .04, .27, G, x * 1.08, .52, 0, mats); });
+    if (look >= 1) {
+      P(upper, .2, .3, .04, D2, .12, .63, .16, mats).rotation.z = .08;
+      P(upper, .2, .3, .04, D2, -.12, .63, .16, mats).rotation.z = -.08;
+      P(upper, .02, .3, .045, G, .02, .63, .17, mats); P(upper, .02, .3, .045, G, -.02, .63, .17, mats);
+      P(upper, .46, .32, .04, D2, 0, .64, -.15, mats);
+      [.27, -.27].forEach(x => { const t = P(upper, .07, .3, .26, D, x, .66, 0, mats); t.rotation.z = Math.sign(x) * .18; P(upper, .075, .04, .27, G, x * 1.08, .52, 0, mats); });
+    } else { P(upper, .46, .32, .04, W, 0, .64, -.14, mats); P(upper, .1, .12, .1, 0x6a4a2a, -.2, .74, .14, mats); }
     // 몸통: 가슴판 + 금테 + 붉은 보석
     P(upper, .5, .5, .32, D, 0, 1.06, 0, mats);
     P(upper, .42, .28, .05, D2, 0, 1.14, .17, mats);
-    P(upper, .44, .03, .055, G, 0, 1.28, .17, mats);
-    P(upper, .03, .26, .055, G, 0, 1.12, .19, mats);
-    P(upper, .36, .03, .055, G, 0, .98, .17, mats);
-    mesh(BOX, gemM, 0, 1.13, .2, upper, false).scale.set(.09, .09, .03);
+    if (look >= 1) { P(upper, .44, .03, .055, G, 0, 1.28, .17, mats); P(upper, .03, .26, .055, G, 0, 1.12, .19, mats); P(upper, .36, .03, .055, G, 0, .98, .17, mats); }
+    else { P(upper, .06, .5, .04, 0x6a4a2a, .1, 1.06, .17, mats).rotation.z = .5; }       // 가죽 끈
+    if (look >= 2) mesh(BOX, gemM, 0, 1.13, .2, upper, false).scale.set(.09, .09, .03);
+    if (look >= 3) { [[.14, 1.02], [-.14, 1.02], [.14, 1.2], [-.14, 1.2]].forEach(([x, y]) => mesh(BOX, gemM, x, y, .2, upper, false).scale.set(.1, .025, .02)); }   // 빛나는 문양
     P(upper, .3, .1, .3, D3, 0, 1.34, 0, mats);                       // 목 가리개
     // 큰 어깨갑옷: 두 겹 + 금테 + 가시
     const pad = x => {
@@ -651,18 +667,33 @@ const MODEL_FACTORY = {
       P(g, .31, .04, .39, G, 0, -.06, 0, mats);
       P(g, .27, .035, .35, G2, Math.sign(x) * .03, -.17, 0, mats);
       const sp = P(g, .07, .2, .07, G, Math.sign(x) * .06, .17, -.04, mats); sp.rotation.z = -Math.sign(x) * .45;
+      if (look >= 3) { P(g, .32, .08, .4, D, 0, .14, 0, mats); P(g, .33, .03, .41, G, 0, .1, 0, mats); const s2 = P(g, .07, .3, .07, G, Math.sign(x) * .12, .3, .06, mats); s2.rotation.z = -Math.sign(x) * .7; }
       return g;
     };
-    pad(.36); pad(-.36);
+    if (look >= 2) { pad(.36); pad(-.36); }
+    else if (look === 1) [.34, -.34].forEach(x => { P(upper, .24, .14, .32, D2, x, 1.3, 0, mats); P(upper, .25, .03, .33, G, x, 1.24, 0, mats); });
+    else [.32, -.32].forEach(x => P(upper, .2, .1, .28, D2, x, 1.29, 0, mats));
     // 머리: 투구 + 빛나는 눈 틈 + 금관 장식 + 붉은 머리
     head.position.set(0, 1.32, 0);
-    P(head, .38, .36, .36, D, 0, .24, 0, mats);
-    P(head, .3, .07, .03, D3, 0, .24, .185, mats);
-    mesh(BOX, eyeM, .07, .245, .2, head, false).scale.set(.09, .035, .02);
-    mesh(BOX, eyeM, -.07, .245, .2, head, false).scale.set(.09, .035, .02);
-    P(head, .05, .2, .04, D2, 0, .13, .19, mats);                      // 코 가리개
-    P(head, .4, .05, .38, G, 0, .37, 0, mats);
-    [[0, .55, .05, 0, .3], [.13, .5, .03, -.4, .22], [-.13, .5, .03, .4, .22], [.2, .44, -.02, -.8, .16], [-.2, .44, -.02, .8, .16]].forEach(([x, y, z, r, h]) => { const c = P(head, .05, h, .05, G, x, y, z, mats); c.rotation.z = r; });
+    if (look >= 2) {
+      P(head, .38, .36, .36, D, 0, .24, 0, mats);
+      P(head, .3, .07, .03, D3, 0, .24, .185, mats);
+      mesh(BOX, eyeM, .07, .245, .2, head, false).scale.set(.09, .035, .02);
+      mesh(BOX, eyeM, -.07, .245, .2, head, false).scale.set(.09, .035, .02);
+      P(head, .05, .2, .04, D2, 0, .13, .19, mats);                    // 코 가리개
+      P(head, .4, .05, .38, G, 0, .37, 0, mats);
+      const big = look >= 3 ? 1.45 : 1;
+      [[0, .55, .05, 0, .3], [.13, .5, .03, -.4, .22], [-.13, .5, .03, .4, .22], [.2, .44, -.02, -.8, .16], [-.2, .44, -.02, .8, .16]].forEach(([x, y, z, r, h]) => { const c = P(head, .05, h * big, .05, G, x * (big > 1 ? 1.1 : 1), .37 + (y - .37) * big, z, mats); c.rotation.z = r; });
+      if (look >= 3) [.24, -.24].forEach(x => { const w = P(head, .05, .3, .05, G, x, .5, -.08, mats); w.rotation.z = -Math.sign(x) * 1.0; });
+    } else {
+      // 맨얼굴(견습) · 열린 투구(강철)
+      P(head, .36, .35, .34, SKIN, 0, .22, 0, mats);
+      P(head, .06, .07, .02, 0xffffff, .08, .22, .172, mats); P(head, .06, .07, .02, 0xffffff, -.08, .22, .172, mats);
+      P(head, .04, .05, .02, 0x2a1a14, .085, .215, .177, mats); P(head, .04, .05, .02, 0x2a1a14, -.075, .215, .177, mats);
+      P(head, .1, .02, .02, 0xb07a5a, 0, .11, .172, mats);
+      P(head, .4, .14, .38, HAIR, 0, .42, -.01, mats); P(head, .22, .08, .06, HAIR, .05, .35, .17, mats);
+      if (look === 1) { P(head, .4, .12, .38, D2, 0, .45, -.01, mats); P(head, .41, .03, .39, G, 0, .39, -.01, mats); [.2, -.2].forEach(x => P(head, .05, .24, .26, D2, x, .22, -.02, mats)); }
+    }
     P(head, .42, .1, .08, HAIR, 0, .4, -.16, mats);
     const hairT = new THREE.Group(); hairT.position.set(0, .38, -.2); head.add(hairT);
     P(hairT, .16, .28, .1, HAIR, 0, -.13, -.03, mats);
@@ -675,7 +706,12 @@ const MODEL_FACTORY = {
     const cape2 = new THREE.Group(); cape2.position.set(0, -.4, 0); cape.add(cape2);
     P(cape2, .6, .38, .05, CAPE, 0, -.19, 0, mats);
     P(cape2, .04, .38, .055, G2, .28, -.19, 0, mats); P(cape2, .04, .38, .055, G2, -.28, -.19, 0, mats);
-    const tails = [-.2, 0, .2].map((x, i) => { const g = new THREE.Group(); g.position.set(x, -.38, 0); cape2.add(g); P(g, .18, .3 + (i === 1 ? .08 : 0), .05, CAPE, 0, -.16, 0, mats); P(g, .18, .05, .055, G, 0, -.31 - (i === 1 ? .08 : 0), 0, mats); return g; });
+    const tails = [-.2, 0, .2].map((x, i) => { const g = new THREE.Group(); g.position.set(x, -.38, 0); cape2.add(g); P(g, .18, .3 + (i === 1 ? .08 : 0) + (look >= 3 ? .15 : 0), .05, CAPE, 0, -.16 - (look >= 3 ? .07 : 0), 0, mats); P(g, .18, .05, .055, G, 0, -.31 - (i === 1 ? .08 : 0) - (look >= 3 ? .15 : 0), 0, mats); return g; });
+    if (look === 0) cape2.visible = false;
+    if (look === 1) tails.forEach(t => t.visible = false);
+    // 황금 기사: 등 뒤 빛 날개
+    const wings = [];
+    if (look >= 3) [1, -1].forEach(sx => { const g = new THREE.Group(); g.position.set(sx * .18, 1.25, -.24); upper.add(g); for (let i = 0; i < 3; i++) { const f = mesh(BOX, wingM, sx * (.25 + i * .12), .1 + i * .08, -.02 * i, g, false); f.scale.set(.5 - i * .08, .05, .03); f.rotation.z = sx * (.5 + i * .25); } wings.push({ g, sx }); });
     // 팔
     const arm = x => {
       const sh = new THREE.Group(); sh.position.set(x, 1.22, 0); sh.rotation.order = 'YXZ'; upper.add(sh);
@@ -695,22 +731,23 @@ const MODEL_FACTORY = {
     P(sword, .4, .06, .1, G, 0, .13, 0, mats);
     [.2, -.2].forEach(x => { const w = P(sword, .08, .14, .08, G, x, .18, 0, mats); w.rotation.z = -Math.sign(x) * .6; });
     mesh(BOX, gemM, 0, .14, .055, sword, false).scale.set(.07, .07, .02);
-    const bladeM = new THREE.MeshLambertMaterial({ color: 0xffd8b0, emissive: 0xff5a1a, emissiveIntensity: .6, flatShading: true }); bladeM.userData.blade = true; mats.push(bladeM);
-    mesh(BOX, bladeM, 0, .78, 0, sword).scale.set(.11, 1.25, .04);
+    const BL = [.78, 1.0, 1.25, 1.45][look], glowK = [.15, .4, 1, 1.35][look];
+    const bladeM = new THREE.MeshLambertMaterial({ color: look >= 2 ? 0xffd8b0 : 0xe6ecf2, emissive: 0xff5a1a, emissiveIntensity: .6, flatShading: true }); bladeM.userData.blade = true; mats.push(bladeM);
+    mesh(BOX, bladeM, 0, .16 + BL / 2, 0, sword).scale.set(look >= 2 ? .11 : .08, BL, .04);
     const coreM = new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
-    const core = mesh(BOX, coreM, 0, .8, 0, sword, false); core.scale.set(.2, 1.34, .09);
-    mesh(BOX, bladeM, 0, 1.44, 0, sword).scale.set(.07, .12, .04);
+    const core = mesh(BOX, coreM, 0, .18 + BL / 2, 0, sword, false); core.scale.set(.2, BL + .09, .09);
+    mesh(BOX, bladeM, 0, .19 + BL, 0, sword).scale.set(.07, .12, .04);
     sword.rotation.x = Math.PI / 2;
-    let ph = 0, swRot = Math.PI / 2, capeLag = 0, capeLag2 = 0, prevFace = 0, look = 0, glowLv = 0;
+    let ph = 0, swRot = Math.PI / 2, capeLag = 0, capeLag2 = 0, prevFace = 0, lookY = 0, glowLv = 0, idleT = 0, flour = -1, spinY = 0;
     return {
-      root, height: 1.95, sword, tipY: 1.45,
+      root, height: 1.95, sword, tipY: .2 + BL, look,
       flash: v => { for (const m of mats) { if (m.userData.blade) continue; m.emissive.setScalar(v * .95); } },
       // 전직: 망토와 빛 색이 직업 따라 바뀌고, 단계가 오를수록 검과 눈이 더 밝게 빛남
       setJob(pal, tier) {
         const glow = pal ? pal.glow : 0xff3a1a; glowLv = tier;
-        eyeM.color.setHex(glow); gemM.color.setHex(glow); coreM.color.setHex(glow);
-        coreM.opacity = [.3, .5, .65, .8][tier];
-        bladeM.emissive.setHex(glow); bladeM.emissiveIntensity = [.25, .55, .8, 1.1][tier];
+        eyeM.color.setHex(glow); gemM.color.setHex(glow); coreM.color.setHex(glow); wingM.color.setHex(glow);
+        coreM.opacity = [.3, .5, .65, .8][tier] * Math.min(1, glowK);
+        bladeM.emissive.setHex(glow); bladeM.emissiveIntensity = [.25, .55, .8, 1.1][tier] * glowK;
         for (const m of mats) if (m.userData.base === CAPE) m.color.setHex(pal ? pal.cape : CAPE);
       },
       update(dt, s) {
@@ -732,9 +769,10 @@ const MODEL_FACTORY = {
         cape2.rotation.x = capeLag;
         tails.forEach((t, i) => { t.rotation.x = capeLag2 + Math.sin(s.t * 7 + i * 1.7) * .12 * (.4 + mv); });
         hairT.rotation.x = .2 + mv * .5 + Math.sin(s.t * 5 + ph) * .1;
-        look = lerp(look, Math.sin(s.t * .7) * .25 * (1 - mv), .05);
-        head.rotation.y = look; head.rotation.x = Math.sin(ph * 2) * .04 * mv;
+        lookY = lerp(lookY, Math.sin(s.t * .7) * .25 * (1 - mv), .05);
+        head.rotation.y = lookY; head.rotation.x = Math.sin(ph * 2) * .04 * mv;
         core.scale.x = .2 + Math.sin(s.t * 17) * .03 * (glowLv + 1);
+        wings.forEach(w => { w.g.rotation.y = w.sx * (.35 + Math.sin(s.t * 3) * .18 + mv * .3); w.g.rotation.x = Math.sin(s.t * 3 + 1) * .1; });
         if (s.atk >= 0) {
           const a = clamp(s.atk, 0, 1);
           const p = a < .25 ? -easeOut(a / .25) * .25 : easeOut((a - .25) / .75);
@@ -761,6 +799,22 @@ const MODEL_FACTORY = {
           swRot = lerp(swRot, Math.PI / 2, .2);
           if (!s.dead) pose.position.y = lerp(pose.position.y, 0, .3);
         }
+        // 스킬 전용 자세
+        if (s.pose) {
+          const k = Math.sin(Math.min(1, s.poseT) * Math.PI);
+          if (s.pose === 'raise') { AR.sh.rotation.x = -3 * k + AR.sh.rotation.x * (1 - k); AR.sh.rotation.y = 0; AL.sh.rotation.x = -2.5 * k; upper.rotation.x = -.25 * k; swRot = Math.PI; }
+          else if (s.pose === 'thrust') { AR.sh.rotation.x = -1.55; AR.sh.rotation.y = .15; AR.el.rotation.x = 0; swRot = Math.PI; upper.rotation.y = -.35 * k; upper.rotation.x = .2 * k; LL.hip.rotation.x = .7 * k; LR.hip.rotation.x = -.5 * k; }
+          else if (s.pose === 'guard') { AL.sh.rotation.x = -1.4 * k; AL.el.rotation.x = -.3; AR.sh.rotation.x = -.5 * k; pose.position.y = -.07 * k; LL.knee.rotation.x = .5 * k; LR.knee.rotation.x = .5 * k; }
+          else if (s.pose === 'lunge') { upper.rotation.x = .55 * k; AR.sh.rotation.x = .9 * k; AR.sh.rotation.y = 0; AL.sh.rotation.x = .7 * k; LL.hip.rotation.x = -.6 * k; LR.hip.rotation.x = .8 * k; }
+        }
+        // 가만히 서 있으면 가끔 검을 한 바퀴 돌리며 자세 잡기
+        if (mv < .05 && s.atk < 0 && !s.pose && !s.dead) { idleT += dt; if (idleT > 6.5 && flour < 0) { flour = 0; idleT = 0; } } else { idleT = 0; flour = -1; }
+        if (flour >= 0) {
+          flour += dt / 1.4; const k = Math.sin(Math.min(1, flour) * Math.PI);
+          AR.sh.rotation.x = -1.2 * k; AR.el.rotation.x = -.6 * k; spinY += dt * 14 * k; sword.rotation.z = spinY;
+          head.rotation.y = -.3 * k; upper.rotation.y = .2 * k;
+          if (flour >= 1) { flour = -1; sword.rotation.z = 0; spinY = 0; }
+        } else sword.rotation.z = 0;
         sword.rotation.x = swRot;
         if (s.hurt > 0) { upper.rotation.x -= s.hurt * .35; AL.sh.rotation.z = s.hurt * .6; AR.sh.rotation.z = -s.hurt * .6; }
         else { AL.sh.rotation.z = AR.sh.rotation.z = 0; }
@@ -1262,7 +1316,16 @@ const stat = {
 };
 const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 1.45 ** S.uh), r: () => Math.round(20 * 1.5 ** S.ur) };
 
-const hero = MODEL_FACTORY.hero(); hero.root.scale.setScalar(1.18); hero.height *= 1.18; scene.add(hero.root);
+// 주인공 외형은 50레벨마다 바뀜
+const lookFor = l => Math.min(3, Math.floor(l / 50));
+let hero = null;
+function setHeroLook(lk) {
+  if (hero && hero.look === lk) return;
+  const prev = hero; hero = MODEL_FACTORY.hero(lk); hero.root.scale.setScalar(1.18); hero.height *= 1.18; scene.add(hero.root);
+  if (prev) { hero.root.position.copy(prev.root.position); hero.root.rotation.y = prev.root.rotation.y; scene.remove(prev.root); }
+  if (typeof applyJobLook === 'function' && typeof JOBS !== 'undefined') applyJobLook();
+}
+setHeroLook(lookFor(S.level));
 const player = {
   pos: new THREE.Vector3(0, 0, 3.2), face: 0, flashT: 0, combo: 0, comboT: 0, dustT: 0, r: .42, hp: stat.maxHp(), kb: new THREE.Vector3(),
   atkCd: 0, swing: -1, swingHit: false, target: null, hurt: 0, inv: 0, dead: 0, deadT: 0, regenT: 0, move: 0, bar: makeBar('me'),
@@ -1408,7 +1471,8 @@ function killEnemy(e, dir) {
   S.kills++;
 }
 function explode(e, dir) {
-  e.h.root.visible = false; e.h.root.rotation.set(0, 0, 0); e.h.root.position.y = 0;
+  e.h.root.visible = false; e.h.root.rotation.set(0, 0, 0); e.h.root.position.y = 0; e.h.root.scale.setScalar(e.K.scale);
+  if (e.K.model === 'slime') for (let i = 0; i < 16; i++) glow.spawn({ x: e.pos.x, y: .3, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 14, s: rand(.08, .16), life: rand(.4, .8), col: e.K.col });
   shake = Math.max(shake, e.K.boss ? 1.2 : .6); SFX.kill();
   const sc = e.K.scale, cols = [e.K.col, e.K.ridge, e.K.leg, e.K.belly, 0xd0302a, 0xe39383, 0x8a2a1c].filter(c => c !== undefined);
   const n = Math.round(22 * Math.sqrt(sc) + (e.K.boss ? 30 : 0));
@@ -1458,6 +1522,7 @@ function gainExp(v) {
   S.exp += v;
   while (S.exp >= stat.need()) {
     S.exp -= stat.need(); S.level++;
+    if (lookFor(S.level) !== hero.look) { setHeroLook(lookFor(S.level)); column(player.pos.x, player.pos.z, glowCol(), .5); message('모습이 바뀌었어요!', 'lv', 1.6); }
     if (S.level % 50 === 0 && S.tier < Math.min(3, S.level / 50)) setTimeout(openJob, 900);
     if (S.level % 100 === 0) setTimeout(() => { applyBiome(biomeFor(S.level)); message('새 지역: ' + BIO.name, 'lv', 2.4); flashG(.8);
       enemies.forEach(e => { if (!e.alive || e.state === 'dead') return; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); }); }, 400);
@@ -1589,6 +1654,7 @@ function castSkill(id) {
   const P = player;
   if (!started || paused || P.dead || (skCd[id] || 0) > 0) return false;
   skCd[id] = DEV.nocd ? .3 : SK[id].cd * stat.cdr(); CAST[id]();
+  const pz = { flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge' }[id]; if (pz) { P.pose = pz; P.poseT = 0; }
   popup(SK[id].n, 'info', P.pos.x, 2.5, P.pos.z, .8, 22);
   return true;
 }
@@ -1805,7 +1871,8 @@ function updatePlayer(dt) {
 
   // 발걸음 흙먼지
   if (P.move > .4 && !P.dead) { P.dustT -= dt; if (P.dustT <= 0) { P.dustT = .16; debris.spawn({ x: P.pos.x + rand(-.15, .15), y: .06, z: P.pos.z + rand(-.15, .15), vx: rand(-.4, .4), vy: rand(.6, 1.4), vz: rand(-.4, .4), g: 3, s: rand(.05, .09), life: .45, col: [0x9a7a52, 0x8a6a44, 0xb0946a][(Math.random() * 3) | 0] }); } }
-  hero.update(dt, { t: time, face: P.face, combo: P.combo, move: P.dead ? 0 : P.move, atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
+  if (P.pose && (P.poseT += dt / .6) >= 1) P.pose = null;
+  hero.update(dt, { t: time, pose: P.pose, poseT: P.poseT, face: P.face, combo: P.combo, move: P.dead ? 0 : P.move, atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
 }
 
 function updateEnemy(e, dt) {
@@ -1814,8 +1881,12 @@ function updateEnemy(e, dt) {
     if (e.dying > 0) {
       e.dying -= dt; e.dieV -= 30 * dt;
       e.pos.addScaledVector(e.dieDir, (e.K.boss ? 1.5 : 5) * dt);
-      const r = e.h.root; r.position.set(e.pos.x, Math.max(0, r.position.y + e.dieV * dt), e.pos.z);
-      r.rotation.x -= dt * (e.K.boss ? 3 : 14); r.rotation.y = e.face;
+      const r = e.h.root, m = e.K.model, k = 1 - e.dying / (e.K.boss ? .45 : .24);
+      // 몬스터마다 쓰러지는 모습이 달라요
+      if (m === 'slime') { r.position.set(e.pos.x, 0, e.pos.z); const sc = e.K.scale; r.scale.set(sc * (1 + k * .8), sc * Math.max(.15, 1 - k), sc * (1 + k * .8)); }
+      else if (m === 'biped') { r.position.set(e.pos.x, 0, e.pos.z); r.rotation.x = -k * 1.4; r.rotation.y = e.face; }
+      else if (m === 'spider') { r.position.set(e.pos.x, Math.max(0, r.position.y + e.dieV * dt * .6), e.pos.z); r.rotation.z = k * Math.PI; r.rotation.y = e.face; }
+      else { r.position.set(e.pos.x, Math.max(0, r.position.y + e.dieV * dt), e.pos.z); r.rotation.x -= dt * (e.K.boss ? 3 : 14); r.rotation.y = e.face; }
       e.h.flash(Math.sin(time * 60) > 0 ? 1 : .3);
       if (e.dying <= 0) explode(e, e.dieDir);
       return;
@@ -2017,6 +2088,7 @@ function devLevel(L) {
   S.level = clamp(L, 1, 999); S.exp = 0;
   if (S.tier > Math.floor(S.level / 50)) { S.tier = Math.min(3, Math.floor(S.level / 50)); if (!S.tier) S.job = null; applyJobLook(); buildSkillBar(); }
   if (biomeFor(S.level) !== before) applyBiome(biomeFor(S.level));
+  setHeroLook(lookFor(S.level));
   enemies.forEach(e => { if (!e.alive) return; setLevel(e); e.hp = e.maxHp; });
   player.hp = stat.maxHp(); drawDev(); refreshHud(true);
 }
@@ -2029,7 +2101,7 @@ tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); r
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
-window.__G = { S, player, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, get rt() { return [rtW, rtH]; }, start: startGame };
+window.__G = { S, player, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame };
 }
 </script>
 </body>
