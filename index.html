@@ -1857,7 +1857,9 @@ hero.root.position.copy(player.pos);
 
 const enemies = [];
 function kindFor(role, zone) {
-  const look = zone.spider ? SPIDERS[role] : zone.zombie ? ZOMBIES[role] : FAM[bioIdx >= 0 ? bioIdx : biomeFor(S.level)][role];
+  // 사냥터마다 그곳 몬스터만: 거미·좀비 구역은 첫 사냥터에만 있고, 다른 사냥터에서는 그 자리도 그 사냥터 몬스터가 나옴
+  const bi = bioIdx >= 0 ? bioIdx : biomeFor(S.level), first = bi === 0 && !zone.dungeon;
+  const look = zone.spider && first ? SPIDERS[role] : zone.zombie && first ? ZOMBIES[role] : FAM[bi][role];
   const K = Object.assign({ role }, ROLES[role], look);
   if (look.scaleMul) K.scale *= look.scaleMul;
   return K;
@@ -2834,7 +2836,7 @@ function drawMini() {
   // 캠프
   if (!inDungeon) { const [a, b] = at(0, 0); mctx.fillStyle = '#000'; mctx.fillRect(a - 4 * u, b - 4 * u, 8 * u, 8 * u); mctx.fillStyle = '#ffcf6a'; mctx.fillRect(a - 3 * u, b - 3 * u, 6 * u, 6 * u); mctx.fillStyle = '#ff6a2a'; mctx.fillRect(a - 1 * u, b - 1 * u, 2 * u, 2 * u); }
   if (!inDungeon) for (const m of miniMarks) dot(m.x, m.z, m.r * u, m.c);
-  for (const e of enemies) if (e.alive) dot(e.pos.x, e.pos.z, (e.K.boss ? 2.6 : 1.4) * u, e.K.boss ? '#ff3a2a' : e.zone.spider ? '#c070ff' : e.zone.zombie ? '#8ad06a' : '#ff8a6a');
+  for (const e of enemies) if (e.alive) dot(e.pos.x, e.pos.z, (e.K.boss ? 2.6 : 1.4) * u, e.K.boss ? '#ff3a2a' : e.K.model === 'spider' ? '#c070ff' : e.K.shape === 'zombie' ? '#8ad06a' : '#ff8a6a');
   // 나 (바라보는 방향 화살표)
   mctx.save(); mctx.translate(cx, cx); mctx.rotate(-player.face + Math.PI);
   mctx.fillStyle = '#000'; mctx.beginPath(); mctx.moveTo(0, -6 * u); mctx.lineTo(4.6 * u, 4.6 * u); mctx.lineTo(-4.6 * u, 4.6 * u); mctx.closePath(); mctx.fill();
