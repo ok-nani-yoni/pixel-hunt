@@ -84,12 +84,27 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #msg{position:absolute;left:0;right:0;top:30%;text-align:center;font:900 26px/1.2 system-ui,sans-serif;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s}
 #msg.lv{color:#8dff7e}#msg.dead{color:#ff7062}
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(rgba(8,14,10,.15),rgba(8,14,10,.72) 45%,rgba(8,14,10,.15));text-align:center;padding:24px}
-#start h1{margin:0;font:900 40px/1.05 system-ui,sans-serif;letter-spacing:1px;color:#ffe3a0}
-#start p{margin:0;font:700 14px/1.5 system-ui,sans-serif;color:#e6f2df}
-#start .go{margin-top:8px;font:900 16px/1 system-ui,sans-serif;color:#fff;background:#b8342a;border:2px solid #000;box-shadow:inset 0 0 0 2px #ff7b5a,0 4px 0 #000;padding:12px 22px;animation:blink 1.1s steps(2) infinite}
+#start h1{margin:0 0 18px;font:900 56px/1.05 system-ui,sans-serif;letter-spacing:2px;color:#ffe3a0;text-shadow:0 3px 0 #6a1a10,0 0 24px rgba(255,90,30,.6)}
+.menu{display:flex;flex-direction:column;gap:12px;width:min(70vw,260px)}
+.menu2{display:flex;gap:10px;width:100%}.menu2 .mb{flex:1}
+.mb{min-height:50px;padding:10px 18px;font:900 18px/1 system-ui,sans-serif;color:#fff;background:#3a2612;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 4px 0 #000;cursor:pointer;touch-action:manipulation}
+.mb.go{background:#b8342a;box-shadow:inset 0 0 0 2px #ff7b5a,0 4px 0 #000}
+.mb:active{transform:translateY(2px)}.mb:focus-visible,.tg:focus-visible,.bt button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.panel{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:rgba(6,10,8,.86);overflow-y:auto}
+.panel h2{margin:0 0 4px;font:900 26px/1.1 system-ui,sans-serif;color:#ffe3a0}
+.panel>.mb{width:min(80vw,320px)}
+.row{width:min(88vw,360px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--panel);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);font:800 14px/1.2 system-ui,sans-serif}
+.row.col{flex-direction:column;align-items:stretch}
+.bt{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.bt button{min-height:36px;min-width:44px;padding:4px 9px;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#4f3414;border:2px solid #000;cursor:pointer;touch-action:manipulation}
+.tg{min-width:64px;min-height:36px;font:900 13px/1 system-ui,sans-serif;border:2px solid #000;background:#2a1c0c;color:#9a8a70;cursor:pointer}
+.tg.on{background:#1f6b22;color:#fff}
+#pwIn{width:min(70vw,240px);font:900 22px/1 system-ui,sans-serif;text-align:center;padding:10px;border:2px solid #000;background:#f4ead8;color:#1a1208;letter-spacing:6px}
+#pwMsg{margin:0;min-height:18px;font:800 13px/1.2 system-ui,sans-serif;color:#ff8a7a}
+#gear{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 60px);width:40px;height:40px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);background:var(--panel);color:#ffe3a0;font:900 20px/1 system-ui,sans-serif;display:none;cursor:pointer;touch-action:manipulation}
 @keyframes blink{50%{opacity:.55}}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;font:700 15px/1.6 system-ui,sans-serif;background:#0d1810}
-@media (prefers-reduced-motion:reduce){#start .go{animation:none}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -115,10 +130,37 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="skills"><button id="auto" class="o" type="button">AUTO</button></div>
   <div id="msg" class="o"></div>
   <div id="job"><h2 class="o" id="jobT">전직할 수 있어요!</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
+  <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
   <div id="start">
     <h1 class="o">디지리</h1>
-    <p class="o">화면 아무 데나 끌어서 이동해요.<br>가까운 멧돼지는 저절로 베어요.<br>PC는 WASD · 방향키</p>
-    <div class="go">터치해서 시작</div>
+    <div class="menu">
+      <button id="bStart" class="mb go o" type="button">시작</button>
+      <button id="bOpt" class="mb o" type="button">옵션</button>
+    </div>
+  </div>
+  <div id="opt" class="panel">
+    <h2 class="o">옵션</h2>
+    <div class="row o"><span>소리</span><button id="oSnd" class="tg" type="button"></button></div>
+    <div class="row o"><span>스킬 자동 사용</span><button id="oAuto" class="tg" type="button"></button></div>
+    <button id="oDev" class="mb o" type="button">개발자 모드</button>
+    <button id="oClose" class="mb o" type="button">닫기</button>
+  </div>
+  <div id="pw" class="panel">
+    <h2 class="o">개발자 모드</h2>
+    <input id="pwIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="비밀번호">
+    <p id="pwMsg" class="o"></p>
+    <div class="menu2"><button id="pwOk" class="mb go o" type="button">확인</button><button id="pwNo" class="mb o" type="button">취소</button></div>
+  </div>
+  <div id="dev" class="panel">
+    <h2 class="o">개발자 모드</h2>
+    <div class="row o"><span>레벨 <b id="dLv">1</b></span><span class="bt"><button data-lv="-10">-10</button><button data-lv="-1">-1</button><button data-lv="1">+1</button><button data-lv="10">+10</button><button data-lv="100">+100</button></span></div>
+    <div class="row o"><span>무적</span><button id="dGod" class="tg" type="button"></button></div>
+    <div class="row o"><span>스킬 대기시간 없음</span><button id="dCd" class="tg" type="button"></button></div>
+    <div class="row o"><span>골드</span><span class="bt"><button id="dGold" type="button">+10000</button></span></div>
+    <div class="row o col"><span>지역 바꾸기</span><span class="bt" id="dBio"></span></div>
+    <div class="row o col"><span>바로 가기</span><span class="bt" id="dGo"></span></div>
+    <div class="row o"><span>전직</span><span class="bt"><button id="dJob" type="button">전직 초기화</button></span></div>
+    <button id="dClose" class="mb o" type="button">닫기</button>
   </div>
   <div id="err">이 기기에서 3D 그래픽(WebGL)을 켤 수 없어요.<br>Safari나 Chrome 최신 버전에서 열어 주세요.</div>
 </div>
@@ -1137,12 +1179,12 @@ function audioOn() {
   } catch (e) { AC = null; }
 }
 function tone(f, dur, type = 'square', vol = .06, slide = 0, delay = 0) {
-  if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  if (!AC || S.snd === false) return; const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .02);
 }
 function noise(dur, vol, cut, delay = 0) {
-  if (!AC) return; const t = AC.currentTime + delay, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  if (!AC || S.snd === false) return; const t = AC.currentTime + delay, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = cut; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
   s.connect(f).connect(g).connect(AC.destination); s.start(t); s.stop(t + dur + .02);
 }
@@ -1272,14 +1314,13 @@ const joy = $('joy'), knob = $('knob'), JR = 48;
 const input = { x: 0, z: 0, pid: null, ox: 0, oy: 0 };
 const keys = {};
 let started = false;
-function startGame() { if (started) return; started = true; $('start').style.display = 'none'; }
+function startGame() { if (started) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; if (S.tier < Math.min(3, Math.floor(S.level / 50))) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
-addEventListener('keydown', e => { if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space|Enter)/.test(e.code)) { startGame(); e.preventDefault(); } });
+addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
 const game = $('game');
 game.addEventListener('pointerdown', e => {
-  if (e.target.closest('.up')) return;
-  startGame();
+  if (e.target.closest('.up') || !started || paused) return;
   if (input.pid !== null) return;
   input.pid = e.pointerId; input.ox = e.clientX; input.oy = e.clientY; input.x = input.z = 0;
   joy.style.display = 'block'; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; knob.style.transform = '';
@@ -1428,6 +1469,7 @@ function gainExp(v) {
 
 function hurtPlayer(dmg, from, kb = 5) {
   if (player.dead || player.inv > 0) return;
+  if (DEV.god) return;
   if (player.aegisT > 0) { popup('막음', 'info', player.pos.x, 2.1, player.pos.z, .6, 20); return; }
   dmg = Math.max(1, Math.round(dmg * stat.taken() * (player.shieldT > 0 ? .5 : 1)));
   player.hp -= dmg; player.inv = .35; player.hurt = 1; hero.flash(.7); player.flashT = .09;
@@ -1546,7 +1588,7 @@ const CAST = {
 function castSkill(id) {
   const P = player;
   if (!started || paused || P.dead || (skCd[id] || 0) > 0) return false;
-  skCd[id] = SK[id].cd * stat.cdr(); CAST[id]();
+  skCd[id] = DEV.nocd ? .3 : SK[id].cd * stat.cdr(); CAST[id]();
   popup(SK[id].n, 'info', P.pos.x, 2.5, P.pos.z, .8, 22);
   return true;
 }
@@ -1660,7 +1702,7 @@ function drawSkillBar() {
 let paused = false;
 function openJob() {
   const nextTier = Math.min(3, Math.floor(S.level / 50));
-  if (S.tier >= nextTier || player.dead) return;
+  if (S.tier >= nextTier || player.dead || !started) return;
   paused = true; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   const box = $('jobC'); box.innerHTML = '';
   const lines = S.tier === 0 ? Object.keys(JOBS) : [S.job];
@@ -1942,11 +1984,51 @@ function frame() {
   refreshHud();
 }
 frame();
+/* ───────── 메인 화면 · 옵션 · 개발자 모드 ───────── */
+const DEV = { god: false, nocd: false, ok: false };
+const panels = ['opt', 'pw', 'dev'];
+const menuOpen = () => panels.some(id => $(id).style.display === 'flex') || $('start').style.display !== 'none' && !started;
+let pausedByMenu = false;
+function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
+function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
+const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
+function drawOpt() { tg($('oSnd'), S.snd !== false); tg($('oAuto'), S.auto); }
+function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); }
+const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
+[...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
+$('gear').addEventListener('pointerdown', e => e.stopPropagation());
+tap('bStart', () => startGame());
+tap('bOpt', () => { drawOpt(); show('opt'); });
+tap('gear', () => { drawOpt(); show('opt'); });
+tap('oSnd', () => { S.snd = S.snd === false; drawOpt(); refreshHud(true); });
+tap('oAuto', () => { S.auto = !S.auto; autoB.classList.toggle('on', S.auto); drawOpt(); refreshHud(true); });
+tap('oClose', closeMenus);
+tap('oDev', () => { if (DEV.ok) { drawDev(); show('dev'); return; } $('pwIn').value = ''; $('pwMsg').textContent = ''; show('pw'); setTimeout(() => $('pwIn').focus(), 50); });
+function tryPw() { if ($('pwIn').value === '8908') { DEV.ok = true; $('pwIn').value = ''; drawDev(); show('dev'); } else { $('pwMsg').textContent = '비밀번호가 달라요'; $('pwIn').value = ''; } }
+tap('pwOk', tryPw);
+$('pwIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') tryPw(); });
+tap('pwNo', () => { drawOpt(); show('opt'); });
+tap('dClose', closeMenus);
+tap('dGod', () => { DEV.god = !DEV.god; drawDev(); });
+tap('dCd', () => { DEV.nocd = !DEV.nocd; if (DEV.nocd) for (const k in skCd) skCd[k] = 0; drawDev(); });
+tap('dGold', () => { S.gold += 10000; refreshHud(true); });
+function devLevel(L) {
+  const before = biomeFor(S.level);
+  S.level = clamp(L, 1, 999); S.exp = 0;
+  if (S.tier > Math.floor(S.level / 50)) { S.tier = Math.min(3, Math.floor(S.level / 50)); if (!S.tier) S.job = null; applyJobLook(); buildSkillBar(); }
+  if (biomeFor(S.level) !== before) applyBiome(biomeFor(S.level));
+  enemies.forEach(e => { if (!e.alive) return; setLevel(e); e.hp = e.maxHp; });
+  player.hp = stat.maxHp(); drawDev(); refreshHud(true);
+}
+$('dev').querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); devLevel(S.level + +b.dataset.lv); }));
+BIOMES.forEach((B, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = B.name; b.addEventListener('click', e => { e.stopPropagation(); devLevel(i * 100 + (i ? 0 : 1)); }); $('dBio').appendChild(b); });
+[['캠프', 0, 3.2], ['우두머리', 3, -18.5], ['거미굴', -20, 26.5], ['좀비', 21, 29.5], ['동쪽', 9, -3.5], ['서쪽', -15, 10.5]].forEach(([n, x, z]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.addEventListener('click', e => { e.stopPropagation(); player.pos.set(x, 0, z); camT.copy(player.pos); closeMenus(); }); $('dGo').appendChild(b); });
+tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); refreshHud(true); drawDev(); if (S.level >= 50) { closeMenus(); setTimeout(openJob, 200); } });
+
 // 미리보기 체험용: 주소 끝에 #test 를 붙이면 Lv49, #test100 은 Lv99에서 시작
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
-if (S.tier < Math.min(3, Math.floor(S.level / 50))) setTimeout(openJob, 600);
 window.__G = { S, player, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, get rt() { return [rtW, rtH]; }, start: startGame };
 }
 </script>
