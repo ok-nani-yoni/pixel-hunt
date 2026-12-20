@@ -366,6 +366,44 @@ const BIOMES = [
     leaf: [0x5a3a8a, 0x7a4aa8, 0x4a6a9a, 0x8a5ab8, 0x3a5a8a], tuft: [0x6a5ab0, 0x7a6ac0, 0x5a4aa0], flower: [0x7cf3ff, 0xff9ae8, 0xc8a0ff], trunk: 0x2a2038,
     sky: 0x120c1e, hemi: [0xc8b0ff, 0x2a1a40, 1.45], sun: [0xc8a8ff, 2.2], amb: 'motes', fly: true }
 ];
+// 사냥터는 20레벨마다 바뀜 (Lv500까지 25곳). 손으로 만든 5곳 + 만들어 낸 20곳
+function GB(name, g, d, l, sky, sun, amb, o = {}) {
+  const fl = o.fl || [0xfadc5a, 0xf0f0f0, 0xf096be];
+  return { name, grass: [-.32, -.18, -.06, .06, .17].map(f => shade(g, f)), moss: [.12, .22, .32].map(f => shade(o.moss || g, f)), dirt: [-.3, -.15, 0, .12].map(f => shade(d, f)),
+    red: o.red || [-.45, -.35, -.25].map(f => shade(d, f)), speck: o.speck || shade(g, .45), pebble: o.pebble || 0x968770, flowers: fl,
+    leaf: [-.2, -.05, .08, -.3, .18].map(f => shade(l, f)), tuft: [.2, .32, .1].map(f => shade(g, f)), flower: [...fl, 0xffffff], trunk: o.trunk || 0x5b3a20,
+    sky, hemi: [o.hemi || 0xcfe3ff, shade(g, -.45), o.hi || 1.45], sun: [sun, o.si || 2.3], amb, fly: !!o.fly, lava: !!o.lava };
+}
+{
+  const [green, maple, snow, volcano, fairy] = BIOMES; green.name = '푸른 초원';
+  BIOMES.length = 0;
+  BIOMES.push(green,
+    GB('꽃 들판', 0x4a8a34, 0x8a6a3e, 0x55a03c, 0x18301c, 0xffe8b0, 'pollen', { fl: [0xff8fc8, 0xffe066, 0xb48cff], fly: true, moss: 0x8ab84a }),
+    GB('깊은 숲', 0x22401c, 0x4a3420, 0x1e5a22, 0x0e1a10, 0xd8e8b0, 'pollen', { fly: true, hi: 1.25, si: 2 }),
+    GB('버섯 숲', 0x3a4a2a, 0x5a4030, 0x6a3a8a, 0x161420, 0xe8c8ff, 'motes', { fl: [0xff6a5a, 0xffffff, 0xd8a0ff], moss: 0x7a5a9a }),
+    GB('안개 늪', 0x2e4a34, 0x3a3a2a, 0x3a6a4a, 0x16221e, 0xc8e0d0, 'motes', { hi: 1.2, si: 1.9, moss: 0x4a7a5a }),
+    maple,
+    GB('바위 협곡', 0x6a5a48, 0x8a6a4a, 0x5a7a3a, 0x241c16, 0xffd8a8, 'leaves', { pebble: 0x7a6a5a, moss: 0x8a7a5a, trunk: 0x4a3420 }),
+    GB('모래 사막', 0xd8b878, 0xb8905a, 0x7a9a3a, 0x3a2a18, 0xffe0a0, 'none', { speck: 0xf2dca8, moss: 0xe8cc90, fl: [0xff7a3a, 0xffd040, 0xffffff], si: 2.7, hemi: 0xffe8c8 }),
+    GB('오아시스', 0x6a9a4a, 0xc8a870, 0x3a9a4a, 0x1a2a20, 0xfff0c0, 'pollen', { fl: [0x7cf3ff, 0xffe066, 0xffffff], fly: true }),
+    GB('해변 모래톱', 0xe8d8a8, 0xc8b080, 0x4a9a4a, 0x1a2a3a, 0xfff4d0, 'none', { speck: 0xffffff, moss: 0x9ad8e0, fl: [0xff9a8a, 0xffffff, 0x7cd8ff], hemi: 0xd8f0ff }),
+    GB('대나무 숲', 0x4a7a34, 0x6a5a3a, 0x5aa04a, 0x14281a, 0xe8ffd0, 'leaves', { trunk: 0x6a8a3a, moss: 0x7ab84a }),
+    snow,
+    GB('빙하 계곡', 0xa8c8e0, 0x7a90a8, 0x3a5a6a, 0x101c2a, 0xd8ecff, 'snow', { speck: 0xffffff, moss: 0x8ad8ff, fl: [0x9fd8ff, 0xffffff, 0xc8e8ff], hemi: 0xdde8ff, hi: 1.3 }),
+    GB('고원 초원', 0x7a9a4a, 0x8a7a50, 0x5a8a3a, 0x1c2a30, 0xfff0d0, 'pollen', { fl: [0xffffff, 0xffe066, 0xb48cff], fly: true, hemi: 0xe0f0ff }),
+    GB('독 늪', 0x3a4a2a, 0x3a2e2a, 0x6a8a2a, 0x141a10, 0xd8ff9a, 'motes', { moss: 0x8ac83a, fl: [0xc8ff3a, 0xa04aff, 0xffffff], hi: 1.25 }),
+    GB('잿빛 황무지', 0x6a6460, 0x5a504a, 0x4a4a40, 0x1a1816, 0xe8d8c8, 'embers', { speck: 0x9a9490, moss: 0x7a7470, fl: [0xc8c0b8, 0xff7a3a, 0x8a8480], trunk: 0x3a3430 }),
+    GB('붉은 사막', 0xc8704a, 0x9a4a2a, 0x8a6a3a, 0x2a1410, 0xffb888, 'none', { speck: 0xe8a070, moss: 0xd88a5a, fl: [0xffd040, 0xffffff, 0xff5a3a], si: 2.6, hemi: 0xffd8c0 }),
+    volcano,
+    GB('용암 동굴 지대', 0x2a2020, 0x3a2a22, 0x4a2a1a, 0x120808, 0xff8a4a, 'embers', { lava: true, red: [0xc8461a, 0xe8661e, 0xffa030], speck: 0xff6a1a, moss: 0x5a2a1a, fl: [0xff6a1a, 0xffb030, 0xff3a10], trunk: 0x1a1410, hemi: 0xffb08a, hi: 1.2 }),
+    GB('수정 동굴', 0x2a2a44, 0x3a3a58, 0x3a6a9a, 0x0c0c1a, 0xb8d8ff, 'motes', { speck: 0x7cf3ff, moss: 0x5a8ac8, fl: [0x7cf3ff, 0xff9ae8, 0xffffff], hemi: 0xc8d8ff, hi: 1.35 }),
+    fairy,
+    GB('어둠의 숲', 0x1c241c, 0x2a221c, 0x24301e, 0x080a08, 0xa8b8d8, 'motes', { hi: 1.1, si: 1.7, moss: 0x3a4a3a, fl: [0xc8a0ff, 0x7cf3ff, 0xffffff], trunk: 0x2a2018 }),
+    GB('고대 유적', 0x7a7a5a, 0x8a8068, 0x5a7a4a, 0x201e18, 0xffe8c0, 'leaves', { pebble: 0xa8a090, moss: 0x8a9a6a, fl: [0xffe066, 0xffffff, 0xff9a5a] }),
+    GB('하늘 섬', 0x8ac8a0, 0xe0e0e8, 0x9ad8b0, 0x6a8ab8, 0xffffff, 'pollen', { speck: 0xffffff, moss: 0xc8f0e0, fl: [0xffffff, 0xfff0a0, 0xa0e0ff], fly: true, hemi: 0xffffff, hi: 1.6 }),
+    GB('혼돈의 땅', 0x3a1a2a, 0x2a1420, 0x5a1a3a, 0x0e040a, 0xff5a8a, 'embers', { red: [0x8a1a4a, 0xc83a6a, 0xff6a9a], speck: 0xff3a6a, moss: 0x6a2a5a, fl: [0xff3a6a, 0xc040ff, 0xffffff], trunk: 0x1a0a14, hemi: 0xff9ac8, hi: 1.25, lava: true })
+  );
+}
 let BIO = BIOMES[0], bioIdx = -1;
 const groundMat = new THREE.MeshLambertMaterial();
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), groundMat);
@@ -463,13 +501,13 @@ function okSpot(x, z, pad = 0) {
   return true;
 }
 // 숲 (한 장 전체에 고르게 + 군데군데 빽빽한 숲)
-for (let i = 0, n = 0; i < 5000 && n < 200; i++) {
+for (let i = 0, n = 0; i < 5000 && n < 115; i++) {
   const x = (srand() * 2 - 1) * HALF, z = (srand() * 2 - 1) * HALF;
   if (!okSpot(x, z)) continue;
   if (obstacles.some(o => wHyp(o.x - x, o.z - z) < 1.6)) continue;
   addTree(x, z, .85 + srand() * .6); n++;
 }
-for (let i = 0, n = 0; i < 4000 && n < 130; i++) {
+for (let i = 0, n = 0; i < 4000 && n < 45; i++) {
   const x = (srand() * 2 - 1) * HALF, z = (srand() * 2 - 1) * HALF;
   if (fbmP(x + 60, z + 90, 6) < .6 || !okSpot(x, z, .5)) continue;
   if (obstacles.some(o => wHyp(o.x - x, o.z - z) < 1.25)) continue;
@@ -478,18 +516,18 @@ for (let i = 0, n = 0; i < 4000 && n < 130; i++) {
 // 캠프 뒤쪽을 감싸는 풍성한 나무
 [[-6.5, -6.8, 1.3], [-8.4, -3.5, 1.15], [6.9, -6.4, 1.35], [8.6, -2.6, 1.1], [-2.4, -8.6, 1.2], [2.6, -9.2, 1.05], [-8.2, 3.4, 1], [8.3, 4.6, .95]].forEach(([x, z, s]) => { if (pathDist(x, z) > 1.6) addTree(x, z, s); });
 // 덤불
-for (let i = 0, n = 0; i < 1800 && n < 120; i++) {
+for (let i = 0, n = 0; i < 1800 && n < 90; i++) {
   const x = (srand() * 2 - 1) * HALF, z = (srand() * 2 - 1) * HALF;
   if (!okSpot(x, z, -1.2)) continue;
   const s = .35 + srand() * .25; pushI('crown', x, s * .6, z, s * 1.2, s * .8, s * 1.2, LEAF[(srand() * 5) | 0], srand() * 6); n++;
 }
 // 사냥터 바위 무더기
 ZONES.forEach(zn => {
-  const k = zn.boss ? 7 : 3;
+  const k = zn.boss ? 4 : 2;
   for (let i = 0; i < k; i++) { const a = srand() * 6.28, r = (zn.boss ? 5.5 : 2.8) + srand() * 1.5; addRock(zn.x + Math.cos(a) * r, zn.z + Math.sin(a) * r, .55 + srand() * (zn.boss ? .9 : .5), zn.boss ? 0x5e4a48 : null); }
 });
 // 흩어진 바위·풀
-for (let i = 0, n = 0; i < 1200 && n < 52; i++) { const x = (srand() * 2 - 1) * HALF, z = (srand() * 2 - 1) * HALF; if (okSpot(x, z, -.5)) { addRock(x, z, .25 + srand() * .55); n++; } }
+for (let i = 0, n = 0; i < 1200 && n < 26; i++) { const x = (srand() * 2 - 1) * HALF, z = (srand() * 2 - 1) * HALF; if (okSpot(x, z, -.5)) { addRock(x, z, .25 + srand() * .55); n++; } }
 for (let i = 0; i < 1800; i++) {
   const x = (srand() * 2 - 1) * HALF, z = (srand() * 2 - 1) * HALF;
   if (wHyp(x, z) < CAMP_R + 1 || pathDist(x, z) < 1.3) continue;
@@ -516,7 +554,7 @@ for (let i = 0, n = 0; i < 1200 && n < 68; i++) {
   }
   n++;
 }
-for (let i = 0, n = 0; i < 800 && n < 18; i++) {
+for (let i = 0, n = 0; i < 800 && n < 7; i++) {
   const x = (srand() * 2 - 1) * HALF, z = (srand() * 2 - 1) * HALF;
   if (!okSpot(x, z, .3)) continue;
   const r = srand() * 3.14, len = 1.6 + srand() * 1.2;
@@ -576,7 +614,7 @@ function placeWorld(px, pz) {
   camp.position.set(bx, 0, bz);
 }
 
-const biomeFor = l => Math.floor(l / 100) % BIOMES.length;
+const biomeFor = l => Math.min(BIOMES.length - 1, Math.floor(l / 20));   // 20레벨마다 새 사냥터
 function applyBiome(i) {
   if (i === bioIdx) return; bioIdx = i; BIO = BIOMES[i];
   makeGround(BIO);
@@ -1363,7 +1401,7 @@ const ROLES = {
   boss: { scale: 2.3, hp: 1500, atk: 30, spd: 1.2, chase: 2.8, r: 1.6, exp: 160, gold: [60, 80], resp: 35, aggro: 8.5, wind: .85, cspd: 11, cdur: .7, ccd: [3, 4.5], bcd: 1.6, boss: true }
 };
 // 지역마다 사는 몬스터 (100레벨마다 바뀜). spider 는 어느 지역에나 있는 거미굴
-const FAM = [
+const FAM0 = [
   { small: { name: '멧돼지', model: 'boar', col: 0xc44a30, belly: 0xa83a26, ridge: 0x6e2418, leg: 0x4a1d14 },
     big: { name: '큰 멧돼지', model: 'boar', col: 0x9c2e20, belly: 0x7e2418, ridge: 0x3f0f0a, leg: 0x34120c },
     boss: { name: '붉은 멧돼지 왕', model: 'boar', col: 0x6e1d15, belly: 0x55140e, ridge: 0x1e0705, leg: 0x2a0c08 } },
@@ -1379,6 +1417,36 @@ const FAM = [
   { small: { name: '독버섯 꼬마', model: 'biped', shape: 'shroom', col: 0x9a3ac8, belly: 0xf0e0f8, ridge: 0x6a1a9a, leg: 0xe8dcc8 },
     big: { name: '늪 두꺼비', model: 'beast', shape: 'toad', col: 0x4a7a3a, belly: 0xc8d890, ridge: 0x2a4a22, leg: 0x3a5a2a },
     boss: { name: '늪의 고목 정령', model: 'biped', shape: 'treant', col: 0x4a3a2a, belly: 0x6a9a4a, ridge: 0x2a2018, leg: 0x3a2a1e } }
+];
+// 사냥터 25곳마다 사는 몬스터 (모양은 멧돼지·짐승·슬라임·두 발 괴물을 색과 이름만 바꿔 써요)
+const MK = (name, model, shape, col, belly, ridge, leg, scaleMul) => ({ name, model, shape, col, belly, ridge, leg, scaleMul });
+const FAMSET = (a, b, c) => ({ small: a, big: b, boss: c });
+const FAM = [
+  FAM0[0],
+  FAMSET(MK('꽃 슬라임', 'slime', 0, 0x8ad86a, 0xf0ffd0), MK('들판 들개', 'beast', 'wolf', 0xb8945a, 0xf0e0c0, 0x7a5a30, 0x5a4020), MK('들판 곰왕', 'beast', 'bear', 0x8a6a3a, 0xd8b070, 0x4a3018, 0x3a2414)),
+  FAMSET(MK('숲 늑대', 'beast', 'wolf', 0x5a5a4a, 0xa8a088, 0x2e2e24, 0x24241c), MK('갈색 곰', 'beast', 'bear', 0x6a4024, 0x9a6a44, 0x3a2214, 0x2a1810), MK('천년 고목 정령', 'biped', 'treant', 0x4a3a2a, 0x4a8a3a, 0x2a2018, 0x3a2a1e)),
+  FAMSET(MK('독버섯 꼬마', 'biped', 'shroom', 0x9a3ac8, 0xf0e0f8, 0x6a1a9a, 0xe8dcc8), MK('버섯 두꺼비', 'beast', 'toad', 0x8a5aa8, 0xe8d0f0, 0x5a3a7a, 0x6a4a8a), MK('거대 버섯왕', 'biped', 'shroom', 0xd8352b, 0xfff0e0, 0x8a1a14, 0xe8dcc8, 1.2)),
+  FAMSET(MK('늪 슬라임', 'slime', 0, 0x5a8a6a, 0xc8e8c8), MK('늪 두꺼비', 'beast', 'toad', 0x4a7a3a, 0xc8d890, 0x2a4a22, 0x3a5a2a), MK('늪의 고목 정령', 'biped', 'treant', 0x4a3a2a, 0x6a9a4a, 0x2a2018, 0x3a2a1e)),
+  FAM0[1],
+  FAMSET(MK('바위 도마뱀', 'beast', 'lizard', 0x7a6a58, 0xb8a890, 0x4a3e32, 0x5a4e40), MK('협곡 멧돼지', 'boar', 0, 0x8a6a4a, 0x6a4e34, 0x3e2e1e, 0x2e2216), MK('바위 골렘', 'biped', 'golem', 0x6a6460, 0xc8a060, 0x4a4440, 0x5a5450)),
+  FAMSET(MK('모래 슬라임', 'slime', 0, 0xe8c888, 0xfff0d0), MK('사막 도마뱀', 'beast', 'lizard', 0xc89a5a, 0xf0d8a0, 0x8a6a3a, 0x9a7a4a), MK('사막 골렘', 'biped', 'golem', 0xb8905a, 0xffd070, 0x8a6a3e, 0x9a784a)),
+  FAMSET(MK('물방울 슬라임', 'slime', 0, 0x6ad8ff, 0xe0f8ff), MK('오아시스 두꺼비', 'beast', 'toad', 0x3a9a7a, 0xd0f0c0, 0x1e5a44, 0x2a7a5a), MK('야자 정령', 'biped', 'treant', 0x7a5a3a, 0x5ac84a, 0x4a3420, 0x5a4028)),
+  FAMSET(MK('바닷물 슬라임', 'slime', 0, 0x4ab8d8, 0xd0f4ff), MK('갯벌 두꺼비', 'beast', 'toad', 0x8a8a6a, 0xe8e0c0, 0x5a5a44, 0x6a6a50), MK('바다 도마뱀왕', 'beast', 'lizard', 0x2a7a8a, 0x9ae0e8, 0x1a4a54, 0x1e5a64, 1.15)),
+  FAMSET(MK('죽순 버섯', 'biped', 'shroom', 0x6aa04a, 0xf0f0d0, 0x3a6a2a, 0xe8e0c0), MK('대나무 곰', 'beast', 'bear', 0xf0f0f0, 0x2a2a2a, 0x1a1a1a, 0x222222), MK('대나무 정령', 'biped', 'treant', 0x6a8a3a, 0x9ad85a, 0x3a5a22, 0x4a6a2a)),
+  FAM0[2],
+  FAMSET(MK('얼음 늑대', 'beast', 'wolf', 0xa8d0f0, 0xffffff, 0x6a9ac8, 0x7aa8d0), MK('빙하 골렘', 'biped', 'golem', 0x8ab8e0, 0xdff4ff, 0x5a88b0, 0x6a98c0), MK('빙하 예티', 'biped', 'yeti', 0xdff0ff, 0x7ab8e8, 0x5a98c8, 0xc0dcf0, 1.1)),
+  FAMSET(MK('고원 멧돼지', 'boar', 0, 0x8a7a5a, 0x6a5a40, 0x3e3424, 0x2e2618), MK('고원 늑대', 'beast', 'wolf', 0x9a8a7a, 0xe0d8c8, 0x5a4e40, 0x4a4034), MK('고원 곰왕', 'beast', 'bear', 0x5a4a3a, 0xa89070, 0x2e261e, 0x241e18, 1.1)),
+  FAMSET(MK('독 슬라임', 'slime', 0, 0x9ad83a, 0xe8ffb0), MK('독 두꺼비', 'beast', 'toad', 0x6a3a8a, 0xc8ff3a, 0x3a1a5a, 0x4a2a6a), MK('독 고목 정령', 'biped', 'treant', 0x3a2a3a, 0x9ad83a, 0x241a24, 0x2e222e)),
+  FAMSET(MK('잿빛 들개', 'beast', 'wolf', 0x6a6460, 0xb0a8a0, 0x3a3430, 0x2e2a26), MK('잿빛 좀비', 'biped', 'zombie', 0x8a8478, 0x5a5a6a, 0x4a2a22, 0x3a3a44), MK('잿빛 골렘', 'biped', 'golem', 0x4a4440, 0xff7a3a, 0x2e2a28, 0x3a3432)),
+  FAMSET(MK('붉은 도마뱀', 'beast', 'lizard', 0xb84a2a, 0xffb080, 0x6a2214, 0x8a3218), MK('붉은 멧돼지', 'boar', 0, 0xc44a30, 0xa83a26, 0x6e2418, 0x4a1d14), MK('붉은 사막 골렘', 'biped', 'golem', 0x9a4a2a, 0xffc060, 0x6a2a14, 0x7a3a1e)),
+  FAM0[3],
+  FAMSET(MK('용암 슬라임', 'slime', 0, 0xff8a2a, 0xffe080), MK('용암 두꺼비', 'beast', 'toad', 0x5a2a1a, 0xff8a3a, 0x2a120a, 0x3a1a0e), MK('용암 골렘', 'biped', 'golem', 0x2a2222, 0xffa030, 0x1a1414, 0x241c1c, 1.1)),
+  FAMSET(MK('수정 슬라임', 'slime', 0, 0x8af0ff, 0xffffff), MK('수정 도마뱀', 'beast', 'lizard', 0x4a6aa8, 0x9af0ff, 0x2a3a6a, 0x34488a), MK('수정 골렘', 'biped', 'golem', 0x5a7ac8, 0x8affff, 0x3a4a8a, 0x4a5aa0)),
+  FAM0[4],
+  FAMSET(MK('어둠 늑대', 'beast', 'wolf', 0x2a2a34, 0x6a6a7a, 0x14141a, 0x101016), MK('어둠 곰', 'beast', 'bear', 0x24202a, 0x5a4a6a, 0x121016, 0x0e0c12), MK('어둠의 고목', 'biped', 'treant', 0x1e1a1e, 0x6a3aa8, 0x120e12, 0x181418, 1.1)),
+  FAMSET(MK('유적 슬라임', 'slime', 0, 0xc8b878, 0xf8f0d0), MK('유적 좀비', 'biped', 'zombie', 0x8a8a6a, 0x6a5a3a, 0x5a3a22, 0x4a4a3a), MK('고대 골렘', 'biped', 'golem', 0x8a8068, 0x5adcff, 0x5a5444, 0x6a6452, 1.15)),
+  FAMSET(MK('구름 슬라임', 'slime', 0, 0xf0f4ff, 0xffffff), MK('하늘 늑대', 'beast', 'wolf', 0xd8e8ff, 0xffffff, 0x8aa8d8, 0x9ab8e0), MK('천공 예티', 'biped', 'yeti', 0xffffff, 0xffe080, 0xc8d8f0, 0xe8f0ff, 1.15)),
+  FAMSET(MK('혼돈 슬라임', 'slime', 0, 0xc83a8a, 0xff9ad8), MK('혼돈 도마뱀', 'beast', 'lizard', 0x5a1a3a, 0xff3a8a, 0x2a0a1a, 0x3a1024), MK('혼돈의 골렘', 'biped', 'golem', 0x2a0e1e, 0xff3a6a, 0x1a0812, 0x220a18, 1.2))
 ];
 const SPIDERS = {
   small: { name: '새끼 거미', model: 'spider', col: 0x3a3048, belly: 0x6a4a8a, ridge: 0xc83a3a, leg: 0x2a2232, scaleMul: .7 },
@@ -1778,7 +1846,7 @@ function gainExp(v) {
     if (lookFor(S.level) !== hero.look) { setHeroLook(lookFor(S.level)); column(player.pos.x, player.pos.z, glowCol(), .5); message('모습이 바뀌었어요!', 'lv', 1.6); }
     if (S.level % 100 === 0 && S.tier < tierFor(S.level)) setTimeout(openJob, 900);
     if (S.level >= MAX_LV) { S.exp = 0; setTimeout(() => message('최고 레벨 500 달성!', 'lv', 3), 600); }
-    if (S.level % 100 === 0) setTimeout(() => { applyBiome(biomeFor(S.level)); message('새 지역: ' + BIO.name, 'lv', 2.4); flashG(.8);
+    if (S.level % 20 === 0 && S.level <= 480) setTimeout(() => { applyBiome(biomeFor(S.level)); message('새 사냥터: ' + BIO.name, 'lv', 2.4); flashG(.8);
       enemies.forEach(e => { if (!e.alive || e.state === 'dead') return; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); }); }, 400);
     player.hp = stat.maxHp(); flashG(1); SFX.lvl(); message('LEVEL UP!  Lv ' + S.level, 'lv');
     popup(`공격력 +${C().gr.atk} · 체력 +${C().gr.hp}`, 'info', player.pos.x, 2.9, player.pos.z, 1.2, 30);
@@ -2897,7 +2965,7 @@ function devLevel(L) {
   player.hp = stat.maxHp(); drawDev(); refreshHud(true);
 }
 $('dev').querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); devLevel(S.level + +b.dataset.lv); }));
-BIOMES.forEach((B, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = B.name; b.addEventListener('click', e => { e.stopPropagation(); devLevel(i * 100 + (i ? 0 : 1)); }); $('dBio').appendChild(b); });
+BIOMES.forEach((B, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = B.name; b.addEventListener('click', e => { e.stopPropagation(); devLevel(i * 20 + (i ? 0 : 1)); }); $('dBio').appendChild(b); });
 [['캠프', 0, 3.2], ['우두머리', 3, -18.5], ['거미굴', -20, 26.5], ['좀비', 21, 29.5], ['동쪽', 9, -3.5], ['서쪽', -15, 10.5]].forEach(([n, x, z]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.addEventListener('click', e => { e.stopPropagation(); player.pos.set(nearV(x, player.pos.x), 0, nearV(z, player.pos.z)); camT.copy(player.pos); closeMenus(); }); $('dGo').appendChild(b); });
 tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); refreshHud(true); drawDev(); if (S.level >= 100) { closeMenus(); setTimeout(openJob, 200); } });
 
