@@ -37,6 +37,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .pop.info{color:#9ff3ff;font-size:12px}
 .pop.alert{color:#ffdf3a;font-size:20px;font-weight:900}
 .vig{position:absolute;inset:0;pointer-events:none;opacity:0}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}
 #vigR{box-shadow:inset 0 0 60px 18px rgba(255,20,20,.95),inset 0 0 0 4px rgba(255,40,40,.9)}
 #vigG{box-shadow:inset 0 0 60px 16px rgba(70,255,110,.85),inset 0 0 0 3px rgba(120,255,140,.7)}
 #hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:6px;align-items:center;pointer-events:none}
@@ -117,6 +118,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="labels"></div>
   <div id="vigR" class="vig"></div>
   <div id="vigG" class="vig"></div>
+  <div id="fade"></div>
   <div id="hud">
     <div id="lv" class="pn o"><small id="jobN">견습</small><b id="lvN">1</b></div>
     <div id="xpw" class="pn o"><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
@@ -164,6 +166,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="row o"><span>골드</span><span class="bt"><button id="dGold" type="button">+10000</button></span></div>
     <div class="row o col"><span>지역 바꾸기</span><span class="bt" id="dBio"></span></div>
     <div class="row o col"><span>바로 가기</span><span class="bt" id="dGo"></span></div>
+    <div class="row o"><span>던전</span><span class="bt"><button id="dDun" type="button">바로 생성</button></span></div>
     <div class="row o"><span>전직</span><span class="bt"><button id="dJob" type="button">전직 초기화</button></span></div>
     <button id="dClose" class="mb o" type="button">닫기</button>
   </div>
@@ -1522,6 +1525,7 @@ function killEnemy(e, dir) {
   e.dying = e.K.boss ? .45 : .24; e.dieDir = dir; e.dieV = e.K.boss ? 3 : 6.5; e.flash = 1;
   hitstop = Math.max(hitstop, e.K.boss ? .2 : .1); shake = Math.max(shake, e.K.boss ? .8 : .4);
   S.kills++;
+  if (e.zone.dungeon && e.K.boss) dungeonCleared(e);
 }
 function explode(e, dir) {
   e.h.root.visible = false; e.h.root.rotation.set(0, 0, 0); e.h.root.position.y = 0; e.h.root.scale.setScalar(e.K.scale);
@@ -1601,6 +1605,7 @@ function hurtPlayer(dmg, from, kb = 5) {
 }
 
 function collide(p, r, self) {
+  if (inDungeon) { const dx = p.x - DX, dz = p.z - DZ, d = Math.hypot(dx, dz), m = AR - r; if (d > m) { p.x = DX + dx / d * m; p.z = DZ + dz / d * m; } return; }
   for (const o of obstacles) { const dx = wrapD(p.x - o.x), dz = wrapD(p.z - o.z); if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const d = Math.hypot(dx, dz), m = o.r + r; if (d < m && d > 1e-4) { p.x += dx / d * m - dx; p.z += dz / d * m - dz; } }
 }
 
@@ -1854,7 +1859,7 @@ function updatePlayer(dt) {
   const P = player;
   if (P.dead) {
     P.dead = Math.min(1, P.dead + dt * 3); P.deadT -= dt;
-    if (P.deadT <= 0) { P.dead = 0; P.hp = stat.maxHp(); P.pos.set(tileOf(P.pos.x), 0, tileOf(P.pos.z) + 3.2); camT.copy(P.pos); P.kb.set(0, 0, 0); P.inv = 1.5; flashG(.8); }
+    if (P.deadT <= 0) { if (inDungeon) leaveDungeon(true); P.dead = 0; P.hp = stat.maxHp(); P.pos.set(tileOf(P.pos.x), 0, tileOf(P.pos.z) + 3.2); camT.copy(P.pos); P.kb.set(0, 0, 0); P.inv = 1.5; flashG(.8); }
   } else {
     let ix = input.x, iz = input.z;
     if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
@@ -1944,6 +1949,7 @@ function updateEnemy(e, dt) {
       if (e.dying <= 0) explode(e, e.dieDir);
       return;
     }
+    if (e.zone.dungeon) return;
     e.resp -= dt;
     if (e.resp <= 0) {
       // 화면 안에서는 다시 생기지 않음 (화면 밖이 될 때까지 기다림)
@@ -2062,7 +2068,7 @@ function drawMini() {
   const W = mini.width, R = 24, s = W / (R * 2), cx = W / 2, P = player.pos;
   mctx.imageSmoothingEnabled = false; mctx.fillStyle = '#0b120e'; mctx.fillRect(0, 0, W, W);
   const tx = tileOf(P.x), tz = tileOf(P.z), sz = WORLD * s;
-  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+  if (!inDungeon) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const l = (tx + i * WORLD - HALF - P.x) * s + cx, t = (tz + j * WORLD - HALF - P.z) * s + cx;
     if (l > W || t > W || l + sz < 0 || t + sz < 0) continue;
     mctx.drawImage(miniBase, l, t, sz, sz);
@@ -2070,9 +2076,14 @@ function drawMini() {
   const at = (x, z) => [(nearV(x, P.x) - P.x) * s + cx, (nearV(z, P.z) - P.z) * s + cx];
   const dot = (x, z, r, c) => { const [u, v] = at(x, z); if (u < -r || v < -r || u > W + r || v > W + r) return; mctx.fillStyle = '#000'; mctx.fillRect(Math.round(u - r - 1), Math.round(v - r - 1), r * 2 + 2, r * 2 + 2); mctx.fillStyle = c; mctx.fillRect(Math.round(u - r), Math.round(v - r), r * 2, r * 2); };
   const u = W / 92;
+  if (inDungeon) {
+    const [a, b] = at(DX, DZ); mctx.fillStyle = '#1c1626'; mctx.beginPath(); mctx.arc(a, b, AR * s, 0, 6.29); mctx.fill();
+    mctx.strokeStyle = '#4a3e5e'; mctx.lineWidth = 2 * u; mctx.stroke();
+    if (exitP.g.visible) dot(DX, DZ - 4, 2.4 * u, '#d8b8ff');
+  }
   // 캠프
-  { const [a, b] = at(0, 0); mctx.fillStyle = '#000'; mctx.fillRect(a - 4 * u, b - 4 * u, 8 * u, 8 * u); mctx.fillStyle = '#ffcf6a'; mctx.fillRect(a - 3 * u, b - 3 * u, 6 * u, 6 * u); mctx.fillStyle = '#ff6a2a'; mctx.fillRect(a - 1 * u, b - 1 * u, 2 * u, 2 * u); }
-  for (const m of miniMarks) dot(m.x, m.z, m.r * u, m.c);
+  if (!inDungeon) { const [a, b] = at(0, 0); mctx.fillStyle = '#000'; mctx.fillRect(a - 4 * u, b - 4 * u, 8 * u, 8 * u); mctx.fillStyle = '#ffcf6a'; mctx.fillRect(a - 3 * u, b - 3 * u, 6 * u, 6 * u); mctx.fillStyle = '#ff6a2a'; mctx.fillRect(a - 1 * u, b - 1 * u, 2 * u, 2 * u); }
+  if (!inDungeon) for (const m of miniMarks) dot(m.x, m.z, m.r * u, m.c);
   for (const e of enemies) if (e.alive) dot(e.pos.x, e.pos.z, (e.K.boss ? 2.6 : 1.4) * u, e.K.boss ? '#ff3a2a' : e.zone.spider ? '#c070ff' : e.zone.zombie ? '#8ad06a' : '#ff8a6a');
   // 나 (바라보는 방향 화살표)
   mctx.save(); mctx.translate(cx, cx); mctx.rotate(-player.face + Math.PI);
@@ -2150,6 +2161,7 @@ function updateChests(dt) {
   // 버프가 켜져 있으면 몸 주위로 반짝임
   for (const k in BUF) if (BUF[k] > 0 && Math.random() < dt * (k === 'god' ? 16 : 5)) glow.spawn({ x: P.pos.x + rand(-.4, .4), y: rand(.2, 1.6), z: P.pos.z + rand(-.4, .4), vy: rand(.6, 1.4), g: 0, s: rand(.05, .09), life: .6, col: BUFFS[k].h });
   for (const c of chests) {
+    if (inDungeon) break;
     const G = c.m.g;
     if (c.state === 'gone') {
       c.resp -= dt;
@@ -2178,6 +2190,157 @@ function updateChests(dt) {
   }
 }
 
+/* ───────── 던전: 맵 곳곳에 랜덤으로 생기는 입구 → 안의 보스를 잡으면 사라짐 ───────── */
+const DX = 48 + WORLD * 50, DZ = 48 + WORLD * 50, AR = 11.5;   // 던전 안 (바깥 맵과 떨어진 따로 된 공간)
+let inDungeon = null, owStash = [], dunCleared = false, exitT = 0, fadeBusy = false, dunT = 40;
+const dungeons = [];
+const portalMat = new THREE.MeshBasicMaterial({ color: 0x5a24c8, side: THREE.DoubleSide });
+const portalGlow = new THREE.MeshBasicMaterial({ color: 0xc8a0ff, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+function makePortal(exit) {
+  const g = new THREE.Group(), stone = LM(exit ? 0x8a84a0 : 0x4e4660), dark = LM(0x2a2434);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, q = new THREE.Mesh(inst.rock.geo, i % 2 ? stone : dark); q.position.set(Math.cos(a) * 1.25, .12, Math.sin(a) * 1.25); q.scale.set(.32, .2, .28); q.rotation.y = a; q.castShadow = q.receiveShadow = true; g.add(q); }
+  for (const sx of [-1, 1]) { mesh(BOX, stone, sx * 1.02, 1.15, -.2, g).scale.set(.42, 2.3, .42); mesh(BOX, dark, sx * 1.02, 2.38, -.2, g).scale.set(.54, .2, .54); mesh(BOX, dark, sx * 1.02, .1, -.2, g).scale.set(.56, .2, .56); }
+  mesh(BOX, stone, 0, 2.6, -.2, g).scale.set(2.7, .34, .52);
+  mesh(BOX, LM(0xb07aff, { emissive: 0x5a20b0 }), 0, 2.6, .07, g).scale.set(.32, .22, .05);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(.86, 20), portalMat); disc.position.set(0, 1.18, -.2); disc.scale.y = 1.3; g.add(disc);
+  const swirl = new THREE.Mesh(new THREE.RingGeometry(.3, .66, 20, 1, 0, 4.4), portalGlow); swirl.position.set(0, 1.18, -.18); swirl.scale.y = 1.3; g.add(swirl);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.05, 20), portalGlow); floor.rotation.x = -Math.PI / 2; floor.position.y = .04; g.add(floor);
+  scene.add(g); return { g, disc, swirl, floor };
+}
+// 던전 안 모습: 돌바닥 · 바위 벽 · 횃불 · 수정
+const arena = new THREE.Group(); arena.position.set(DX, 0, DZ); arena.visible = false; scene.add(arena);
+const torches = [];
+{
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
+  for (let y = 0; y < N; y += 16) for (let x = 0; x < N; x += 16) {
+    const h = H(x + 3, y + 7), v = 40 + (h * 22 | 0); g.fillStyle = `rgb(${v},${v - 5},${v + 12})`; g.fillRect(x, y, 16, 16);
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x, y, 16, 1); g.fillRect(x, y, 1, 16);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x + 1, y + 1, 15, 1);
+    if (h > .78) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 3 + (h * 7 | 0), y + 6, 6, 1); g.fillRect(x + 8, y + 7, 1, 4); }
+    if (h < .1) { g.fillStyle = 'rgba(90,60,140,.35)'; g.fillRect(x + 4, y + 4, 8, 8); }
+  }
+  for (let i = 0; i < 1400; i++) { g.fillStyle = H(i, 9) > .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.25)'; g.fillRect((H(i, 3) * N) | 0, (H(i, 7) * N) | 0, 1, 1); }
+  const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(32, 32), new THREE.MeshLambertMaterial({ map: t })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; arena.add(fl);
+  for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28, r = AR + 1.3 + H(i, 1) * 1.3, sc = 1.3 + H(i, 2) * 1.1, q = new THREE.Mesh(inst.rock.geo, LM([0x3a3446, 0x2e2a38, 0x463e54][i % 3])); q.position.set(Math.cos(a) * r, sc * .6, Math.sin(a) * r); q.scale.set(sc, sc * (1.4 + H(i, 4)) * (Math.sin(a) > .2 ? .5 : 1), sc); q.rotation.set(H(i, 5) * .5, a, 0); q.castShadow = q.receiveShadow = true; arena.add(q); }
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * 6.28 + .26, x = Math.cos(a) * (AR - .5), z = Math.sin(a) * (AR - .5);
+    mesh(BOX, LM(0x4a4054), x, .8, z, arena).scale.set(.34, 1.6, .34);
+    mesh(BOX, LM(0x2a2434), x, 1.65, z, arena).scale.set(.46, .14, .46);
+    const f = new THREE.Mesh(new THREE.ConeGeometry(.2, .55, 5), new THREE.MeshBasicMaterial({ color: 0xff9a2a })); f.position.set(x, 1.98, z); arena.add(f); torches.push(f);
+  }
+  for (let i = 0; i < 10; i++) { const a = H(i, 11) * 6.28, r = AR - 1.4 - H(i, 12) * 2.2, q = new THREE.Mesh(new THREE.OctahedronGeometry(.3, 0), LM(0x9a6aff, { emissive: 0x5a2ac8 })); q.position.set(Math.cos(a) * r, .4, Math.sin(a) * r); q.scale.y = 1.9; q.rotation.y = a; q.castShadow = true; arena.add(q); }
+  const l1 = new THREE.PointLight(0xffa04a, 22, 20, 1.3); l1.position.set(0, 4, -3); arena.add(l1);
+  const l2 = new THREE.PointLight(0xa070ff, 14, 18, 1.3); l2.position.set(0, 3, 6); arena.add(l2);
+}
+const exitP = makePortal(true); exitP.g.visible = false; exitP.g.position.set(DX, 0, DZ - 4);
+
+function fade(cb) {
+  if (fadeBusy) return; fadeBusy = true; const f = $('fade'); f.style.opacity = 1;
+  setTimeout(() => { cb(); setTimeout(() => { f.style.opacity = 0; fadeBusy = false; }, 140); }, 280);
+}
+function collectOrbs() {
+  for (const o of orbs) { scene.remove(o.m); if (o.type === 'gold') S.gold += o.val; else gainExp(o.val); }
+  orbs.length = 0;
+}
+function restoreLights() {
+  renderer.setClearColor(BIO.sky, 1);
+  hemi.color.setHex(BIO.hemi[0]); hemi.groundColor.setHex(BIO.hemi[1]); hemi.intensity = BIO.hemi[2];
+  sun.color.setHex(BIO.sun[0]); sun.intensity = BIO.sun[1];
+}
+function spawnDungeon(force) {
+  const P = player.pos;
+  for (let i = 0; i < 300; i++) {
+    const x = (Math.random() * 2 - 1) * HALF, z = (Math.random() * 2 - 1) * HALF;
+    if (!okSpot(x, z, -1) || wHyp(x, z) < CAMP_R + 6) continue;
+    if (obstacles.some(o => wHyp(o.x - x, o.z - z) < o.r + 1.8)) continue;
+    if (dungeons.some(o => wHyp(o.x - x, o.z - z) < 20) || chests.some(o => wHyp(o.x - x, o.z - z) < 3)) continue;
+    if (!force && onScreen(nearV(x, P.x), nearV(z, P.z), 2.5)) continue;
+    const d = { x, z, r: 2.6, c: '#b070ff', m: makePortal(false), appear: 0 };
+    dungeons.push(d); miniMarks.push(d);
+    message('어딘가에 던전이 나타났어요!', 'lv', 2.2); SFX.wind();
+    return d;
+  }
+  return null;
+}
+function enterDungeon(d) {
+  fade(() => {
+    inDungeon = d; dunCleared = false; exitT = 0;
+    collectOrbs();
+    owStash = enemies.splice(0); owStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
+    tiles.forEach(t => t.visible = false); camp.visible = false; butterflies.forEach(b => b.g.visible = false);
+    chests.forEach(c => c.m.g.visible = false); dungeons.forEach(o => o.m.g.visible = false);
+    arena.visible = true; exitP.g.visible = false;
+    renderer.setClearColor(0x06040a, 1); hemi.color.setHex(0xb8a8ff); hemi.groundColor.setHex(0x1a1426); hemi.intensity = .75; sun.color.setHex(0xc8b8ff); sun.intensity = .9;
+    player.pos.set(DX, 0, DZ + 6.5); player.kb.set(0, 0, 0); player.face = Math.PI; camT.copy(player.pos);
+    const zone = { x: DX, z: DZ - 3, kinds: [], dungeon: true };
+    const spots = [[0, -4], [-3.5, -1.5], [3.5, -1.5], [-5.5, 2.5], [5.5, 2.5], [0, 1]];
+    ['boss', 'big', 'big', 'small', 'small', 'small'].forEach((role, i) => {
+      const e = spawnEnemy(role, zone);
+      if (role === 'boss') { e.K = Object.assign({}, e.K, { scale: e.K.scale * 1.2, r: e.K.r * 1.1 }); e.r = e.K.r; e.maxHp = Math.round(e.maxHp * 1.3); e.atk = Math.round(e.atk * 1.15); }
+      e.lvl += 1; e.bar.lv.textContent = 'Lv' + e.lvl; e.hp = e.maxHp;
+      e.pos.set(DX + spots[i][0], 0, DZ + spots[i][1]); e.h.root.position.copy(e.pos); e.face = 0;
+    });
+    SFX.slam(); shake = .5;
+    message('던전 입장! 보스를 쓰러뜨리세요', 'lv', 2.4);
+  });
+}
+function dungeonCleared(boss) {
+  dunCleared = true; exitT = 18;
+  setTimeout(() => {
+    message('던전 클리어! 보상을 받았어요', 'lv', 2.4); flashG(1); SFX.lvl();
+    const at = boss.pos, gold = Math.round(60 * (1 + .12 * (S.level - 1))), xp = Math.round(stat.need() * .3);
+    for (let i = 0; i < 8; i++) spawnOrb('gold', at, Math.round(gold / 8), i);
+    for (let i = 0; i < 8; i++) spawnOrb('exp', at, Math.round(xp / 8), i);
+    exitP.g.visible = true; column(DX, DZ - 4, 0xc8a0ff, .6);
+    addFx(ringGeo, 0xc8a0ff, DX, .1, DZ - 4, 0, .7, .4, 3.4, .9);
+  }, 900);
+}
+function leaveDungeon(byDeath) {
+  const d = inDungeon; if (!d) return;
+  const go = () => {
+    collectOrbs();
+    for (const e of enemies) { scene.remove(e.h.root); e.bar.el.remove(); }
+    enemies.length = 0; enemies.push(...owStash); owStash = [];
+    enemies.forEach(e => { e.h.root.visible = e.alive; });
+    tiles.forEach(t => t.visible = true); camp.visible = true; butterflies.forEach(b => b.g.visible = BIO.fly);
+    chests.forEach(c => c.m.g.visible = c.state !== 'gone');
+    arena.visible = false; exitP.g.visible = false; restoreLights();
+    if (dunCleared) {
+      dungeons.splice(dungeons.indexOf(d), 1); scene.remove(d.m.g);
+      const i = miniMarks.indexOf(d); if (i >= 0) miniMarks.splice(i, 1);
+      setTimeout(() => message('던전이 사라졌어요', 'lv', 1.8), 300);
+      for (let j = 0; j < 26; j++) glow.spawn({ x: d.wx + rand(-1, 1), y: rand(.2, 2.4), z: d.wz + rand(-.6, .3), vx: rand(-1, 1), vy: rand(1, 3), vz: rand(-1, 1), g: 0, s: rand(.06, .12), life: rand(.6, 1.1), col: j % 2 ? 0xc8a0ff : 0xffffff });
+    }
+    dungeons.forEach(o => o.m.g.visible = true);
+    inDungeon = null;
+    if (!byDeath) { player.pos.set(d.wx, 0, d.wz + 1.8); player.kb.set(0, 0, 0); player.face = 0; camT.copy(player.pos); }
+  };
+  if (byDeath) go(); else fade(go);
+}
+function updateDungeons(dt) {
+  const P = player;
+  if (!inDungeon) {
+    if (started && dungeons.length < 2 && (dunT -= dt) <= 0) { dunT = rand(70, 140); spawnDungeon(); }
+    for (const d of dungeons) {
+      const wx = nearV(d.x, P.pos.x), wz = nearV(d.z, P.pos.z); d.m.g.position.set(wx, 0, wz);
+      d.appear = Math.min(1, d.appear + dt * 1.5); d.m.g.scale.setScalar(easeOut(d.appear));
+      d.m.swirl.rotation.z -= dt * 3.2; d.m.floor.scale.setScalar(1 + Math.sin(time * 3) * .06);
+      if (Math.random() < dt * 9) glow.spawn({ x: wx + rand(-.7, .7), y: rand(.2, 2), z: wz - .1, vx: rand(-.2, .2), vy: rand(.4, 1.2), vz: rand(.1, .4), g: 0, s: rand(.05, .09), life: rand(.6, 1), col: Math.random() < .5 ? 0xb07aff : 0xe8d8ff });
+      if (!P.dead && started && !fadeBusy && Math.hypot(P.pos.x - wx, P.pos.z - (wz - .1)) < .85) { d.wx = wx; d.wz = wz; enterDungeon(d); break; }
+    }
+  } else {
+    torches.forEach((f, i) => { const k = 1 + Math.sin(time * (12 + i) + i) * .15; f.scale.set(1 / k, k, 1 / k); });
+    if (Math.random() < dt * 6) { const f = torches[(Math.random() * torches.length) | 0]; glow.spawn({ x: DX + f.position.x + rand(-.1, .1), y: 2.1, z: DZ + f.position.z + rand(-.1, .1), vy: rand(.8, 1.6), g: -.3, s: rand(.04, .07), life: .7, col: 0xffa040 }); }
+    if (exitP.g.visible) {
+      exitP.swirl.rotation.z -= dt * 3.2;
+      if (Math.random() < dt * 9) glow.spawn({ x: DX + rand(-.7, .7), y: rand(.2, 2), z: DZ - 4.1, vy: rand(.4, 1.2), vz: rand(.1, .4), g: 0, s: rand(.05, .09), life: .8, col: 0xe8d8ff });
+      if (!P.dead && !fadeBusy && Math.hypot(P.pos.x - DX, P.pos.z - (DZ - 4.1)) < .85) leaveDungeon(false);
+    }
+    if (dunCleared && (exitT -= dt) <= 0 && !fadeBusy) leaveDungeon(false);
+  }
+}
+
 /* ───────── 메인 루프 ───────── */
 const clock = new THREE.Clock();
 let emberT = 0, saveT = 0, smokeT = 0, leafT = 0, moteT = 0;
@@ -2196,6 +2359,7 @@ function frame() {
     for (const e of enemies) updateEnemy(e, dt);
     updateOrbs(dt);
     updateChests(dt);
+    updateDungeons(dt);
     debris.update(dt); glow.update(dt); updateFx(dt);
   }
   U_TIME.value = time;
@@ -2203,12 +2367,12 @@ function frame() {
   // 모닥불 연기 · 떨어지는 나뭇잎 · 떠다니는 꽃가루
   if (dt > 0) {
     smokeT -= dt; if (smokeT <= 0) { smokeT = .22; debris.spawn({ x: camp.position.x + rand(-.2, .2), y: 1.2, z: camp.position.z + rand(-.2, .2), vx: rand(-.15, .15) + .25, vy: rand(.7, 1.1), vz: rand(-.15, .15), g: -.15, s: rand(.1, .16), grow: 2.2, life: rand(1.6, 2.4), col: [0x6d6a66, 0x87837d, 0x5a5652][(Math.random() * 3) | 0] }); }
-    const A = BIO.amb;
-    leafT -= dt; if (leafT <= 0) { leafT = A === 'leaves' ? .1 : .35; const tr = inst.crown.list[(Math.random() * inst.crown.list.length) | 0], tx = nearV(tr.x, camT.x), tz = nearV(tr.z, camT.z); if (A !== 'snow' && A !== 'embers' && Math.abs(tx - camT.x) < 9 && Math.abs(tz - camT.z) < 16 && tr.y > 1) debris.spawn({ x: tx + rand(-.5, .5), y: tr.y, z: tz + rand(-.5, .5), vx: rand(.2, .8), vy: 0, vz: rand(-.3, .3), g: .9, b: 0, s: rand(.06, .1), life: rand(2.5, 3.5), col: BIO.leaf[(Math.random() * 5) | 0] }); }
+    const A = inDungeon ? 'none' : BIO.amb;
+    leafT -= dt; if (leafT <= 0) { leafT = A === 'leaves' ? .1 : .35; const tr = inst.crown.list[(Math.random() * inst.crown.list.length) | 0], tx = nearV(tr.x, camT.x), tz = nearV(tr.z, camT.z); if (A !== 'snow' && A !== 'embers' && A !== 'none' && Math.abs(tx - camT.x) < 9 && Math.abs(tz - camT.z) < 16 && tr.y > 1) debris.spawn({ x: tx + rand(-.5, .5), y: tr.y, z: tz + rand(-.5, .5), vx: rand(.2, .8), vy: 0, vz: rand(-.3, .3), g: .9, b: 0, s: rand(.06, .1), life: rand(2.5, 3.5), col: BIO.leaf[(Math.random() * 5) | 0] }); }
     moteT -= dt; if (moteT <= 0) {
       if (A === 'snow') { moteT = .03; debris.spawn({ x: camT.x + rand(-9, 9), y: rand(5, 8), z: camT.z + rand(-16, 10), vx: rand(.2, .6), vy: -rand(.5, 1), vz: rand(-.2, .2), g: .3, b: 0, s: rand(.05, .09), life: 4, col: 0xffffff }); }
       else if (A === 'embers') { moteT = .05; glow.spawn({ x: camT.x + rand(-8, 8), y: .1, z: camT.z + rand(-14, 10), vx: rand(-.3, .3), vy: rand(.8, 1.8), vz: rand(-.3, .3), g: -.2, s: rand(.04, .08), life: rand(1.5, 2.5), col: Math.random() < .6 ? 0xff7a2a : 0xffc040 }); }
-      else { moteT = A === 'motes' ? .1 : .25; glow.spawn({ x: camT.x + rand(-8, 8), y: rand(.3, 2), z: camT.z + rand(-14, 10), vx: rand(-.2, .2), vy: rand(.05, .2), vz: rand(-.2, .2), g: 0, s: rand(.035, .06), life: rand(2.5, 4), col: A === 'motes' ? (Math.random() < .5 ? 0x7cf3ff : 0xff9ae8) : Math.random() < .5 ? 0xfff6b0 : 0xd8ffb0 }); }
+      else if (A !== 'none') { moteT = A === 'motes' ? .1 : .25; glow.spawn({ x: camT.x + rand(-8, 8), y: rand(.3, 2), z: camT.z + rand(-14, 10), vx: rand(-.2, .2), vy: rand(.05, .2), vz: rand(-.2, .2), g: 0, s: rand(.035, .06), life: rand(2.5, 4), col: A === 'motes' ? (Math.random() < .5 ? 0x7cf3ff : 0xff9ae8) : Math.random() < .5 ? 0xfff6b0 : 0xd8ffb0 }); }
     }
   }
   // 모닥불
@@ -2269,6 +2433,7 @@ tap('pwNo', () => { drawOpt(); show('opt'); });
 tap('dClose', closeMenus);
 tap('dGod', () => { DEV.god = !DEV.god; drawDev(); });
 tap('dCd', () => { DEV.nocd = !DEV.nocd; if (DEV.nocd) for (const k in skCd) skCd[k] = 0; drawDev(); });
+tap('dDun', () => { const d = spawnDungeon(true); if (d) { player.pos.set(nearV(d.x, player.pos.x), 0, nearV(d.z, player.pos.z) + 3); camT.copy(player.pos); } closeMenus(); });
 tap('dGold', () => { S.gold += 10000; refreshHud(true); });
 function devLevel(L) {
   const before = biomeFor(S.level);
@@ -2288,7 +2453,7 @@ tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); r
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
-window.__G = { S, player, camT, chests, BUF, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame };
+window.__G = { S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame };
 }
 </script>
 </body>
