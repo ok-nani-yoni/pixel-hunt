@@ -663,7 +663,7 @@ function updateButterflies(t) {
    나중에 무료 .glb 모델로 바꿀 때는 아래 fromGLTF(...) 를 써서
      MODEL_FACTORY.hero = () => MODEL_FACTORY.fromGLTF(heroGltf, { idle:'Idle', run:'Run', attack:'Attack', hit:'Hit', die:'Death' })
    처럼 한 줄만 바꾸면 게임 쪽 코드는 그대로 돌아가요. */
-// 모서리를 깎은 상자 (주인공 몸을 덜 각지고 부드럽게)
+// 모서리를 깎은 상자 (주인공·몬스터 몸을 덜 각지고 부드럽게)
 const RBOX = (() => {
   const g = new THREE.BoxGeometry(1, 1, 1, 2, 2, 2), p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3(), r = .24, m = .5 - r;
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.set(clamp(v.x, -m, m), clamp(v.y, -m, m), clamp(v.z, -m, m)); v.sub(c); if (v.lengthSq() > 1e-9) v.setLength(r); v.add(c); p.setXYZ(i, v.x, v.y, v.z); }
@@ -672,7 +672,8 @@ const RBOX = (() => {
 const MODEL_FACTORY = {
   _part(parent, w, h, d, col, x, y, z, mats, round) {
     const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); m.userData.base = col; mats.push(m);
-    const p = mesh(round && Math.min(w, h, d) >= .05 ? RBOX : BOX, m, x, y, z, parent); p.scale.set(w, h, d); return p;
+    // 주인공·몬스터 모두 모서리를 깎은 상자
+    const p = mesh(round !== false && Math.min(w, h, d) >= .05 ? RBOX : BOX, m, x, y, z, parent); p.scale.set(w, h, d); return p;
   },
   _flash(mats) { return v => { for (const m of mats) { if (v > 0) m.emissive.setScalar(v * .95); else if (m.userData.glow) m.emissive.setHex(m.userData.glow).multiplyScalar(.55); else m.emissive.setScalar(0); } }; },
 
@@ -1286,6 +1287,10 @@ const MODEL_FACTORY = {
   make(K, stage) {
     const h = K.model === 'boar' ? this.boar(K) : K.model === 'slime' ? this.slime(K) : K.model === 'biped' ? this.biped(K) : K.model === 'spider' ? this.spider(K) : this.beast(K);
     this.upgrade(h, stage);
+    // 몬스터 관절도 끊기지 않고 부드럽게 이어서 움직이게
+    const js = []; h.root.traverse(o => { if (o !== h.root && o.isGroup) js.push({ o, x: o.rotation.x, y: o.rotation.y, z: o.rotation.z }); });
+    const up = h.update.bind(h);
+    h.update = (dt, st) => { up(dt, st); const k = 1 - Math.exp(-dt * 24); for (const j of js) { const r = j.o.rotation; j.x += (r.x - j.x) * k; j.y += (r.y - j.y) * k; j.z += (r.z - j.z) * k; r.set(j.x, j.y, j.z); } };
     return h;
   },
 
@@ -2671,7 +2676,7 @@ function frame() {
   if (bossOn && bossT.textContent !== STAGE_NAME[bossE.stage] + bossE.K.name) bossT.textContent = STAGE_NAME[bossE.stage] + bossE.K.name;
   bossUI.style.display = 'none';
   if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.maxHp) + '%';
-  { const mx = stat.maxHp(), hv = Math.max(0, Math.ceil(player.hp)); if (hv !== hpLast || mx !== hpMaxLast) { hpLast = hv; hpMaxLast = mx; $('hpf').style.width = (100 * hv / mx) + '%'; $('hpt').textContent = hv + ' / ' + mx; } }   // 내 체력 (위쪽)
+  { const mx = stat.maxHp(), hv = Math.max(0, Math.ceil(player.hp)); if (hv !== hpLast || mx !== hpMaxLast) { hpLast = hv; hpMaxLast = mx; $('hpf').style.width = Math.min(100, 100 * hv / mx) + '%'; $('hpt').textContent = hv + ' / ' + mx; } }   // 내 체력 (위쪽)
   updatePops(real);
   if (started && (miniT -= real) <= 0) { miniT = .066; drawMini(); }
   drawSkillBar();
