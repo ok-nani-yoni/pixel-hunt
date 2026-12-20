@@ -2706,6 +2706,7 @@ function drawMini() {
   if (inDungeon) {
     mctx.fillStyle = '#4a3e5e'; for (const [a1, b1, c1, d1] of RECTS) { const [x, y] = at(a1, b1); mctx.fillRect(x - u, y - u, (c1 - a1) * s + 2 * u, (d1 - b1) * s + 2 * u); }
     mctx.fillStyle = '#241c30'; for (const [a1, b1, c1, d1] of RECTS) { const [x, y] = at(a1, b1); mctx.fillRect(x, y, (c1 - a1) * s, (d1 - b1) * s); }
+    { const [x, y] = at(BACK_C[0], BACK_C[1]); mctx.fillStyle = '#d8b8ff'; mctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u); }
     { const [x, y] = at(BOSS_C[0], BOSS_C[1]); mctx.fillStyle = exitP.g.visible ? '#d8b8ff' : '#ff3a2a'; mctx.fillRect(x - 2.5 * u, y - 2.5 * u, 5 * u, 5 * u); }
   }
   // 캠프
@@ -2835,14 +2836,14 @@ function makePortal(exit) {
   scene.add(g); return { g, disc, swirl, floor };
 }
 // 던전 안: 입구 방 → 통로 → 방 → 통로 → 방 → 통로 → 보스 방 (한 줄로 이어진 단순한 길)
-//   [x1, z1, x2, z2] 던전 기준 좌표 (z 가 작을수록 화면 위쪽, 안쪽)
+//   [x1, z1, x2, z2] 던전 기준 좌표 (z 가 작을수록 화면 위쪽, 안쪽). 통로(c)는 양쪽 방 안까지 넉넉히 겹쳐야 지나갈 수 있음
 const DROOMS = [
   { r: [-5, -4, 5, 4], start: true },
-  { r: [-1.6, -12.2, 1.6, -3.8] },
+  { r: [-1.6, -13.4, 1.6, -2.6], c: 1 },
   { r: [-6.5, -22, 6.5, -12], mobs: [['small', -3, -15], ['small', 3, -15], ['small', 0, -19], ['big', 0, -17]] },
-  { r: [6.3, -18.6, 16.2, -15.4] },
+  { r: [5.1, -18.6, 17.4, -15.4], c: 1 },
   { r: [16, -25, 27, -10], mobs: [['small', 19, -13], ['small', 24, -13], ['big', 19, -21], ['big', 24, -20], ['small', 21.5, -17]] },
-  { r: [19.9, -35.2, 23.1, -24.8] },
+  { r: [19.9, -36.4, 23.1, -23.6], c: 1 },
   { r: [12, -50, 31, -35], boss: true, mobs: [['boss', 21.5, -44], ['big', 16, -40], ['big', 27, -40], ['small', 21.5, -38]] }
 ];
 const RECTS = DROOMS.map(o => o.r.map((v, i) => v + (i % 2 ? DZ : DX)));
@@ -2861,10 +2862,10 @@ const torches = [];
   }
   for (let i = 0; i < 400; i++) { g.fillStyle = H(i, 9) > .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.25)'; g.fillRect((H(i, 3) * N) | 0, (H(i, 7) * N) | 0, 1, 1); }
   const floorMat = new THREE.MeshLambertMaterial({ map: (() => { const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })() });
-  RECTS.forEach(([a, b, c, d]) => {
+  RECTS.forEach(([a, b, c, d], k) => {
     const w = c - a, h = d - b, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), floorMat.clone());
     m.material.map = floorMat.map.clone(); m.material.map.repeat.set(w / 8, h / 8); m.material.map.needsUpdate = true;
-    m.rotation.x = -Math.PI / 2; m.position.set((a + c) / 2, .01, (b + d) / 2); m.receiveShadow = true; arena.add(m);
+    m.rotation.x = -Math.PI / 2; m.position.set((a + c) / 2, DROOMS[k].c ? .02 : .01, (b + d) / 2); m.receiveShadow = true; arena.add(m);
   });
   // 벽: 방·통로 둘레를 따라 돌덩이를 세우되, 이어진 곳(걸을 수 있는 곳)은 비워 둠. 화면 앞쪽 벽은 낮게
   const walls = [];
@@ -2895,6 +2896,10 @@ const torches = [];
   [[0, 3, -2], [0, 2, -17], [21.5, 3, -17], [21.5, 3, -42]].forEach(([x, y, z], i) => { const l = new THREE.PointLight(i % 2 ? 0xa070ff : 0xffa04a, 18, 16, 1.3); l.position.set(DX + x, y, DZ + z); arena.add(l); });
 }
 const exitP = makePortal(true); exitP.g.visible = false; exitP.g.position.set(BOSS_C[0], 0, BOSS_C[1]);
+// 입구 방 왼쪽의 돌아가는 문: 언제든 던전을 포기하고 밖으로 나감
+const BACK_C = [DX - 3.5, DZ + .3];
+const backP = makePortal(true); backP.g.visible = false; backP.g.position.set(BACK_C[0], 0, BACK_C[1]); backP.g.rotation.y = Math.PI / 2;
+let dunInT = 0;
 
 function fade(cb) {
   if (fadeBusy) return; fadeBusy = true; const f = $('fade'); f.style.opacity = 1;
@@ -2931,7 +2936,7 @@ function enterDungeon(d) {
     owStash = enemies.splice(0); owStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
     tiles.forEach(t => t.visible = false); camp.visible = false; butterflies.forEach(b => b.g.visible = false);
     chests.forEach(c => c.m.g.visible = false); dungeons.forEach(o => o.m.g.visible = false);
-    arena.visible = true; exitP.g.visible = false;
+    arena.visible = true; exitP.g.visible = false; backP.g.visible = true; dunInT = 1.2;
     renderer.setClearColor(0x06040a, 1); hemi.color.setHex(0xb8a8ff); hemi.groundColor.setHex(0x1a1426); hemi.intensity = .75; sun.color.setHex(0xc8b8ff); sun.intensity = .9;
     player.pos.set(DX, 0, DZ + 2); player.kb.set(0, 0, 0); player.face = Math.PI; camT.copy(player.pos);
     DROOMS.forEach((o, k) => {   // 방마다 몬스터를 놓고, 그 방을 집으로 삼게 함
@@ -2946,6 +2951,7 @@ function enterDungeon(d) {
     });
     SFX.slam(); shake = .5;
     message('던전 입장! 안쪽 보스 방까지 가세요', 'lv', 2.4);
+    setTimeout(() => { if (inDungeon) message('왼쪽 문으로 나갈 수 있어요', 'info', 2.2); }, 2600);
   });
 }
 function dungeonCleared(boss) {
@@ -2968,7 +2974,7 @@ function leaveDungeon(byDeath) {
     enemies.forEach(e => { e.h.root.visible = e.alive; });
     tiles.forEach(t => t.visible = true); camp.visible = true; butterflies.forEach(b => b.g.visible = BIO.fly);
     chests.forEach(c => c.m.g.visible = c.state !== 'gone');
-    arena.visible = false; exitP.g.visible = false; restoreLights();
+    arena.visible = false; exitP.g.visible = false; backP.g.visible = false; restoreLights();
     if (dunCleared) {
       dungeons.splice(dungeons.indexOf(d), 1); scene.remove(d.m.g);
       const i = miniMarks.indexOf(d); if (i >= 0) miniMarks.splice(i, 1);
@@ -2995,6 +3001,9 @@ function updateDungeons(dt) {
   } else {
     torches.forEach((f, i) => { const k = 1 + Math.sin(time * (12 + i) + i) * .15; f.scale.set(1 / k, k, 1 / k); });
     if (Math.random() < dt * 6) { const f = torches[(Math.random() * torches.length) | 0]; glow.spawn({ x: f.position.x + rand(-.1, .1), y: 2.1, z: f.position.z + rand(-.1, .1), vy: rand(.8, 1.6), g: -.3, s: rand(.04, .07), life: .7, col: 0xffa040 }); }
+    backP.swirl.rotation.z -= dt * 3.2; if (dunInT > 0) dunInT -= dt;
+    if (Math.random() < dt * 6) glow.spawn({ x: BACK_C[0] + .1, y: rand(.2, 2), z: BACK_C[1] + rand(-.7, .7), vx: rand(.1, .4), vy: rand(.4, 1.2), g: 0, s: rand(.05, .09), life: .8, col: 0xe8d8ff });
+    if (!P.dead && !fadeBusy && dunInT <= 0 && Math.hypot(P.pos.x - (BACK_C[0] + .1), P.pos.z - BACK_C[1]) < .85) { message('던전을 포기하고 나왔어요', 'info', 1.6); leaveDungeon(false); }
     if (exitP.g.visible) {
       exitP.swirl.rotation.z -= dt * 3.2;
       if (Math.random() < dt * 9) glow.spawn({ x: BOSS_C[0] + rand(-.7, .7), y: rand(.2, 2), z: BOSS_C[1] - .1, vy: rand(.4, 1.2), vz: rand(.1, .4), g: 0, s: rand(.05, .09), life: .8, col: 0xe8d8ff });
