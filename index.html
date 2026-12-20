@@ -1472,6 +1472,11 @@ const MODEL_FACTORY = {
   /* .glb 교체용: GLTFLoader 는 필요할 때만 불러와요. */
   async loadGLB(url) {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    if (url.startsWith('data:')) {   // 파일 안에 넣은 모델: 내려받지 않고 바로 읽음
+      const bin = atob(url.slice(url.indexOf(',') + 1)), buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      return new Promise((ok, no) => new GLTFLoader().parse(buf.buffer, '', ok, no));
+    }
     return new Promise((ok, no) => new GLTFLoader().load(url, ok, undefined, no));
   },
   fromGLTF(gltf, clips = {}, scale = 1) {
@@ -3382,11 +3387,12 @@ if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.n
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
 // 좀비 3D 모델 불러오기 (못 불러오면 원래 상자 좀비 그대로)
-const USE_ZGLB = false;   // 보내 주신 좀비 모델: 확인받은 뒤 켬
+const USE_ZGLB = true;   // 보내 주신 좀비 모델 (assets/zombie-3d.glb)
 if (USE_ZGLB || window.__ZGLB) MODEL_FACTORY.loadGLB(window.__ZGLB || 'assets/zombie-3d.glb').then(g => {
   ZG = MODEL_FACTORY.prepGLB(g, 1.72);
   for (const e of enemies) if (e.K.glb) { const vis = e.h.root.visible; scene.remove(e.h.root); e.h = MODEL_FACTORY.make(e.K, e.stage); e.h.root.visible = vis; e.h.root.position.copy(e.pos); scene.add(e.h.root); }
-}).catch(err => console.log('zombie model not loaded', err && err.message));
+  if (window.__ZGLB) message('새 좀비 모델을 불러왔어요', 'lv', 2.5);
+}).catch(err => { console.log('zombie model not loaded', err && err.message); if (window.__ZGLB) message('좀비 모델을 못 불러왔어요', 'dead', 4); });
 window.__G = { pause(v) { paused = v; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, loot, makeItem, dropItem, openInv, openShop, invAct, itemIcon, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
 }
 </script>
