@@ -35,6 +35,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .pop.hurt{color:#ff6b5e}
 .pop.gold{color:var(--gold);font-size:11px}
 .pop.info{color:#9ff3ff;font-size:12px}
+.pop .pic svg{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
 .pop.alert{color:#ffdf3a;font-size:20px;font-weight:900}
 .vig{position:absolute;inset:0;pointer-events:none;opacity:0}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -130,7 +131,11 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .ic2.sel{background:#3a2a10;outline:2px solid #fff;outline-offset:-2px}
 .ic2.emp{color:#5a5040;box-shadow:inset 0 0 0 2px #3a3020}
 .ivg .ic2{min-height:46px;font-size:10px}
-.ivg .ic2 b{font-size:13px}
+.ivg .ic2 b{font-size:11px;position:absolute;right:3px;top:2px;color:#fff;text-shadow:1px 1px 0 #000}
+.ic2{position:relative}#inv .ic2 svg{width:30px;height:30px;display:block;margin:0 0 2px}#inv .eqg .ic2 svg{width:34px;height:34px}
+.ivg .ic2{min-height:54px}
+.ihd{display:flex;gap:10px;align-items:center}#inv .ihd>svg,#shop .ihd>svg{width:44px;height:44px;flex:none;background:#140e0a;border:2px solid #000;padding:2px;margin:0}
+#shop .shr .ihd>svg{width:40px;height:40px}
 #invD,.shr{width:min(92vw,380px);padding:10px 12px;background:var(--panel);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);font:700 13px/1.45 system-ui,sans-serif;color:#e8dcc4}
 #invD h3,.shr h3{margin:0 0 2px;font:900 15px/1.2 system-ui,sans-serif}
 #invD .up2{color:#8dff7e}#invD .dn2{color:#ff8a7a}
@@ -707,25 +712,10 @@ tent(3.6, -2.9, -.5, 0xc9b48a);
 [[-1.9, 1.3, .9], [1.9, 1.2, -.9]].forEach(([x, z, r]) => { const l = mesh(new THREE.CylinderGeometry(.2, .2, 1.3, 7), LM(0x7a4e2a), x, .2, z, camp); l.rotation.set(0, r, Math.PI / 2); l.rotation.order = 'YXZ'; obstacles.push({ x, z, r: .45 }); });
 [[-5.2, .6], [5.4, .1], [5.9, .9]].forEach(([x, z], i) => { mesh(BOX, LM(i ? 0x8a5a2e : 0x9a6a36), x, .28 + (i === 2 ? .55 : 0), z, camp).scale.set(.56, .56, .56); if (i < 2) obstacles.push({ x, z, r: .45 }); });
 addRock(-5.6, 3.6, .7); addRock(5.2, 4.2, .55); addRock(-4.8, 4.6, .35);
-// 캠프 상인 노점 (장비만 사고팖)
+// 캠프 상인 NPC 자리 (모습은 아래 MER 에서 만듦. 가까이 가면 상점이 열림)
 const SHOP_P = [.6, -3.0];
-const merchant = new THREE.Group();
-{
-  const st = new THREE.Group(); st.position.set(SHOP_P[0], 0, SHOP_P[1]); camp.add(st);
-  mesh(BOX, LM(0x8a5a2e), 0, .38, .25, st).scale.set(1.7, .12, .72);
-  [[-.75, -.05], [.75, -.05], [-.75, .55], [.75, .55]].forEach(([x, z]) => mesh(BOX, LM(0x5a3a1c), x, .17, z, st).scale.set(.09, .34, .09));
-  [[-.8, -.15], [.8, -.15]].forEach(([x, z]) => mesh(BOX, LM(0x5a3a1c), x, .95, z, st).scale.set(.08, 1.9, .08));
-  [0xc83a2a, 0xf2e6c8, 0xc83a2a, 0xf2e6c8, 0xc83a2a].forEach((c, i) => { const r = mesh(BOX, LM(c), -.72 + i * .36, 1.9, .2, st); r.scale.set(.36, .06, 1.05); r.rotation.x = .28; });
-  [[-.5, 0xb8b8c8, .18], [-.15, 0x7a4e2a, .14], [.2, 0x5ab4ff, .12], [.55, 0xffcf33, .1]].forEach(([x, c, h]) => mesh(BOX, LM(c, { emissive: c === 0x5ab4ff ? 0x1a3a7a : 0 }), x, .44 + h / 2, .25, st).scale.set(.22, h, .22));
-  mesh(BOX, LM(0xb8b8c8), -.5, .62, .22, st).scale.set(.05, .5, .05);
-  merchant.position.set(0, 0, -.45); st.add(merchant);
-  mesh(new THREE.CylinderGeometry(.2, .34, .95, 7), LM(0x2e6a5a), 0, .48, 0, merchant);
-  mesh(new THREE.SphereGeometry(.21, 8, 6), LM(0xf0c8a0), 0, 1.13, 0, merchant);
-  mesh(new THREE.SphereGeometry(.17, 7, 5), LM(0x6a4a2a), 0, 1.0, .1, merchant).scale.set(1.1, .7, .8);
-  mesh(new THREE.ConeGeometry(.3, .45, 7), LM(0x7a2a5a), 0, 1.45, 0, merchant);
-  mesh(new THREE.CylinderGeometry(.34, .34, .04, 8), LM(0x7a2a5a), 0, 1.24, 0, merchant);
-  obstacles.push({ x: SHOP_P[0], z: SHOP_P[1] - .05, r: .95 });
-}
+const merchant = new THREE.Group(); merchant.position.set(SHOP_P[0], 0, SHOP_P[1]); camp.add(merchant);
+obstacles.push({ x: SHOP_P[0], z: SHOP_P[1], r: .55 });
 // 캠프 깃발 (바람에 펄럭임)
 const flag = new THREE.Group(); flag.position.set(-1.2, 0, -4.6); camp.add(flag);
 mesh(new THREE.CylinderGeometry(.05, .06, 3, 5), LM(0x5a3a20), 0, 1.5, 0, flag);
@@ -1650,6 +1640,44 @@ const CLS = {
   archer: { n: '궁수', gr: { atk: 3, hp: 7, rg: .015 }, hp: .85, atk: .8, taken: 1.05, move: 1.12, aspd: 1.2, range: 7.5, crit: .2, cdr: 1, pro: '멀리서 빠르게 쏘고, 발이 빠르고, 치명타가 잘 터져요', con: '체력이 낮아요' },
   mage: { n: '마법사', gr: { atk: 3.4, hp: 6, rg: .02 }, hp: .75, atk: 1.3, taken: 1.15, move: .95, aspd: .8, range: 6.5, crit: .12, cdr: .8, pro: '마법탄이 주변까지 터지고, 한 방이 세고, 스킬을 자주 써요', con: '체력이 가장 낮고 기본 공격이 느려요' }
 };
+// 떠돌이 상인 두루: 큰 배낭을 멘 수염 난 상인 (주인공과 같은 둥근 상자 모양)
+const MER = (() => {
+  const ms = [], P = (pa, w, h, d, col, x, y, z) => MODEL_FACTORY._part(pa, w, h, d, col, x, y, z, ms, true);
+  const COAT = 0x8a5a2e, COAT2 = 0x6e4422, PANT = 0x4a3a2a, BOOT = 0x3a2414, SKIN = 0xf0c49c, GOLD = 0xe0b050, HAT = 0x5a3a7a, SCARF = 0x2e8a62, BEARD = 0xc8c4bc;
+  const body = new THREE.Group(); merchant.add(body); body.scale.setScalar(1.15);
+  for (const x of [.11, -.11]) { P(body, .18, .4, .2, PANT, x, .24, 0); P(body, .21, .12, .3, BOOT, x, .06, .04); }
+  P(body, .62, .42, .46, COAT2, 0, .56, 0);                     // 외투 자락
+  P(body, .64, .5, .46, COAT, 0, .95, 0);                       // 몸통
+  P(body, .5, .34, .16, 0x9a6a36, 0, .86, .2);                  // 불룩한 배
+  P(body, .66, .08, .48, BOOT, 0, .74, 0); P(body, .13, .11, .05, GOLD, 0, .74, .25);
+  P(body, .1, .14, .06, GOLD, .2, .62, .24);                    // 허리춤 동전 주머니
+  P(body, .54, .13, .5, SCARF, 0, 1.22, 0); P(body, .12, .26, .06, SCARF, .14, 1.08, .25);
+  // 배낭과 짐
+  P(body, .52, .64, .32, 0x6a4a2a, 0, 1.0, -.38); P(body, .44, .06, .34, 0x4a3018, 0, .86, -.38);
+  P(body, .6, .17, .17, 0x8a2a2a, 0, 1.4, -.38);                // 둘둘 만 담요
+  P(body, .15, .17, .15, 0x5ab4ff, .32, .78, -.4); P(body, .13, .15, .13, 0xff6a5a, -.32, .82, -.4);
+  P(body, .05, .55, .05, 0xc8c8d4, -.17, 1.5, -.42); P(body, .16, .05, .06, GOLD, -.17, 1.27, -.42);   // 배낭에 꽂은 검
+  P(body, .07, .45, .07, 0x7a4a22, .2, 1.5, -.42); P(body, .2, .12, .05, 0xf2e6c8, .2, 1.68, -.42);   // 지도 두루마리
+  const head = new THREE.Group(); head.position.set(0, 1.47, 0); body.add(head);
+  P(head, .38, .36, .36, SKIN, 0, 0, 0);
+  P(head, .36, .2, .15, BEARD, 0, -.13, .14); P(head, .28, .07, .07, BEARD, 0, -.04, .19);
+  P(head, .08, .08, .07, 0xe8a080, 0, .01, .2);
+  for (const x of [.09, -.09]) P(head, .05, .05, .02, 0x1a1210, x, .06, .185);
+  P(head, .64, .05, .64, HAT, 0, .2, 0); P(head, .36, .24, .36, HAT, 0, .33, 0); P(head, .38, .06, .38, GOLD, 0, .24, 0);
+  const fe = P(head, .05, .3, .1, 0xd83a2a, .17, .42, -.05); fe.rotation.z = -.45;
+  const arm = sx => {
+    const g = new THREE.Group(); g.position.set(sx * .38, 1.16, 0); body.add(g);
+    P(g, .17, .4, .19, COAT, 0, -.18, 0); P(g, .19, .08, .21, COAT2, 0, -.36, 0); P(g, .14, .14, .14, SKIN, 0, -.45, 0);
+    return g;
+  };
+  const armL = arm(1), armR = arm(-1);
+  P(armL, .18, .22, .05, 0x3a2a5a, 0, -.48, .12); P(armL, .16, .02, .06, GOLD, 0, -.4, .14);   // 왼손: 장부
+  armL.rotation.x = -.5;
+  const coin = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .05, 12), new THREE.MeshLambertMaterial({ color: 0xffcf33, emissive: 0x8a5a00 }));
+  coin.rotation.x = Math.PI / 2; coin.position.y = 2.55; merchant.add(coin);
+  body.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return { body, head, armL, armR, coin };
+})();
 const MAX_LV = 500;
 const tierFor = l => Math.min(5, Math.floor(l / 100));   // 스킬: 100레벨마다 하나 (Lv100에 전직)
 let CUR = 'knight'; try { const c = localStorage.getItem('dgr-cls'); if (CLS[c]) CUR = c; } catch (e) {}
@@ -1704,6 +1732,45 @@ const stFmt = (k, v) => k === 'crit' || k === 'mv' ? `${ST_N[k]} +${Math.round(v
 function eqStat(k) { let t = 0; if (S.eq) for (const sl of SLOTS) { const it = S.eq[sl]; if (it) t += itemStats(it)[k] || 0; } return t; }
 const sellPrice = it => Math.round((6 + it.lv * 1.6) * GMUL[it.g] ** 1.6 * (1 + .35 * it.e));
 const encCost = it => Math.round((20 + it.lv * 3) * (1 + it.e * .7) * GMUL[it.g]);
+/* 장비 그림: 12×12 픽셀. m=재질(단계마다 다름) M=밝은 재질 d=어두운 재질 w=나무·가죽 g=등급 보석 G=보석 빛 k=천 s=시위 o=테두리 */
+const ICON_ROWS = {
+  weapon: {
+    knight: ['..........oo', '.........oMo', '........oMdo', '.......oMdo.', '......oMdo..', '.....oMdo...', '.oo.oMdo....', '.ogoMdo.....', '..ogdo......', '..owogo.....', '.owo.oo.....', '.oo.........'],
+    archer: ['...ooo......', '..oMmo......', '.oMoo.os....', '.omo...s....', 'oMo....s....', 'owg....s....', 'owg....s....', 'oMo....s....', '.omo...s....', '.oMoo.os....', '..oMmo......', '...ooo......'],
+    mage: ['.......ooo..', '......ogGgo.', '......oggdo.', '.....omooo..', '....omo.....', '....owo.....', '...owo......', '...owo......', '..owo.......', '..owo.......', '.omo........', '.oo.........']
+  },
+  helm: {
+    knight: ['............', '...oooooo...', '..oMMmmmdo..', '.oMmmmmmmdo.', '.oMmmggmmdo.', 'oMmmmmmmmmdo', 'oMmoooooomdo', 'oMmo.oo.omdo', 'oMmo.oo.omdo', '.omo.oo.odo.', '.oo......oo.', '............'],
+    archer: ['............', '....oooo....', '...okKkko...', '..okKkkkko..', '.okKkkkkkko.', '.okkoooookko', '.okko....oko', '.oko.....oko', '.oko.....oko', '.okkggggkko.', '..oooooooo..', '............'],
+    mage: ['.........oo.', '........oko.', '.......okko.', '......oKko..', '.....oKkko..', '....oKkkko..', '...oKkkkko..', '..oggggggo..', '.oMmmmmmmmo.', 'oddddddddddo', '.oooooooooo.', '............']
+  },
+  armor: {
+    knight: ['.oo......oo.', 'oMmo....omdo', 'oMmmoooommdo', '.oMmmMmmmdo.', '.oMmmgmmmdo.', '.oMmmmmmmdo.', '.oMmmmmmmdo.', '.oggggggggo.', '.oMmmmmmmdo.', '.oMmmmmmmdo.', '..oooooooo..', '............'],
+    archer: ['.oo......oo.', 'owwo....owwo', 'owwwoooowwwo', '.owwwkkwwwo.', '.owwkkkkwwo.', '.owwkkkkwwo.', '.owwwkkwwwo.', '.ogggmmgggo.', '.owwwwwwwwo.', '.owwwwwwwwo.', '..oooooooo..', '............'],
+    mage: ['..oo....oo..', '.oKko..okko.', '.oKkkookkko.', '..oKkgkkko..', '..oKkgkkko..', '..oKkkkkko..', '.oKkkgkkkko.', '.oKkkgkkkko.', 'oKkkkgkkkkko', 'oKkkkkkkkkko', 'oggggggggggo', 'oooooooooooo']
+  },
+  glove: ['...o.o.o....', '..oMoMoMo...', '..oMoMoMoo..', '..oMmMmMoMo.', '..oMmmmmmMo.', '..oMmmmmmo..', '..oMmmmmmo..', '..oMmmmmo...', '..oggggggo..', '..oddddddo..', '..oooooooo..', '............'],
+  boots: ['...ooooo....', '...oMmdo....', '...oMmdo....', '...oMmdo....', '...oMmdo....', '...oggggo...', '...oMmmdoo..', '..oMmmmmmdo.', '..oMmmmmmmdo', '..oddddddddo', '..oooooooooo', '............'],
+  ring: ['.....oo.....', '....oGgo....', '....oggo....', '...oommoo...', '..oMo..odo..', '.oMo....odo.', '.oMo....odo.', '.oMo....odo.', '..oMo..odo..', '...oommoo...', '....oooo....', '............']
+};
+const MAT = [0x8a7a6a, 0x9aa0a8, 0xc08040, 0xb8c4d0, 0xe0e8f0, 0x8ae8e0, 0x4a3a5a, 0xc83a2a, 0xffd860, 0x6a2a9a, 0xfff8e0];
+const CLOTH = { knight: 0x8a2a2a, archer: 0x4a6a2a, mage: 0x4a3a8a };
+const hx = c => '#' + c.toString(16).padStart(6, '0');
+const mixC = (a, b, t) => { const f = (s, k) => (a >> s & 255) * (1 - t) + (b >> s & 255) * t; return (Math.round(f(16)) << 16) | (Math.round(f(8)) << 8) | Math.round(f(0)); };
+function iconParts(it) {
+  const rows = ICON_ROWS[it.s][CUR] || ICON_ROWS[it.s], tier = Math.min(10, Math.floor(it.lv / 50)), m = MAT[tier], k = mixC(CLOTH[CUR], m, .3), g = GHEX[it.g];
+  return { rows, pal: { o: '#140e0a', m: hx(m), M: hx(shade(m, .4)), d: hx(shade(m, -.35)), w: hx(tier >= 6 ? shade(m, -.2) : 0x7a4a22), g: hx(g), G: '#ffffff', k: hx(k), K: hx(shade(k, .3)), s: '#efe6cc' } };
+}
+const iconCache = {};
+function itemIcon(it) { const key = it.s + CUR + Math.min(10, Math.floor(it.lv / 50)) + it.g; return iconCache[key] || (iconCache[key] = (({ rows, pal }) => pix(rows, pal))(iconParts(it))); }
+const texCache = {};
+function itemTex(it) {   // 땅에 떨어진 장비 그림
+  const key = it.s + CUR + Math.min(10, Math.floor(it.lv / 50)) + it.g; if (texCache[key]) return texCache[key];
+  const { rows, pal } = iconParts(it), cv = document.createElement('canvas'); cv.width = cv.height = 12; const c = cv.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(x, y, 1, 1); } }));
+  const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
+  return (texCache[key] = t);
+}
 let itemSeq = 0;
 function makeItem(lv, g, s) { return { id: Date.now().toString(36) + (itemSeq++), s: s || SLOTS[(Math.random() * SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; }
 function rollGrade(luck) { const r = Math.random() * luck; return r < .004 ? 4 : r < .03 ? 3 : r < .11 ? 2 : r < .33 ? 1 : 0; }
@@ -1743,7 +1810,7 @@ hero.root.position.copy(player.pos);
 
 const enemies = [];
 function kindFor(role, zone) {
-  const look = zone.spider ? SPIDERS[role] : zone.zombie ? ZOMBIES[role] : FAM[biomeFor(S.level)][role];
+  const look = zone.spider ? SPIDERS[role] : zone.zombie ? ZOMBIES[role] : FAM[bioIdx >= 0 ? bioIdx : biomeFor(S.level)][role];
   const K = Object.assign({ role }, ROLES[role], look);
   if (look.scaleMul) K.scale *= look.scaleMul;
   return K;
@@ -1756,8 +1823,11 @@ function spawnEnemy(role, zone) {
 // 몬스터 레벨은 내 레벨을 따라 올라가요 (태어날 때 정해짐)
 // 지역이 바뀌었거나 강화 단계가 오르면 모습을 새로 만듦
 function setLevel(e) {
-  e.lvl = Math.max(1, S.level + (e.role === 'boss' ? 4 : e.role === 'big' ? 2 : 0) + ((Math.random() * 3) | 0) - 1);
-  const stage = Math.min(2, Math.floor(((e.lvl - 1) % 100) / 34));
+  // 몬스터 레벨은 사냥터 구간을 따름: 사냥터 n번째 = Lv 20n+1 ~ 20n+20 (작은 몹 아래쪽, 큰 몹 가운데, 보스 위쪽). 던전은 +3
+  const bi = bioIdx >= 0 ? bioIdx : biomeFor(S.level), lo = bi * 20 + 1, hi = lo + 19;
+  const [a, b] = e.role === 'boss' ? [lo + 15, hi] : e.role === 'big' ? [lo + 7, lo + 15] : [lo, lo + 12];
+  e.lvl = clamp(Math.round(rand(a, b)) + (e.zone.dungeon ? 3 : 0), 1, MAX_LV);
+  const stage = clamp(Math.floor((e.lvl - lo) / 8), 0, 2);
   const K = kindFor(e.role, e.zone);
   if (K.name !== e.K.name || stage !== e.stage) {
     const vis = e.h.root.visible; scene.remove(e.h.root);
@@ -1941,8 +2011,9 @@ const loot = [], lootGeo = new THREE.OctahedronGeometry(.2, 0), beamGeo = new TH
 beamGeo.translate(0, 1.6, 0);
 let bagFullT = 0, selIt = null, shopNear = false;
 function dropItem(it, at, i = 0) {
-  const g = new THREE.Group(), m = new THREE.Mesh(lootGeo, new THREE.MeshLambertMaterial({ color: GHEX[it.g], emissive: GHEX[it.g], emissiveIntensity: .45, flatShading: true }));
-  m.scale.set(1, 1.5, 1); m.castShadow = true; g.add(m);
+  const g = new THREE.Group(), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: itemTex(it) }));
+  m.scale.set(.8, .8, 1); g.add(m);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(.28, 10), new THREE.MeshBasicMaterial({ color: GHEX[it.g], transparent: true, opacity: .35, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; g.add(sh);
   if (it.g >= 2) { const b = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: GHEX[it.g], transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false })); g.add(b); }
   scene.add(g);
   const a = rand(0, 6.28), sp = rand(1.2, 2.4);
@@ -1961,15 +2032,14 @@ function updateLoot(dt) {
     if (L.t > 0 && !P.dead && d < 1.1) {
       if (takeItem(L.it)) {
         scene.remove(L.g); loot.splice(i, 1); SFX.up();
-        popup(`<span style="color:${GCOL[L.it.g]}">${itemName(L.it)}</span>`, 'info', P.pos.x, 2.6, P.pos.z, 1.3, 30);
+        popup(`<span class="pic">${itemIcon(L.it)}</span><span style="color:${GCOL[L.it.g]}">${itemName(L.it)}</span>`, 'info', P.pos.x, 2.6, P.pos.z, 1.3, 30);
         if (L.it.g >= 3) { message(GRADE[L.it.g] + ' 장비를 얻었어요!', 'lv', 1.8); flashG(.6); }
         for (let k = 0; k < 12; k++) glow.spawn({ x: P.pos.x + rand(-.4, .4), y: rand(.3, 1.4), z: P.pos.z + rand(-.4, .4), vy: rand(1.5, 3), g: 0, s: rand(.06, .1), life: rand(.4, .7), col: GHEX[L.it.g] });
         refreshHud(true); continue;
       } else if (bagFullT <= 0) { bagFullT = 4; popup('가방이 가득 찼어요', 'hurt', P.pos.x, 2.4, P.pos.z, 1, 20); }
     }
     if (L.life <= 0) { scene.remove(L.g); loot.splice(i, 1); continue; }
-    L.g.position.set(P.pos.x + dx, 0, P.pos.z + dz); L.m.position.y = L.y + (L.vy ? 0 : Math.sin(L.t * 3 + i) * .06);
-    L.m.rotation.y += dt * 2.5; L.g.visible = L.life > 8 || Math.sin(L.life * 12) > 0;
+    L.g.position.set(P.pos.x + dx, 0, P.pos.z + dz); L.m.position.y = L.y + .25 + (L.vy ? 0 : Math.sin(L.t * 3 + i) * .06); L.g.visible = L.life > 8 || Math.sin(L.life * 12) > 0;
   }
 }
 function clearLoot(collect) {
@@ -3131,9 +3201,9 @@ function invMsg(t) { $('invMsg').textContent = t; }
 function drawInv() {
   const crit = Math.round(stat.crit() * 1000) / 10, mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 <b>${crit}%</b> · 이동 속도 <b>+${mv}%</b> · ${ICON.coin}<b>${S.gold}</b>`;
-  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><small>${SLOT_N[sl]}</small>${itemName(it)}</button>` : `<button type="button" class="ic2 emp"><small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
+  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}">${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp"><small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
-  $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><small>${SLOT_N[it.s]}</small><b>${it.e ? '+' + it.e : ''}</b>${NOUN[it.s][CUR]}</button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
+  $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><b>${it.e ? '+' + it.e : ''}</b>${itemIcon(it)}<small>${NOUN[it.s][CUR]}</small></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
   $('invSell').style.display = shopNear ? '' : 'none';
   const f = selIt && findIt(selIt), D = $('invD');
   if (!f) { selIt = null; D.innerHTML = '장비를 누르면 자세히 볼 수 있어요.'; return; }
@@ -3141,7 +3211,7 @@ function drawInv() {
   let cmp = '';
   if (cur) { const cs = itemStats(cur); cmp = '<br>' + Object.keys({ ...st, ...cs }).map(k => { const d = (st[k] || 0) - (cs[k] || 0); if (!d) return ''; const v = k === 'crit' || k === 'mv' ? Math.round(d * 1000) / 10 + '%' : k === 'rg' ? (+d.toFixed(1)) + '/s' : d; return `<span class="${d > 0 ? 'up2' : 'dn2'}">${ST_N[k]} ${d > 0 ? '▲' : '▼'}${String(v).replace('-', '')}</span>`; }).filter(Boolean).join(' · ') + ' <small>(지금 착용한 것과 비교)</small>'; }
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
-  D.innerHTML = `<h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${cmp}
+  D.innerHTML = `<div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}</div></div>${cmp}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용</button>`}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
   ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)}</button>` : ''}</div>
@@ -3184,7 +3254,7 @@ function stockShop() {
 function drawShop() {
   stockShop();
   $('shopG').innerHTML = `${ICON.coin}<b>${S.gold}</b> · 가방 ${S.inv.length} / ${BAG_MAX}<br>${Math.floor(S.level / 10) * 10 + 10}레벨이 되면 새 물건이 들어와요`;
-  $('shopL').innerHTML = S.shop.map((it, i) => `<div class="shr"><div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}</p></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+  $('shopL').innerHTML = S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
   const b = e.target.closest('button[data-b]'); if (!b) return; e.stopPropagation(); audioOn();
@@ -3200,7 +3270,12 @@ tap('shopClose', closeMenus);
 function updateShopNear() {
   const P = player, near = started && !inDungeon && !P.dead && wHyp(P.pos.x - SHOP_P[0], P.pos.z - SHOP_P[1]) < 2.4;
   if (near !== shopNear) { shopNear = near; $('shopB').style.display = near ? 'block' : 'none'; }
-  merchant.rotation.y = Math.sin(performance.now() / 900) * .25;
+  const t = performance.now() / 1000, dx = wrapD(P.pos.x - SHOP_P[0]), dz = wrapD(P.pos.z - SHOP_P[1]), d = Math.hypot(dx, dz);
+  const want = d < 7 ? Math.atan2(dx, dz) : Math.sin(t * .4) * .5, da = Math.atan2(Math.sin(want - MER.body.rotation.y), Math.cos(want - MER.body.rotation.y));
+  MER.body.rotation.y += da * .08; MER.body.position.y = Math.abs(Math.sin(t * 1.6)) * .02;
+  MER.head.rotation.z = Math.sin(t * 1.3) * .05;
+  MER.armR.rotation.z = near ? -2.5 + Math.sin(t * 9) * .35 : MER.armR.rotation.z * .9 - .01;   // 가까이 오면 손을 흔듦
+  MER.coin.rotation.z = t * 2.5; MER.coin.position.y = 2.55 + Math.sin(t * 2.4) * .07;
 }
 tap('bOpt', () => { drawOpt(); show('opt'); });
 tap('gear', () => { drawOpt(); show('opt'); });
@@ -3253,7 +3328,7 @@ tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); r
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
-window.__G = { pause(v) { paused = v; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, loot, makeItem, dropItem, openInv, openShop, invAct, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
+window.__G = { pause(v) { paused = v; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, loot, makeItem, dropItem, openInv, openShop, invAct, itemIcon, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
 }
 </script>
 </body>
