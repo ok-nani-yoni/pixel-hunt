@@ -47,6 +47,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #xpw{flex:1;flex-direction:column;align-items:stretch;gap:3px}
 #xpb{height:7px;background:#12202a;border:1px solid #000}
 #xpf{display:block;height:100%;width:0;background:#4fd8ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:width .15s}
+#hpr{display:flex;align-items:center;gap:5px}#hpr b{font-size:10px;color:#ff8a7a}#hpb{flex:1;height:9px;background:#2a0b0b;border:1px solid #000}#hpf{display:block;height:100%;width:100%;background:linear-gradient(#ff6a5a,#c8261c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}#hpt{font-size:10px;color:#ffd0c8;min-width:52px;text-align:right}
 #xpt{font-size:10px;color:#bfefff;text-align:center}
 .chip{flex:none}.chip svg{width:14px;height:14px}
 #boss{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 152px);transform:translateX(-50%);width:min(76vw,340px);display:none;flex-direction:column;gap:3px;align-items:stretch;pointer-events:none}
@@ -129,7 +130,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="fade"></div>
   <div id="hud">
     <div id="lv" class="pn o"><small id="jobN">견습</small><b id="lvN">1</b></div>
-    <div id="xpw" class="pn o"><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
+    <div id="xpw" class="pn o"><div id="hpr"><b>HP</b><div id="hpb"><i id="hpf"></i></div><span id="hpt">0</span></div><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
     <div class="pn chip o"><span id="icK"></span><b id="kN">0</b></div>
     <div class="pn chip o"><span id="icG"></span><b id="gN">0</b></div>
   </div>
@@ -1468,7 +1469,7 @@ const dmgHtml = (n) => ICON.sword + n;
    기사: 튼튼한 근접형 / 궁수: 멀리서 빠르게 쏘는 원거리형(몸이 약함) / 마법사: 넓게 터지는 강한 마법(몸이 가장 약함) */
 const CLS = {
   knight: { n: '기사', hp: 1.25, atk: 1, taken: .85, move: 1, aspd: 1, range: 1.15, crit: .15, cdr: 1, pro: '체력이 높고 받는 피해가 적어요', con: '가까이 붙어야 때릴 수 있어요' },
-  archer: { n: '궁수', hp: .85, atk: .85, taken: 1.05, move: 1.12, aspd: 1.35, range: 7.5, crit: .25, cdr: 1, pro: '멀리서 빠르게 쏘고, 발이 빠르고, 치명타가 잘 터져요', con: '체력이 낮아요' },
+  archer: { n: '궁수', hp: .85, atk: .8, taken: 1.05, move: 1.12, aspd: 1.2, range: 7.5, crit: .2, cdr: 1, pro: '멀리서 빠르게 쏘고, 발이 빠르고, 치명타가 잘 터져요', con: '체력이 낮아요' },
   mage: { n: '마법사', hp: .75, atk: 1.3, taken: 1.15, move: .95, aspd: .8, range: 6.5, crit: .12, cdr: .8, pro: '마법탄이 주변까지 터지고, 한 방이 세고, 스킬을 자주 써요', con: '체력이 가장 낮고 기본 공격이 느려요' }
 };
 let CUR = 'knight'; try { const c = localStorage.getItem('dgr-cls'); if (CLS[c]) CUR = c; } catch (e) {}
@@ -1484,8 +1485,8 @@ const JOBS = {
   sword: { cls: 'knight', b: { atk: .25, hp: .1, spd: .08 }, names: ['검사', '검성', '검황'], skills: ['whirl', 'dash', 'blades'], desc: '빠르고 강한 칼질로 주변을 휩쓸어요.', pal: { cape: 0xb3202a, glow: 0xff5a1a } },
   magic: { cls: 'knight', b: { atk: .2, hp: .1, cdr: .1 }, names: ['마검사', '마검성', '대마검사'], skills: ['flame', 'thunder', 'meteor'], desc: '불과 번개로 멀리 있는 적도 맞혀요.', pal: { cape: 0x3c1c5e, glow: 0xb46aff } },
   guard: { cls: 'knight', b: { atk: .1, hp: .3, regen: .5, taken: .12 }, names: ['수호기사', '성기사', '성황'], skills: ['slam', 'holy', 'aegis'], desc: '튼튼한 몸과 회복으로 잘 쓰러지지 않아요.', pal: { cape: 0xe6e0cc, glow: 0xffd040 } },
-  sniper: { cls: 'archer', b: { atk: .25, crit: .05 }, names: ['저격수', '명사수', '신궁'], skills: ['pierce', 'volley', 'rain'], desc: '한 발 한 발이 아프고 치명타가 잘 터져요.', pal: { cape: 0x2e5a2a, glow: 0x9dff6a } },
-  ranger: { cls: 'archer', b: { atk: .15, spd: .12, hp: .1 }, names: ['사냥꾼', '레인저', '바람의 사냥꾼'], skills: ['fan', 'boom', 'storm'], desc: '여러 발을 흩뿌리고 더 빨리 쏴요.', pal: { cape: 0x6a4a22, glow: 0x6ad8ff } },
+  sniper: { cls: 'archer', b: { atk: .17, crit: .03 }, names: ['저격수', '명사수', '신궁'], skills: ['pierce', 'volley', 'rain'], desc: '한 발 한 발이 아프고 치명타가 잘 터져요.', pal: { cape: 0x2e5a2a, glow: 0x9dff6a } },
+  ranger: { cls: 'archer', b: { atk: .12, spd: .06, hp: .1 }, names: ['사냥꾼', '레인저', '바람의 사냥꾼'], skills: ['fan', 'boom', 'storm'], desc: '여러 발을 흩뿌리고 더 빨리 쏴요.', pal: { cape: 0x6a4a22, glow: 0x6ad8ff } },
   fire: { cls: 'mage', b: { atk: .3 }, names: ['화염술사', '불꽃 현자', '대마법사'], skills: ['fireball', 'blaze', 'meteor'], desc: '불로 넓은 곳을 한꺼번에 태워요.', pal: { cape: 0x8a1a14, glow: 0xff6a1a } },
   frost: { cls: 'mage', b: { atk: .2, cdr: .12, hp: .15 }, names: ['빙결술사', '서리 현자', '얼음 군주'], skills: ['icebolt', 'nova', 'blizzard'], desc: '얼려서 적을 멈추고 오래 버텨요.', pal: { cape: 0x1a4a8a, glow: 0x8adcff } }
 };
@@ -1890,14 +1891,14 @@ function fall(x, z, col) {
 const aimAt = (maxD, d = 4) => { const P = player, t = nearest(maxD); return t ? ctr(t) : [P.pos.x + Math.sin(P.face) * d, P.pos.z + Math.cos(P.face) * d]; };
 const CAST = {
   pierce() { shot({ target: nearest(9), home: false, pierce: true, size: 1.8, speed: 28, range: 12, mul: 3, col: 0x9dff6a, heavy: true }); tone(700, .12, 'sawtooth', .05, -400); },
-  volley() { for (let i = 0; i < 6; i++) later(i * .09, () => { const t = nearest(8); if (t) { shot({ target: t, speed: 26, range: 9, mul: 1.3, col: 0xd8ffb0 }); tone(1000, .04, 'triangle', .03, -500); } }); },
+  volley() { for (let i = 0; i < 6; i++) later(i * .09, () => { const t = nearest(8); if (t) { shot({ target: t, speed: 26, range: 9, mul: 1.1, col: 0xd8ffb0 }); tone(1000, .04, 'triangle', .03, -500); } }); },
   rain() { const [tx, tz] = aimAt(9);
     addFx(ringGeo, 0x9dff6a, tx, .08, tz, 0, 1.6, 3, 3.2, .5);
-    for (let i = 0; i < 10; i++) later(.15 + i * .14, () => { for (let j = 0; j < 4; j++) fall(tx + rand(-2.6, 2.6), tz + rand(-2.6, 2.6), 0xf6ecd0); later(.2, () => { hitArea(tx, tz, 3, .9); noise(.05, .05, 5000); }); }); },
+    for (let i = 0; i < 10; i++) later(.15 + i * .14, () => { for (let j = 0; j < 4; j++) fall(tx + rand(-2.6, 2.6), tz + rand(-2.6, 2.6), 0xf6ecd0); later(.2, () => { hitArea(tx, tz, 3, .75); noise(.05, .05, 5000); }); }); },
   fan() { const P = player, t = nearest(7), a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; P.face = a;
-    for (let i = -3; i <= 3; i++) shot({ a: a + i * .17, home: false, speed: 24, range: 8, mul: 1.6, col: 0xbfeeff, trail: 0x6ad8ff }); tone(800, .1, 'triangle', .05, -300); },
+    for (let i = -3; i <= 3; i++) shot({ a: a + i * .17, home: false, speed: 24, range: 8, mul: 1.1, col: 0xbfeeff, trail: 0x6ad8ff }); tone(800, .1, 'triangle', .05, -300); },
   boom() { shot({ target: nearest(9), size: 1.6, speed: 22, range: 10, mul: 3, splash: 2.6, stun: 1.2, col: 0xffb060, trail: 0xff8a3a, heavy: true }); tone(400, .15, 'square', .04, -200); },
-  storm() { player.stormN = 22; player.stormT = 0; },
+  storm() { player.stormN = 16; player.stormT = 0; },
   fireball() { shot({ target: nearest(8), kind: 'orb', size: 2.2, speed: 13, range: 9, mul: 3, splash: 2.3, col: 0xff7a2a, heavy: true }); tone(200, .3, 'sawtooth', .05, 200); },
   blaze() { const P = player; for (let i = 0; i < 6; i++) later(i * .25, () => { hitArea(P.pos.x, P.pos.z, 3.2, 1.1); addFx(ringGeo, 0xff7a2a, P.pos.x, .08, P.pos.z, 0, .4, .4, 3.4, .85);
     for (let j = 0; j < 14; j++) { const a = j / 14 * 6.28; glow.spawn({ x: P.pos.x + Math.cos(a) * 2.6, y: .2, z: P.pos.z + Math.sin(a) * 2.6, vy: rand(1.5, 3), g: 0, s: rand(.08, .14), life: .5, col: j % 2 ? 0xff6a1a : 0xffc040 }); } noise(.15, .1, 1500); }); },
@@ -1999,7 +2000,7 @@ function updateSkills(dt) {
   if (P.stormN > 0 && (P.stormT -= dt) <= 0) {
     P.stormN--; P.stormT = .13;
     const list = enemies.filter(e => e.alive && Math.hypot(ctr(e)[0] - P.pos.x, ctr(e)[1] - P.pos.z) < 6.5), t = list[(Math.random() * list.length) | 0];
-    if (t) { shot({ target: t, speed: 26, range: 9, mul: 1.1, col: 0xbfeeff, trail: 0x6ad8ff }); tone(1100, .03, 'triangle', .025, -500); }
+    if (t) { shot({ target: t, speed: 26, range: 9, mul: .9, col: 0xbfeeff, trail: 0x6ad8ff }); tone(1100, .03, 'triangle', .025, -500); }
     P.swing = 0; P.swingHit = true;
   }
   // 천검 난무
@@ -2612,7 +2613,7 @@ function updateDungeons(dt) {
 
 /* ───────── 메인 루프 ───────── */
 const clock = new THREE.Clock();
-let emberT = 0, saveT = 0, smokeT = 0, leafT = 0, moteT = 0;
+let hpLast = -1, hpMaxLast = -1, emberT = 0, saveT = 0, smokeT = 0, leafT = 0, moteT = 0;
 const bossUI = $('boss'), bossF = $('bossF'), bossT = bossUI.querySelector('.t');
 function frame() {
   requestAnimationFrame(frame);
@@ -2670,6 +2671,7 @@ function frame() {
   if (bossOn && bossT.textContent !== STAGE_NAME[bossE.stage] + bossE.K.name) bossT.textContent = STAGE_NAME[bossE.stage] + bossE.K.name;
   bossUI.style.display = 'none';
   if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.maxHp) + '%';
+  { const mx = stat.maxHp(), hv = Math.max(0, Math.ceil(player.hp)); if (hv !== hpLast || mx !== hpMaxLast) { hpLast = hv; hpMaxLast = mx; $('hpf').style.width = (100 * hv / mx) + '%'; $('hpt').textContent = hv + ' / ' + mx; } }   // 내 체력 (위쪽)
   updatePops(real);
   if (started && (miniT -= real) <= 0) { miniT = .066; drawMini(); }
   drawSkillBar();
