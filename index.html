@@ -91,7 +91,9 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .mb{min-height:50px;padding:10px 18px;font:900 18px/1 system-ui,sans-serif;color:#fff;background:#3a2612;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 4px 0 #000;cursor:pointer;touch-action:manipulation}
 .mb.go{background:#b8342a;box-shadow:inset 0 0 0 2px #ff7b5a,0 4px 0 #000}
 .mb:active{transform:translateY(2px)}.mb:focus-visible,.tg:focus-visible,.bt button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.panel{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:rgba(6,10,8,.86);overflow-y:auto}
+.panel{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px);background:rgba(6,10,8,.86);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.panel>:first-child{margin-top:auto}.panel>:last-child{margin-bottom:auto}
+.panel *{touch-action:pan-y}
 .panel h2{margin:0 0 4px;font:900 26px/1.1 system-ui,sans-serif;color:#ffe3a0}
 .panel>.mb{width:min(80vw,320px)}
 .row{width:min(88vw,360px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--panel);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);font:800 14px/1.2 system-ui,sans-serif}
@@ -150,6 +152,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="row o"><span>소리</span><button id="oSnd" class="tg" type="button"></button></div>
     <div class="row o"><span>스킬 자동 사용</span><button id="oAuto" class="tg" type="button"></button></div>
     <button id="oDev" class="mb o" type="button">개발자 모드</button>
+    <button id="oHome" class="mb o" type="button">메인 화면으로</button>
     <button id="oClose" class="mb o" type="button">닫기</button>
   </div>
   <div id="pw" class="panel">
@@ -1455,7 +1458,7 @@ game.addEventListener('pointermove', e => {
 });
 const endJoy = e => { if (e.pointerId !== input.pid) return; input.pid = null; input.x = input.z = 0; joy.style.display = 'none'; };
 game.addEventListener('pointerup', endJoy); game.addEventListener('pointercancel', endJoy); game.addEventListener('lostpointercapture', endJoy);
-document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('.panel'))) e.preventDefault(); }, { passive: false });   // 메뉴 창 안에서는 스크롤 허용
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 
@@ -2414,7 +2417,7 @@ let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
 function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
-function drawOpt() { tg($('oSnd'), S.snd !== false); tg($('oAuto'), S.auto); }
+function drawOpt() { tg($('oSnd'), S.snd !== false); tg($('oAuto'), S.auto); $('oHome').style.display = started ? '' : 'none'; }
 function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); }
 const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
@@ -2425,6 +2428,12 @@ tap('gear', () => { drawOpt(); show('opt'); });
 tap('oSnd', () => { S.snd = S.snd === false; drawOpt(); refreshHud(true); });
 tap('oAuto', () => { S.auto = !S.auto; autoB.classList.toggle('on', S.auto); drawOpt(); refreshHud(true); });
 tap('oClose', closeMenus);
+tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
+  try { localStorage.setItem('pixelhunt-v1', JSON.stringify(S)); } catch (e) {}
+  closeMenus(); started = false; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
+  for (const k in keys) keys[k] = false;
+  $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('mini').style.display = 'none';
+});
 tap('oDev', () => { if (DEV.ok) { drawDev(); show('dev'); return; } $('pwIn').value = ''; $('pwMsg').textContent = ''; show('pw'); setTimeout(() => $('pwIn').focus(), 50); });
 function tryPw() { if ($('pwIn').value === '8908') { DEV.ok = true; $('pwIn').value = ''; drawDev(); show('dev'); } else { $('pwMsg').textContent = '비밀번호가 달라요'; $('pwIn').value = ''; } }
 tap('pwOk', tryPw);
