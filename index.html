@@ -223,7 +223,7 @@ addEventListener('resize', resize);
 window.visualViewport && visualViewport.addEventListener('resize', resize);
 
 /* ───────── 조명 ───────── */
-scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x3b4a22, 1.5));
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x3b4a22, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcab, 2.4);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
@@ -245,11 +245,13 @@ function mesh(geo, mat, x = 0, y = 0, z = 0, parent, shadow = true) {
 const WORLD = 96, HALF = WORLD / 2, BOUND = 34, CAMP_R = 6.2;
 const CAMP = { x: 0, z: 0 };
 const ZONES = [
-  { x: 9, z: -7, kinds: ['boar', 'boar', 'boar'] },
-  { x: -10, z: -9, kinds: ['boar', 'boar', 'big'] },
-  { x: -15, z: 7, kinds: ['big', 'boar', 'big'] },
-  { x: 11, z: 10, kinds: ['boar', 'boar', 'boar', 'boar'] },
-  { x: 3, z: -23, kinds: ['boss', 'big', 'boar'], boss: true }
+  { x: 9, z: -7, kinds: ['small', 'small', 'small'] },
+  { x: -10, z: -9, kinds: ['small', 'small', 'big'] },
+  { x: -15, z: 7, kinds: ['big', 'small', 'big'] },
+  { x: 11, z: 10, kinds: ['small', 'small', 'small', 'small'] },
+  { x: 3, z: -23, kinds: ['boss', 'big', 'small'], boss: true },
+  { x: -20, z: 22, kinds: ['boss', 'big', 'small', 'small'], spider: true },
+  { x: 21, z: 25, kinds: ['boss', 'big', 'small', 'small', 'small'], zombie: true }
 ];
 const obstacles = []; // {x,z,r}
 const segDist = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az; const t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
@@ -261,11 +263,30 @@ const fbm = (x, y) => vnoise(x, y) * .55 + vnoise(x * 2.1 + 17, y * 2.1 + 9) * .
 let seed = 20261220; const srand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 function hex(c) { return [(c >> 16) & 255, (c >> 8) & 255, c & 255]; }
-const GRASS = [0x223f1c, 0x2b4d22, 0x335a27, 0x3c672c, 0x467333].map(hex);
-const MOSS = [0x557f34, 0x63903c, 0x71a043].map(hex);
-const DIRT = [0x5a3f22, 0x6b4c2a, 0x7a5933, 0x8a6a3e].map(hex);
-const REDDIRT = [0x5a2a1e, 0x6a3324, 0x7a3d2a].map(hex);
-function makeGround() {
+/* ───────── 지역(배경): 100레벨마다 바뀜 ───────── */
+const BIOMES = [
+  { name: '초록 숲', grass: [0x223f1c, 0x2b4d22, 0x335a27, 0x3c672c, 0x467333], moss: [0x557f34, 0x63903c, 0x71a043], dirt: [0x5a3f22, 0x6b4c2a, 0x7a5933, 0x8a6a3e], red: [0x5a2a1e, 0x6a3324, 0x7a3d2a], speck: 0x5fa03c, pebble: 0x968770, flowers: [0xfadc5a, 0xf0f0f0, 0xf096be],
+    leaf: [0x2f6b2a, 0x3a7d2f, 0x468c36, 0x2a5e2a, 0x55993c], tuft: [0x5fa23c, 0x6fb345, 0x4d8f33], flower: [0xffe066, 0xffffff, 0xff8fc8, 0xb48cff, 0xff6b5e], trunk: 0x5b3a20,
+    sky: 0x14231a, hemi: [0xcfe3ff, 0x3b4a22, 1.5], sun: [0xffdcab, 2.4], amb: 'pollen', fly: true },
+  { name: '황혼의 단풍숲', grass: [0x4a3518, 0x58401c, 0x664b22, 0x745628, 0x83622e], moss: [0x9a7430, 0xab853a, 0xbb9644], dirt: [0x5a3220, 0x6a3c26, 0x7a462c, 0x8a5232], red: [0x5a1e14, 0x6a2618, 0x7a2e1e], speck: 0xd89a3a, pebble: 0x9a7a5a, flowers: [0xff7a3a, 0xffd040, 0xf0e0c0],
+    leaf: [0xc8501e, 0xe0782a, 0xd8a030, 0xa8381c, 0xf0b040], tuft: [0xb08a3a, 0xc89a40, 0x9a7a30], flower: [0xff6a3a, 0xffd040, 0xffffff, 0xe04a2a], trunk: 0x4a2a18,
+    sky: 0x2a1810, hemi: [0xffc8a0, 0x4a2a14, 1.4], sun: [0xff9a5a, 2.7], amb: 'leaves', fly: true },
+  { name: '얼어붙은 설원', grass: [0xbfcbd6, 0xcad5df, 0xd5dfe8, 0xe0e9f0, 0xebf2f7], moss: [0xb0c2d4, 0xa4b8cc, 0xbccde0], dirt: [0x76869a, 0x8494a6, 0x92a2b2, 0xa0b0be], red: [0x66768e, 0x74849c, 0x8292a8], speck: 0xffffff, pebble: 0x6a7a8a, flowers: [0x9fd8ff, 0xffffff, 0xc8e8ff],
+    leaf: [0x2a4a3a, 0x335446, 0xdfe8ef, 0x3a5c4c, 0xeef4f8], tuft: [0xdfe8ef, 0xc8d4dc, 0x9ab0a0], flower: [0x9fd8ff, 0xffffff, 0xc8e8ff], trunk: 0x4a3a2e,
+    sky: 0x1a2430, hemi: [0xdde8ff, 0x8a9aaa, 1.3], sun: [0xdfeaff, 2], amb: 'snow', fly: false },
+  { name: '불타는 화산지대', grass: [0x2a2220, 0x332a26, 0x3c302a, 0x453730, 0x4e3e36], moss: [0x5a2a1a, 0x6a3020, 0x7a3a24], dirt: [0x3a2a22, 0x4a3428, 0x56402e, 0x624a34], red: [0xc8461a, 0xe8661e, 0xffa030], speck: 0xff6a1a, pebble: 0x5a4a44, flowers: [0xff6a1a, 0xffb030, 0xff3a10], lava: true,
+    leaf: [0x3a2a22, 0x4a3428, 0x2a1e18, 0x5a3a2a, 0x6a2a1a], tuft: [0x5a3a2a, 0x4a2a1e, 0x6a2a1a], flower: [0xff6a1a, 0xffb030, 0xff3a10], trunk: 0x221814,
+    sky: 0x1a0e0a, hemi: [0xffb08a, 0x3a1a10, 1.25], sun: [0xff7a4a, 2.5], amb: 'embers', fly: false },
+  { name: '보랏빛 요정늪', grass: [0x2a2040, 0x32264a, 0x3a2c54, 0x44345e, 0x4e3c68], moss: [0x4a3a7a, 0x5a4a8a, 0x6a5a9a], dirt: [0x3a3048, 0x463a54, 0x524460, 0x5e4e6c], red: [0x4a2a5a, 0x5a3268, 0x6a3a78], speck: 0x7cf3ff, pebble: 0x6a5a7a, flowers: [0x7cf3ff, 0xff9ae8, 0xc8a0ff],
+    leaf: [0x5a3a8a, 0x7a4aa8, 0x4a6a9a, 0x8a5ab8, 0x3a5a8a], tuft: [0x6a5ab0, 0x7a6ac0, 0x5a4aa0], flower: [0x7cf3ff, 0xff9ae8, 0xc8a0ff], trunk: 0x2a2038,
+    sky: 0x120c1e, hemi: [0xc8b0ff, 0x2a1a40, 1.45], sun: [0xc8a8ff, 2.2], amb: 'motes', fly: true }
+];
+let BIO = BIOMES[0], bioIdx = -1;
+const groundMat = new THREE.MeshLambertMaterial();
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), groundMat);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+function makeGround(B) {
+  const GRASS = B.grass.map(hex), MOSS = B.moss.map(hex), DIRT = B.dirt.map(hex), RED = B.red.map(hex), SP = hex(B.speck), PB = hex(B.pebble), FL = B.flowers.map(hex);
   const TEX = 8, N = WORLD * TEX;
   const cv = document.createElement('canvas'); cv.width = cv.height = N;
   const g = cv.getContext('2d'), img = g.createImageData(N, N), d = img.data;
@@ -275,35 +296,38 @@ function makeGround() {
     const n = fbm(x * .09, z * .09), dz = H(c, r), wob = fbm(x * .45 + 7, z * .45 + 3) - .5;
     const camp = CAMP_R + .2 + wob * 1.8 - Math.hypot(x, z);
     const pd = 1.05 + wob * 1.1 - pathDist(x, z);
-    const patch = fbm(x * .16 + 50, z * .16 + 20) > .7 ? .3 : -1;
+    const pv = fbm(x * .16 + 50, z * .16 + 20), patch = pv > .7 ? .3 : -1;
     const zoneD = Math.min(...ZONES.map(zn => 2.6 + wob * 1.6 - Math.hypot(x - zn.x, z - zn.z)));
     const bossD = 5 + wob * 2 - Math.hypot(x - boss.x, z - boss.z);
     const dirt = Math.max(camp, pd, patch, zoneD);
     let col;
-    if (bossD > 0 && dirt <= 0 || bossD > .5) { col = REDDIRT[Math.min(2, (n * 2.2 + dz * .9) | 0)]; if (dz > .985) col = [140, 120, 100]; }
+    if (B.lava && pv > .74 && camp < 0 && pd < 0) col = RED[clamp(((pv - .74) * 40 + dz) | 0, 0, 2)];          // 용암 웅덩이
+    else if (bossD > 0 && dirt <= 0 || bossD > .5) { col = RED[Math.min(2, (n * 2.2 + dz * .9) | 0)]; if (B.lava) col = DIRT[0]; if (dz > .985) col = PB; }
     else if (dirt > 0) {
       let i = Math.min(3, Math.max(0, (n * 3 + dz * 1.4 - .6) | 0));
       if (dirt < .35) i = 0;
       col = DIRT[i];
-      if (dz > .982) col = [150, 135, 110];
-      else if (dz < .012) col = [70, 50, 30];
+      if (dz > .982) col = PB;
+      else if (dz < .012) col = DIRT[0].map(v => v * .7);
+      if (B.lava && dz > .996) col = RED[1];
     } else {
       const v = n * 3.4 + dz * 1.5 - .7 + (dirt > -.4 ? -1 : 0);
       col = GRASS[clamp(v | 0, 0, 4)];
       const m = fbm(x * .22 + 90, z * .22 + 40);
       if (m > .64) col = MOSS[clamp(((m - .64) * 14 + dz) | 0, 0, 2)];
-      if (dz > .993) col = [95, 160, 60];
-      else if (dz > .9978) col = [[250, 220, 90], [240, 240, 240], [240, 150, 190]][(dz * 1e5 | 0) % 3];
+      if (dz > .993) col = SP;
+      else if (dz > .9978) col = FL[(dz * 1e5 | 0) % FL.length];
     }
     const k = (r * N + c) * 4; d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(cv);
   t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), new THREE.MeshLambertMaterial({ map: t }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  if (groundMat.map) groundMat.map.dispose();
+  groundMat.map = t; groundMat.needsUpdate = true;
+  // 용암 지대는 바닥이 은은하게 빛남
+  groundMat.emissiveMap = B.lava ? t : null; groundMat.emissive.setHex(B.lava ? 0x3a1a0a : 0); groundMat.needsUpdate = true;
 }
-makeGround();
 
 /* 나무·바위·풀 (InstancedMesh 로 묶어 그리기 비용 절약) */
 const inst = {
@@ -318,7 +342,7 @@ const inst = {
   log: { geo: new THREE.CylinderGeometry(1, 1, 1, 7), list: [] }
 };
 const pushI = (k, x, y, z, sx, sy, sz, col, ry = 0, rx = 0) => inst[k].list.push({ x, y, z, sx, sy, sz, col, ry, rx });
-const LEAF = [0x2f6b2a, 0x3a7d2f, 0x468c36, 0x2a5e2a, 0x55993c];
+const LEAF = [0x2f6b2a, 0x3a7d2f, 0x468c36, 0x2a5e2a, 0x55993c];  // 처음 심을 때 색 (지역이 바뀌면 다시 칠함)
 function addTree(x, z, s = 1, blocking = true) {
   const pine = srand() < .28;
   pushI('trunk', x, .5 * s, z, s, s * (pine ? .9 : 1.15), s, 0x5b3a20);
@@ -432,7 +456,30 @@ for (const k in inst) {
   const mat = k === 'crown' ? swayMat(.045) : k === 'pine' ? swayMat(.035) : k === 'tuft' ? swayMat(.12, true) : new THREE.MeshLambertMaterial({ flatShading: true });
   const m = new THREE.InstancedMesh(I.geo, mat, I.list.length);
   I.list.forEach((p, i) => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(p.rx, p.ry, 0); dummy.scale.set(p.sx, p.sy, p.sz); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, tmpC.setHex(p.col)); });
-  m.castShadow = !I.noShadow; m.receiveShadow = true; scene.add(m);
+  m.castShadow = !I.noShadow; m.receiveShadow = true; scene.add(m); I.mesh = m;
+}
+
+const biomeFor = l => Math.floor(l / 100) % BIOMES.length;
+function applyBiome(i) {
+  if (i === bioIdx) return; bioIdx = i; BIO = BIOMES[i];
+  makeGround(BIO);
+  const pick = (arr, j) => arr[(H(j, 77) * arr.length) | 0];
+  for (const k of ['crown', 'pine', 'tuft', 'flower', 'trunk', 'log']) {
+    const I = inst[k]; if (!I.mesh) continue;
+    I.list.forEach((q, j) => {
+      let c = q.col;
+      if (k === 'crown' || k === 'pine') c = pick(BIO.leaf, j);
+      else if (k === 'tuft') c = pick(BIO.tuft, j);
+      else if (k === 'flower') c = pick(BIO.flower, j);
+      else if (k === 'trunk' || k === 'log') c = i ? BIO.trunk : q.col;
+      I.mesh.setColorAt(j, tmpC.setHex(c));
+    });
+    I.mesh.instanceColor.needsUpdate = true;
+  }
+  renderer.setClearColor(BIO.sky, 1);
+  hemi.color.setHex(BIO.hemi[0]); hemi.groundColor.setHex(BIO.hemi[1]); hemi.intensity = BIO.hemi[2];
+  sun.color.setHex(BIO.sun[0]); sun.intensity = BIO.sun[1];
+  butterflies.forEach(b => b.g.visible = BIO.fly);
 }
 
 /* 캠프: 돌 화덕 · 모닥불 · 천막 2동 */
@@ -513,114 +560,140 @@ const MODEL_FACTORY = {
   },
   _flash(mats) { return v => { for (const m of mats) { if (v > 0) m.emissive.setScalar(v * .95); else if (m.userData.glow) m.emissive.setHex(m.userData.glow).multiplyScalar(.55); else m.emissive.setScalar(0); } }; },
 
+  /* 주인공: 어두운 판금 기사 (금테 갑옷, 붉은 머리, 빛나는 투구 눈, 불꽃 검, 2단 망토) */
   hero() {
     const P = this._part.bind(this), mats = [];
+    const D = 0x2b2c36, D2 = 0x3b3d4a, D3 = 0x1c1d25, G = 0xd8a640, G2 = 0x9c6f24, W = 0xd9dde4, HAIR = 0xc8322a, CAPE = 0x9a1c24;
     const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), upper = new THREE.Group(), head = new THREE.Group();
     root.add(pose); pose.add(body); body.add(upper); upper.add(head);
-    // 다리: 허벅지 + 무릎 아래(정강이·부츠)
+    const glowM = c => { const m = new THREE.MeshBasicMaterial({ color: c }); return m; };
+    const eyeM = glowM(0xff3a1a), gemM = glowM(0xff3a1a);
+    // 다리: 어두운 정강이받이 + 금색 무릎 + 뾰족한 쇠신
     const leg = x => {
-      const hip = new THREE.Group(); hip.position.set(x, .76, 0); body.add(hip);
-      P(hip, .18, .32, .2, 0x34344a, 0, -.16, 0, mats);
-      const knee = new THREE.Group(); knee.position.set(0, -.32, 0); hip.add(knee);
-      P(knee, .16, .26, .18, 0x2b2b3d, 0, -.12, 0, mats);
-      P(knee, .2, .14, .28, 0x5a3a22, 0, -.3, .04, mats);
-      P(knee, .21, .05, .29, 0x3e2716, 0, -.37, .04, mats);
-      P(knee, .2, .07, .2, 0x7a5332, 0, -.2, .005, mats);         // 부츠 목
+      const hip = new THREE.Group(); hip.position.set(x, .78, 0); body.add(hip);
+      P(hip, .19, .34, .21, D2, 0, -.16, 0, mats);
+      P(hip, .2, .06, .22, G2, 0, -.02, 0, mats);
+      const knee = new THREE.Group(); knee.position.set(0, -.33, 0); hip.add(knee);
+      P(knee, .15, .1, .08, G, 0, .01, .11, mats);                      // 무릎 덮개
+      P(knee, .18, .3, .2, D, 0, -.15, 0, mats);
+      P(knee, .04, .26, .03, G, 0, -.15, .105, mats);                   // 정강이 금줄
+      P(knee, .2, .12, .3, D3, 0, -.34, .05, mats);
+      P(knee, .14, .07, .1, D3, 0, -.36, .22, mats);                    // 뾰족한 앞코
+      P(knee, .21, .03, .31, G2, 0, -.28, .05, mats);
       return { hip, knee };
     };
     const LL = leg(.13), LR = leg(-.13);
-    // 몸통
-    P(upper, .5, .5, .32, 0x8fa0b6, 0, 1.03, 0, mats);
-    P(upper, .36, .24, .05, 0xd0d9e4, 0, 1.12, .17, mats);
-    P(upper, .12, .1, .03, 0x4a7fd0, 0, 1.12, .2, mats);           // 가슴 보석
-    P(upper, .44, .3, .04, 0x2f4a86, 0, .66, .15, mats);           // 앞자락(남색 천)
-    P(upper, .44, .3, .04, 0x2f4a86, 0, .66, -.15, mats);
-    P(upper, .53, .09, .35, 0x6a4422, 0, .8, 0, mats);
-    P(upper, .12, .08, .37, 0xe0b44a, 0, .8, .01, mats);
-    P(upper, .12, .14, .1, 0x7a5332, .2, .74, .14, mats);           // 주머니
-    const pad = x => { P(upper, .23, .14, .34, 0x67788f, x, 1.3, 0, mats); P(upper, .24, .04, .35, 0xe0b44a, x, 1.235, 0, mats); };
-    pad(.33); pad(-.33);
-    // 머리
-    head.position.set(0, 1.3, 0);
-    P(head, .36, .35, .34, 0xf0c49c, 0, .22, 0, mats);
-    P(head, .06, .1, .08, 0xe8b48a, .2, .2, 0, mats); P(head, .06, .1, .08, 0xe8b48a, -.2, .2, 0, mats);
-    P(head, .41, .14, .39, 0xeef0f6, 0, .43, -.01, mats);
-    P(head, .41, .34, .13, 0xe3e6ee, 0, .25, -.16, mats);
-    P(head, .07, .23, .36, 0xeef0f6, .19, .3, -.01, mats); P(head, .07, .23, .36, 0xeef0f6, -.19, .3, -.01, mats);
-    P(head, .2, .08, .06, 0xeef0f6, .07, .35, .17, mats); P(head, .1, .11, .06, 0xeef0f6, -.12, .33, .17, mats);
-    [[.1, .52, .05, .4], [-.06, .53, -.06, -.3], [.02, .51, -.15, .2]].forEach(([x, y, z, r]) => { const t = P(head, .1, .13, .1, 0xf6f7fb, x, y, z, mats); t.rotation.z = r; });
-    P(head, .06, .08, .02, 0xffffff, .08, .22, .172, mats); P(head, .06, .08, .02, 0xffffff, -.08, .22, .172, mats);
-    P(head, .04, .06, .02, 0x1d2a4a, .085, .21, .177, mats); P(head, .04, .06, .02, 0x1d2a4a, -.075, .21, .177, mats);
-    P(head, .1, .02, .02, 0xb07a5a, 0, .11, .172, mats);
-    // 망토 2단 (아래쪽이 늦게 따라와 펄럭임)
-    const cape = new THREE.Group(); cape.position.set(0, 1.33, -.18); upper.add(cape);
-    P(cape, .54, .46, .05, 0xb3303a, 0, -.23, 0, mats);
-    P(cape, .54, .08, .06, 0x7d1f27, 0, -.03, .01, mats);
-    const cape2 = new THREE.Group(); cape2.position.set(0, -.45, 0); cape.add(cape2);
-    P(cape2, .56, .44, .05, 0xa82a34, 0, -.21, 0, mats);
-    P(cape2, .56, .05, .055, 0xe0b44a, 0, -.42, 0, mats);
-    // 팔: 위팔 + 팔꿈치 아래(아래팔·장갑)
+    // 허리: 금 버클 벨트 + 앞뒤 갑옷 자락 + 하얀 천
+    P(upper, .5, .08, .34, G2, 0, .82, 0, mats);
+    P(upper, .14, .1, .36, G, 0, .82, .01, mats);
+    P(upper, .44, .34, .05, W, 0, .62, .13, mats);
+    P(upper, .2, .3, .04, D2, .12, .63, .16, mats).rotation.z = .08;
+    P(upper, .2, .3, .04, D2, -.12, .63, .16, mats).rotation.z = -.08;
+    P(upper, .02, .3, .045, G, .02, .63, .17, mats); P(upper, .02, .3, .045, G, -.02, .63, .17, mats);
+    P(upper, .46, .32, .04, D2, 0, .64, -.15, mats);
+    [.27, -.27].forEach(x => { const t = P(upper, .07, .3, .26, D, x, .66, 0, mats); t.rotation.z = Math.sign(x) * .18; P(upper, .075, .04, .27, G, x * 1.08, .52, 0, mats); });
+    // 몸통: 가슴판 + 금테 + 붉은 보석
+    P(upper, .5, .5, .32, D, 0, 1.06, 0, mats);
+    P(upper, .42, .28, .05, D2, 0, 1.14, .17, mats);
+    P(upper, .44, .03, .055, G, 0, 1.28, .17, mats);
+    P(upper, .03, .26, .055, G, 0, 1.12, .19, mats);
+    P(upper, .36, .03, .055, G, 0, .98, .17, mats);
+    mesh(BOX, gemM, 0, 1.13, .2, upper, false).scale.set(.09, .09, .03);
+    P(upper, .3, .1, .3, D3, 0, 1.34, 0, mats);                       // 목 가리개
+    // 큰 어깨갑옷: 두 겹 + 금테 + 가시
+    const pad = x => {
+      const g = new THREE.Group(); g.position.set(x, 1.3, 0); upper.add(g);
+      P(g, .3, .17, .38, D2, 0, .02, 0, mats);
+      P(g, .26, .13, .34, D, Math.sign(x) * .03, -.1, 0, mats);
+      P(g, .31, .04, .39, G, 0, -.06, 0, mats);
+      P(g, .27, .035, .35, G2, Math.sign(x) * .03, -.17, 0, mats);
+      const sp = P(g, .07, .2, .07, G, Math.sign(x) * .06, .17, -.04, mats); sp.rotation.z = -Math.sign(x) * .45;
+      return g;
+    };
+    pad(.36); pad(-.36);
+    // 머리: 투구 + 빛나는 눈 틈 + 금관 장식 + 붉은 머리
+    head.position.set(0, 1.32, 0);
+    P(head, .38, .36, .36, D, 0, .24, 0, mats);
+    P(head, .3, .07, .03, D3, 0, .24, .185, mats);
+    mesh(BOX, eyeM, .07, .245, .2, head, false).scale.set(.09, .035, .02);
+    mesh(BOX, eyeM, -.07, .245, .2, head, false).scale.set(.09, .035, .02);
+    P(head, .05, .2, .04, D2, 0, .13, .19, mats);                      // 코 가리개
+    P(head, .4, .05, .38, G, 0, .37, 0, mats);
+    [[0, .55, .05, 0, .3], [.13, .5, .03, -.4, .22], [-.13, .5, .03, .4, .22], [.2, .44, -.02, -.8, .16], [-.2, .44, -.02, .8, .16]].forEach(([x, y, z, r, h]) => { const c = P(head, .05, h, .05, G, x, y, z, mats); c.rotation.z = r; });
+    P(head, .42, .1, .08, HAIR, 0, .4, -.16, mats);
+    const hairT = new THREE.Group(); hairT.position.set(0, .38, -.2); head.add(hairT);
+    P(hairT, .16, .28, .1, HAIR, 0, -.13, -.03, mats);
+    P(hairT, .12, .2, .08, 0xa82620, 0, -.33, -.06, mats);
+    P(head, .07, .2, .12, HAIR, .21, .2, -.06, mats); P(head, .07, .2, .12, HAIR, -.21, .2, -.06, mats);
+    // 망토 3단 (끝은 갈라져 펄럭임)
+    const cape = new THREE.Group(); cape.position.set(0, 1.34, -.19); upper.add(cape);
+    P(cape, .58, .4, .05, CAPE, 0, -.2, 0, mats);
+    P(cape, .6, .06, .06, G, 0, -.02, .01, mats);
+    const cape2 = new THREE.Group(); cape2.position.set(0, -.4, 0); cape.add(cape2);
+    P(cape2, .6, .38, .05, CAPE, 0, -.19, 0, mats);
+    P(cape2, .04, .38, .055, G2, .28, -.19, 0, mats); P(cape2, .04, .38, .055, G2, -.28, -.19, 0, mats);
+    const tails = [-.2, 0, .2].map((x, i) => { const g = new THREE.Group(); g.position.set(x, -.38, 0); cape2.add(g); P(g, .18, .3 + (i === 1 ? .08 : 0), .05, CAPE, 0, -.16, 0, mats); P(g, .18, .05, .055, G, 0, -.31 - (i === 1 ? .08 : 0), 0, mats); return g; });
+    // 팔
     const arm = x => {
-      const sh = new THREE.Group(); sh.position.set(x, 1.24, 0); sh.rotation.order = 'YXZ'; upper.add(sh);
-      P(sh, .14, .27, .16, 0x8fa0b6, 0, -.13, 0, mats);
-      const el = new THREE.Group(); el.position.set(0, -.26, 0); sh.add(el);
-      P(el, .13, .22, .15, 0x6a4422, 0, -.1, 0, mats);
-      P(el, .15, .06, .17, 0x8a5a2e, 0, -.02, 0, mats);
-      P(el, .12, .1, .13, 0xf0c49c, 0, -.25, 0, mats);
+      const sh = new THREE.Group(); sh.position.set(x, 1.22, 0); sh.rotation.order = 'YXZ'; upper.add(sh);
+      P(sh, .15, .27, .17, D2, 0, -.13, 0, mats);
+      const el = new THREE.Group(); el.position.set(0, -.27, 0); sh.add(el);
+      P(el, .14, .08, .19, G2, 0, .02, -.01, mats);                    // 팔꿈치
+      P(el, .14, .2, .16, D, 0, -.1, 0, mats);
+      P(el, .17, .06, .18, G, 0, -.17, 0, mats);
+      P(el, .14, .11, .15, D3, 0, -.25, 0, mats);                      // 건틀릿
       return { sh, el };
     };
-    const AL = arm(.34), AR = arm(-.34);
-    const shield = new THREE.Group(); shield.position.set(.09, -.12, 0); AL.el.add(shield);
-    const sm = new THREE.MeshLambertMaterial({ color: 0x7a4a26, flatShading: true }); mats.push(sm);
-    const sd = mesh(new THREE.CylinderGeometry(.22, .22, .06, 8), sm, 0, 0, 0, shield); sd.rotation.z = Math.PI / 2;
-    const bm = new THREE.MeshLambertMaterial({ color: 0xc9d3df, flatShading: true }); mats.push(bm);
-    const boss = mesh(new THREE.CylinderGeometry(.07, .07, .08, 6), bm, .02, 0, 0, shield); boss.rotation.z = Math.PI / 2;
-    const sword = new THREE.Group(); sword.position.set(0, -.26, .02); AR.el.add(sword);
-    P(sword, .06, .18, .06, 0x5a3a20, 0, .02, 0, mats);
-    P(sword, .08, .07, .08, 0xe0b44a, 0, -.1, 0, mats);
-    P(sword, .32, .06, .09, 0xe0b44a, 0, .13, 0, mats);
-    P(sword, .07, .06, .1, 0x4a7fd0, 0, .13, .01, mats);
-    P(sword, .085, .95, .035, 0xeef3f8, 0, .63, 0, mats);
-    P(sword, .03, .95, .042, 0xaebccd, .03, .63, 0, mats);
-    P(sword, .05, .1, .036, 0xeef3f8, 0, 1.13, 0, mats);
+    const AL = arm(.35), AR = arm(-.35);
+    // 불꽃 대검: 금 날개 가드 + 빛나는 날
+    const sword = new THREE.Group(); sword.position.set(0, -.27, .02); AR.el.add(sword);
+    P(sword, .06, .2, .06, 0x3a2418, 0, .0, 0, mats);
+    P(sword, .09, .08, .09, G, 0, -.13, 0, mats);
+    P(sword, .4, .06, .1, G, 0, .13, 0, mats);
+    [.2, -.2].forEach(x => { const w = P(sword, .08, .14, .08, G, x, .18, 0, mats); w.rotation.z = -Math.sign(x) * .6; });
+    mesh(BOX, gemM, 0, .14, .055, sword, false).scale.set(.07, .07, .02);
+    const bladeM = new THREE.MeshLambertMaterial({ color: 0xffd8b0, emissive: 0xff5a1a, emissiveIntensity: .6, flatShading: true }); bladeM.userData.blade = true; mats.push(bladeM);
+    mesh(BOX, bladeM, 0, .78, 0, sword).scale.set(.11, 1.25, .04);
+    const coreM = new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
+    const core = mesh(BOX, coreM, 0, .8, 0, sword, false); core.scale.set(.2, 1.34, .09);
+    mesh(BOX, bladeM, 0, 1.44, 0, sword).scale.set(.07, .12, .04);
     sword.rotation.x = Math.PI / 2;
-    let ph = 0, swRot = Math.PI / 2, capeLag = 0, prevFace = 0, look = 0;
+    let ph = 0, swRot = Math.PI / 2, capeLag = 0, capeLag2 = 0, prevFace = 0, look = 0, glowLv = 0;
     return {
-      root, height: 1.9, flash: this._flash(mats), sword,
-      // 전직하면 갑옷·망토·검 색이 바뀜 (2차부터 검이 빛남)
+      root, height: 1.95, sword, tipY: 1.45,
+      flash: v => { for (const m of mats) { if (m.userData.blade) continue; m.emissive.setScalar(v * .95); } },
+      // 전직: 망토와 빛 색이 직업 따라 바뀌고, 단계가 오를수록 검과 눈이 더 밝게 빛남
       setJob(pal, tier) {
-        for (const m of mats) {
-          const b = m.userData.base; if (b === undefined) continue;
-          const to = { 0x8fa0b6: pal ? pal.armor : b, 0x67788f: pal ? pal.pad : b, 0xb3303a: pal ? pal.cape : b, 0xa82a34: pal ? pal.cape : b, 0x7d1f27: pal ? pal.pad : b, 0x4a7fd0: pal ? pal.glow : b }[b];
-          if (to !== undefined) m.color.setHex(to);
-          if (b === 0xeef3f8 || b === 0xaebccd) { m.userData.glow = pal && tier >= 2 ? pal.glow : 0; if (m.userData.glow) m.color.setHex(b === 0xeef3f8 ? 0xffffff : pal.glow); else m.color.setHex(b); }
-        }
-        this.flash(0);
+        const glow = pal ? pal.glow : 0xff3a1a; glowLv = tier;
+        eyeM.color.setHex(glow); gemM.color.setHex(glow); coreM.color.setHex(glow);
+        coreM.opacity = [.3, .5, .65, .8][tier];
+        bladeM.emissive.setHex(glow); bladeM.emissiveIntensity = [.25, .55, .8, 1.1][tier];
+        for (const m of mats) if (m.userData.base === CAPE) m.color.setHex(pal ? pal.cape : CAPE);
       },
       update(dt, s) {
         const mv = s.move;
         ph += dt * 12.5 * mv;
         const sw = Math.sin(ph) * .85 * mv;
-        // 다리: 허벅지 흔들고 뒤로 갈 때 무릎 굽힘
         LL.hip.rotation.x = sw; LR.hip.rotation.x = -sw;
         LL.knee.rotation.x = Math.max(0, Math.sin(ph + 1.6)) * 1.1 * mv;
         LR.knee.rotation.x = Math.max(0, Math.sin(ph + 1.6 + Math.PI)) * 1.1 * mv;
         const breathe = Math.sin(s.t * 2.4);
         body.position.y = Math.abs(Math.sin(ph)) * .08 * mv + breathe * .012 * (1 - mv);
         upper.scale.y = 1 + breathe * .012 * (1 - mv);
-        // 돌 때 몸이 살짝 기울어짐
         let dF = s.face - prevFace; dF = ((dF + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; prevFace = s.face;
         pose.rotation.z = lerp(pose.rotation.z, clamp(-dF / Math.max(dt, 1e-3) * .03, -.25, .25) * mv, .2);
-        // 망토
-        const capeT = .1 + .65 * mv + Math.sin(s.t * 3.1 + ph) * .06 + (s.atk >= 0 ? .2 : 0);
+        const capeT = .1 + .7 * mv + Math.sin(s.t * 3.1 + ph) * .06 + (s.atk >= 0 ? .2 : 0);
         cape.rotation.x = lerp(cape.rotation.x, capeT, 1 - Math.exp(-dt * 10));
-        capeLag = lerp(capeLag, cape.rotation.x * .6 + Math.sin(s.t * 4.3 + ph * .7) * .12 * (.3 + mv), 1 - Math.exp(-dt * 6));
+        capeLag = lerp(capeLag, cape.rotation.x * .55 + Math.sin(s.t * 4.3 + ph * .7) * .12 * (.3 + mv), 1 - Math.exp(-dt * 6));
+        capeLag2 = lerp(capeLag2, capeLag * .7 + Math.sin(s.t * 5.1 + ph) * .15 * (.4 + mv), 1 - Math.exp(-dt * 5));
         cape2.rotation.x = capeLag;
+        tails.forEach((t, i) => { t.rotation.x = capeLag2 + Math.sin(s.t * 7 + i * 1.7) * .12 * (.4 + mv); });
+        hairT.rotation.x = .2 + mv * .5 + Math.sin(s.t * 5 + ph) * .1;
         look = lerp(look, Math.sin(s.t * .7) * .25 * (1 - mv), .05);
         head.rotation.y = look; head.rotation.x = Math.sin(ph * 2) * .04 * mv;
+        core.scale.x = .2 + Math.sin(s.t * 17) * .03 * (glowLv + 1);
         if (s.atk >= 0) {
           const a = clamp(s.atk, 0, 1);
-          // 앞 25%는 뒤로 젖히는 준비, 그다음 빠르게 휘두름
           const p = a < .25 ? -easeOut(a / .25) * .25 : easeOut((a - .25) / .75);
           const c = s.combo || 0;
           swRot = Math.PI; AR.el.rotation.x = -.15;
@@ -654,8 +727,8 @@ const MODEL_FACTORY = {
     };
   },
 
-  boar(kind) {
-    const P = this._part.bind(this), mats = [], K = KINDS[kind];
+  boar(K) {
+    const P = this._part.bind(this), mats = [], kind = K.role;
     const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
     root.add(pose); pose.add(body);
     P(body, .86, .6, 1.25, K.col, 0, .64, -.02, mats);
@@ -718,8 +791,232 @@ const MODEL_FACTORY = {
         ears[0].rotation.x = ears[1].rotation.x = s.charge ? -.8 : 0;
         tail.rotation.z = Math.sin(s.t * (s.idle ? 9 : 16)) * .5;
         pose.rotation.z = s.hurt * .3;
+      },
+      mats, dec: { head, top: [0, .38, .2, .5, .4], body, back: [0, 1.05, -.1, .5, .9], eyes: [[.2, .1, .49], [-.2, .1, .49]] }
+    };
+  },
+
+  /* 네발짐승 (늑대 · 곰 · 도마뱀 · 두꺼비) */
+  beast(K) {
+    const P = this._part.bind(this), mats = [], sh = K.shape;
+    const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+    root.add(pose); pose.add(body);
+    const S = {
+      wolf: { bw: .62, bh: .5, bl: 1.25, by: .75, leg: .5, hw: .44, hh: .4, hl: .46, hy: .92, hz: .7, sn: [.24, .2, .32], ear: 'pointy', tail: 'bushy' },
+      bear: { bw: .98, bh: .82, bl: 1.25, by: .82, leg: .42, hw: .62, hh: .56, hl: .54, hy: .98, hz: .72, sn: [.3, .24, .2], ear: 'round', tail: 'stub' },
+      lizard: { bw: .7, bh: .38, bl: 1.35, by: .42, leg: .26, hw: .46, hh: .3, hl: .62, hy: .48, hz: .9, sn: [.0, 0, 0], ear: 'none', tail: 'long', splay: true },
+      toad: { bw: 1.2, bh: .66, bl: 1.0, by: .5, leg: .22, hw: 1.0, hh: .4, hl: .45, hy: .62, hz: .42, sn: [0, 0, 0], ear: 'none', tail: 'none', toad: true }
+    }[sh];
+    P(body, S.bw, S.bh, S.bl, K.col, 0, S.by, 0, mats);
+    P(body, S.bw * .82, S.bh * .3, S.bl * .85, K.belly, 0, S.by - S.bh * .42, .02, mats);
+    if (sh === 'wolf') { P(body, S.bw * 1.08, S.bh * 1.1, .42, K.ridge, 0, S.by + .05, .38, mats); P(body, .2, .1, .9, K.ridge, 0, S.by + S.bh / 2 + .03, -.05, mats); }
+    if (sh === 'bear') { P(body, S.bw * 1.05, S.bh * .9, .5, K.col, 0, S.by + .12, .3, mats); P(body, S.bw * .6, .1, .7, K.ridge, 0, S.by + S.bh / 2 + .02, 0, mats); }
+    if (sh === 'lizard') for (let i = 0; i < 6; i++) { const sp = P(body, .1, .16, .12, K.ridge, 0, S.by + S.bh / 2 + .06, .5 - i * .2, mats); sp.rotation.x = -.4; }
+    if (sh === 'toad') { [.34, -.34].forEach(x => P(body, .22, .18, .22, K.ridge, x, S.by + S.bh / 2, -.2, mats)); for (let i = 0; i < 5; i++) P(body, .12, .06, .12, K.ridge, (i % 3 - 1) * .3, S.by + S.bh / 2 + .01, .1 - (i % 2) * .3, mats); }
+    head.position.set(0, S.hy, S.hz); body.add(head);
+    P(head, S.hw, S.hh, S.hl, K.col, 0, 0, .1, mats);
+    if (S.sn[0]) { P(head, S.sn[0], S.sn[1], S.sn[2], K.belly, 0, -.06, .1 + S.hl / 2 + S.sn[2] / 2, mats); P(head, .1, .07, .04, 0x1a0e0a, 0, -.0, .1 + S.hl / 2 + S.sn[2], mats); }
+    if (sh === 'wolf') { P(head, .2, .05, .26, 0xf4efe4, .0, -.17, .32, mats); }
+    if (sh === 'lizard') { P(head, S.hw * .9, .06, .5, 0xffd060, 0, -.12, .2, mats); }
+    if (sh === 'toad') { P(head, S.hw * .9, .04, .04, 0x1a1a10, 0, -.1, .33, mats); }
+    const ey = sh === 'toad' ? [.3, .26, .1] : sh === 'lizard' ? [.17, .1, .3] : [.13, .08, .1 + S.hl / 2];
+    const eyeM = LM(sh === 'toad' ? 0xf0e070 : sh === 'lizard' ? 0xffd040 : 0xf4efe4);
+    [ey[0], -ey[0]].forEach(x => { mesh(BOX, eyeM, x, ey[1], ey[2], head, false).scale.set(sh === 'toad' ? .2 : .08, sh === 'toad' ? .18 : .07, sh === 'toad' ? .2 : .03); mesh(BOX, LM(0x120a08), x, ey[1] + (sh === 'toad' ? .03 : 0), ey[2] + (sh === 'toad' ? .1 : .02), head, false).scale.set(.05, .06, .02); });
+    const ears = [];
+    if (S.ear === 'pointy') [.14, -.14].forEach(x => { const g = new THREE.Group(); g.position.set(x, S.hh / 2, -.02); head.add(g); P(g, .1, .2, .08, K.ridge, 0, .1, 0, mats); ears.push(g); });
+    if (S.ear === 'round') [.24, -.24].forEach(x => { const g = new THREE.Group(); g.position.set(x, S.hh / 2, -.02); head.add(g); P(g, .16, .14, .1, K.ridge, 0, .05, 0, mats); P(g, .08, .07, .02, K.belly, 0, .05, .05, mats); ears.push(g); });
+    const tail = new THREE.Group(); tail.position.set(0, S.by + S.bh * .2, -S.bl / 2); body.add(tail);
+    if (S.tail === 'bushy') { P(tail, .2, .2, .5, K.ridge, 0, .08, -.22, mats).rotation.x = .6; P(tail, .16, .16, .14, K.belly, 0, .24, -.42, mats); }
+    if (S.tail === 'stub') P(tail, .14, .14, .1, K.ridge, 0, 0, -.04, mats);
+    if (S.tail === 'long') { P(tail, .24, .18, .6, K.col, 0, -.05, -.3, mats); const t2 = new THREE.Group(); t2.position.set(0, -.05, -.6); tail.add(t2); P(t2, .14, .12, .55, K.col, 0, 0, -.27, mats); tail.userData.t2 = t2; }
+    const lx = S.splay ? S.bw / 2 + .08 : S.bw / 2 - .12, lz = S.bl / 2 - .2;
+    const legs = [[lx, lz, 1], [-lx, lz, 1], [lx, -lz, 0], [-lx, -lz, 0]].map(([x, z, f]) => {
+      const g = new THREE.Group(); g.position.set(x, S.leg, z); body.add(g);
+      const thick = sh === 'bear' ? .26 : sh === 'toad' ? (f ? .14 : .3) : .16;
+      P(g, thick, S.leg, thick, f ? K.leg : K.col, 0, -S.leg / 2, 0, mats);
+      P(g, thick + .03, .07, thick + .08, 0x1a0e0a, 0, -S.leg + .03, .03, mats);
+      if (S.splay) g.rotation.z = Math.sign(x) * .5;
+      return g;
+    });
+    root.scale.setScalar(K.scale);
+    let ph = 0, sniff = 0, sniffT = rand(1, 4), hop = 0;
+    return {
+      root, height: (S.by + S.bh + .35) * K.scale, flash: this._flash(mats), mats,
+      dec: { head, top: [0, S.hh / 2 + .02, .1, S.hw * .8, S.hl * .7], body, back: [0, S.by + S.bh / 2 + .04, 0, S.bw * .7, S.bl * .6], eyes: [[ey[0], ey[1], ey[2] + .02], [-ey[0], ey[1], ey[2] + .02]] },
+      update(dt, s) {
+        const run = s.charge ? 2.6 : s.move;
+        ph += dt * (S.toad ? 9 : 13) * Math.max(run, s.wind > 0 ? 1.3 : 0);
+        if (S.toad) {
+          // 두꺼비는 폴짝폴짝
+          hop = Math.max(0, Math.sin(ph * .5)) * Math.min(1, run);
+          body.position.y = hop * (s.charge ? .7 : .35); body.scale.set(1 + (1 - hop) * .06 * run, 1 - (1 - hop) * .1 * run, 1);
+          legs[2].rotation.x = legs[3].rotation.x = -hop * 1.2; legs[0].rotation.x = legs[1].rotation.x = hop * .5;
+        } else {
+          legs.forEach((l, i) => { const a = s.charge ? (i < 2 ? 0 : Math.PI) + (i % 2) * .4 : (i === 0 || i === 3 ? 0 : Math.PI); l.rotation.x = Math.sin(ph + a) * (s.charge ? 1 : .75) * Math.min(1, run); });
+          body.position.y = Math.abs(Math.sin(ph)) * (s.charge ? .1 : .05) * Math.min(1, run) + Math.sin(s.t * 3) * .01 - s.wind * .08;
+        }
+        if (s.wind > 0 && !S.toad) legs[0].rotation.x = Math.sin(s.t * 26) * .7 - .2;
+        sniffT -= dt; if (sniffT <= 0) { sniffT = rand(2, 5); sniff = 1; } sniff = Math.max(0, sniff - dt * .7);
+        const sn = s.idle && sniff > 0 ? Math.sin((1 - sniff) * Math.PI) : 0;
+        head.rotation.x = sn * .45 + s.wind * .4 + (s.atk >= 0 ? -Math.sin(s.atk * Math.PI) * .7 : 0);
+        head.position.z = S.hz + (s.atk >= 0 ? Math.sin(s.atk * Math.PI) * .18 : 0);
+        body.position.x = s.wind > 0 ? Math.sin(s.t * 60) * .035 : 0;
+        ears.forEach((e, i) => e.rotation.x = s.charge ? -.7 : Math.sin(s.t * 2 + i) * .08);
+        tail.rotation.y = Math.sin(s.t * (s.idle ? 4 : 10)) * .4; if (tail.userData.t2) tail.userData.t2.rotation.y = Math.sin(s.t * 6 + 1) * .5;
+        pose.rotation.z = s.hurt * .3;
       }
     };
+  },
+
+  /* 슬라임: 통통 튀는 젤리 */
+  slime(K) {
+    const P = this._part.bind(this), mats = [];
+    const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+    root.add(pose); pose.add(body); body.add(head);
+    const glowMat = new THREE.MeshLambertMaterial({ color: K.col, emissive: K.col, emissiveIntensity: .35, flatShading: true }); mats.push(glowMat);
+    [[1.0, .5, 1.0, .25], [.82, .3, .82, .6], [.5, .16, .5, .82]].forEach(([w, h, d, y]) => mesh(BOX, glowMat, 0, y, 0, body).scale.set(w, h, d));
+    P(body, .9, .08, .9, K.belly, 0, .04, 0, mats);
+    P(body, .14, .12, .06, 0xffffff, -.22, .66, .38, mats);           // 반짝임
+    [.17, -.17].forEach(x => { mesh(BOX, LM(0xffffff), x, .46, .51, head, false).scale.set(.15, .17, .03); mesh(BOX, LM(0x140a08), x, .44, .53, head, false).scale.set(.07, .1, .02); });
+    P(head, .16, .05, .02, 0x140a08, 0, .3, .51, mats);
+    root.scale.setScalar(K.scale);
+    let ph = 0;
+    return {
+      root, height: 1.05 * K.scale, flash: this._flash(mats), mats,
+      dec: { head: body, top: [0, .92, 0, .4, .4], body, back: [0, .76, -.15, .6, .5], eyes: [[.17, .44, .54], [-.17, .44, .54]] },
+      update(dt, s) {
+        const act = s.charge ? 2 : Math.max(s.move, .35);
+        ph += dt * 6.5 * act;
+        const up = Math.max(0, Math.sin(ph));
+        body.position.y = up * (s.charge ? 1.1 : s.move > .1 ? .45 : .08);
+        const sq = 1 - up;
+        body.scale.set(1 + sq * .18 - s.wind * .1, 1 - sq * .22 + s.wind * .25 * Math.sin(s.t * 30), 1 + sq * .18);
+        if (s.atk >= 0) { const a = Math.sin(s.atk * Math.PI); body.scale.z = 1 + a * .5; body.position.z = a * .3; } else body.position.z = 0;
+        pose.rotation.z = s.hurt * .35;
+      }
+    };
+  },
+
+  /* 두발 괴물 (예티 · 골렘 · 버섯 · 고목 정령) */
+  biped(K) {
+    const P = this._part.bind(this), mats = [], sh = K.shape;
+    const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+    root.add(pose); pose.add(body);
+    const S = {
+      yeti: { tw: .95, th: .95, td: .7, ty: 1.15, hw: .6, hh: .5, hd: .5, leg: .62, legW: .3, arm: .95, armW: .28 },
+      golem: { tw: 1.05, th: .85, td: .72, ty: 1.15, hw: .46, hh: .4, hd: .42, leg: .65, legW: .34, arm: .9, armW: .34 },
+      shroom: { tw: .42, th: .5, td: .4, ty: .5, hw: 1.0, hh: .36, hd: 1.0, leg: .22, legW: .14, arm: .3, armW: .1 },
+      treant: { tw: .75, th: 1.35, td: .65, ty: 1.3, hw: .7, hh: .4, hd: .6, leg: .55, legW: .26, arm: 1.0, armW: .2 },
+      zombie: { tw: .5, th: .56, td: .3, ty: 1.04, hw: .38, hh: .38, hd: .36, leg: .56, legW: .17, arm: .56, armW: .13 }
+    }[sh];
+    P(body, S.tw, S.th, S.td, sh === 'shroom' ? K.leg : sh === 'zombie' ? K.belly : K.col, 0, S.ty, 0, mats);
+    if (sh === 'zombie') { P(body, S.tw * .5, .18, .04, K.col, .08, S.ty - .12, S.td / 2 + .005, mats); P(body, .12, .1, .04, K.ridge, -.12, S.ty + .12, S.td / 2 + .005, mats); P(body, S.tw + .02, .07, S.td + .02, K.ridge, 0, S.ty - S.th / 2 + .03, 0, mats); }
+    if (sh === 'yeti') { P(body, S.tw * .7, S.th * .6, .05, K.belly, 0, S.ty - .05, S.td / 2, mats); P(body, S.tw * 1.1, .3, S.td * 1.1, K.col, 0, S.ty + S.th / 2 - .05, 0, mats); }
+    if (sh === 'golem') { const cm = new THREE.MeshBasicMaterial({ color: K.belly }); [[.2, .1, .3], [-.15, -.15, .2], [.05, .25, .25]].forEach(([x, y, h]) => mesh(BOX, cm, x, S.ty + y, S.td / 2 + .01, body, false).scale.set(.06, h, .02)); P(body, S.tw * 1.15, .3, S.td * 1.05, K.ridge, 0, S.ty + S.th / 2, 0, mats); }
+    if (sh === 'treant') { [[.25, .3], [-.2, -.2], [.1, -.45]].forEach(([x, y]) => P(body, .1, .3, .06, K.ridge, x, S.ty + y, S.td / 2 + .01, mats)); P(body, S.tw * 1.4, .5, S.td * 1.4, K.belly, 0, S.ty + S.th / 2 + .3, 0, mats); P(body, S.tw, .35, S.td, K.belly, .2, S.ty + S.th / 2 + .65, -.1, mats); }
+    head.position.set(0, S.ty + S.th / 2 + (sh === 'shroom' ? .12 : sh === 'treant' ? -.35 : S.hh / 2 - .05), sh === 'treant' ? S.td / 2 - .05 : 0); body.add(head);
+    if (sh === 'shroom') { P(head, S.hw, S.hh, S.hd, K.col, 0, .1, 0, mats); P(head, S.hw * .7, .14, S.hd * .7, K.col, 0, .34, 0, mats); [[.3, .2], [-.25, -.25], [.05, .38], [-.3, .25], [.3, -.3]].forEach(([x, z]) => P(head, .14, .04, .14, K.belly, x, .29, z, mats)); }
+    else if (sh !== 'treant') { P(head, S.hw, S.hh, S.hd, sh === 'yeti' ? K.belly : K.col, 0, 0, sh === 'yeti' ? .06 : 0, mats); if (sh === 'zombie') { P(head, S.hw + .02, .1, S.hd + .02, 0x3a2a1e, 0, .17, -.02, mats); P(head, .14, .05, .02, 0x2a1a14, 0, -.11, S.hd / 2 + .005, mats); } if (sh === 'yeti') { P(head, S.hw * 1.05, .2, S.hd, K.col, 0, .2, -.02, mats); [.24, -.24].forEach(x => P(head, .08, .22, .08, 0xe8dcc0, x, .32, 0, mats).rotation.z = -Math.sign(x) * .5); } }
+    const eyeY = sh === 'shroom' ? -.32 : sh === 'treant' ? 0 : .04, eyeZ = sh === 'shroom' ? S.td / 2 + .01 : sh === 'treant' ? .06 : S.hd / 2 + (sh === 'yeti' ? .07 : 0);
+    const eyeM = sh === 'golem' || sh === 'treant' || sh === 'zombie' ? new THREE.MeshBasicMaterial({ color: sh === 'golem' ? K.belly : sh === 'zombie' ? 0xe8ff6a : 0xc8ff6a }) : LM(0x140a08);
+    [.12, -.12].forEach(x => mesh(BOX, eyeM, x * (sh === 'shroom' ? .9 : 1), eyeY, eyeZ, head, false).scale.set(.09, sh === 'shroom' ? .1 : .07, .03));
+    const leg = x => { const g = new THREE.Group(); g.position.set(x, S.leg, 0); body.add(g); P(g, S.legW, S.leg, S.legW, K.leg, 0, -S.leg / 2, 0, mats); P(g, S.legW + .06, .1, S.legW + .14, sh === 'treant' ? K.ridge : 0x1a1210, 0, -S.leg + .05, .05, mats); return g; };
+    const LL = leg(S.tw / 2 - S.legW / 2), LR = leg(-S.tw / 2 + S.legW / 2);
+    const arm = x => {
+      const g = new THREE.Group(); g.position.set(x, S.ty + S.th / 2 - .12, 0); body.add(g);
+      P(g, S.armW, S.arm, S.armW, sh === 'shroom' ? K.leg : K.col, 0, -S.arm / 2, 0, mats);
+      P(g, S.armW * 1.25, S.armW * 1.1, S.armW * 1.25, sh === 'golem' ? K.ridge : sh === 'yeti' ? K.belly : sh === 'treant' ? K.belly : K.leg, 0, -S.arm, 0, mats);
+      if (sh === 'treant') P(g, .5, .4, .5, K.belly, 0, -S.arm - .15, 0, mats);
+      return g;
+    };
+    const AL = arm(S.tw / 2 + S.armW / 2 + .02), AR = arm(-S.tw / 2 - S.armW / 2 - .02);
+    root.scale.setScalar(K.scale);
+    let ph = 0;
+    return {
+      root, height: (S.ty + S.th / 2 + (sh === 'shroom' ? .55 : sh === 'treant' ? .9 : S.hh) + .2) * K.scale, flash: this._flash(mats), mats,
+      dec: { head, top: [0, sh === 'shroom' ? .42 : S.hh / 2 + .02, 0, Math.min(.5, S.hw * .7), Math.min(.5, S.hd * .7)], body, back: [0, S.ty + .1, -S.td / 2 - .03, S.tw * .7, .1], eyes: [[.12, eyeY, eyeZ + .02], [-.12, eyeY, eyeZ + .02]], backZ: true },
+      update(dt, s) {
+        const run = s.charge ? 1.8 : s.move;
+        ph += dt * 8 * Math.max(run, .001);
+        const sw = Math.sin(ph) * .6 * Math.min(1, run);
+        LL.rotation.x = sw; LR.rotation.x = -sw;
+        body.position.y = Math.abs(Math.sin(ph)) * .06 * Math.min(1, run) + Math.sin(s.t * 2) * .015;
+        body.rotation.x = s.charge ? .25 : s.wind * -.15;
+        let a = sh === 'zombie' ? -1.35 + Math.sin(s.t * 3) * .1 : -sw * .7;   // 좀비는 팔을 앞으로 뻗고 비틀비틀
+        if (s.wind > 0) a = -2.6 * s.wind;
+        if (s.atk >= 0) a = lerp(-2.6, .3, easeOut(s.atk));
+        AL.rotation.x = a; AR.rotation.x = s.atk >= 0 || s.wind > 0 || sh === 'zombie' ? a + (sh === 'zombie' ? Math.sin(s.t * 3 + 1) * .12 : 0) : sw * .7;
+        if (sh === 'zombie') { pose.rotation.z = Math.sin(ph * .5) * .12 * Math.min(1, run) + s.hurt * .25; head.rotation.z = Math.sin(s.t * 1.3) * .25; body.rotation.x += .12; return; }
+        AL.rotation.z = .1; AR.rotation.z = -.1;
+        head.rotation.y = Math.sin(s.t * .9) * .2 * (s.idle ? 1 : 0);
+        pose.rotation.z = s.hurt * .25;
+      }
+    };
+  },
+
+  /* 거미: 큰 배, 여러 개의 빨간 눈, 다리 여덟 개 */
+  spider(K) {
+    const P = this._part.bind(this), mats = [];
+    const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+    root.add(pose); pose.add(body);
+    P(body, .95, .7, 1.0, K.col, 0, .72, -.45, mats);                 // 배
+    P(body, .7, .2, .7, K.belly, 0, 1.1, -.45, mats);
+    [[0, .3], [0, -.1], [.2, .1], [-.2, .1]].forEach(([x, z]) => P(body, .14, .04, .14, K.ridge, x, 1.21, -.45 + z, mats));
+    P(body, .62, .42, .55, K.col, 0, .62, .25, mats);                 // 가슴
+    head.position.set(0, .6, .55); body.add(head);
+    P(head, .48, .34, .34, K.col, 0, 0, .05, mats);
+    const em = new THREE.MeshBasicMaterial({ color: K.eye || 0xff2a2a });
+    [[.1, .08, .23], [-.1, .08, .23], [.18, .12, .2], [-.18, .12, .2], [.05, .15, .22], [-.05, .15, .22]].forEach(([x, y, z]) => mesh(BOX, em, x, y, z, head, false).scale.set(.06, .06, .03));
+    const fangs = [.08, -.08].map(x => { const f = P(head, .06, .2, .06, 0xe8dcc0, x, -.18, .2, mats); return f; });
+    const legs = [];
+    for (let i = 0; i < 4; i++) for (const sx of [1, -1]) {
+      const g = new THREE.Group(); g.position.set(sx * .3, .7, .45 - i * .22); g.rotation.y = sx * (.9 - i * .5); body.add(g);
+      const up = new THREE.Group(); up.rotation.z = -sx * .9; g.add(up);
+      P(up, .55, .09, .09, K.leg, sx * .27, 0, 0, mats);
+      const kn = new THREE.Group(); kn.position.set(sx * .55, 0, 0); kn.rotation.z = sx * 1.9; up.add(kn);
+      P(kn, .7, .08, .08, K.leg, sx * .35, 0, 0, mats);
+      P(kn, .08, .1, .08, K.ridge, sx * .7, 0, 0, mats);
+      legs.push({ g, up, sx, i });
+    }
+    root.scale.setScalar(K.scale);
+    let ph = 0;
+    return {
+      root, height: 1.35 * K.scale, flash: this._flash(mats), mats,
+      dec: { head, top: [0, .18, .05, .4, .28], body, back: [0, 1.08, -.45, .6, .7], eyes: [[.1, .08, .24], [-.1, .08, .24]] },
+      update(dt, s) {
+        const run = s.charge ? 2.4 : s.move;
+        ph += dt * 16 * Math.max(run, s.wind > 0 ? 1.4 : 0);
+        legs.forEach(l => { const a = ph + l.i * 1.6 + (l.sx > 0 ? 0 : Math.PI); l.up.rotation.z = -l.sx * (.9 + Math.max(0, Math.sin(a)) * .35 * Math.min(1, run)); l.g.rotation.y = l.sx * (.9 - l.i * .5) + Math.cos(a) * .25 * Math.min(1, run); });
+        body.position.y = Math.sin(s.t * 3) * .02 + Math.abs(Math.sin(ph * 2)) * .03 * Math.min(1, run) - s.wind * .12;
+        body.rotation.x = s.wind * -.2 + (s.charge ? .1 : 0);
+        const bite = s.atk >= 0 ? Math.sin(s.atk * Math.PI) : 0;
+        head.rotation.x = -bite * .4; fangs[0].rotation.z = -.3 - bite * .5 - (s.idle ? Math.max(0, Math.sin(s.t * 3)) * .2 : 0); fangs[1].rotation.z = -fangs[0].rotation.z;
+        pose.rotation.z = s.hurt * .3;
+      }
+    };
+  },
+
+  // 레벨 구간마다 몬스터 강화: 1단계 갑옷 · 2단계 가시와 빛나는 눈
+  upgrade(h, stage) {
+    if (!stage || !h.dec) return;
+    const d = h.dec, metal = LM(stage >= 2 ? 0x3a3a44 : 0x7a808c), trim = LM(0xc8a040);
+    const [hx, hy, hz, hw, hl] = d.top;
+    mesh(BOX, metal, hx, hy + .05, hz, d.head).scale.set(hw, .1, hl);
+    mesh(BOX, trim, hx, hy, hz, d.head).scale.set(hw + .02, .03, hl + .02);
+    const [bx, by, bz, bw, bl] = d.back;
+    mesh(BOX, metal, bx, by + .04, bz, d.body).scale.set(bw, d.backZ ? bw * .9 : .1, d.backZ ? .1 : bl);
+    if (stage >= 2) {
+      const hm = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
+      d.eyes.forEach(([x, y, z]) => mesh(BOX, hm, x, y, z + .01, d.head, false).scale.set(.1, .07, .03));
+      for (let i = 0; i < 3; i++) { const sp = mesh(BOX, LM(0xe8dcc0), bx, by + .2, d.backZ ? bz - .05 : bz + bl * (.35 - i * .35), d.body); sp.scale.set(.09, .3, .09); if (d.backZ) sp.position.x = bx + (i - 1) * bw * .4; sp.rotation.x = d.backZ ? .5 : -.4; }
+      [1, -1].forEach(sx => { const h2 = mesh(BOX, LM(0xe8dcc0), hx + sx * hw * .4, hy + .15, hz, d.head); h2.scale.set(.07, .25, .07); h2.rotation.z = -sx * .5; });
+      h.aura = 0xff3a1a;
+    }
+  },
+  make(K, stage) {
+    const h = K.model === 'boar' ? this.boar(K) : K.model === 'slime' ? this.slime(K) : K.model === 'biped' ? this.biped(K) : K.model === 'spider' ? this.spider(K) : this.beast(K);
+    this.upgrade(h, stage);
+    return h;
   },
 
   /* .glb 교체용: GLTFLoader 는 필요할 때만 불러와요. */
@@ -742,11 +1039,41 @@ const MODEL_FACTORY = {
 };
 window.MODEL_FACTORY = MODEL_FACTORY;
 
-const KINDS = {
-  boar: { name: '멧돼지', scale: 1, hp: 70, atk: 8, spd: 1.5, chase: 3.3, r: .55, exp: 7, gold: [2, 4], resp: 7, aggro: 6, wind: .5, cspd: 9, cdur: .42, ccd: [3, 5.5], bcd: 1.3, col: 0xc44a30, belly: 0xa83a26, ridge: 0x6e2418, leg: 0x4a1d14 },
-  big: { name: '큰 멧돼지', scale: 1.45, hp: 230, atk: 15, spd: 1.3, chase: 3.0, r: .9, exp: 20, gold: [7, 11], resp: 11, aggro: 7, wind: .65, cspd: 10, cdur: .55, ccd: [3.5, 5.5], bcd: 1.5, col: 0x9c2e20, belly: 0x7e2418, ridge: 0x3f0f0a, leg: 0x34120c },
-  boss: { name: '붉은 멧돼지 왕', scale: 2.3, hp: 1500, atk: 30, spd: 1.2, chase: 2.8, r: 1.6, exp: 160, gold: [60, 80], resp: 35, aggro: 8.5, wind: .85, cspd: 11, cdur: .7, ccd: [3, 4.5], bcd: 1.6, col: 0x6e1d15, belly: 0x55140e, ridge: 0x1e0705, leg: 0x2a0c08, boss: true }
+// 역할별 기본 능력치 (작은 몹 · 큰 몹 · 우두머리)
+const ROLES = {
+  small: { scale: 1, hp: 70, atk: 8, spd: 1.5, chase: 3.3, r: .55, exp: 7, gold: [2, 4], resp: 7, aggro: 6, wind: .5, cspd: 9, cdur: .42, ccd: [3, 5.5], bcd: 1.3 },
+  big: { scale: 1.45, hp: 230, atk: 15, spd: 1.3, chase: 3.0, r: .9, exp: 20, gold: [7, 11], resp: 11, aggro: 7, wind: .65, cspd: 10, cdur: .55, ccd: [3.5, 5.5], bcd: 1.5 },
+  boss: { scale: 2.3, hp: 1500, atk: 30, spd: 1.2, chase: 2.8, r: 1.6, exp: 160, gold: [60, 80], resp: 35, aggro: 8.5, wind: .85, cspd: 11, cdur: .7, ccd: [3, 4.5], bcd: 1.6, boss: true }
 };
+// 지역마다 사는 몬스터 (100레벨마다 바뀜). spider 는 어느 지역에나 있는 거미굴
+const FAM = [
+  { small: { name: '멧돼지', model: 'boar', col: 0xc44a30, belly: 0xa83a26, ridge: 0x6e2418, leg: 0x4a1d14 },
+    big: { name: '큰 멧돼지', model: 'boar', col: 0x9c2e20, belly: 0x7e2418, ridge: 0x3f0f0a, leg: 0x34120c },
+    boss: { name: '붉은 멧돼지 왕', model: 'boar', col: 0x6e1d15, belly: 0x55140e, ridge: 0x1e0705, leg: 0x2a0c08 } },
+  { small: { name: '단풍 들개', model: 'beast', shape: 'wolf', col: 0xc8662a, belly: 0xf0d0a0, ridge: 0x7a3a18, leg: 0x5a2a14 },
+    big: { name: '갈색 곰', model: 'beast', shape: 'bear', col: 0x6a4024, belly: 0x9a6a44, ridge: 0x3a2214, leg: 0x2a1810 },
+    boss: { name: '단풍 곰왕', model: 'beast', shape: 'bear', col: 0x8a3a1a, belly: 0xd8a060, ridge: 0x4a1a0a, leg: 0x3a1a0e } },
+  { small: { name: '얼음 슬라임', model: 'slime', col: 0x8fd8ff, belly: 0xdff4ff },
+    big: { name: '설원 늑대', model: 'beast', shape: 'wolf', col: 0xdfe6ee, belly: 0xffffff, ridge: 0x9aaabb, leg: 0x8898a8 },
+    boss: { name: '서리 예티', model: 'biped', shape: 'yeti', col: 0xeef2f6, belly: 0xa8c8e0, ridge: 0x8aa8c8, leg: 0xd0dce6 } },
+  { small: { name: '용암 슬라임', model: 'slime', col: 0xff6a1a, belly: 0xffd060 },
+    big: { name: '화염 도마뱀', model: 'beast', shape: 'lizard', col: 0x8a2a14, belly: 0xff9a3a, ridge: 0x3a120a, leg: 0x5a1a0e },
+    boss: { name: '화산 골렘', model: 'biped', shape: 'golem', col: 0x3a3232, belly: 0xff6a1a, ridge: 0x241c1c, leg: 0x2a2222 } },
+  { small: { name: '독버섯 꼬마', model: 'biped', shape: 'shroom', col: 0x9a3ac8, belly: 0xf0e0f8, ridge: 0x6a1a9a, leg: 0xe8dcc8 },
+    big: { name: '늪 두꺼비', model: 'beast', shape: 'toad', col: 0x4a7a3a, belly: 0xc8d890, ridge: 0x2a4a22, leg: 0x3a5a2a },
+    boss: { name: '늪의 고목 정령', model: 'biped', shape: 'treant', col: 0x4a3a2a, belly: 0x6a9a4a, ridge: 0x2a2018, leg: 0x3a2a1e } }
+];
+const SPIDERS = {
+  small: { name: '새끼 거미', model: 'spider', col: 0x3a3048, belly: 0x6a4a8a, ridge: 0xc83a3a, leg: 0x2a2232, scaleMul: .7 },
+  big: { name: '독거미', model: 'spider', col: 0x2e4a2a, belly: 0x8ac83a, ridge: 0xe8e04a, leg: 0x1e2a1a, eye: 0xc8ff3a, scaleMul: .85 },
+  boss: { name: '왕거미', model: 'spider', col: 0x241a1e, belly: 0xb8202a, ridge: 0xffcc33, leg: 0x1a1214, scaleMul: .85 }
+};
+const ZOMBIES = {
+  small: { name: '좀비', model: 'biped', shape: 'zombie', col: 0x7a9a5a, belly: 0x5a6a8a, ridge: 0x6a2a22, leg: 0x3a3a48 },
+  big: { name: '거대 좀비', model: 'biped', shape: 'zombie', col: 0x6a8a4a, belly: 0x7a4a3a, ridge: 0x5a1a14, leg: 0x2e2e3a, scaleMul: 1.05 },
+  boss: { name: '좀비 대장', model: 'biped', shape: 'zombie', col: 0x5a7a44, belly: 0x2a2a34, ridge: 0xc8a040, leg: 0x1e1e26, scaleMul: .95 }
+};
+const STAGE_NAME = ['', '단단한 ', '광폭한 '];
 
 /* ───────── 파티클 (큐브 파편 · 불티) ───────── */
 function makeParticles(max, mat, shadow) {
@@ -875,9 +1202,9 @@ if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
 hot && hot.snapshot && hot.snapshot(() => ({ S }));
 /* ───────── 전직: 50레벨마다 (50 · 100 · 150) ───────── */
 const JOBS = {
-  sword: { names: ['검사', '검성', '검황'], skills: ['whirl', 'dash', 'blades'], desc: '빠르고 강한 칼질로 주변을 휩쓸어요.', pal: { armor: 0xbcc6d2, pad: 0x55688a, cape: 0x2f5fb8, glow: 0x7fd0ff } },
-  magic: { names: ['마검사', '마검성', '대마검사'], skills: ['flame', 'thunder', 'meteor'], desc: '불과 번개로 멀리 있는 적도 맞혀요.', pal: { armor: 0x6c4c9c, pad: 0x3a2760, cape: 0x251c38, glow: 0xff7a2a } },
-  guard: { names: ['수호기사', '성기사', '성황'], skills: ['slam', 'holy', 'aegis'], desc: '튼튼한 몸과 회복으로 잘 쓰러지지 않아요.', pal: { armor: 0xd9b24a, pad: 0x9a7428, cape: 0xf2efe4, glow: 0xfff1a0 } }
+  sword: { names: ['검사', '검성', '검황'], skills: ['whirl', 'dash', 'blades'], desc: '빠르고 강한 칼질로 주변을 휩쓸어요.', pal: { cape: 0xb3202a, glow: 0xff5a1a } },
+  magic: { names: ['마검사', '마검성', '대마검사'], skills: ['flame', 'thunder', 'meteor'], desc: '불과 번개로 멀리 있는 적도 맞혀요.', pal: { cape: 0x3c1c5e, glow: 0xb46aff } },
+  guard: { names: ['수호기사', '성기사', '성황'], skills: ['slam', 'holy', 'aegis'], desc: '튼튼한 몸과 회복으로 잘 쓰러지지 않아요.', pal: { cape: 0xe6e0cc, glow: 0xffd040 } }
 };
 const jobName = () => S.job ? JOBS[S.job].names[S.tier - 1] : '견습';
 const jt = (sw, mg, gd) => 1 + (S.job === 'sword' ? sw : S.job === 'magic' ? mg : S.job === 'guard' ? gd : 0) * S.tier;
@@ -901,17 +1228,32 @@ const player = {
 hero.root.position.copy(player.pos);
 
 const enemies = [];
-function spawnEnemy(kind, zone) {
-  const K = KINDS[kind], h = MODEL_FACTORY.boar(kind); scene.add(h.root);
-  const e = { kind, K, zone, h, pos: new THREE.Vector3(), face: rand(0, 6.28), hp: K.hp, r: K.r, kb: new THREE.Vector3(), state: 'idle', st: rand(1, 3), dir: new THREE.Vector3(), bite: -1, biteHit: false, biteCd: 0, chargeCd: rand(...K.ccd), wind: 0, hitDone: false, flash: 0, hurt: 0, squash: 0, alive: true, resp: 0, appear: 1, move: 0, bar: makeBar(K.boss ? 'big' : '', K.boss ? K.name : '') };
+function kindFor(role, zone) {
+  const look = zone.spider ? SPIDERS[role] : zone.zombie ? ZOMBIES[role] : FAM[biomeFor(S.level)][role];
+  const K = Object.assign({ role }, ROLES[role], look);
+  if (look.scaleMul) K.scale *= look.scaleMul;
+  return K;
+}
+function spawnEnemy(role, zone) {
+  const K = kindFor(role, zone), h = MODEL_FACTORY.make(K, 0); scene.add(h.root);
+  const e = { kind: role, role, K, zone, h, stage: 0, pos: new THREE.Vector3(), face: rand(0, 6.28), hp: K.hp, r: K.r, kb: new THREE.Vector3(), state: 'idle', st: rand(1, 3), dir: new THREE.Vector3(), bite: -1, biteHit: false, biteCd: 0, chargeCd: rand(...K.ccd), wind: 0, hitDone: false, flash: 0, hurt: 0, squash: 0, alive: true, resp: 0, appear: 1, move: 0, bar: makeBar(K.boss ? 'big' : '', K.boss ? K.name : '') };
   setLevel(e); e.hp = e.maxHp; placeAtHome(e); enemies.push(e); return e;
 }
 // 몬스터 레벨은 내 레벨을 따라 올라가요 (태어날 때 정해짐)
+// 지역이 바뀌었거나 강화 단계가 오르면 모습을 새로 만듦
 function setLevel(e) {
-  e.lvl = Math.max(1, S.level + (e.K.boss ? 4 : e.kind === 'big' ? 2 : 0) + ((Math.random() * 3) | 0) - 1);
-  e.maxHp = Math.round(e.K.hp * (1 + .15 * (e.lvl - 1)));
-  e.atk = Math.round(e.K.atk * (1 + .09 * (e.lvl - 1)));
+  e.lvl = Math.max(1, S.level + (e.role === 'boss' ? 4 : e.role === 'big' ? 2 : 0) + ((Math.random() * 3) | 0) - 1);
+  const stage = Math.min(2, Math.floor(((e.lvl - 1) % 100) / 34));
+  const K = kindFor(e.role, e.zone);
+  if (K.name !== e.K.name || stage !== e.stage) {
+    const vis = e.h.root.visible; scene.remove(e.h.root);
+    e.K = K; e.stage = stage; e.r = K.r; e.h = MODEL_FACTORY.make(K, stage); e.h.root.visible = vis; scene.add(e.h.root);
+  }
+  const sb = 1 + .25 * e.stage;
+  e.maxHp = Math.round(e.K.hp * (1 + .15 * (e.lvl - 1)) * sb);
+  e.atk = Math.round(e.K.atk * (1 + .09 * (e.lvl - 1)) * (1 + .15 * e.stage));
   e.bar.lv.textContent = 'Lv' + e.lvl;
+  const nm = e.bar.el.querySelector('.nm'); if (nm) nm.textContent = STAGE_NAME[e.stage] + e.K.name;
 }
 function placeAtHome(e) {
   for (let i = 0; i < 30; i++) {
@@ -1001,7 +1343,7 @@ function hitEnemy(e, dmg, crit, from, heavy) {
   e.hp -= dmg; e.flash = 1; e.hurt = 1; e.squash = 1;
   if ((crit || heavy) && !e.K.boss) e.hopV = Math.max(e.hopV || 0, heavy ? 4.5 : 3);
   tmp.subVectors(e.pos, from).setY(0).normalize();
-  e.kb.addScaledVector(tmp, e.K.boss ? 1.8 : e.kind === 'big' ? 4.5 : 7.5);
+  e.kb.addScaledVector(tmp, e.K.boss ? 1.8 : e.role === 'big' ? 4.5 : 7.5);
   if (e.state === 'idle' || e.state === 'wander' || e.state === 'return') { e.state = 'chase'; alertPop(e); }
   hitstop = Math.max(hitstop, crit ? .085 : .055);
   shake = Math.max(shake, crit ? .55 : .3);
@@ -1026,16 +1368,16 @@ function killEnemy(e, dir) {
 function explode(e, dir) {
   e.h.root.visible = false; e.h.root.rotation.set(0, 0, 0); e.h.root.position.y = 0;
   shake = Math.max(shake, e.K.boss ? 1.2 : .6); SFX.kill();
-  const sc = e.K.scale, cols = [e.K.col, e.K.ridge, e.K.leg, e.K.belly, 0xd0302a, 0xe39383, 0x8a2a1c];
+  const sc = e.K.scale, cols = [e.K.col, e.K.ridge, e.K.leg, e.K.belly, 0xd0302a, 0xe39383, 0x8a2a1c].filter(c => c !== undefined);
   const n = Math.round(22 * Math.sqrt(sc) + (e.K.boss ? 30 : 0));
   for (let i = 0; i < n; i++) debris.spawn({ x: e.pos.x + rand(-.4, .4) * sc, y: rand(.3, 1) * sc, z: e.pos.z + rand(-.5, .5) * sc, vx: dir.x * rand(1, 4) + rand(-3.5, 3.5), vy: rand(3, 8), vz: dir.z * rand(1, 4) + rand(-3.5, 3.5), s: rand(.1, .26) * Math.sqrt(sc), life: rand(1.4, 2.6), col: cols[i % cols.length] });
   for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x, y: .6 * sc, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 10, s: rand(.06, .12), life: rand(.25, .5), col: 0xffffff });
   addFx(ringGeo, 0xffe6a0, e.pos.x, .08, e.pos.z, 0, .3, .4 * sc, 2.2 * sc, .8);
-  const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1))), x = Math.round(e.K.exp * (1 + .22 * (e.lvl - 1)));
+  const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1)) * (1 + .2 * e.stage)), x = Math.round(e.K.exp * (1 + .22 * (e.lvl - 1)) * (1 + .2 * e.stage));
   const nGold = Math.min(8, Math.ceil(g / 2)), nExp = Math.min(8, Math.ceil(x / 4));
   for (let i = 0; i < nGold; i++) spawnOrb('gold', e.pos, Math.round(g / nGold) || 1, i);
   for (let i = 0; i < nExp; i++) spawnOrb('exp', e.pos, Math.round(x / nExp) || 1, i);
-  if (e.K.boss) message('멧돼지 왕을 쓰러뜨렸어요!', 'lv', 2);
+  if (e.K.boss) { const nm = STAGE_NAME[e.stage] + e.K.name, bc = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28; message(`${nm}${bc ? '을' : '를'} 쓰러뜨렸어요!`, 'lv', 2); }
 }
 
 /* 골드 · 경험치 구슬 */
@@ -1075,6 +1417,8 @@ function gainExp(v) {
   while (S.exp >= stat.need()) {
     S.exp -= stat.need(); S.level++;
     if (S.level % 50 === 0 && S.tier < Math.min(3, S.level / 50)) setTimeout(openJob, 900);
+    if (S.level % 100 === 0) setTimeout(() => { applyBiome(biomeFor(S.level)); message('새 지역: ' + BIO.name, 'lv', 2.4); flashG(.8);
+      enemies.forEach(e => { if (!e.alive || e.state === 'dead') return; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); }); }, 400);
     player.hp = stat.maxHp(); flashG(1); SFX.lvl(); message('LEVEL UP!  Lv ' + S.level, 'lv');
     addFx(ringGeo, 0x8dff7e, player.pos.x, .1, player.pos.z, 0, .7, .3, 3.2, .9);
     for (let i = 0; i < 30; i++) { const a = i / 30 * 6.28; glow.spawn({ x: player.pos.x + Math.cos(a) * .7, y: .2, z: player.pos.z + Math.sin(a) * .7, vx: Math.cos(a) * .6, vy: rand(2.5, 4.5), vz: Math.sin(a) * .6, g: 0, s: rand(.07, .13), life: rand(.6, 1), col: i % 2 ? 0x8dff7e : 0xeaffd0 }); }
@@ -1127,7 +1471,7 @@ const skCd = {};
 const projs = [], timers = [];
 const later = (t, fn) => timers.push({ t, fn });
 const skillList = () => S.job ? JOBS[S.job].skills.slice(0, S.tier) : [];
-const glowCol = () => S.job ? JOBS[S.job].pal.glow : 0xffffff;
+const glowCol = () => S.job ? JOBS[S.job].pal.glow : 0xff3a1a;
 function nearest(maxD, from = player.pos) {
   let best = null, bd = 1e9;
   for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - from.x, cz - from.z) - e.r; if (d < bd && d < maxD) { bd = d; best = e; } }
@@ -1216,6 +1560,7 @@ function updateSkills(dt) {
       for (let j = 0; j < 2; j++) glow.spawn({ x: q.m.position.x + rand(-.4, .4), y: .8 + rand(-.2, .2), z: q.m.position.z + rand(-.4, .4), vy: rand(.5, 1.5), g: 0, s: rand(.08, .14), life: .35, col: Math.random() < .5 ? 0xff7a2a : 0xffd04a });
       hitArea(q.m.position.x, q.m.position.z, 1.1, 2.5, { skip: q.hit, from: P.pos });
     } else if (q.kind === 'col') { q.m.material.opacity = .95 * (1 - k); q.m.scale.set(1 - k * .7, 1, 1 - k * .7); }
+    else if (q.kind === 'streak') { q.m.material.opacity = .9 * (1 - k); q.m.scale.y = q.m.scale.z = 1 - k * .5; q.m.position.x += dt * .8; }
     else if (q.kind === 'meteor') {
       const e = k * k; q.m.position.set(lerp(q.sx, q.tx, e), lerp(q.sy, .5, e), lerp(q.sz, q.tz, e)); q.m.rotation.x += dt * 8; q.m.rotation.z += dt * 6;
       glow.spawn({ x: q.m.position.x + rand(-.3, .3), y: q.m.position.y + rand(-.3, .3), z: q.m.position.z + rand(-.3, .3), g: 0, s: rand(.12, .22), life: .4, col: Math.random() < .5 ? 0xff5a10 : 0xffc040 });
@@ -1255,8 +1600,36 @@ function updateSkills(dt) {
     if ((skCd[id] || 0) > 0) continue;
     if (id === 'holy' ? P.hp < stat.maxHp() * .6 || nearest(SK[id].r) : nearest(SK[id].r)) { if (castSkill(id)) break; }
   }
-  // 3차 전직 기운
-  if (S.tier >= 3 && (P.auraT -= dt) <= 0) { P.auraT = .08; const a = rand(0, 6.28); glow.spawn({ x: P.pos.x + Math.cos(a) * .55, y: .1, z: P.pos.z + Math.sin(a) * .55, vy: rand(1.5, 2.5), g: 0, s: rand(.05, .09), life: .7, col: glowCol() }); }
+  heroFx(dt);
+}
+
+/* 주인공 빛 연출: 검 불꽃(항상) · 휘두를 때 꼬리 · 2차부터 발밑 기운 · 3차부터 가로 빛줄기 */
+const auraRing = new THREE.Mesh(new THREE.RingGeometry(.5, .8, 24), new THREE.MeshBasicMaterial({ color: 0xff3a1a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+auraRing.rotation.x = -Math.PI / 2; scene.add(auraRing);
+const streakGeo = new THREE.BoxGeometry(1, .05, .05);
+let flameT = 0, streakT = 0;
+function heroFx(dt) {
+  const P = player, col = glowCol(), tier = S.tier;
+  hero.sword.updateWorldMatrix(true, false);
+  flameT -= dt;
+  if (flameT <= 0) {
+    flameT = [.09, .05, .035, .025][tier];
+    const q = hero.sword.localToWorld(v3.set(rand(-.04, .04), rand(.25, 1.4), 0));
+    glow.spawn({ x: q.x, y: q.y, z: q.z, vx: rand(-.2, .2), vy: rand(.6, 1.4), vz: rand(-.2, .2), g: 0, s: rand(.04, .08) * (1 + tier * .25), life: rand(.2, .4), col: Math.random() < .5 ? col : 0xffd27a });
+  }
+  if (P.swing >= .2 && P.swing < .9) for (const y of [.8, 1.1, 1.4]) { const q = hero.sword.localToWorld(v3.set(0, y, 0)); glow.spawn({ x: q.x, y: q.y, z: q.z, g: 0, s: .08 + tier * .015, life: .16, col: y > 1.3 ? 0xffffff : col }); }
+  auraRing.visible = tier >= 2 && !P.dead;
+  if (auraRing.visible) {
+    auraRing.position.set(P.pos.x, .05, P.pos.z); auraRing.material.color.setHex(col);
+    const k = (time * 1.3) % 1; auraRing.scale.setScalar(.8 + k * (tier >= 3 ? 1.6 : 1.1)); auraRing.material.opacity = (1 - k) * (tier >= 3 ? .7 : .45);
+    if ((P.auraT -= dt) <= 0) { P.auraT = tier >= 3 ? .03 : .06; const a = rand(0, 6.28), r = rand(.3, .7); glow.spawn({ x: P.pos.x + Math.cos(a) * r, y: rand(.05, .4), z: P.pos.z + Math.sin(a) * r, vx: -Math.cos(a) * .2, vy: rand(1.5, 3), vz: -Math.sin(a) * .2, g: 0, s: rand(.05, .1), life: rand(.5, .9), col: Math.random() < .7 ? col : 0xffffff }); }
+  }
+  if (tier >= 3 && !P.dead && (streakT -= dt) <= 0) {
+    streakT = rand(.12, .3);
+    const m = new THREE.Mesh(streakGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    m.position.set(P.pos.x + rand(-.4, .4), rand(.6, 1.9), P.pos.z + rand(-.2, .2)); m.scale.x = rand(1.2, 2.6); scene.add(m);
+    projs.push({ kind: 'streak', m, t: 0, dur: rand(.18, .3) });
+  }
 }
 
 /* 스킬 버튼 */
@@ -1386,8 +1759,7 @@ function updatePlayer(dt) {
   P.inv -= dt; P.hurt = Math.max(0, P.hurt - dt * 5);
   if (P.flashT > 0 && (P.flashT -= dt) <= 0) hero.flash(0);
   hero.root.position.copy(P.pos); hero.root.rotation.y = P.face + (P.spinT > 0 ? (1 - P.spinT / .42) * Math.PI * 4 : 0);
-  // 1차 전직부터 칼끝에 빛 꼬리
-  if (S.tier >= 1 && P.swing >= .2 && P.swing < .9) { hero.sword.updateWorldMatrix(true, false); const tip = hero.sword.localToWorld(v3.set(0, 1.1, 0)); glow.spawn({ x: tip.x, y: tip.y, z: tip.z, g: 0, s: .09, life: .18, col: glowCol() }); }
+
   // 발걸음 흙먼지
   if (P.move > .4 && !P.dead) { P.dustT -= dt; if (P.dustT <= 0) { P.dustT = .16; debris.spawn({ x: P.pos.x + rand(-.15, .15), y: .06, z: P.pos.z + rand(-.15, .15), vx: rand(-.4, .4), vy: rand(.6, 1.4), vz: rand(-.4, .4), g: 3, s: rand(.05, .09), life: .45, col: [0x9a7a52, 0x8a6a44, 0xb0946a][(Math.random() * 3) | 0] }); } }
   hero.update(dt, { t: time, face: P.face, combo: P.combo, move: P.dead ? 0 : P.move, atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
@@ -1488,6 +1860,7 @@ function updateEnemy(e, dt) {
   if (e.hopV || e.hopY) { e.hopY = (e.hopY || 0) + (e.hopV || 0) * dt; e.hopV = (e.hopV || 0) - 28 * dt; if (e.hopY <= 0) { e.hopY = 0; e.hopV = 0; } }
   e.h.root.position.y = e.hopY || 0;
   if ((e.move > .6 || e.state === 'charge') && Math.random() < dt * (e.state === 'charge' ? 30 : 7)) debris.spawn({ x: e.pos.x + rand(-.3, .3) * K.scale, y: .06, z: e.pos.z + rand(-.3, .3) * K.scale, vx: rand(-.6, .6), vy: rand(.8, 1.8), vz: rand(-.6, .6), g: 4, s: rand(.06, .11) * K.scale, life: .5, col: [0x9a7a52, 0x8a6a44][(Math.random() * 2) | 0] });
+  if (e.h.aura && Math.random() < dt * 8) glow.spawn({ x: e.pos.x + rand(-.5, .5) * K.scale, y: rand(.1, .6), z: e.pos.z + rand(-.5, .5) * K.scale, vy: rand(1, 2), g: 0, s: rand(.05, .09), life: .6, col: e.h.aura });
   e.h.update(dt, { t: time + e.zone.x, idle: e.state === 'idle', move: e.move, atk: e.bite, wind: e.state === 'wind' ? e.wind : 0, charge: e.state === 'charge', hurt: e.hurt, dead: 0 });
 }
 
@@ -1509,7 +1882,7 @@ function updateCamera(dt) {
 /* ───────── 메인 루프 ───────── */
 const clock = new THREE.Clock();
 let emberT = 0, saveT = 0, smokeT = 0, leafT = 0, moteT = 0;
-const bossE = enemies.find(e => e.K.boss), bossUI = $('boss'), bossF = $('bossF');
+const bossUI = $('boss'), bossF = $('bossF'), bossT = bossUI.querySelector('.t');
 function frame() {
   requestAnimationFrame(frame);
   const real = Math.min(clock.getDelta(), .05);
@@ -1530,8 +1903,13 @@ function frame() {
   // 모닥불 연기 · 떨어지는 나뭇잎 · 떠다니는 꽃가루
   if (dt > 0) {
     smokeT -= dt; if (smokeT <= 0) { smokeT = .22; debris.spawn({ x: rand(-.2, .2), y: 1.2, z: rand(-.2, .2), vx: rand(-.15, .15) + .25, vy: rand(.7, 1.1), vz: rand(-.15, .15), g: -.15, s: rand(.1, .16), grow: 2.2, life: rand(1.6, 2.4), col: [0x6d6a66, 0x87837d, 0x5a5652][(Math.random() * 3) | 0] }); }
-    leafT -= dt; if (leafT <= 0) { leafT = .35; const tr = inst.crown.list[(Math.random() * inst.crown.list.length) | 0]; if (Math.abs(tr.x - camT.x) < 9 && Math.abs(tr.z - camT.z) < 16 && tr.y > 1) debris.spawn({ x: tr.x + rand(-.5, .5), y: tr.y, z: tr.z + rand(-.5, .5), vx: rand(.2, .8), vy: 0, vz: rand(-.3, .3), g: .9, b: 0, s: rand(.06, .1), life: rand(2.5, 3.5), col: LEAF[(Math.random() * 5) | 0] }); }
-    moteT -= dt; if (moteT <= 0) { moteT = .25; glow.spawn({ x: camT.x + rand(-8, 8), y: rand(.3, 2), z: camT.z + rand(-14, 10), vx: rand(-.2, .2), vy: rand(.05, .2), vz: rand(-.2, .2), g: 0, s: rand(.035, .06), life: rand(2.5, 4), col: Math.random() < .5 ? 0xfff6b0 : 0xd8ffb0 }); }
+    const A = BIO.amb;
+    leafT -= dt; if (leafT <= 0) { leafT = A === 'leaves' ? .1 : .35; const tr = inst.crown.list[(Math.random() * inst.crown.list.length) | 0]; if (A !== 'snow' && A !== 'embers' && Math.abs(tr.x - camT.x) < 9 && Math.abs(tr.z - camT.z) < 16 && tr.y > 1) debris.spawn({ x: tr.x + rand(-.5, .5), y: tr.y, z: tr.z + rand(-.5, .5), vx: rand(.2, .8), vy: 0, vz: rand(-.3, .3), g: .9, b: 0, s: rand(.06, .1), life: rand(2.5, 3.5), col: BIO.leaf[(Math.random() * 5) | 0] }); }
+    moteT -= dt; if (moteT <= 0) {
+      if (A === 'snow') { moteT = .03; debris.spawn({ x: camT.x + rand(-9, 9), y: rand(5, 8), z: camT.z + rand(-16, 10), vx: rand(.2, .6), vy: -rand(.5, 1), vz: rand(-.2, .2), g: .3, b: 0, s: rand(.05, .09), life: 4, col: 0xffffff }); }
+      else if (A === 'embers') { moteT = .05; glow.spawn({ x: camT.x + rand(-8, 8), y: .1, z: camT.z + rand(-14, 10), vx: rand(-.3, .3), vy: rand(.8, 1.8), vz: rand(-.3, .3), g: -.2, s: rand(.04, .08), life: rand(1.5, 2.5), col: Math.random() < .6 ? 0xff7a2a : 0xffc040 }); }
+      else { moteT = A === 'motes' ? .1 : .25; glow.spawn({ x: camT.x + rand(-8, 8), y: rand(.3, 2), z: camT.z + rand(-14, 10), vx: rand(-.2, .2), vy: rand(.05, .2), vz: rand(-.2, .2), g: 0, s: rand(.035, .06), life: rand(2.5, 4), col: A === 'motes' ? (Math.random() < .5 ? 0x7cf3ff : 0xff9ae8) : Math.random() < .5 ? 0xfff6b0 : 0xd8ffb0 }); }
+    }
   }
   // 모닥불
   flames.forEach((f, i) => { const k = 1 + Math.sin(time * (11 + i * 4) + i) * .12 + Math.sin(time * 23 + i * 2) * .06; f.scale.set(1 / k, k, 1 / k); f.rotation.y += real * (2 + i); });
@@ -1553,7 +1931,9 @@ function frame() {
   // HP 바
   placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);
   for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, e.alive && e.appear > .6);
-  const bossOn = bossE.alive && (bossE.state !== 'idle' && bossE.state !== 'wander' && bossE.state !== 'return');
+  const bossE = enemies.find(e => e.K.boss && e.alive && e.state !== 'idle' && e.state !== 'wander' && e.state !== 'return');
+  const bossOn = !!bossE;
+  if (bossOn && bossT.textContent !== STAGE_NAME[bossE.stage] + bossE.K.name) bossT.textContent = STAGE_NAME[bossE.stage] + bossE.K.name;
   bossUI.style.display = bossOn ? 'flex' : 'none';
   if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.maxHp) + '%';
   updatePops(real);
@@ -1561,11 +1941,12 @@ function frame() {
   refreshHud();
 }
 frame();
-// 미리보기 체험용: 주소 끝에 #test 를 붙이면 Lv49에서 시작
+// 미리보기 체험용: 주소 끝에 #test 를 붙이면 Lv49, #test100 은 Lv99에서 시작
+if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
-applyJobLook(); buildSkillBar(); refreshHud(true);
+applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
 if (S.tier < Math.min(3, Math.floor(S.level / 50))) setTimeout(openJob, 600);
-window.__G = { S, player, enemies, stat, cam, openJob, castSkill, doJob, skCd, get rt() { return [rtW, rtH]; }, start: startGame };
+window.__G = { S, player, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, get rt() { return [rtW, rtH]; }, start: startGame };
 }
 </script>
 </body>
