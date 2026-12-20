@@ -84,6 +84,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .jc:active{transform:translateY(2px)}
 .jc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hp .lv{font-size:8px;color:#ffe9b8;margin-right:1px}
+#tname{position:absolute;left:0;top:0;display:none;font:900 11px/1 system-ui,sans-serif;color:#fff;white-space:nowrap;pointer-events:none;will-change:transform;padding:3px 6px;background:rgba(10,6,4,.6);border:1px solid #000}
+#tname b{color:#ffe9b8;font-size:9px;margin-right:4px}#tname.boss{color:#ff8a6a}
 #msg{position:absolute;left:0;right:0;top:30%;text-align:center;font:900 26px/1.2 system-ui,sans-serif;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s}
 #msg.lv{color:#8dff7e}#msg.dead{color:#ff7062}
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(rgba(8,14,10,.15),rgba(8,14,10,.72) 45%,rgba(8,14,10,.15));text-align:center;padding:24px}
@@ -155,7 +157,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 <body>
 <div id="game">
   <canvas id="cv"></canvas>
-  <div id="labels"></div>
+  <div id="labels"><div id="tname"></div></div>
   <div id="vigR" class="vig"></div>
   <div id="vigG" class="vig"></div>
   <div id="fade"></div>
@@ -777,6 +779,7 @@ const HERO_THEMES = {
   mage: [[0x34468a, 0xc8a050, 0x283270], [0x4a2e7a, 0xd8b050, 0x3a1e66], [0x7a2a2a, 0xe0b050, 0x5a1a1a], [0x221a32, 0xd8a640, 0x4a1450], [0x1a2a4a, 0x9fd8ff, 0x14204a], [0x2a3a3a, 0x8affd8, 0x1a4a4a],
     [0x3a1a1a, 0xff9a3a, 0x6a1a10], [0x141018, 0xffcf55, 0x5a0a3a], [0xe4e0ee, 0xffcf55, 0x2a3aa0], [0x10142a, 0xc8a0ff, 0x2a145a], [0xf6f4ff, 0xffe0a0, 0xe8d8a0]]
 };
+let ZG = null;   // 보내 주신 좀비 3D 모델 (불러오면 채워짐)
 const MODEL_FACTORY = {
   _part(parent, w, h, d, col, x, y, z, mats, round) {
     const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); m.userData.base = col; mats.push(m);
@@ -1336,6 +1339,7 @@ const MODEL_FACTORY = {
     let ph = 0;
     return {
       root, height: (S.ty + S.th / 2 + (sh === 'shroom' ? .55 : sh === 'treant' ? .9 : S.hh) + .2) * K.scale, flash: this._flash(mats), mats,
+      limbs: { LL, LR, AL, AR, head, body },
       dec: { head, top: [0, sh === 'shroom' ? .42 : S.hh / 2 + .02, 0, Math.min(.5, S.hw * .7), Math.min(.5, S.hd * .7)], body, back: [0, S.ty + .1, -S.td / 2 - .03, S.tw * .7, .1], eyes: [[.12, eyeY, eyeZ + .02], [-.12, eyeY, eyeZ + .02]], backZ: true },
       update(dt, s) {
         const run = s.charge ? 1.8 : s.move;
@@ -1419,12 +1423,50 @@ const MODEL_FACTORY = {
   },
   make(K, stage) {
     const h = K.model === 'boar' ? this.boar(K) : K.model === 'slime' ? this.slime(K) : K.model === 'biped' ? this.biped(K) : K.model === 'spider' ? this.spider(K) : this.beast(K);
+    if (K.glb && ZG && h.limbs) this.swapGLB(h);
     this.upgrade(h, stage);
     // 몬스터 관절도 끊기지 않고 부드럽게 이어서 움직이게
     const js = []; h.root.traverse(o => { if (o !== h.root && o.isGroup) js.push({ o, x: o.rotation.x, y: o.rotation.y, z: o.rotation.z }); });
     const up = h.update.bind(h);
     h.update = (dt, st) => { up(dt, st); const k = 1 - Math.exp(-dt * 24); for (const j of js) { const r = j.o.rotation; j.x += (r.x - j.x) * k; j.y += (r.y - j.y) * k; j.z += (r.z - j.z) * k; r.set(j.x, j.y, j.z); } };
     return h;
+  },
+
+  /* 좀비 3D 모델: 상자 몸을 숨기고, 모델의 머리·몸통·팔·다리를 같은 관절에 붙여서 기존 걷기·공격 동작을 그대로 씀 */
+  swapGLB(h) {
+    // 모델의 왼팔(LeftArm)은 화면 왼쪽(-x)에 있어서, 같은 쪽 관절(AR·LR)에 붙임
+    const L = h.limbs, map = { Torso: L.body, Head: L.head, LeftArm: L.AR, RightArm: L.AL, LeftLeg: L.LR, RightLeg: L.LL };
+    for (const g of Object.values(map)) g.children.forEach(c => { if (c.isMesh) c.visible = false; });
+    // 관절 위치를 모델에 맞춤 (목·어깨·엉덩이)
+    for (const k in ZG.piv) map[k].position.copy(ZG.piv[k]);
+    const M = new THREE.Matrix4(), rels = {}, ARM = 1.35;   // 모델 팔은 이미 앞으로 뻗어 있어서, 관절이 앞으로 뻗은 각도(-1.35)일 때 원래 모양이 되게
+    for (const k in map) {
+      rels[k] = k === 'Torso' ? new THREE.Matrix4() : new THREE.Matrix4().makeTranslation(-ZG.piv[k].x, -ZG.piv[k].y, -ZG.piv[k].z);
+      if (k === 'LeftArm' || k === 'RightArm') rels[k].premultiply(new THREE.Matrix4().makeRotationX(ARM));
+    }
+    for (const p of ZG.parts) {
+      const mt = new THREE.MeshLambertMaterial({ color: p.col, flatShading: true }); mt.userData.base = p.col; h.mats.push(mt);
+      const m = new THREE.Mesh(p.geo, mt); M.multiplyMatrices(rels[p.g], p.mat); M.decompose(m.position, m.quaternion, m.scale);
+      m.castShadow = true; map[p.g].add(m);
+    }
+  },
+  prepGLB(gltf, height) {
+    const sc = gltf.scene; sc.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(sc), sz = box.getSize(new THREE.Vector3()), s = height / sz.y;
+    const N = new THREE.Matrix4().makeScale(s, s, s).multiply(new THREE.Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2));
+    const names = ['Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg', 'Torso'], parts = [];
+    sc.traverse(o => { if (!o.isMesh) return; let a = o; while (a && !names.includes(a.name)) a = a.parent; if (!a) return;
+      parts.push({ g: a.name, geo: o.geometry, mat: new THREE.Matrix4().multiplyMatrices(N, o.matrixWorld), col: o.material.color.getHex() }); });
+    // 부위별 상자 → 관절 위치 (머리는 아래 가운데, 팔은 어깨 쪽 위·뒤, 다리는 위 가운데)
+    const piv = {};
+    for (const g of names) {
+      if (g === 'Torso') continue;
+      const b = new THREE.Box3(); parts.filter(p => p.g === g).forEach(p => { p.geo.computeBoundingBox(); b.union(p.geo.boundingBox.clone().applyMatrix4(p.mat)); });
+      if (b.isEmpty()) continue;
+      const c = b.getCenter(new THREE.Vector3());
+      piv[g] = g === 'Head' ? new THREE.Vector3(c.x, b.min.y, c.z) : g.endsWith('Arm') ? new THREE.Vector3(c.x, b.max.y - .06, b.min.z + .08) : new THREE.Vector3(c.x, b.max.y, c.z);
+    }
+    return { parts, piv };
   },
 
   /* .glb 교체용: GLTFLoader 는 필요할 때만 불러와요. */
@@ -1507,9 +1549,9 @@ const SPIDERS = {
   boss: { name: '왕거미', model: 'spider', col: 0x241a1e, belly: 0xb8202a, ridge: 0xffcc33, leg: 0x1a1214, scaleMul: .85 }
 };
 const ZOMBIES = {
-  small: { name: '좀비', model: 'biped', shape: 'zombie', col: 0x7a9a5a, belly: 0x5a6a8a, ridge: 0x6a2a22, leg: 0x3a3a48 },
-  big: { name: '거대 좀비', model: 'biped', shape: 'zombie', col: 0x6a8a4a, belly: 0x7a4a3a, ridge: 0x5a1a14, leg: 0x2e2e3a, scaleMul: 1.05 },
-  boss: { name: '좀비 대장', model: 'biped', shape: 'zombie', col: 0x5a7a44, belly: 0x2a2a34, ridge: 0xc8a040, leg: 0x1e1e26, scaleMul: .95 }
+  small: { name: '좀비', glb: 1, model: 'biped', shape: 'zombie', col: 0x7a9a5a, belly: 0x5a6a8a, ridge: 0x6a2a22, leg: 0x3a3a48 },
+  big: { name: '거대 좀비', glb: 1, model: 'biped', shape: 'zombie', col: 0x6a8a4a, belly: 0x7a4a3a, ridge: 0x5a1a14, leg: 0x2e2e3a, scaleMul: 1.05 },
+  boss: { name: '좀비 대장', glb: 1, model: 'biped', shape: 'zombie', col: 0x5a7a44, belly: 0x2a2a34, ridge: 0xc8a040, leg: 0x1e1e26, scaleMul: .95 }
 };
 const STAGE_NAME = ['', '단단한 ', '광폭한 '];
 
@@ -1823,13 +1865,16 @@ function spawnEnemy(role, zone) {
 // 몬스터 레벨은 내 레벨을 따라 올라가요 (태어날 때 정해짐)
 // 지역이 바뀌었거나 강화 단계가 오르면 모습을 새로 만듦
 function setLevel(e) {
+  // 첫 사냥터(Lv1~20)에는 보스 없이 일반 몬스터만 (던전 보스는 그대로)
+  const bi0 = bioIdx >= 0 ? bioIdx : biomeFor(S.level), role = e.kind === 'boss' && bi0 === 0 && !e.zone.dungeon ? 'big' : e.kind;
+  e.role = role;
   // 몬스터 레벨은 사냥터 구간을 따름: 사냥터 n번째 = Lv 20n+1 ~ 20n+20 (작은 몹 아래쪽, 큰 몹 가운데, 보스 위쪽). 던전은 +3
   const bi = bioIdx >= 0 ? bioIdx : biomeFor(S.level), lo = bi * 20 + 1, hi = lo + 19;
   const [a, b] = e.role === 'boss' ? [lo + 15, hi] : e.role === 'big' ? [lo + 7, lo + 15] : [lo, lo + 12];
   e.lvl = clamp(Math.round(rand(a, b)) + (e.zone.dungeon ? 3 : 0), 1, MAX_LV);
   const stage = clamp(Math.floor((e.lvl - lo) / 8), 0, 2);
   const K = kindFor(e.role, e.zone);
-  if (K.name !== e.K.name || stage !== e.stage) {
+  if (K.name !== e.K.name || stage !== e.stage || K.boss !== e.K.boss) {
     const vis = e.h.root.visible; scene.remove(e.h.root);
     e.K = K; e.stage = stage; e.r = K.r; e.h = MODEL_FACTORY.make(K, stage); e.h.root.visible = vis; scene.add(e.h.root);
   }
@@ -1929,7 +1974,9 @@ function message(t, cls, dur = 1.4) { const m = $('msg'); m.textContent = t; m.c
 
 /* ───────── 전투 ───────── */
 const tmp = new THREE.Vector3();
+let tgtE = null, tgtUntil = 0;   // 지금 치고 있는 몬스터 (이름 표시)
 function hitEnemy(e, dmg, crit, from, heavy) {
+  tgtE = e; tgtUntil = performance.now() + 3000;
   e.hp -= dmg; e.flash = 1; e.hurt = 1; e.squash = 1;
   if ((crit || heavy) && !e.K.boss) e.hopV = Math.max(e.hopV || 0, heavy ? 4.5 : 3);
   tmp.subVectors(e.pos, from).setY(0).normalize();
@@ -3138,6 +3185,12 @@ function frame() {
   // HP 바
   placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);
   for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, false);   // 몬스터 체력 게이지는 숨김
+  { const T = $('tname'), e = tgtE;   // 치고 있는 몬스터 이름
+    if (e && e.alive && e.state !== 'dead' && performance.now() < tgtUntil && !player.dead) {
+      const [sx, sy, on] = toScreen(e.pos.x, e.h.height + .7, e.pos.z);
+      if (on) { const t = `<b>Lv${e.lvl}</b>${STAGE_NAME[e.stage]}${e.K.name}`; if (T._t !== t) { T._t = t; T.innerHTML = t; T.className = e.K.boss ? 'boss' : ''; } T.style.display = 'block'; T.style.transform = `translate3d(${sx}px,${sy}px,0) translate(-50%,-100%)`; }
+      else T.style.display = 'none';
+    } else if (T.style.display !== 'none') { T.style.display = 'none'; tgtE = null; } }
   const bossE = enemies.find(e => e.K.boss && e.alive && e.state !== 'idle' && e.state !== 'wander' && e.state !== 'return');
   const bossOn = !!bossE;
   if (bossOn && bossT.textContent !== STAGE_NAME[bossE.stage] + bossE.K.name) bossT.textContent = STAGE_NAME[bossE.stage] + bossE.K.name;
@@ -3328,6 +3381,12 @@ tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); r
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
+// 좀비 3D 모델 불러오기 (못 불러오면 원래 상자 좀비 그대로)
+const USE_ZGLB = false;   // 보내 주신 좀비 모델: 확인받은 뒤 켬
+if (USE_ZGLB || window.__ZGLB) MODEL_FACTORY.loadGLB(window.__ZGLB || 'assets/zombie-3d.glb').then(g => {
+  ZG = MODEL_FACTORY.prepGLB(g, 1.72);
+  for (const e of enemies) if (e.K.glb) { const vis = e.h.root.visible; scene.remove(e.h.root); e.h = MODEL_FACTORY.make(e.K, e.stage); e.h.root.visible = vis; e.h.root.position.copy(e.pos); scene.add(e.h.root); }
+}).catch(err => console.log('zombie model not loaded', err && err.message));
 window.__G = { pause(v) { paused = v; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, loot, makeItem, dropItem, openInv, openShop, invAct, itemIcon, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
 }
 </script>
