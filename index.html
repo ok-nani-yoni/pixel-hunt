@@ -7,13 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14231a">
-<meta name="apple-mobile-web-app-title" content="디지리">
 <title>디지리</title>
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="claude:search" content="모바일 세로 화면용 픽셀 필터 로우폴리 3D 쿼터뷰 액션 RPG 프로토타입. 화면을 드래그하는 조이스틱으로 모험가를 움직이면 가까운 붉은 멧돼지를 자동으로 베고, 골드로 공격력·체력·회복 속도를 올린다. 모닥불과 천막이 있는 숲속 캠프, 저해상도 도트처럼 보이는 3D 그래픽, 체력바와 데미지 숫자가 뜨는 탑다운 사냥 게임.">
+<meta name="apple-mobile-web-app-title" content="디지리">
+<meta name="claude:search" content="디지리: 모바일 세로 화면용 픽셀 필터 로우폴리 3D 쿼터뷰 액션 RPG. 50레벨마다 검사·마검사·수호기사 갈래로 전직하고 직업별 스킬을 쓴다. 화면을 드래그하는 조이스틱으로 모험가를 움직이면 가까운 붉은 멧돼지를 자동으로 베고, 골드로 공격력·체력·회복 속도를 올린다. 모닥불과 천막이 있는 숲속 캠프, 저해상도 도트처럼 보이는 3D 그래픽, 체력바와 데미지 숫자가 뜨는 탑다운 사냥 게임.">
 <style>
 :root{--ink:#fff;--panel:rgba(22,15,9,.82);--edge:#6d4b28;--gold:#ffd23f}
 *{box-sizing:border-box;min-width:0}
@@ -63,6 +59,24 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .up.ok{background:#4f3414}.up.ok .c{background:#1f6b22;color:#fff}
 .up:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--edge),0 1px 0 #000}
 .up:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#skills{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 82px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.sk{position:relative;width:56px;height:56px;padding:0;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 3px 0 #000;background:#3a2612;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 9px/1 system-ui,sans-serif;overflow:hidden;touch-action:none;cursor:pointer}
+.sk svg{width:26px;height:26px}
+.sk .cd{position:absolute;left:0;right:0;top:0;height:0;background:rgba(0,0,0,.62);pointer-events:none}
+.sk .cn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;pointer-events:none}
+.sk.ready{box-shadow:inset 0 0 0 2px #ffd23f,0 3px 0 #000}
+#auto{width:56px;height:26px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);background:#2a1c0c;color:#8a7a60;font:900 11px/1 system-ui,sans-serif;touch-action:none;cursor:pointer}
+#auto.on{background:#1f6b22;color:#fff}
+#job{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top) + 20px) 14px calc(env(safe-area-inset-bottom) + 20px);background:rgba(6,10,8,.78)}
+#job h2{margin:0;font:900 26px/1.15 system-ui,sans-serif;color:#ffe3a0;text-align:center}
+#job p{margin:0;font:700 13px/1.4 system-ui,sans-serif;color:#d8e6d0;text-align:center}
+#jobC{display:flex;flex-direction:column;gap:10px;width:min(100%,380px)}
+.jc{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left;padding:10px 12px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 4px 0 #000;background:#3a2612;color:#fff;font:700 12px/1.35 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.jc .ji{grid-row:span 3;width:40px;height:40px}.jc .ji svg{width:40px;height:40px}
+.jc b{font-size:17px;color:#ffe3a0}.jc i{font-style:normal;color:#9ff3ff}
+.jc:active{transform:translateY(2px)}
+.jc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hp .lv{font-size:8px;color:#ffe9b8;margin-right:1px}
 #msg{position:absolute;left:0;right:0;top:30%;text-align:center;font:900 26px/1.2 system-ui,sans-serif;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s}
 #msg.lv{color:#8dff7e}#msg.dead{color:#ff7062}
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(rgba(8,14,10,.15),rgba(8,14,10,.72) 45%,rgba(8,14,10,.15));text-align:center;padding:24px}
@@ -82,7 +96,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="vigR" class="vig"></div>
   <div id="vigG" class="vig"></div>
   <div id="hud">
-    <div id="lv" class="pn o"><small>Lv</small><b id="lvN">1</b></div>
+    <div id="lv" class="pn o"><small id="jobN">견습</small><b id="lvN">1</b></div>
     <div id="xpw" class="pn o"><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
     <div class="pn chip o"><span id="icK"></span><b id="kN">0</b></div>
     <div class="pn chip o"><span id="icG"></span><b id="gN">0</b></div>
@@ -94,7 +108,9 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <button id="uH" class="up o" type="button"><span class="ic"></span><span>최대체력</span><span class="v"></span><span class="c"><i></i><b></b></span></button>
     <button id="uR" class="up o" type="button"><span class="ic"></span><span>회복속도</span><span class="v"></span><span class="c"><i></i><b></b></span></button>
   </div>
+  <div id="skills"><button id="auto" class="o" type="button">AUTO</button></div>
   <div id="msg" class="o"></div>
+  <div id="job"><h2 class="o" id="jobT">전직할 수 있어요!</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
   <div id="start">
     <h1 class="o">디지리</h1>
     <p class="o">화면 아무 데나 끌어서 이동해요.<br>가까운 멧돼지는 저절로 베어요.<br>PC는 WASD · 방향키</p>
@@ -488,10 +504,10 @@ function updateButterflies(t) {
    처럼 한 줄만 바꾸면 게임 쪽 코드는 그대로 돌아가요. */
 const MODEL_FACTORY = {
   _part(parent, w, h, d, col, x, y, z, mats) {
-    const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); mats.push(m);
+    const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); m.userData.base = col; mats.push(m);
     const p = mesh(BOX, m, x, y, z, parent); p.scale.set(w, h, d); return p;
   },
-  _flash(mats) { return v => { for (const m of mats) m.emissive.setScalar(v * .95); }; },
+  _flash(mats) { return v => { for (const m of mats) { if (v > 0) m.emissive.setScalar(v * .95); else if (m.userData.glow) m.emissive.setHex(m.userData.glow).multiplyScalar(.55); else m.emissive.setScalar(0); } }; },
 
   hero() {
     const P = this._part.bind(this), mats = [];
@@ -567,6 +583,16 @@ const MODEL_FACTORY = {
     let ph = 0, swRot = Math.PI / 2, capeLag = 0, prevFace = 0, look = 0;
     return {
       root, height: 1.9, flash: this._flash(mats), sword,
+      // 전직하면 갑옷·망토·검 색이 바뀜 (2차부터 검이 빛남)
+      setJob(pal, tier) {
+        for (const m of mats) {
+          const b = m.userData.base; if (b === undefined) continue;
+          const to = { 0x8fa0b6: pal ? pal.armor : b, 0x67788f: pal ? pal.pad : b, 0xb3303a: pal ? pal.cape : b, 0xa82a34: pal ? pal.cape : b, 0x7d1f27: pal ? pal.pad : b, 0x4a7fd0: pal ? pal.glow : b }[b];
+          if (to !== undefined) m.color.setHex(to);
+          if (b === 0xeef3f8 || b === 0xaebccd) { m.userData.glow = pal && tier >= 2 ? pal.glow : 0; if (m.userData.glow) m.color.setHex(b === 0xeef3f8 ? 0xffffff : pal.glow); else m.color.setHex(b); }
+        }
+        this.flash(0);
+      },
       update(dt, s) {
         const mv = s.move;
         ph += dt * 12.5 * mv;
@@ -809,8 +835,8 @@ function toScreen(x, y, z) {
 }
 function makeBar(cls, name) {
   const el = document.createElement('div'); el.className = 'hp o ' + cls;
-  el.innerHTML = (name ? `<span class="nm">${name}</span>` : '') + '<span class="n">0</span><div class="bar"><i></i></div>';
-  labels.appendChild(el); return { el, n: el.querySelector('.n'), f: el.querySelector('i'), last: -1 };
+  el.innerHTML = (name ? `<span class="nm">${name}</span>` : '') + '<span class="lv"></span><span class="n">0</span><div class="bar"><i></i></div>';
+  labels.appendChild(el); return { el, lv: el.querySelector('.lv'), n: el.querySelector('.n'), f: el.querySelector('i'), last: -1 };
 }
 function placeBar(b, x, y, z, hp, max, show) {
   if (!show) { if (b.el.style.display !== 'none') b.el.style.display = 'none'; return; }
@@ -838,23 +864,35 @@ function updatePops(dt) {
 const dmgHtml = (n) => ICON.sword + n;
 
 /* ───────── 게임 상태 ───────── */
-const S = { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0 };
+const S = { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem('pixelhunt-v1') || '{}')); } catch (e) {}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
 hot && hot.snapshot && hot.snapshot(() => ({ S }));
+/* ───────── 전직: 50레벨마다 (50 · 100 · 150) ───────── */
+const JOBS = {
+  sword: { names: ['검사', '검성', '검황'], skills: ['whirl', 'dash', 'blades'], desc: '빠르고 강한 칼질로 주변을 휩쓸어요.', pal: { armor: 0xbcc6d2, pad: 0x55688a, cape: 0x2f5fb8, glow: 0x7fd0ff } },
+  magic: { names: ['마검사', '마검성', '대마검사'], skills: ['flame', 'thunder', 'meteor'], desc: '불과 번개로 멀리 있는 적도 맞혀요.', pal: { armor: 0x6c4c9c, pad: 0x3a2760, cape: 0x251c38, glow: 0xff7a2a } },
+  guard: { names: ['수호기사', '성기사', '성황'], skills: ['slam', 'holy', 'aegis'], desc: '튼튼한 몸과 회복으로 잘 쓰러지지 않아요.', pal: { armor: 0xd9b24a, pad: 0x9a7428, cape: 0xf2efe4, glow: 0xfff1a0 } }
+};
+const jobName = () => S.job ? JOBS[S.job].names[S.tier - 1] : '견습';
+const jt = (sw, mg, gd) => 1 + (S.job === 'sword' ? sw : S.job === 'magic' ? mg : S.job === 'guard' ? gd : 0) * S.tier;
 const stat = {
-  atk: () => 20 + (S.level - 1) * 2 + S.ua * 5,
-  maxHp: () => 100 + (S.level - 1) * 8 + S.uh * 20,
-  regen: () => +(0.5 + S.ur * .3).toFixed(1),
-  need: () => 20 + S.level * 15
+  atk: () => Math.round((20 + (S.level - 1) * 3 + S.ua * 5) * jt(.25, .2, .1)),
+  maxHp: () => Math.round((100 + (S.level - 1) * 8 + S.uh * 20) * jt(.1, .1, .3)),
+  regen: () => +((0.5 + S.ur * .3) * jt(0, 0, .5)).toFixed(1),
+  need: () => 20 + S.level * 15,
+  spd: () => jt(.08, 0, 0),             // 공격 속도
+  cdr: () => 1 / jt(0, .1, 0),          // 스킬 대기시간
+  taken: () => 1 / jt(0, 0, .12)        // 받는 피해
 };
 const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 1.45 ** S.uh), r: () => Math.round(20 * 1.5 ** S.ur) };
 
 const hero = MODEL_FACTORY.hero(); hero.root.scale.setScalar(1.18); hero.height *= 1.18; scene.add(hero.root);
 const player = {
   pos: new THREE.Vector3(0, 0, 3.2), face: 0, flashT: 0, combo: 0, comboT: 0, dustT: 0, r: .42, hp: stat.maxHp(), kb: new THREE.Vector3(),
-  atkCd: 0, swing: -1, swingHit: false, target: null, hurt: 0, inv: 0, dead: 0, deadT: 0, regenT: 0, move: 0, bar: makeBar('me')
+  atkCd: 0, swing: -1, swingHit: false, target: null, hurt: 0, inv: 0, dead: 0, deadT: 0, regenT: 0, move: 0, bar: makeBar('me'),
+  spinT: 0, dashT: 0, dashV: new THREE.Vector3(), dashHit: new Set(), bladeN: 0, bladeT: 0, shieldT: 0, aegisT: 0, holyN: 0, holyT: 0, auraT: 0
 };
 hero.root.position.copy(player.pos);
 
@@ -862,7 +900,14 @@ const enemies = [];
 function spawnEnemy(kind, zone) {
   const K = KINDS[kind], h = MODEL_FACTORY.boar(kind); scene.add(h.root);
   const e = { kind, K, zone, h, pos: new THREE.Vector3(), face: rand(0, 6.28), hp: K.hp, r: K.r, kb: new THREE.Vector3(), state: 'idle', st: rand(1, 3), dir: new THREE.Vector3(), bite: -1, biteHit: false, biteCd: 0, chargeCd: rand(...K.ccd), wind: 0, hitDone: false, flash: 0, hurt: 0, squash: 0, alive: true, resp: 0, appear: 1, move: 0, bar: makeBar(K.boss ? 'big' : '', K.boss ? K.name : '') };
-  placeAtHome(e); enemies.push(e); return e;
+  setLevel(e); e.hp = e.maxHp; placeAtHome(e); enemies.push(e); return e;
+}
+// 몬스터 레벨은 내 레벨을 따라 올라가요 (태어날 때 정해짐)
+function setLevel(e) {
+  e.lvl = Math.max(1, S.level + (e.K.boss ? 4 : e.kind === 'big' ? 2 : 0) + ((Math.random() * 3) | 0) - 1);
+  e.maxHp = Math.round(e.K.hp * (1 + .15 * (e.lvl - 1)));
+  e.atk = Math.round(e.K.atk * (1 + .09 * (e.lvl - 1)));
+  e.bar.lv.textContent = 'Lv' + e.lvl;
 }
 function placeAtHome(e) {
   for (let i = 0; i < 30; i++) {
@@ -931,9 +976,9 @@ UP.forEach(u => {
 let hudKey = '';
 function refreshHud(force) {
   const need = stat.need();
-  const key = [S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur].join();
+  const key = [S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto].join();
   if (key === hudKey && !force) return; hudKey = key;
-  $('lvN').textContent = S.level; $('kN').textContent = S.kills; $('gN').textContent = S.gold;
+  $('lvN').textContent = S.level; $('jobN').textContent = jobName(); $('kN').textContent = S.kills; $('gN').textContent = S.gold;
   $('xpf').style.width = (100 * S.exp / need) + '%'; $('xpt').textContent = `${S.exp} / ${need}`;
   UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c; u.el.classList.toggle('ok', S.gold >= c); });
   try { localStorage.setItem('pixelhunt-v1', JSON.stringify(S)); } catch (e) {}
@@ -982,7 +1027,7 @@ function explode(e, dir) {
   for (let i = 0; i < n; i++) debris.spawn({ x: e.pos.x + rand(-.4, .4) * sc, y: rand(.3, 1) * sc, z: e.pos.z + rand(-.5, .5) * sc, vx: dir.x * rand(1, 4) + rand(-3.5, 3.5), vy: rand(3, 8), vz: dir.z * rand(1, 4) + rand(-3.5, 3.5), s: rand(.1, .26) * Math.sqrt(sc), life: rand(1.4, 2.6), col: cols[i % cols.length] });
   for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x, y: .6 * sc, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 10, s: rand(.06, .12), life: rand(.25, .5), col: 0xffffff });
   addFx(ringGeo, 0xffe6a0, e.pos.x, .08, e.pos.z, 0, .3, .4 * sc, 2.2 * sc, .8);
-  const g = Math.round(rand(...e.K.gold)), x = e.K.exp;
+  const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1))), x = Math.round(e.K.exp * (1 + .22 * (e.lvl - 1)));
   const nGold = Math.min(8, Math.ceil(g / 2)), nExp = Math.min(8, Math.ceil(x / 4));
   for (let i = 0; i < nGold; i++) spawnOrb('gold', e.pos, Math.round(g / nGold) || 1, i);
   for (let i = 0; i < nExp; i++) spawnOrb('exp', e.pos, Math.round(x / nExp) || 1, i);
@@ -1025,6 +1070,7 @@ function gainExp(v) {
   S.exp += v;
   while (S.exp >= stat.need()) {
     S.exp -= stat.need(); S.level++;
+    if (S.level % 50 === 0 && S.tier < Math.min(3, S.level / 50)) setTimeout(openJob, 900);
     player.hp = stat.maxHp(); flashG(1); SFX.lvl(); message('LEVEL UP!  Lv ' + S.level, 'lv');
     addFx(ringGeo, 0x8dff7e, player.pos.x, .1, player.pos.z, 0, .7, .3, 3.2, .9);
     for (let i = 0; i < 30; i++) { const a = i / 30 * 6.28; glow.spawn({ x: player.pos.x + Math.cos(a) * .7, y: .2, z: player.pos.z + Math.sin(a) * .7, vx: Math.cos(a) * .6, vy: rand(2.5, 4.5), vz: Math.sin(a) * .6, g: 0, s: rand(.07, .13), life: rand(.6, 1), col: i % 2 ? 0x8dff7e : 0xeaffd0 }); }
@@ -1033,6 +1079,8 @@ function gainExp(v) {
 
 function hurtPlayer(dmg, from, kb = 5) {
   if (player.dead || player.inv > 0) return;
+  if (player.aegisT > 0) { popup('막음', 'info', player.pos.x, 2.1, player.pos.z, .6, 20); return; }
+  dmg = Math.max(1, Math.round(dmg * stat.taken() * (player.shieldT > 0 ? .5 : 1)));
   player.hp -= dmg; player.inv = .35; player.hurt = 1; hero.flash(.7); player.flashT = .09;
   tmp.subVectors(player.pos, from).setY(0).normalize(); player.kb.addScaledVector(tmp, kb);
   flashR(1); shake = Math.max(shake, .45); hitstop = Math.max(hitstop, .05); SFX.hurt();
@@ -1047,6 +1095,219 @@ function collide(p, r, self) {
   for (const o of obstacles) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.r + r; if (d < m && d > 1e-4) { p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } }
   p.x = clamp(p.x, -BOUND, BOUND); p.z = clamp(p.z, -BOUND, BOUND);
 }
+
+/* ───────── 스킬 (직업마다 3개, 전직할 때마다 하나씩 열림) ───────── */
+const SKI = {
+  whirl: pix(['..wwww..', '.w....w.', 'w..ww..w', 'w.w..w.w', 'w.w..w.w', 'w..w...w', '.w....W.', '..wwwW..'], { w: '#dff4ff', W: '#7fd0ff' }),
+  dash: pix(['........', '..w.....', '...ww...', 'WWWWWww.', 'WWWWWww.', '...ww...', '..w.....', '........'], { w: '#ffffff', W: '#7fd0ff' }),
+  blades: pix(['w......w', '.w....w.', '..w..w..', '...ww...', '...ww...', '..y..y..', '.y....y.', 'b......b'], { w: '#ffffff', y: '#f2c14e', b: '#7a4a22' }),
+  flame: pix(['...r....', '..rr..r.', '..ryr.r.', '.ryyrrr.', '.ryyyyr.', 'rryWWyrr', 'ryWWWWyr', '.rrrrrr.'], { r: '#ff5a1a', y: '#ffb02e', W: '#fff3b0' }),
+  thunder: pix(['....yy..', '...yy...', '..yy....', '.yyyyyy.', '....yy..', '...yy...', '..yy....', '.y......'], { y: '#fff27a' }),
+  meteor: pix(['r.......', '.rr.....', '..ro....', '...oooo.', '...oOOo.', '...oOOo.', '...oooo.', '........'], { r: '#ff7a2a', o: '#8a4a2a', O: '#c46a3a' }),
+  slam: pix(['..yyyy..', '..yyyy..', '..yyyy..', '...bb...', '...bb...', '...bb...', 'g.g..g.g', '.g.gg.g.'], { y: '#d9b24a', b: '#7a4a22', g: '#c9a06a' }),
+  holy: pix(['...yy...', '...yy...', 'yyyyyyyy', 'yyyyyyyy', '...yy...', '...yy...', '...yy...', '...yy...'], { y: '#fff1a0' }),
+  aegis: pix(['yyyyyyyy', 'ywwwwwwy', 'ywwyywwy', 'ywyyyywy', 'ywwyywwy', '.ywwwwy.', '..ywwy..', '...yy...'], { y: '#d9b24a', w: '#f2efe4' })
+};
+const SK = {
+  whirl: { n: '회오리 베기', d: '빙글 돌며 주변을 모두 베요', cd: 6, r: 2.6 },
+  dash: { n: '질풍 돌진', d: '적을 꿰뚫고 앞으로 돌진해요', cd: 7, r: 6 },
+  blades: { n: '천검 난무', d: '주변을 여덟 번 연달아 베요', cd: 14, r: 3.3 },
+  flame: { n: '화염 검기', d: '적을 꿰뚫는 불꽃을 날려요', cd: 5, r: 6.5 },
+  thunder: { n: '낙뢰', d: '가까운 적 다섯에게 번개가 떨어져요', cd: 8, r: 7.5 },
+  meteor: { n: '메테오', d: '하늘에서 큰 운석을 떨어뜨려요', cd: 15, r: 8.5 },
+  slam: { n: '대지 강타', d: '땅을 내려쳐 기절시키고 보호막을 써요', cd: 8, r: 2.8 },
+  holy: { n: '성스러운 빛', d: '체력을 회복하고 빛으로 주변을 태워요', cd: 12, r: 3.2 },
+  aegis: { n: '신의 방패', d: '4초 동안 무적, 주변을 크게 터뜨려요', cd: 18, r: 3.8 }
+};
+const skCd = {};
+const projs = [], timers = [];
+const later = (t, fn) => timers.push({ t, fn });
+const skillList = () => S.job ? JOBS[S.job].skills.slice(0, S.tier) : [];
+const glowCol = () => S.job ? JOBS[S.job].pal.glow : 0xffffff;
+function nearest(maxD, from = player.pos) {
+  let best = null, bd = 1e9;
+  for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - from.x, cz - from.z) - e.r; if (d < bd && d < maxD) { bd = d; best = e; } }
+  return best;
+}
+function hitArea(x, z, r, mul, o = {}) {
+  let n = 0; const from = new THREE.Vector3(x, 0, z);
+  for (const e of enemies) {
+    if (!e.alive || (o.skip && o.skip.has(e))) continue;
+    const [cx, cz] = ctr(e); if (Math.hypot(cx - x, cz - z) - e.r > r) continue;
+    o.skip && o.skip.add(e);
+    const crit = Math.random() < .2;
+    hitEnemy(e, Math.round(stat.atk() * mul * (crit ? 1.8 : 1) * rand(.9, 1.1)), crit, o.from || from, o.heavy);
+    if (o.stun && e.alive) e.stun = Math.max(e.stun || 0, o.stun);
+    n++;
+  }
+  return n;
+}
+const boltGeo = new THREE.BoxGeometry(.35, 9, .35), rockGeo = new THREE.DodecahedronGeometry(.85, 0), flameGeo = new THREE.BoxGeometry(1.3, .25, .55);
+const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.15, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff1a0, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }));
+bubble.visible = false; scene.add(bubble);
+function column(x, z, col, dur = .3) {
+  const m = new THREE.Mesh(boltGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.position.set(x, 4.5, z); scene.add(m);
+  projs.push({ kind: 'col', m, t: 0, dur });
+}
+const CAST = {
+  whirl() { const P = player; P.spinT = .42; P.swing = 0; P.swingHit = true; P.combo = 0;
+    hitArea(P.pos.x, P.pos.z, 2.6, 2.2, { heavy: true }); shake = Math.max(shake, .5); SFX.slam();
+    for (let i = 0; i < 4; i++) later(i * .06, () => addFx(slashGeo, 0xdff4ff, P.pos.x, .9, P.pos.z, P.face + i * Math.PI / 2, .2, .9, 1.4, .8));
+    addFx(ringGeo, 0x7fd0ff, P.pos.x, .08, P.pos.z, 0, .35, .4, 2.8, .9); },
+  dash() { const P = player, t = nearest(7);
+    const a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face;
+    P.face = a; P.dashT = .24; P.dashV.set(Math.sin(a), 0, Math.cos(a)).multiplyScalar(26); P.dashHit = new Set(); P.inv = Math.max(P.inv, .4);
+    P.swing = 0; P.swingHit = true; P.combo = 1; SFX.swing(); },
+  blades() { player.bladeN = 8; player.bladeT = 0; },
+  flame() { const P = player, t = nearest(7);
+    const a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; P.face = a;
+    P.swing = 0; P.swingHit = true; P.combo = 0;
+    const m = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false }));
+    m.position.set(P.pos.x, .8, P.pos.z); m.rotation.y = a; scene.add(m);
+    projs.push({ kind: 'flame', m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(15), t: 0, dur: .55, hit: new Set() });
+    noise(.3, .25, 1800); },
+  thunder() { const P = player;
+    const list = enemies.filter(e => e.alive).map(e => [e, Math.hypot(ctr(e)[0] - P.pos.x, ctr(e)[1] - P.pos.z)]).filter(q => q[1] < 7.5).sort((a, b) => a[1] - b[1]).slice(0, 5);
+    P.swing = 0; P.swingHit = true; P.combo = 2;
+    list.forEach(([e], i) => later(i * .09, () => { if (!e.alive) return; column(e.pos.x, e.pos.z, 0xbfe8ff); tone(1800, .08, 'sawtooth', .05, -1500); noise(.15, .3, 4000);
+      hitEnemy(e, Math.round(stat.atk() * 3 * rand(.9, 1.1)), Math.random() < .3, P.pos); if (e.alive) e.stun = Math.max(e.stun || 0, .7);
+      for (let k = 0; k < 8; k++) glow.spawn({ x: e.pos.x, y: .3, z: e.pos.z, vx: rand(-4, 4), vy: rand(2, 5), vz: rand(-4, 4), g: 12, s: .08, life: .3, col: 0xdff4ff }); shake = Math.max(shake, .35); })); },
+  meteor() { const P = player, t = nearest(9);
+    const tx = t ? ctr(t)[0] : P.pos.x + Math.sin(P.face) * 4, tz = t ? ctr(t)[1] : P.pos.z + Math.cos(P.face) * 4;
+    P.swing = 0; P.swingHit = true; P.combo = 2;
+    const m = new THREE.Mesh(rockGeo, new THREE.MeshLambertMaterial({ color: 0x7a3a1a, emissive: 0xff5a10, emissiveIntensity: .7, flatShading: true }));
+    m.castShadow = true; scene.add(m);
+    addFx(ringGeo, 0xff5a2a, tx, .08, tz, 0, .75, 3.4, 3.6, .5);
+    projs.push({ kind: 'meteor', m, sx: tx - 5, sy: 14, sz: tz - 6, tx, tz, t: 0, dur: .75 }); tone(220, .7, 'sawtooth', .05, -160); },
+  slam() { const P = player; P.swing = 0; P.swingHit = true; P.combo = 2;
+    later(.12, () => { const x = P.pos.x + Math.sin(P.face) * .9, z = P.pos.z + Math.cos(P.face) * .9;
+      hitArea(x, z, 2.8, 1.8, { stun: 1.6, heavy: true }); SFX.slam(); shake = Math.max(shake, .7);
+      addFx(ringGeo, 0xffd27a, x, .08, z, 0, .4, .4, 3, .9);
+      for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28; debris.spawn({ x: x + Math.cos(a), y: .1, z: z + Math.sin(a), vx: Math.cos(a) * 4, vy: rand(3, 6), vz: Math.sin(a) * 4, s: rand(.1, .18), life: 1, col: 0x7a5933 }); } });
+    P.shieldT = 3; },
+  holy() { const P = player, h = Math.round(stat.maxHp() * .3); P.hp = Math.min(stat.maxHp(), P.hp + h);
+    popup(`${ICON.heartG}+${h}`, 'heal', P.pos.x, 2.3, P.pos.z, 1, 30); flashG(.7); SFX.lvl();
+    P.holyN = 6; P.holyT = 0; },
+  aegis() { const P = player; P.aegisT = 4; P.swing = 0; P.swingHit = true; P.combo = 2;
+    later(.1, () => { hitArea(P.pos.x, P.pos.z, 3.8, 4, { heavy: true }); SFX.slam(); shake = Math.max(shake, 1);
+      addFx(ringGeo, 0xfff1a0, P.pos.x, .08, P.pos.z, 0, .5, .5, 4.5, .9); column(P.pos.x, P.pos.z, 0xfff1a0, .45);
+      for (let i = 0; i < 30; i++) glow.spawn({ x: P.pos.x, y: .5, z: P.pos.z, vx: rand(-6, 6), vy: rand(2, 7), vz: rand(-6, 6), g: 10, s: rand(.07, .13), life: rand(.4, .8), col: 0xfff1a0 }); }); }
+};
+function castSkill(id) {
+  const P = player;
+  if (!started || paused || P.dead || (skCd[id] || 0) > 0) return false;
+  skCd[id] = SK[id].cd * stat.cdr(); CAST[id]();
+  popup(SK[id].n, 'info', P.pos.x, 2.5, P.pos.z, .8, 22);
+  return true;
+}
+function updateSkills(dt) {
+  const P = player;
+  for (const k in skCd) skCd[k] = Math.max(0, skCd[k] - dt);
+  for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; timers.splice(i, 1); f(); } }
+  for (let i = projs.length - 1; i >= 0; i--) {
+    const q = projs[i]; q.t += dt; const k = q.t / q.dur;
+    if (q.kind === 'flame') {
+      q.m.position.addScaledVector(q.v, dt); q.m.scale.set(1 + k, 1, 1 + k * .5); q.m.material.opacity = .95 * (1 - k * .6);
+      for (let j = 0; j < 2; j++) glow.spawn({ x: q.m.position.x + rand(-.4, .4), y: .8 + rand(-.2, .2), z: q.m.position.z + rand(-.4, .4), vy: rand(.5, 1.5), g: 0, s: rand(.08, .14), life: .35, col: Math.random() < .5 ? 0xff7a2a : 0xffd04a });
+      hitArea(q.m.position.x, q.m.position.z, 1.1, 2.5, { skip: q.hit, from: P.pos });
+    } else if (q.kind === 'col') { q.m.material.opacity = .95 * (1 - k); q.m.scale.set(1 - k * .7, 1, 1 - k * .7); }
+    else if (q.kind === 'meteor') {
+      const e = k * k; q.m.position.set(lerp(q.sx, q.tx, e), lerp(q.sy, .5, e), lerp(q.sz, q.tz, e)); q.m.rotation.x += dt * 8; q.m.rotation.z += dt * 6;
+      glow.spawn({ x: q.m.position.x + rand(-.3, .3), y: q.m.position.y + rand(-.3, .3), z: q.m.position.z + rand(-.3, .3), g: 0, s: rand(.12, .22), life: .4, col: Math.random() < .5 ? 0xff5a10 : 0xffc040 });
+      if (k >= 1) {
+        hitArea(q.tx, q.tz, 3.6, 6, { heavy: true }); SFX.slam(); shake = Math.max(shake, 1.3); hitstop = Math.max(hitstop, .1);
+        addFx(ringGeo, 0xff8a3a, q.tx, .1, q.tz, 0, .5, .5, 5, .95);
+        for (let j = 0; j < 40; j++) debris.spawn({ x: q.tx, y: .3, z: q.tz, vx: rand(-7, 7), vy: rand(4, 10), vz: rand(-7, 7), s: rand(.12, .26), life: rand(1, 1.8), col: [0x7a3a1a, 0x5a2a14, 0xff7a2a, 0x6b4c2a][j % 4] });
+        for (let j = 0; j < 20; j++) glow.spawn({ x: q.tx, y: .4, z: q.tz, vx: rand(-6, 6), vy: rand(2, 6), vz: rand(-6, 6), g: 8, s: rand(.08, .16), life: rand(.3, .6), col: 0xffb040 });
+      }
+    }
+    if (k >= 1) { scene.remove(q.m); q.m.material.dispose(); projs.splice(i, 1); }
+  }
+  if (P.dead) return;
+  // 질풍 돌진
+  if (P.dashT > 0) {
+    P.dashT -= dt; P.pos.addScaledVector(P.dashV, dt); collide(P.pos, P.r);
+    hitArea(P.pos.x, P.pos.z, 1.2, 3, { skip: P.dashHit, heavy: true });
+    for (let j = 0; j < 3; j++) glow.spawn({ x: P.pos.x + rand(-.3, .3), y: rand(.3, 1.4), z: P.pos.z + rand(-.3, .3), g: 0, s: rand(.06, .12), life: .3, col: 0x7fd0ff });
+  }
+  // 천검 난무
+  if (P.bladeN > 0 && (P.bladeT -= dt) <= 0) {
+    P.bladeN--; P.bladeT = .13; P.swing = 0; P.swingHit = true; P.combo = P.bladeN % 2;
+    hitArea(P.pos.x, P.pos.z, 3.3, 1.3); shake = Math.max(shake, .25); SFX.swing();
+    addFx(slashGeo, 0xdff4ff, P.pos.x, .9 + rand(-.2, .3), P.pos.z, rand(0, 6.28), .18, 1, 1.6, .85);
+  }
+  // 성스러운 빛
+  if (P.holyN > 0 && (P.holyT -= dt) <= 0) {
+    P.holyN--; P.holyT = .5; hitArea(P.pos.x, P.pos.z, 3.2, .9);
+    addFx(ringGeo, 0xfff1a0, P.pos.x, .08, P.pos.z, 0, .45, .3, 3.3, .75);
+    for (let j = 0; j < 8; j++) glow.spawn({ x: P.pos.x + rand(-1.5, 1.5), y: .2, z: P.pos.z + rand(-1.5, 1.5), vy: rand(2, 3.5), g: 0, s: rand(.06, .11), life: .7, col: 0xfff1a0 });
+  }
+  P.shieldT = Math.max(0, P.shieldT - dt); P.aegisT = Math.max(0, P.aegisT - dt); P.spinT = Math.max(0, P.spinT - dt);
+  bubble.visible = P.shieldT > 0 || P.aegisT > 0;
+  if (bubble.visible) { bubble.position.set(P.pos.x, 1, P.pos.z); bubble.material.color.setHex(P.aegisT > 0 ? 0xfff1a0 : 0xd9b24a); bubble.material.opacity = (P.aegisT > 0 ? .32 : .18) + Math.sin(time * 10) * .05; }
+  // 자동 사용
+  if (S.auto && started && !paused) for (const id of skillList()) {
+    if ((skCd[id] || 0) > 0) continue;
+    if (id === 'holy' ? P.hp < stat.maxHp() * .6 || nearest(SK[id].r) : nearest(SK[id].r)) { if (castSkill(id)) break; }
+  }
+  // 3차 전직 기운
+  if (S.tier >= 3 && (P.auraT -= dt) <= 0) { P.auraT = .08; const a = rand(0, 6.28); glow.spawn({ x: P.pos.x + Math.cos(a) * .55, y: .1, z: P.pos.z + Math.sin(a) * .55, vy: rand(1.5, 2.5), g: 0, s: rand(.05, .09), life: .7, col: glowCol() }); }
+}
+
+/* 스킬 버튼 */
+const skBox = $('skills'), autoB = $('auto');
+let skBtns = [];
+function buildSkillBar() {
+  skBtns.forEach(b => b.el.remove()); skBtns = [];
+  skillList().forEach(id => {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'sk o';
+    el.innerHTML = SKI[id] + `<span>${SK[id].n.split(' ').pop()}</span><div class="cd"></div><div class="cn"></div>`;
+    el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); startGame(); castSkill(id); });
+    skBox.appendChild(el); skBtns.push({ id, el, cd: el.querySelector('.cd'), cn: el.querySelector('.cn'), last: -1 });
+  });
+  autoB.style.display = skBtns.length ? 'block' : 'none';
+  autoB.classList.toggle('on', !!S.auto);
+}
+autoB.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); S.auto = !S.auto; autoB.classList.toggle('on', S.auto); refreshHud(true); });
+function drawSkillBar() {
+  for (const b of skBtns) {
+    const left = skCd[b.id] || 0, full = SK[b.id].cd * stat.cdr(), v = Math.ceil(left);
+    b.cd.style.height = (100 * left / full) + '%';
+    if (v !== b.last) { b.last = v; b.cn.textContent = v > 0 ? v : ''; b.el.classList.toggle('ready', v === 0); }
+  }
+}
+
+/* 전직 화면 */
+let paused = false;
+function openJob() {
+  const nextTier = Math.min(3, Math.floor(S.level / 50));
+  if (S.tier >= nextTier || player.dead) return;
+  paused = true; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
+  const box = $('jobC'); box.innerHTML = '';
+  const lines = S.tier === 0 ? Object.keys(JOBS) : [S.job];
+  $('jobT').textContent = S.tier === 0 ? '전직할 수 있어요!' : `${S.tier + 1}차 전직할 수 있어요!`;
+  $('jobP').textContent = S.tier === 0 ? `Lv ${S.level} 달성. 갈 길을 하나 골라 주세요. 50레벨마다 다음 전직이 열려요.` : `Lv ${S.level} 달성. 새 스킬이 열려요.`;
+  lines.forEach(k => {
+    const J = JOBS[k], sk = J.skills[S.tier];
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'jc o';
+    b.innerHTML = `<span class="ji">${SKI[sk]}</span><b>${J.names[S.tier]}</b><span>${J.desc}</span><i>새 스킬: ${SK[sk].n} · ${SK[sk].d}</i>`;
+    b.addEventListener('click', e => { e.stopPropagation(); doJob(k); });
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    box.appendChild(b);
+  });
+  $('job').style.display = 'flex';
+}
+function doJob(k) {
+  S.job = k; S.tier++; $('job').style.display = 'none'; paused = false;
+  applyJobLook(); buildSkillBar();
+  player.hp = stat.maxHp(); flashG(1); SFX.lvl(); const jn = jobName(), bc = (jn.charCodeAt(jn.length - 1) - 0xAC00) % 28; message(`${jn}${bc ? '으로' : '로'} 전직!`, 'lv', 2);
+  column(player.pos.x, player.pos.z, glowCol(), .6); addFx(ringGeo, glowCol(), player.pos.x, .1, player.pos.z, 0, .8, .3, 4, .95);
+  for (let i = 0; i < 40; i++) glow.spawn({ x: player.pos.x + rand(-.6, .6), y: rand(0, 2), z: player.pos.z + rand(-.6, .6), vy: rand(2, 5), g: 0, s: rand(.06, .14), life: rand(.6, 1.2), col: i % 2 ? glowCol() : 0xffffff });
+  refreshHud(true);
+}
+function applyJobLook() { hero.setJob(S.job ? JOBS[S.job].pal : null, S.tier); }
+$('job').addEventListener('pointerdown', e => e.stopPropagation());
 
 /* ───────── 업데이트 ───────── */
 let time = 0;
@@ -1074,10 +1335,10 @@ function updatePlayer(dt) {
     let best = null, bd = 1e9;
     for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - P.pos.x, cz - P.pos.z) - e.r; if (d < bd) { bd = d; best = e; } }
     const RANGE = 1.15;
-    if (best && bd < RANGE && P.atkCd <= 0 && P.swing < 0 && started) {
+    if (best && bd < RANGE && P.atkCd <= 0 && P.swing < 0 && started && P.dashT <= 0 && P.bladeN <= 0) {
       P.swing = 0; P.swingHit = false; P.target = best;
       P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.comboT = 1.1;
-      P.atkCd = P.combo === 2 ? .62 : .46; SFX.swing();
+      P.atkCd = (P.combo === 2 ? .62 : .46) / stat.spd(); SFX.swing();
     }
     P.comboT -= dt;
     if (P.swing >= 0) {
@@ -1120,7 +1381,9 @@ function updatePlayer(dt) {
   }
   P.inv -= dt; P.hurt = Math.max(0, P.hurt - dt * 5);
   if (P.flashT > 0 && (P.flashT -= dt) <= 0) hero.flash(0);
-  hero.root.position.copy(P.pos); hero.root.rotation.y = P.face;
+  hero.root.position.copy(P.pos); hero.root.rotation.y = P.face + (P.spinT > 0 ? (1 - P.spinT / .42) * Math.PI * 4 : 0);
+  // 1차 전직부터 칼끝에 빛 꼬리
+  if (S.tier >= 1 && P.swing >= .2 && P.swing < .9) { hero.sword.updateWorldMatrix(true, false); const tip = hero.sword.localToWorld(v3.set(0, 1.1, 0)); glow.spawn({ x: tip.x, y: tip.y, z: tip.z, g: 0, s: .09, life: .18, col: glowCol() }); }
   // 발걸음 흙먼지
   if (P.move > .4 && !P.dead) { P.dustT -= dt; if (P.dustT <= 0) { P.dustT = .16; debris.spawn({ x: P.pos.x + rand(-.15, .15), y: .06, z: P.pos.z + rand(-.15, .15), vx: rand(-.4, .4), vy: rand(.6, 1.4), vz: rand(-.4, .4), g: 3, s: rand(.05, .09), life: .45, col: [0x9a7a52, 0x8a6a44, 0xb0946a][(Math.random() * 3) | 0] }); } }
   hero.update(dt, { t: time, face: P.face, combo: P.combo, move: P.dead ? 0 : P.move, atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
@@ -1139,7 +1402,7 @@ function updateEnemy(e, dt) {
       return;
     }
     e.resp -= dt;
-    if (e.resp <= 0) { e.alive = true; e.hp = K.hp; e.state = 'idle'; e.st = 1; e.appear = 0; e.h.root.visible = true; placeAtHome(e); for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x + rand(-.5, .5), y: .2, z: e.pos.z + rand(-.5, .5), vy: rand(1, 3), g: 0, s: .1, life: .5, col: 0xffffff }); }
+    if (e.resp <= 0) { e.alive = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.st = 1; e.appear = 0; e.h.root.visible = true; placeAtHome(e); for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x + rand(-.5, .5), y: .2, z: e.pos.z + rand(-.5, .5), vy: rand(1, 3), g: 0, s: .1, life: .5, col: 0xffffff }); }
     return;
   }
   const [ecx, ecz] = ctr(e), dx = P.pos.x - ecx, dz = P.pos.z - ecz, d = Math.hypot(dx, dz);
@@ -1149,7 +1412,10 @@ function updateEnemy(e, dt) {
   let vx = 0, vz = 0; e.move = 0;
   e.biteCd -= dt; e.chargeCd -= dt; e.st -= dt;
   const reach = e.r + P.r + .3;
-  switch (e.state) {
+  if (e.stun > 0) {
+    e.stun -= dt; e.bite = -1; if (e.state === 'wind' || e.state === 'charge') { e.state = 'chase'; e.wind = 0; }
+    if (Math.random() < dt * 6) glow.spawn({ x: e.pos.x + rand(-.3, .3), y: e.h.height + .1, z: e.pos.z + rand(-.3, .3), vx: rand(-.5, .5), vy: .5, vz: rand(-.5, .5), g: 0, s: .09, life: .5, col: 0xfff27a });
+  } else switch (e.state) {
     case 'idle': case 'wander':
       if (canSee && d < K.aggro) { e.state = 'chase'; alertPop(e); break; }
       if (e.st <= 0) { e.state = e.state === 'idle' ? 'wander' : 'idle'; e.st = rand(1.2, 3); const a = homeD > 2.5 ? Math.atan2(e.zone.x - e.pos.x, e.zone.z - e.pos.z) + rand(-.6, .6) : rand(0, 6.28); e.dir.set(Math.sin(a), 0, Math.cos(a)); }
@@ -1171,10 +1437,10 @@ function updateEnemy(e, dt) {
     case 'charge':
       vx = e.dir.x * K.cspd; vz = e.dir.z * K.cspd;
       if (Math.random() < .5) debris.spawn({ x: e.pos.x - e.dir.x * e.r, y: .1, z: e.pos.z - e.dir.z * e.r, vx: rand(-1, 1), vy: rand(1, 2.5), vz: rand(-1, 1), s: rand(.06, .12), life: .6, col: 0x7a5933 });
-      if (!e.hitDone && d < e.r + P.r + .2) { e.hitDone = true; hurtPlayer(Math.round(K.atk * 1.4), e.pos, K.boss ? 12 : 8); }
+      if (!e.hitDone && d < e.r + P.r + .2) { e.hitDone = true; hurtPlayer(Math.round(e.atk * 1.4), e.pos, K.boss ? 12 : 8); }
       if (e.st <= 0) {
         e.state = 'recover'; e.st = .6; e.chargeCd = rand(...K.ccd);
-        if (K.boss) { SFX.slam(); shake = Math.max(shake, .9); addFx(ringGeo, 0xff9a5a, e.pos.x, .1, e.pos.z, 0, .45, .5, 3.6, .9); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; debris.spawn({ x: e.pos.x + Math.cos(a) * 1.4, y: .1, z: e.pos.z + Math.sin(a) * 1.4, vx: Math.cos(a) * 5, vy: rand(3, 6), vz: Math.sin(a) * 5, s: rand(.1, .2), life: 1, col: 0x6b4c2a }); } if (d < 3.6) hurtPlayer(Math.round(K.atk * .8), e.pos, 10); }
+        if (K.boss) { SFX.slam(); shake = Math.max(shake, .9); addFx(ringGeo, 0xff9a5a, e.pos.x, .1, e.pos.z, 0, .45, .5, 3.6, .9); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; debris.spawn({ x: e.pos.x + Math.cos(a) * 1.4, y: .1, z: e.pos.z + Math.sin(a) * 1.4, vx: Math.cos(a) * 5, vy: rand(3, 6), vz: Math.sin(a) * 5, s: rand(.1, .2), life: 1, col: 0x6b4c2a }); } if (d < 3.6) hurtPlayer(Math.round(e.atk * .8), e.pos, 10); }
       }
       break;
     case 'recover':
@@ -1186,12 +1452,12 @@ function updateEnemy(e, dt) {
       tmp.set(e.zone.x - e.pos.x, 0, e.zone.z - e.pos.z).normalize();
       vx = tmp.x * K.chase; vz = tmp.z * K.chase; e.move = 1;
       e.face = angLerp(e.face, Math.atan2(tmp.x, tmp.z), 1 - Math.exp(-dt * 8));
-      e.hp = Math.min(K.hp, e.hp + K.hp * .25 * dt);
+      e.hp = Math.min(e.maxHp, e.hp + e.maxHp * .25 * dt);
       break;
   }
   if (e.bite >= 0) {
     e.bite += dt / .4;
-    if (!e.biteHit && e.bite >= .5) { e.biteHit = true; if (d < reach + .35) hurtPlayer(K.atk, e.pos, K.boss ? 8 : 4); }
+    if (!e.biteHit && e.bite >= .5) { e.biteHit = true; if (d < reach + .35) hurtPlayer(e.atk, e.pos, K.boss ? 8 : 4); }
     if (e.bite >= 1) e.bite = -1;
   }
   const kbm = e.state === 'charge' ? .3 : 1;
@@ -1245,10 +1511,12 @@ function frame() {
   const real = Math.min(clock.getDelta(), .05);
   let dt = real;
   if (hitstop > 0) { hitstop -= real; dt = 0; }
+  if (paused) dt = 0;
   time += dt;
 
   if (dt > 0) {
     updatePlayer(dt);
+    updateSkills(dt);
     for (const e of enemies) updateEnemy(e, dt);
     updateOrbs(dt);
     debris.update(dt); glow.update(dt); updateFx(dt);
@@ -1280,15 +1548,20 @@ function frame() {
 
   // HP 바
   placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);
-  for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.K.hp, e.alive && e.appear > .6);
+  for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, e.alive && e.appear > .6);
   const bossOn = bossE.alive && (bossE.state !== 'idle' && bossE.state !== 'wander' && bossE.state !== 'return');
   bossUI.style.display = bossOn ? 'flex' : 'none';
-  if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.K.hp) + '%';
+  if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.maxHp) + '%';
   updatePops(real);
+  drawSkillBar();
   refreshHud();
 }
 frame();
-window.__G = { S, player, enemies, stat, cam, get rt() { return [rtW, rtH]; }, start: startGame };
+// 미리보기 체험용: 주소 끝에 #test 를 붙이면 Lv49에서 시작
+if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
+applyJobLook(); buildSkillBar(); refreshHud(true);
+if (S.tier < Math.min(3, Math.floor(S.level / 50))) setTimeout(openJob, 600);
+window.__G = { S, player, enemies, stat, cam, openJob, castSkill, doJob, skCd, get rt() { return [rtW, rtH]; }, start: startGame };
 }
 </script>
 </body>
