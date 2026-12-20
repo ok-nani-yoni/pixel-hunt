@@ -85,6 +85,12 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #msg{position:absolute;left:0;right:0;top:30%;text-align:center;font:900 26px/1.2 system-ui,sans-serif;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s}
 #msg.lv{color:#8dff7e}#msg.dead{color:#ff7062}
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(rgba(8,14,10,.15),rgba(8,14,10,.72) 45%,rgba(8,14,10,.15));text-align:center;padding:24px}
+.clsRow{display:flex;gap:8px;width:min(92vw,360px)}
+.cb{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px 8px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 3px 0 #000;background:#2a1c0c;color:#c8b898;font:900 15px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.cb.on{background:#6a4414;color:#fff;box-shadow:inset 0 0 0 2px #ffd23f,0 3px 0 #000}
+.cb svg{width:32px;height:32px}.cb small{font:800 10px/1 system-ui,sans-serif;color:#ffcf6a}
+#clsP{margin:0;width:min(92vw,360px);min-height:54px;font:700 12px/1.5 system-ui,sans-serif;color:#e8dcc0;text-align:center}
+#clsP b{color:#8dff7e}#clsP i{font-style:normal;color:#ff9a7a}
 #start h1{margin:0 0 18px;font:900 56px/1.05 system-ui,sans-serif;letter-spacing:2px;color:#ffe3a0;text-shadow:0 3px 0 #6a1a10,0 0 24px rgba(255,90,30,.6)}
 .menu{display:flex;flex-direction:column;gap:12px;width:min(70vw,260px)}
 .menu2{display:flex;gap:10px;width:100%}.menu2 .mb{flex:1}
@@ -142,6 +148,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
   <div id="start">
     <h1 class="o">디지리</h1>
+    <div id="cls" class="clsRow"></div>
+    <p id="clsP" class="o"></p>
     <div class="menu">
       <button id="bStart" class="mb go o" type="button">시작</button>
       <button id="bOpt" class="mb o" type="button">옵션</button>
@@ -663,14 +671,24 @@ const MODEL_FACTORY = {
 
   /* 주인공: 어두운 판금 기사 (금테 갑옷, 붉은 머리, 빛나는 투구 눈, 불꽃 검, 2단 망토) */
   // look: 0 = Lv1~49 가죽 차림 · 1 = Lv50~ 강철 갑옷 · 2 = Lv100~ 어두운 판금 기사 · 3 = Lv150~ 황금 장식 기사
-  hero(look = 2) {
+  // cls: 'knight' 기사 · 'archer' 궁수 · 'mage' 마법사 (같은 뼈대에 옷·머리·무기만 바꿔요)
+  hero(look = 2, cls = 'knight') {
     const P = this._part.bind(this), mats = [];
-    const { D, D2, D3, G, G2, W, CAPE } = [
+    const { D, D2, D3, G, G2, W, CAPE } = (cls === 'archer' ? [
+      { D: 0x6a5232, D2: 0x7e6440, D3: 0x3e2e1c, G: 0xb0985a, G2: 0x5e4626, W: 0xd8ccaa, CAPE: 0x3e6a2e },
+      { D: 0x4e5a3a, D2: 0x66724a, D3: 0x2e3622, G: 0xc8b060, G2: 0x7a6430, W: 0xdcdcc0, CAPE: 0x2e5a2a },
+      { D: 0x262e22, D2: 0x36402e, D3: 0x161c12, G: 0xd0b456, G2: 0x8a7030, W: 0xc8d0b8, CAPE: 0x1e3e1c },
+      { D: 0x232838, D2: 0x343c50, D3: 0x141826, G: 0xe6eeff, G2: 0x9aa8c4, W: 0xf0f4ff, CAPE: 0x14563a }] : cls === 'mage' ? [
+      { D: 0x34468a, D2: 0x4658a2, D3: 0x222c5e, G: 0xc8a050, G2: 0x8a6a30, W: 0xe8dcc0, CAPE: 0x283270 },
+      { D: 0x4a2e7a, D2: 0x5e3e94, D3: 0x2c1a4e, G: 0xd8b050, G2: 0x8a6a30, W: 0xe8e0d0, CAPE: 0x3a1e66 },
+      { D: 0x221a32, D2: 0x322648, D3: 0x140e20, G: 0xd8a640, G2: 0x9c6f24, W: 0xd4cce4, CAPE: 0x4a1450 },
+      { D: 0xe4e0ee, D2: 0xf4f2fa, D3: 0xa8a4c0, G: 0xffcf55, G2: 0xd89a30, W: 0xffffff, CAPE: 0x2a3aa0 }] : [
       { D: 0x7a5232, D2: 0x8e6a46, D3: 0x4a3220, G: 0xa88a5a, G2: 0x6a4a2a, W: 0xe8dcc0, CAPE: 0x5a6e34 },
       { D: 0x8a95a6, D2: 0xa6b0be, D3: 0x56606e, G: 0xc8a050, G2: 0x8a6a30, W: 0xdfe4ea, CAPE: 0x2a4a8a },
       { D: 0x2b2c36, D2: 0x3b3d4a, D3: 0x1c1d25, G: 0xd8a640, G2: 0x9c6f24, W: 0xd9dde4, CAPE: 0x9a1c24 },
-      { D: 0x1c1824, D2: 0x2c2636, D3: 0x100c16, G: 0xffcf55, G2: 0xd89a30, W: 0xf2e8d2, CAPE: 0x8a1420 }][look];
-    const HAIR = 0xc8322a, SKIN = 0xf0c49c;
+      { D: 0x1c1824, D2: 0x2c2636, D3: 0x100c16, G: 0xffcf55, G2: 0xd89a30, W: 0xf2e8d2, CAPE: 0x8a1420 }])[look];
+    const HAIR = cls === 'archer' ? 0x8a5a2a : cls === 'mage' ? 0xe8e4f0 : 0xc8322a, SKIN = 0xf0c49c;
+    const K = cls === 'knight', DEF_GLOW = cls === 'archer' ? 0x9dff6a : cls === 'mage' ? 0xb07aff : 0xff3a1a;
     const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), upper = new THREE.Group(), head = new THREE.Group();
     root.add(pose); pose.add(body); body.add(upper); upper.add(head);
     const glowM = c => { const m = new THREE.MeshBasicMaterial({ color: c }); return m; };
@@ -691,6 +709,10 @@ const MODEL_FACTORY = {
       return { hip, knee };
     };
     const LL = leg(.13), LR = leg(-.13);
+    if (cls === 'mage') {   // 마법사 긴 로브 자락
+      P(upper, .54, .5, .4, D, 0, .5, 0, mats); P(upper, .6, .14, .44, D2, 0, .22, 0, mats);
+      P(upper, .62, .04, .46, G, 0, .15, 0, mats); P(upper, .12, .62, .05, W, 0, .5, .21, mats);
+    }
     // 허리: 금 버클 벨트 + 앞뒤 갑옷 자락 + 하얀 천
     P(upper, .5, .08, .34, G2, 0, .82, 0, mats);
     P(upper, .14, .1, .36, G, 0, .82, .01, mats);
@@ -721,12 +743,39 @@ const MODEL_FACTORY = {
       if (look >= 3) { P(g, .32, .08, .4, D, 0, .14, 0, mats); P(g, .33, .03, .41, G, 0, .1, 0, mats); const s2 = P(g, .07, .3, .07, G, Math.sign(x) * .12, .3, .06, mats); s2.rotation.z = -Math.sign(x) * .7; }
       return g;
     };
-    if (look >= 2) { pad(.36); pad(-.36); }
+    if (!K) [.31, -.31].forEach(x => { P(upper, .2, .1, .3, cls === 'mage' ? D2 : D3, x, 1.3, 0, mats); if (look >= 1) P(upper, .21, .03, .31, G, x, 1.26, 0, mats); if (look >= 2) { const sp = P(upper, .06, .16, .06, G, x * 1.05, 1.4, -.02, mats); sp.rotation.z = -Math.sign(x) * .5; } });
+    else if (look >= 2) { pad(.36); pad(-.36); }
     else if (look === 1) [.34, -.34].forEach(x => { P(upper, .24, .14, .32, D2, x, 1.3, 0, mats); P(upper, .25, .03, .33, G, x, 1.24, 0, mats); });
     else [.32, -.32].forEach(x => P(upper, .2, .1, .28, D2, x, 1.29, 0, mats));
     // 머리: 투구 + 빛나는 눈 틈 + 금관 장식 + 붉은 머리
     head.position.set(0, 1.32, 0);
-    if (look >= 2) {
+    if (!K) {
+      // 궁수·마법사: 얼굴 + (궁수) 두건 / (마법사) 고깔모자
+      P(head, .36, .35, .34, SKIN, 0, .22, 0, mats);
+      if (look >= 2) { mesh(BOX, eyeM, .08, .23, .175, head, false).scale.set(.07, .05, .02); mesh(BOX, eyeM, -.08, .23, .175, head, false).scale.set(.07, .05, .02); }
+      else { P(head, .06, .07, .02, 0xffffff, .08, .22, .172, mats); P(head, .06, .07, .02, 0xffffff, -.08, .22, .172, mats); P(head, .04, .05, .02, 0x2a1a14, .085, .215, .177, mats); P(head, .04, .05, .02, 0x2a1a14, -.075, .215, .177, mats); }
+      if (cls === 'archer') {
+        if (look >= 2) P(head, .38, .14, .05, D3, 0, .1, .17, mats);             // 얼굴 가리개
+        else P(head, .1, .02, .02, 0xb07a5a, 0, .11, .172, mats);
+        P(head, .46, .12, .46, CAPE, 0, .44, -.01, mats);                        // 두건
+        [.22, -.22].forEach(x => P(head, .06, .38, .42, CAPE, x, .25, -.03, mats));
+        P(head, .46, .42, .08, CAPE, 0, .25, -.21, mats);
+        P(head, .22, .08, .12, CAPE, 0, .48, .16, mats);
+        P(head, .47, .03, .47, G, 0, .38, -.01, mats);
+        if (look >= 1) { const f = P(head, .04, .22, .03, G, .14, .55, -.12, mats); f.rotation.z = -.5; }  // 깃털
+        if (look >= 3) [.2, -.2].forEach(x => { const l = P(head, .05, .26, .05, G, x, .52, -.12, mats); l.rotation.z = -Math.sign(x) * .9; });
+      } else {
+        P(head, .1, .02, .02, 0xb07a5a, 0, .11, .172, mats);
+        if (look >= 1) P(head, .16, .12, .06, HAIR, 0, .03, .16, mats);         // 수염
+        P(head, .6, .05, .6, CAPE, 0, .42, 0, mats);                             // 모자 챙
+        P(head, .4, .14, .4, CAPE, 0, .5, -.02, mats);
+        P(head, .41, .04, .41, G, 0, .46, -.02, mats);
+        const hat = new THREE.Group(); hat.position.set(0, .57, -.03); hat.rotation.x = -.25; head.add(hat);
+        P(hat, .3, .16, .3, CAPE, 0, .08, 0, mats); P(hat, .2, .16, .2, CAPE, 0, .22, -.02, mats); P(hat, .11, .14, .11, CAPE, 0, .35, -.05, mats);
+        const tip = P(hat, .06, .12, .06, look >= 2 ? G : CAPE, 0, .45, -.1, mats); tip.rotation.x = -.5;
+        if (look >= 2) mesh(BOX, gemM, 0, .47, .21, head, false).scale.set(.08, .08, .02);
+      }
+    } else if (look >= 2) {
       P(head, .38, .36, .36, D, 0, .24, 0, mats);
       P(head, .3, .07, .03, D3, 0, .24, .185, mats);
       mesh(BOX, eyeM, .07, .245, .2, head, false).scale.set(.09, .035, .02);
@@ -775,27 +824,55 @@ const MODEL_FACTORY = {
       return { sh, el };
     };
     const AL = arm(.35), AR = arm(-.35);
-    // 불꽃 대검: 금 날개 가드 + 빛나는 날
-    const sword = new THREE.Group(); sword.position.set(0, -.27, .02); AR.el.add(sword);
-    P(sword, .06, .2, .06, 0x3a2418, 0, .0, 0, mats);
-    P(sword, .09, .08, .09, G, 0, -.13, 0, mats);
-    P(sword, .4, .06, .1, G, 0, .13, 0, mats);
-    [.2, -.2].forEach(x => { const w = P(sword, .08, .14, .08, G, x, .18, 0, mats); w.rotation.z = -Math.sign(x) * .6; });
-    mesh(BOX, gemM, 0, .14, .055, sword, false).scale.set(.07, .07, .02);
+    // 무기: 기사 불꽃 대검 · 궁수 활(왼손) + 화살통 · 마법사 지팡이
     const BL = [.78, 1.0, 1.25, 1.45][look], glowK = [.15, .4, 1, 1.35][look];
-    const bladeM = new THREE.MeshLambertMaterial({ color: look >= 2 ? 0xffd8b0 : 0xe6ecf2, emissive: 0xff5a1a, emissiveIntensity: .6, flatShading: true }); bladeM.userData.blade = true; mats.push(bladeM);
-    mesh(BOX, bladeM, 0, .16 + BL / 2, 0, sword).scale.set(look >= 2 ? .11 : .08, BL, .04);
+    const bladeM = new THREE.MeshLambertMaterial({ color: cls === 'archer' ? 0xeaf6d0 : cls === 'mage' ? 0xe0d0ff : look >= 2 ? 0xffd8b0 : 0xe6ecf2, emissive: 0xff5a1a, emissiveIntensity: .6, flatShading: true }); bladeM.userData.blade = true; mats.push(bladeM);
     const coreM = new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
-    const core = mesh(BOX, coreM, 0, .18 + BL / 2, 0, sword, false); core.scale.set(.2, BL + .09, .09);
-    mesh(BOX, bladeM, 0, .19 + BL, 0, sword).scale.set(.07, .12, .04);
+    const sword = new THREE.Group(); let core, fx0 = .25, fx1 = 1.4, tipY = .2 + BL;
+    if (cls === 'archer') {
+      sword.position.set(0, -.27, .07); AL.el.add(sword);
+      const BW = [.95, 1.05, 1.15, 1.3][look], N = 7;
+      for (let i = 0; i < N; i++) { const t = i / (N - 1) * 2 - 1; const q = P(sword, .06, BW / N * 1.2, .06, i === 3 ? G2 : look >= 2 ? D3 : 0x6a4422, -(1 - t * t) * .17, t * BW / 2, 0, mats); q.rotation.z = t * .55; }
+      [1, -1].forEach(sy => P(sword, .06, .09, .08, G, .02, sy * BW / 2, 0, mats));
+      P(sword, .09, .17, .09, G, -.17, 0, 0, mats);
+      mesh(BOX, new THREE.MeshBasicMaterial({ color: 0xf2eee0 }), .015, 0, 0, sword, false).scale.set(.015, BW, .015);
+      mesh(BOX, bladeM, -.2, 0, 0, sword).scale.set(.035, BW * .55, .07);
+      core = mesh(BOX, coreM, -.14, 0, 0, sword, false); core.scale.set(.2, BW * .9, .09);
+      fx0 = -BW / 2; fx1 = BW / 2; tipY = BW / 2;
+      const qv = new THREE.Group(); qv.position.set(.14, 1.08, -.23); qv.rotation.z = -.35; upper.add(qv);
+      P(qv, .16, .5, .14, G2, 0, 0, 0, mats); P(qv, .17, .04, .15, G, 0, .2, 0, mats); P(qv, .17, .04, .15, G, 0, -.16, 0, mats);
+      for (let i = 0; i < 3; i++) { P(qv, .03, .18, .03, 0xe8dcc0, -.04 + i * .04, .33, 0, mats); P(qv, .06, .07, .02, i === 1 ? 0xc83a2a : 0xf2f2f2, -.04 + i * .04, .44, 0, mats); }
+    } else if (cls === 'mage') {
+      sword.position.set(0, -.27, .03); AR.el.add(sword);
+      const SL = [1.25, 1.35, 1.45, 1.6][look];
+      P(sword, .07, SL, .07, look >= 2 ? 0x2a2030 : 0x6a4422, 0, SL / 2 - .45, 0, mats);
+      P(sword, .1, .06, .1, G, 0, SL - .5, 0, mats); P(sword, .1, .06, .1, G, 0, -.1, 0, mats);
+      [1, -1].forEach(sx => { const c = P(sword, .05, .28, .05, G, sx * .11, SL - .36, 0, mats); c.rotation.z = -sx * .45; });
+      const orb = mesh(BOX, bladeM, 0, SL - .3, 0, sword); orb.scale.set(.17, .2, .17); orb.rotation.y = .7;
+      core = mesh(BOX, coreM, 0, SL - .3, 0, sword, false); core.scale.set(.3, .32, .3);
+      fx0 = SL - .42; fx1 = SL - .16; tipY = SL - .3;
+    } else {
+      sword.position.set(0, -.27, .02); AR.el.add(sword);
+      // 불꽃 대검: 금 날개 가드 + 빛나는 날
+      P(sword, .06, .2, .06, 0x3a2418, 0, .0, 0, mats);
+      P(sword, .09, .08, .09, G, 0, -.13, 0, mats);
+      P(sword, .4, .06, .1, G, 0, .13, 0, mats);
+      [.2, -.2].forEach(x => { const w = P(sword, .08, .14, .08, G, x, .18, 0, mats); w.rotation.z = -Math.sign(x) * .6; });
+      mesh(BOX, gemM, 0, .14, .055, sword, false).scale.set(.07, .07, .02);
+      mesh(BOX, bladeM, 0, .16 + BL / 2, 0, sword).scale.set(look >= 2 ? .11 : .08, BL, .04);
+      core = mesh(BOX, coreM, 0, .18 + BL / 2, 0, sword, false); core.scale.set(.2, BL + .09, .09);
+      mesh(BOX, bladeM, 0, .19 + BL, 0, sword).scale.set(.07, .12, .04);
+
+    }
+    core.userData.bx = core.scale.x;
     sword.rotation.x = Math.PI / 2;
     let ph = 0, swRot = Math.PI / 2, capeLag = 0, capeLag2 = 0, prevFace = 0, lookY = 0, glowLv = 0, idleT = 0, flour = -1, spinY = 0;
     return {
-      root, height: 1.95, sword, tipY: .2 + BL, look,
+      root, height: 1.95, sword, tipY, look, cls, fx0, fx1,
       flash: v => { for (const m of mats) { if (m.userData.blade) continue; m.emissive.setScalar(v * .95); } },
       // 전직: 망토와 빛 색이 직업 따라 바뀌고, 단계가 오를수록 검과 눈이 더 밝게 빛남
       setJob(pal, tier) {
-        const glow = pal ? pal.glow : 0xff3a1a; glowLv = tier;
+        const glow = pal ? pal.glow : DEF_GLOW; glowLv = tier;
         eyeM.color.setHex(glow); gemM.color.setHex(glow); coreM.color.setHex(glow); wingM.color.setHex(glow);
         coreM.opacity = [.3, .5, .65, .8][tier] * Math.min(1, glowK);
         bladeM.emissive.setHex(glow); bladeM.emissiveIntensity = [.25, .55, .8, 1.1][tier] * glowK;
@@ -822,12 +899,23 @@ const MODEL_FACTORY = {
         hairT.rotation.x = .2 + mv * .5 + Math.sin(s.t * 5 + ph) * .1;
         lookY = lerp(lookY, Math.sin(s.t * .7) * .25 * (1 - mv), .05);
         head.rotation.y = lookY; head.rotation.x = Math.sin(ph * 2) * .04 * mv;
-        core.scale.x = .2 + Math.sin(s.t * 17) * .03 * (glowLv + 1);
+        core.scale.x = core.userData.bx + Math.sin(s.t * 17) * .03 * (glowLv + 1);
         wings.forEach(w => { w.g.rotation.y = w.sx * (.35 + Math.sin(s.t * 3) * .18 + mv * .3); w.g.rotation.x = Math.sin(s.t * 3 + 1) * .1; });
         if (s.atk >= 0) {
           const a = clamp(s.atk, 0, 1);
           const p = a < .25 ? -easeOut(a / .25) * .25 : easeOut((a - .25) / .75);
           const c = s.combo || 0;
+          if (cls === 'archer') {          // 활 당기기 → 놓기
+            const pull = a < .45 ? easeOut(a / .45) : 1 - easeOut((a - .45) / .55) * .7;
+            AL.sh.rotation.x = -1.55; AL.sh.rotation.y = .2; AL.el.rotation.x = 0;
+            AR.sh.rotation.x = -1.45; AR.sh.rotation.y = -.3; AR.el.rotation.x = -1.7 * pull;
+            upper.rotation.y = .45; upper.rotation.x = .04; pose.position.y = 0;
+          } else if (cls === 'mage') {     // 지팡이를 들어 올렸다가 앞으로 뻗기
+            AR.sh.rotation.x = p < 0 ? lerp(-.6, -2.7, -p / .25) : lerp(-2.7, -1.45, p); AR.sh.rotation.y = 0; AR.el.rotation.x = -.1;
+            swRot = Math.PI / 2 + Math.max(0, p) * .7;
+            upper.rotation.x = p > 0 ? .22 * p : -.15; upper.rotation.y = 0; pose.position.y = 0;
+            AL.sh.rotation.x = -.8; AL.sh.rotation.y = 0;
+          } else {
           swRot = Math.PI; AR.el.rotation.x = -.15;
           if (c === 2) {
             AR.sh.rotation.y = .1; AR.sh.rotation.x = lerp(-2.7, -.55, Math.max(0, p)) + Math.min(0, p) * 1.2;
@@ -841,6 +929,7 @@ const MODEL_FACTORY = {
             AL.sh.rotation.x = -.45; pose.position.y = 0;
           }
           AL.sh.rotation.y = 0; AL.el.rotation.x = -.9;
+          }
           LL.hip.rotation.x = .45; LR.hip.rotation.x = -.35; LR.knee.rotation.x = .3;
         } else {
           AR.sh.rotation.x = lerp(AR.sh.rotation.x, -sw * .8 - .12, .3); AR.sh.rotation.y = lerp(AR.sh.rotation.y, 0, .3);
@@ -856,17 +945,19 @@ const MODEL_FACTORY = {
           if (s.pose === 'raise') { AR.sh.rotation.x = -3 * k + AR.sh.rotation.x * (1 - k); AR.sh.rotation.y = 0; AL.sh.rotation.x = -2.5 * k; upper.rotation.x = -.25 * k; swRot = Math.PI; }
           else if (s.pose === 'thrust') { AR.sh.rotation.x = -1.55; AR.sh.rotation.y = .15; AR.el.rotation.x = 0; swRot = Math.PI; upper.rotation.y = -.35 * k; upper.rotation.x = .2 * k; LL.hip.rotation.x = .7 * k; LR.hip.rotation.x = -.5 * k; }
           else if (s.pose === 'guard') { AL.sh.rotation.x = -1.4 * k; AL.el.rotation.x = -.3; AR.sh.rotation.x = -.5 * k; pose.position.y = -.07 * k; LL.knee.rotation.x = .5 * k; LR.knee.rotation.x = .5 * k; }
+          else if (s.pose === 'aim') { AL.sh.rotation.x = -1.55 * k; AL.sh.rotation.y = .2 * k; AL.el.rotation.x = 0; AR.sh.rotation.x = -1.45 * k; AR.el.rotation.x = -1.6 * k; upper.rotation.y = .45 * k; LL.hip.rotation.x = .35 * k; LR.hip.rotation.x = -.3 * k; }
           else if (s.pose === 'lunge') { upper.rotation.x = .55 * k; AR.sh.rotation.x = .9 * k; AR.sh.rotation.y = 0; AL.sh.rotation.x = .7 * k; LL.hip.rotation.x = -.6 * k; LR.hip.rotation.x = .8 * k; }
         }
         // 가만히 서 있으면 가끔 검을 한 바퀴 돌리며 자세 잡기
-        if (mv < .05 && s.atk < 0 && !s.pose && !s.dead) { idleT += dt; if (idleT > 6.5 && flour < 0) { flour = 0; idleT = 0; } } else { idleT = 0; flour = -1; }
+        if (mv < .05 && s.atk < 0 && !s.pose && !s.dead && cls !== 'archer') { idleT += dt; if (idleT > 6.5 && flour < 0) { flour = 0; idleT = 0; } } else { idleT = 0; flour = -1; }
         if (flour >= 0) {
           flour += dt / 1.4; const k = Math.sin(Math.min(1, flour) * Math.PI);
           AR.sh.rotation.x = -1.2 * k; AR.el.rotation.x = -.6 * k; spinY += dt * 14 * k; sword.rotation.z = spinY;
           head.rotation.y = -.3 * k; upper.rotation.y = .2 * k;
           if (flour >= 1) { flour = -1; sword.rotation.z = 0; spinY = 0; }
         } else sword.rotation.z = 0;
-        sword.rotation.x = swRot;
+        if (cls === 'archer') { AL.sh.rotation.y = AL.sh.rotation.y || 0; sword.rotation.x = -(AL.sh.rotation.x + AL.el.rotation.x); }   // 활은 늘 세워 듦
+        else sword.rotation.x = cls === 'mage' ? swRot - Math.PI / 2 : swRot;
         if (s.hurt > 0) { upper.rotation.x -= s.hurt * .35; AL.sh.rotation.z = s.hurt * .6; AR.sh.rotation.z = -s.hurt * .6; }
         else { AL.sh.rotation.z = AR.sh.rotation.z = 0; }
         pose.rotation.x = -s.hurt * .2 - easeOut(s.dead) * Math.PI / 2;
@@ -1343,28 +1434,46 @@ function updatePops(dt) {
 const dmgHtml = (n) => ICON.sword + n;
 
 /* ───────── 게임 상태 ───────── */
+/* 캐릭터: 기사 · 궁수 · 마법사 (캐릭터마다 따로 저장)
+   기사: 튼튼한 근접형 / 궁수: 멀리서 빠르게 쏘는 원거리형(몸이 약함) / 마법사: 넓게 터지는 강한 마법(몸이 가장 약함) */
+const CLS = {
+  knight: { n: '기사', hp: 1.25, atk: 1, taken: .85, move: 1, aspd: 1, range: 1.15, crit: .15, cdr: 1, pro: '체력이 높고 받는 피해가 적어요', con: '가까이 붙어야 때릴 수 있어요' },
+  archer: { n: '궁수', hp: .85, atk: .85, taken: 1.05, move: 1.12, aspd: 1.35, range: 6.5, crit: .25, cdr: 1, pro: '멀리서 빠르게 쏘고, 발이 빠르고, 치명타가 잘 터져요', con: '체력이 낮아요' },
+  mage: { n: '마법사', hp: .75, atk: 1.3, taken: 1.15, move: .95, aspd: .8, range: 5.5, crit: .12, cdr: .8, pro: '마법탄이 주변까지 터지고, 한 방이 세고, 스킬을 자주 써요', con: '체력이 가장 낮고 기본 공격이 느려요' }
+};
+let CUR = 'knight'; try { const c = localStorage.getItem('dgr-cls'); if (CLS[c]) CUR = c; } catch (e) {}
+const saveKey = c => c === 'knight' ? 'pixelhunt-v1' : 'pixelhunt-v1-' + c;
+const C = () => CLS[CUR];
 const S = { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true };
-try { Object.assign(S, JSON.parse(localStorage.getItem('pixelhunt-v1') || '{}')); } catch (e) {}
+try { Object.assign(S, JSON.parse(localStorage.getItem(saveKey(CUR)) || '{}')); } catch (e) {}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
 hot && hot.snapshot && hot.snapshot(() => ({ S }));
 /* ───────── 전직: 50레벨마다 (50 · 100 · 150) ───────── */
 const JOBS = {
-  sword: { names: ['검사', '검성', '검황'], skills: ['whirl', 'dash', 'blades'], desc: '빠르고 강한 칼질로 주변을 휩쓸어요.', pal: { cape: 0xb3202a, glow: 0xff5a1a } },
-  magic: { names: ['마검사', '마검성', '대마검사'], skills: ['flame', 'thunder', 'meteor'], desc: '불과 번개로 멀리 있는 적도 맞혀요.', pal: { cape: 0x3c1c5e, glow: 0xb46aff } },
-  guard: { names: ['수호기사', '성기사', '성황'], skills: ['slam', 'holy', 'aegis'], desc: '튼튼한 몸과 회복으로 잘 쓰러지지 않아요.', pal: { cape: 0xe6e0cc, glow: 0xffd040 } }
+  sword: { cls: 'knight', b: { atk: .25, hp: .1, spd: .08 }, names: ['검사', '검성', '검황'], skills: ['whirl', 'dash', 'blades'], desc: '빠르고 강한 칼질로 주변을 휩쓸어요.', pal: { cape: 0xb3202a, glow: 0xff5a1a } },
+  magic: { cls: 'knight', b: { atk: .2, hp: .1, cdr: .1 }, names: ['마검사', '마검성', '대마검사'], skills: ['flame', 'thunder', 'meteor'], desc: '불과 번개로 멀리 있는 적도 맞혀요.', pal: { cape: 0x3c1c5e, glow: 0xb46aff } },
+  guard: { cls: 'knight', b: { atk: .1, hp: .3, regen: .5, taken: .12 }, names: ['수호기사', '성기사', '성황'], skills: ['slam', 'holy', 'aegis'], desc: '튼튼한 몸과 회복으로 잘 쓰러지지 않아요.', pal: { cape: 0xe6e0cc, glow: 0xffd040 } },
+  sniper: { cls: 'archer', b: { atk: .25, crit: .05 }, names: ['저격수', '명사수', '신궁'], skills: ['pierce', 'volley', 'rain'], desc: '한 발 한 발이 아프고 치명타가 잘 터져요.', pal: { cape: 0x2e5a2a, glow: 0x9dff6a } },
+  ranger: { cls: 'archer', b: { atk: .15, spd: .12, hp: .1 }, names: ['사냥꾼', '레인저', '바람의 사냥꾼'], skills: ['fan', 'boom', 'storm'], desc: '여러 발을 흩뿌리고 더 빨리 쏴요.', pal: { cape: 0x6a4a22, glow: 0x6ad8ff } },
+  fire: { cls: 'mage', b: { atk: .3 }, names: ['화염술사', '불꽃 현자', '대마법사'], skills: ['fireball', 'blaze', 'meteor'], desc: '불로 넓은 곳을 한꺼번에 태워요.', pal: { cape: 0x8a1a14, glow: 0xff6a1a } },
+  frost: { cls: 'mage', b: { atk: .2, cdr: .12, hp: .15 }, names: ['빙결술사', '서리 현자', '얼음 군주'], skills: ['icebolt', 'nova', 'blizzard'], desc: '얼려서 적을 멈추고 오래 버텨요.', pal: { cape: 0x1a4a8a, glow: 0x8adcff } }
 };
-const jobName = () => S.job ? JOBS[S.job].names[S.tier - 1] : '견습';
-const jt = (sw, mg, gd) => 1 + (S.job === 'sword' ? sw : S.job === 'magic' ? mg : S.job === 'guard' ? gd : 0) * S.tier;
+const hasJob = () => !!(S.job && JOBS[S.job] && JOBS[S.job].cls === CUR);
+function fixJob() { if (S.tier > 0 && !hasJob()) { S.tier = 0; S.job = null; } }
+fixJob();
+const jobName = () => hasJob() && S.tier > 0 ? JOBS[S.job].names[S.tier - 1] : C().n;
+const JB = k => 1 + (hasJob() ? JOBS[S.job].b[k] || 0 : 0) * S.tier;
 const stat = {
-  atkB: () => Math.round((20 + (S.level - 1) * 3 + S.ua * 5) * jt(.25, .2, .1)),
+  atkB: () => Math.round((20 + (S.level - 1) * 3 + S.ua * 5) * JB('atk') * C().atk),
   atk: () => Math.round(stat.atkB() * (BUF.atk > 0 ? 1.5 : 1)),
-  maxHp: () => Math.round((100 + (S.level - 1) * 8 + S.uh * 20) * jt(.1, .1, .3)),
-  regen: () => +((0.5 + S.ur * .3) * jt(0, 0, .5)).toFixed(1),
+  maxHp: () => Math.round((100 + (S.level - 1) * 8 + S.uh * 20) * JB('hp') * C().hp),
+  regen: () => +((0.5 + S.ur * .3) * JB('regen')).toFixed(1),
   need: () => Math.round((20 + S.level * 15) * (2.5 + S.level / 100)),   // 레벨업 천천히
-  spd: () => jt(.08, 0, 0),             // 공격 속도
-  cdr: () => 1 / jt(0, .1, 0),          // 스킬 대기시간
-  taken: () => 1 / jt(0, 0, .12)        // 받는 피해
+  spd: () => JB('spd') * C().aspd,      // 공격 속도
+  cdr: () => C().cdr / JB('cdr'),       // 스킬 대기시간
+  taken: () => C().taken / JB('taken'), // 받는 피해
+  crit: () => C().crit + (hasJob() ? JOBS[S.job].b.crit || 0 : 0) * S.tier
 };
 const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 1.45 ** S.uh), r: () => Math.round(20 * 1.5 ** S.ur) };
 
@@ -1372,8 +1481,8 @@ const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 
 const lookFor = l => Math.min(3, Math.floor(l / 50));
 let hero = null;
 function setHeroLook(lk) {
-  if (hero && hero.look === lk) return;
-  const prev = hero; hero = MODEL_FACTORY.hero(lk); hero.root.scale.setScalar(1.18); hero.height *= 1.18; scene.add(hero.root);
+  if (hero && hero.look === lk && hero.cls === CUR) return;
+  const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR); hero.root.scale.setScalar(1.18); hero.height *= 1.18; scene.add(hero.root);
   if (prev) { hero.root.position.copy(prev.root.position); hero.root.rotation.y = prev.root.rotation.y; scene.remove(prev.root); }
   if (typeof applyJobLook === 'function' && typeof JOBS !== 'undefined') applyJobLook();
 }
@@ -1381,7 +1490,7 @@ setHeroLook(lookFor(S.level));
 const player = {
   pos: new THREE.Vector3(0, 0, 3.2), face: 0, flashT: 0, combo: 0, comboT: 0, dustT: 0, r: .42, hp: stat.maxHp(), kb: new THREE.Vector3(),
   atkCd: 0, swing: -1, swingHit: false, target: null, hurt: 0, inv: 0, dead: 0, deadT: 0, regenT: 0, move: 0, bar: makeBar('me'),
-  spinT: 0, dashT: 0, dashV: new THREE.Vector3(), dashHit: new Set(), bladeN: 0, bladeT: 0, shieldT: 0, aegisT: 0, holyN: 0, holyT: 0, auraT: 0
+  spinT: 0, dashT: 0, dashV: new THREE.Vector3(), dashHit: new Set(), bladeN: 0, bladeT: 0, shieldT: 0, aegisT: 0, holyN: 0, holyT: 0, auraT: 0, stormN: 0, stormT: 0
 };
 hero.root.position.copy(player.pos);
 
@@ -1491,7 +1600,7 @@ function refreshHud(force) {
   $('lvN').textContent = S.level; $('jobN').textContent = jobName(); $('kN').textContent = S.kills; $('gN').textContent = S.gold;
   $('xpf').style.width = (100 * S.exp / need) + '%'; $('xpt').textContent = `${S.exp} / ${need}`;
   UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c; u.el.classList.toggle('ok', S.gold >= c); });
-  try { localStorage.setItem('pixelhunt-v1', JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
 }
 refreshHud(true);
 
@@ -1539,7 +1648,7 @@ function explode(e, dir) {
   for (let i = 0; i < n; i++) debris.spawn({ x: e.pos.x + rand(-.4, .4) * sc, y: rand(.3, 1) * sc, z: e.pos.z + rand(-.5, .5) * sc, vx: dir.x * rand(1, 4) + rand(-3.5, 3.5), vy: rand(3, 8), vz: dir.z * rand(1, 4) + rand(-3.5, 3.5), s: rand(.1, .26) * Math.sqrt(sc), life: rand(1.4, 2.6), col: cols[i % cols.length] });
   for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x, y: .6 * sc, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 10, s: rand(.06, .12), life: rand(.25, .5), col: 0xffffff });
   addFx(ringGeo, 0xffe6a0, e.pos.x, .08, e.pos.z, 0, .3, .4 * sc, 2.2 * sc, .8);
-  const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1)) * (1 + .2 * e.stage)), x = Math.round(e.K.exp * (1 + .22 * (e.lvl - 1)) * (1 + .2 * e.stage));
+  const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1)) * (1 + .2 * e.stage)), x = Math.round(e.K.exp * (1 + .22 * (e.lvl - 1)) * (1 + .2 * e.stage) * (e.zone.dungeon ? 1.5 : 1));   // 던전 몬스터는 경험치 1.5배
   const nGold = Math.min(8, Math.ceil(g / 2)), nExp = Math.min(8, Math.ceil(x / 4));
   for (let i = 0; i < nGold; i++) spawnOrb('gold', e.pos, Math.round(g / nGold) || 1, i);
   for (let i = 0; i < nExp; i++) spawnOrb('exp', e.pos, Math.round(x / nExp) || 1, i);
@@ -1614,6 +1723,17 @@ function collide(p, r, self) {
 
 /* ───────── 스킬 (직업마다 3개, 전직할 때마다 하나씩 열림) ───────── */
 const SKI = {
+  pierce: pix(['......ww', '.....www', '....www.', '...www..', '..www...', '.ww.....', 'gww.....', 'gg......'], { w: '#f6ecd0', g: '#9dff6a' }),
+  volley: pix(['........', 'ww..ww..', '.ww..ww.', '..ww..ww', '.ww..ww.', 'ww..ww..', '........', '........'], { w: '#9dff6a' }),
+  rain: pix(['w..w..w.', 'w..w..w.', 'w..w..w.', 'v..v..v.', '........', '.w..w..w', '.w..w..w', '.v..v..v'], { w: '#f6ecd0', v: '#9dff6a' }),
+  fan: pix(['w...w...', '.w..w..w', '..w.w.w.', '...www..', '....b...', '....b...', '....b...', '...bbb..'], { w: '#6ad8ff', b: '#8a5a2a' }),
+  boom: pix(['...rr...', '..roor..', '.royyor.', '.ryWWyr.', '.ryWWyr.', '.royyor.', '..roor..', '...rr...'], { r: '#ff7a2a', o: '#ffb040', y: '#ffe070', W: '#ffffff' }),
+  storm: pix(['..wwww..', '.w....w.', 'w..vv..w', 'w.v..v.w', 'w.v..v.w', 'w..vv..w', '.w....w.', '..wwww..'], { w: '#6ad8ff', v: '#ffffff' }),
+  fireball: pix(['...rr...', '..rooo..', '.roooyr.', 'roooyWo.', 'rooyWWo.', '.rooyo..', '..rrr...', '........'], { r: '#ff5a1a', o: '#ff9a2a', y: '#ffe070', W: '#ffffff' }),
+  blaze: pix(['r.r..r.r', '.rorror.', 'r.oyyo.r', '.oyWWyo.', '.oyWWyo.', 'r.oyyo.r', '.rorror.', 'r.r..r.r'], { r: '#ff5a1a', o: '#ff9a2a', y: '#ffe070', W: '#ffffff' }),
+  icebolt: pix(['.......w', '......wb', '.....wb.', '....wb..', '...wb...', '..wb....', '.wb.....', 'w.......'], { w: '#e8fbff', b: '#8adcff' }),
+  nova: pix(['b..w..b.', '.b.w.b..', '..bwb...', 'wwwWwww.', '..bwb...', '.b.w.b..', 'b..w..b.', '........'], { w: '#e8fbff', b: '#8adcff', W: '#ffffff' }),
+  blizzard: pix(['.w...w..', '...w...w', 'w.b...b.', '..w.w...', '.b...w.b', 'w..b....', '..w..w.w', '.b.w....'], { w: '#ffffff', b: '#8adcff' }),
   whirl: pix(['..wwww..', '.w....w.', 'w..ww..w', 'w.w..w.w', 'w.w..w.w', 'w..w...w', '.w....W.', '..wwwW..'], { w: '#dff4ff', W: '#7fd0ff' }),
   dash: pix(['........', '..w.....', '...ww...', 'WWWWWww.', 'WWWWWww.', '...ww...', '..w.....', '........'], { w: '#ffffff', W: '#7fd0ff' }),
   blades: pix(['w......w', '.w....w.', '..w..w..', '...ww...', '...ww...', '..y..y..', '.y....y.', 'b......b'], { w: '#ffffff', y: '#f2c14e', b: '#7a4a22' }),
@@ -1625,6 +1745,17 @@ const SKI = {
   aegis: pix(['yyyyyyyy', 'ywwwwwwy', 'ywwyywwy', 'ywyyyywy', 'ywwyywwy', '.ywwwwy.', '..ywwy..', '...yy...'], { y: '#d9b24a', w: '#f2efe4' })
 };
 const SK = {
+  pierce: { n: '관통 화살', d: '일직선의 적을 모두 꿰뚫어요', cd: 5, r: 7.5 },
+  volley: { n: '연속 사격', d: '가까운 적에게 여섯 발을 쏴요', cd: 8, r: 7 },
+  rain: { n: '화살비', d: '넓은 곳에 화살을 쏟아부어요', cd: 14, r: 8.5 },
+  fan: { n: '부채 화살', d: '부채꼴로 일곱 발을 흩뿌려요', cd: 6, r: 5.5 },
+  boom: { n: '폭발 화살', d: '맞으면 크게 터지고 기절시켜요', cd: 9, r: 7.5 },
+  storm: { n: '화살 폭풍', d: '3초 동안 주변 적에게 화살을 퍼부어요', cd: 16, r: 6 },
+  fireball: { n: '화염구', d: '맞으면 크게 터지는 불덩이를 던져요', cd: 4, r: 7 },
+  blaze: { n: '불꽃 고리', d: '내 주위를 불꽃으로 여러 번 태워요', cd: 9, r: 3.2 },
+  icebolt: { n: '얼음 창', d: '꿰뚫는 얼음 창, 맞으면 잠깐 얼어요', cd: 5, r: 7.5 },
+  nova: { n: '서리 폭발', d: '주변을 얼려 오래 멈추게 해요', cd: 9, r: 3.3 },
+  blizzard: { n: '눈보라', d: '넓은 곳에 눈보라를 일으켜요', cd: 16, r: 8.5 },
   whirl: { n: '회오리 베기', d: '빙글 돌며 주변을 모두 베요', cd: 6, r: 2.6 },
   dash: { n: '질풍 돌진', d: '적을 꿰뚫고 앞으로 돌진해요', cd: 7, r: 6 },
   blades: { n: '천검 난무', d: '주변을 여덟 번 연달아 베요', cd: 14, r: 3.3 },
@@ -1638,8 +1769,8 @@ const SK = {
 const skCd = {};
 const projs = [], timers = [];
 const later = (t, fn) => timers.push({ t, fn });
-const skillList = () => S.job ? JOBS[S.job].skills.slice(0, S.tier) : [];
-const glowCol = () => S.job ? JOBS[S.job].pal.glow : 0xff3a1a;
+const skillList = () => hasJob() ? JOBS[S.job].skills.slice(0, S.tier) : [];
+const glowCol = () => hasJob() ? JOBS[S.job].pal.glow : { knight: 0xff3a1a, archer: 0x9dff6a, mage: 0xb07aff }[CUR];
 function nearest(maxD, from = player.pos) {
   let best = null, bd = 1e9;
   for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - from.x, cz - from.z) - e.r; if (d < bd && d < maxD) { bd = d; best = e; } }
@@ -1666,7 +1797,58 @@ function column(x, z, col, dur = .3) {
   m.position.set(x, 4.5, z); scene.add(m);
   projs.push({ kind: 'col', m, t: 0, dur });
 }
+/* 원거리 탄: 궁수 화살 · 마법사 마법탄 (따라가기, 꿰뚫기, 터지기, 얼리기) */
+const arrowGeo = new THREE.BoxGeometry(.06, .06, .8), orbGeoS = new THREE.IcosahedronGeometry(.17, 0);
+function shot(o) {
+  const P = player, kind = o.kind || 'arrow';
+  let a = o.a; if (a === undefined) { const t = o.target; a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; }
+  if (o.a === undefined) P.face = a;
+  const orb = kind === 'orb';
+  const m = new THREE.Mesh(orb ? orbGeoS : arrowGeo, new THREE.MeshBasicMaterial({ color: o.col || 0xf6ecd0, transparent: orb, opacity: .95, blending: orb ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !orb }));
+  if (o.size) m.scale.setScalar(o.size);
+  m.position.set(P.pos.x + Math.sin(a) * .45, o.y || 1.05, P.pos.z + Math.cos(a) * .45); m.rotation.y = a; scene.add(m);
+  const sp = o.speed || 20;
+  projs.push({ kind: 'shot', sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy });
+}
+function shotHit(q, e) {
+  const P = player, crit = Math.random() < stat.crit(), x = q.m.position.x, z = q.m.position.z;
+  hitEnemy(e, Math.round(stat.atk() * q.mul * (crit ? 1.9 : 1) * rand(.9, 1.1)), crit, P.pos, q.heavy);
+  if (q.stun && e.alive) e.stun = Math.max(e.stun || 0, q.stun);
+  if (q.splash) {
+    hitArea(x, z, q.splash, q.mul * .6, { skip: q.hit, stun: q.stun });
+    addFx(ringGeo, q.trail, x, .1, z, 0, .3, .3, q.splash * 1.1, .85);
+    for (let j = 0; j < 12; j++) glow.spawn({ x, y: .6, z, vx: rand(-4, 4), vy: rand(1, 4), vz: rand(-4, 4), g: 8, s: rand(.06, .12), life: rand(.25, .5), col: j % 3 ? q.trail : 0xffffff });
+    if (q.mul >= 2) { shake = Math.max(shake, .4); SFX.slam(); }
+  } else for (let j = 0; j < 5; j++) glow.spawn({ x, y: .9, z, vx: rand(-2, 2), vy: rand(1, 3), vz: rand(-2, 2), g: 8, s: rand(.05, .09), life: .25, col: q.trail });
+}
+function fireBasic(t) {
+  if (CUR === 'archer') { shot({ target: t, kind: 'arrow', speed: 24, range: 9, trail: glowCol() }); tone(900, .05, 'triangle', .04, -500); }
+  else { shot({ target: t, kind: 'orb', speed: 14, range: 8, splash: 1.3, col: glowCol() }); tone(520, .12, 'sine', .04, 300); }
+}
+function fall(x, z, col) {
+  const m = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: col })); m.rotation.x = Math.PI / 2; m.position.set(x, 6, z); scene.add(m);
+  projs.push({ kind: 'fall', m, y0: 6, t: 0, dur: .2 });
+}
+const aimAt = (maxD, d = 4) => { const P = player, t = nearest(maxD); return t ? ctr(t) : [P.pos.x + Math.sin(P.face) * d, P.pos.z + Math.cos(P.face) * d]; };
 const CAST = {
+  pierce() { shot({ target: nearest(9), home: false, pierce: true, size: 1.8, speed: 28, range: 12, mul: 3, col: 0x9dff6a, heavy: true }); tone(700, .12, 'sawtooth', .05, -400); },
+  volley() { for (let i = 0; i < 6; i++) later(i * .09, () => { const t = nearest(8); if (t) { shot({ target: t, speed: 26, range: 9, mul: 1.3, col: 0xd8ffb0 }); tone(1000, .04, 'triangle', .03, -500); } }); },
+  rain() { const [tx, tz] = aimAt(9);
+    addFx(ringGeo, 0x9dff6a, tx, .08, tz, 0, 1.6, 3, 3.2, .5);
+    for (let i = 0; i < 10; i++) later(.15 + i * .14, () => { for (let j = 0; j < 4; j++) fall(tx + rand(-2.6, 2.6), tz + rand(-2.6, 2.6), 0xf6ecd0); later(.2, () => { hitArea(tx, tz, 3, .9); noise(.05, .05, 5000); }); }); },
+  fan() { const P = player, t = nearest(7), a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; P.face = a;
+    for (let i = -3; i <= 3; i++) shot({ a: a + i * .17, home: false, speed: 24, range: 8, mul: 1.6, col: 0xbfeeff, trail: 0x6ad8ff }); tone(800, .1, 'triangle', .05, -300); },
+  boom() { shot({ target: nearest(9), size: 1.6, speed: 22, range: 10, mul: 3, splash: 2.6, stun: 1.2, col: 0xffb060, trail: 0xff8a3a, heavy: true }); tone(400, .15, 'square', .04, -200); },
+  storm() { player.stormN = 22; player.stormT = 0; },
+  fireball() { shot({ target: nearest(8), kind: 'orb', size: 2.2, speed: 13, range: 9, mul: 3, splash: 2.3, col: 0xff7a2a, heavy: true }); tone(200, .3, 'sawtooth', .05, 200); },
+  blaze() { const P = player; for (let i = 0; i < 6; i++) later(i * .25, () => { hitArea(P.pos.x, P.pos.z, 3.2, 1.1); addFx(ringGeo, 0xff7a2a, P.pos.x, .08, P.pos.z, 0, .4, .4, 3.4, .85);
+    for (let j = 0; j < 14; j++) { const a = j / 14 * 6.28; glow.spawn({ x: P.pos.x + Math.cos(a) * 2.6, y: .2, z: P.pos.z + Math.sin(a) * 2.6, vy: rand(1.5, 3), g: 0, s: rand(.08, .14), life: .5, col: j % 2 ? 0xff6a1a : 0xffc040 }); } noise(.15, .1, 1500); }); },
+  icebolt() { shot({ target: nearest(9), home: false, pierce: true, size: 2, speed: 20, range: 11, mul: 2.4, stun: .9, col: 0xdff6ff, trail: 0x8adcff }); tone(1500, .15, 'sine', .04, -900); },
+  nova() { const P = player; hitArea(P.pos.x, P.pos.z, 3.3, 2.2, { stun: 1.8, heavy: true }); SFX.slam(); shake = Math.max(shake, .6);
+    addFx(ringGeo, 0xbfeaff, P.pos.x, .08, P.pos.z, 0, .45, .4, 3.8, .9);
+    for (let j = 0; j < 30; j++) { const a = rand(0, 6.28); debris.spawn({ x: P.pos.x, y: .3, z: P.pos.z, vx: Math.cos(a) * rand(3, 7), vy: rand(2, 5), vz: Math.sin(a) * rand(3, 7), s: rand(.08, .16), life: rand(.6, 1.1), col: [0xdff6ff, 0x9fdcff, 0xffffff][j % 3] }); } },
+  blizzard() { const [tx, tz] = aimAt(9); addFx(ringGeo, 0x8adcff, tx, .08, tz, 0, 3.4, 3.2, 3.4, .45);
+    for (let i = 0; i < 14; i++) later(i * .25, () => { hitArea(tx, tz, 3.3, .8, { stun: .4 }); for (let j = 0; j < 10; j++) glow.spawn({ x: tx + rand(-3, 3), y: rand(2, 4), z: tz + rand(-3, 3), vx: rand(1, 2), vy: -rand(3, 5), vz: rand(-.5, .5), g: 0, s: rand(.06, .11), life: .7, col: Math.random() < .5 ? 0xffffff : 0xbfeaff }); }); },
   whirl() { const P = player; P.spinT = .42; P.swing = 0; P.swingHit = true; P.combo = 0;
     hitArea(P.pos.x, P.pos.z, 2.6, 2.2, { heavy: true }); shake = Math.max(shake, .5); SFX.slam();
     for (let i = 0; i < 4; i++) later(i * .06, () => addFx(slashGeo, 0xdff4ff, P.pos.x, .9, P.pos.z, P.face + i * Math.PI / 2, .2, .9, 1.4, .8));
@@ -1714,7 +1896,7 @@ function castSkill(id) {
   const P = player;
   if (!started || paused || P.dead || (skCd[id] || 0) > 0) return false;
   skCd[id] = DEV.nocd ? .3 : SK[id].cd * stat.cdr(); CAST[id]();
-  const pz = { flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge' }[id]; if (pz) { P.pose = pz; P.poseT = 0; }
+  const pz = { flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge', pierce: 'aim', volley: 'aim', fan: 'aim', boom: 'aim', storm: 'aim', rain: 'raise', fireball: 'thrust', icebolt: 'thrust', blaze: 'raise', blizzard: 'raise', nova: 'guard' }[id]; if (pz) { P.pose = pz; P.poseT = 0; }
   popup(SK[id].n, 'info', P.pos.x, 2.5, P.pos.z, .8, 22);
   return true;
 }
@@ -1728,7 +1910,13 @@ function updateSkills(dt) {
       q.m.position.addScaledVector(q.v, dt); q.m.scale.set(1 + k, 1, 1 + k * .5); q.m.material.opacity = .95 * (1 - k * .6);
       for (let j = 0; j < 2; j++) glow.spawn({ x: q.m.position.x + rand(-.4, .4), y: .8 + rand(-.2, .2), z: q.m.position.z + rand(-.4, .4), vy: rand(.5, 1.5), g: 0, s: rand(.08, .14), life: .35, col: Math.random() < .5 ? 0xff7a2a : 0xffd04a });
       hitArea(q.m.position.x, q.m.position.z, 1.1, 2.5, { skip: q.hit, from: P.pos });
-    } else if (q.kind === 'col') { q.m.material.opacity = .95 * (1 - k); q.m.scale.set(1 - k * .7, 1, 1 - k * .7); }
+    } else if (q.kind === 'shot') {
+      if (q.tg && q.tg.alive && !q.pierce) { const [cx, cz] = ctr(q.tg); tmp.set(cx - q.m.position.x, 0, cz - q.m.position.z); const d = tmp.length(); if (d > .01) q.v.copy(tmp.multiplyScalar(q.sp / d)); }
+      q.m.position.addScaledVector(q.v, dt); q.m.rotation.y = Math.atan2(q.v.x, q.v.z); if (q.sk === 'orb') q.m.rotation.x += dt * 9;
+      if (Math.random() < (q.sk === 'orb' ? .9 : .6)) glow.spawn({ x: q.m.position.x, y: q.m.position.y, z: q.m.position.z, g: 0, s: (q.sk === 'orb' ? rand(.08, .13) : .05) * q.m.scale.x, life: .18, col: q.trail });
+      for (const e of enemies) { if (!e.alive || q.hit.has(e)) continue; const [cx, cz] = ctr(e); if (Math.hypot(cx - q.m.position.x, cz - q.m.position.z) < e.r + .35) { q.hit.add(e); shotHit(q, e); if (!q.pierce) { q.t = q.dur; break; } } }
+    } else if (q.kind === 'fall') { q.m.position.y = lerp(q.y0, .1, k); if (k >= 1) for (let j = 0; j < 3; j++) debris.spawn({ x: q.m.position.x, y: .1, z: q.m.position.z, vx: rand(-1, 1), vy: rand(1, 2), vz: rand(-1, 1), s: .06, life: .4, col: 0x7a5933 }); }
+    else if (q.kind === 'col') { q.m.material.opacity = .95 * (1 - k); q.m.scale.set(1 - k * .7, 1, 1 - k * .7); }
     else if (q.kind === 'streak') { q.m.material.opacity = .9 * (1 - k); q.m.scale.y = q.m.scale.z = 1 - k * .5; q.m.position.x += dt * .8; }
     else if (q.kind === 'meteor') {
       const e = k * k; q.m.position.set(lerp(q.sx, q.tx, e), lerp(q.sy, .5, e), lerp(q.sz, q.tz, e)); q.m.rotation.x += dt * 8; q.m.rotation.z += dt * 6;
@@ -1748,6 +1936,13 @@ function updateSkills(dt) {
     P.dashT -= dt; P.pos.addScaledVector(P.dashV, dt); collide(P.pos, P.r);
     hitArea(P.pos.x, P.pos.z, 1.2, 3, { skip: P.dashHit, heavy: true });
     for (let j = 0; j < 3; j++) glow.spawn({ x: P.pos.x + rand(-.3, .3), y: rand(.3, 1.4), z: P.pos.z + rand(-.3, .3), g: 0, s: rand(.06, .12), life: .3, col: 0x7fd0ff });
+  }
+  // 화살 폭풍
+  if (P.stormN > 0 && (P.stormT -= dt) <= 0) {
+    P.stormN--; P.stormT = .13;
+    const list = enemies.filter(e => e.alive && Math.hypot(ctr(e)[0] - P.pos.x, ctr(e)[1] - P.pos.z) < 6.5), t = list[(Math.random() * list.length) | 0];
+    if (t) { shot({ target: t, speed: 26, range: 9, mul: 1.1, col: 0xbfeeff, trail: 0x6ad8ff }); tone(1100, .03, 'triangle', .025, -500); }
+    P.swing = 0; P.swingHit = true;
   }
   // 천검 난무
   if (P.bladeN > 0 && (P.bladeT -= dt) <= 0) {
@@ -1783,10 +1978,10 @@ function heroFx(dt) {
   flameT -= dt;
   if (flameT <= 0) {
     flameT = [.09, .05, .035, .025][tier];
-    const q = hero.sword.localToWorld(v3.set(rand(-.04, .04), rand(.25, 1.4), 0));
+    const q = hero.sword.localToWorld(v3.set(rand(-.04, .04), rand(hero.fx0, hero.fx1), 0));
     glow.spawn({ x: q.x, y: q.y, z: q.z, vx: rand(-.2, .2), vy: rand(.6, 1.4), vz: rand(-.2, .2), g: 0, s: rand(.04, .08) * (1 + tier * .25), life: rand(.2, .4), col: Math.random() < .5 ? col : 0xffd27a });
   }
-  if (P.swing >= .2 && P.swing < .9) for (const y of [.8, 1.1, 1.4]) { const q = hero.sword.localToWorld(v3.set(0, y, 0)); glow.spawn({ x: q.x, y: q.y, z: q.z, g: 0, s: .08 + tier * .015, life: .16, col: y > 1.3 ? 0xffffff : col }); }
+  if (CUR === 'knight' && P.swing >= .2 && P.swing < .9) for (const y of [.8, 1.1, 1.4]) { const q = hero.sword.localToWorld(v3.set(0, y, 0)); glow.spawn({ x: q.x, y: q.y, z: q.z, g: 0, s: .08 + tier * .015, life: .16, col: y > 1.3 ? 0xffffff : col }); }
   auraRing.visible = tier >= 2 && !P.dead;
   if (auraRing.visible) {
     auraRing.position.set(P.pos.x, .05, P.pos.z); auraRing.material.color.setHex(col);
@@ -1828,11 +2023,11 @@ function drawSkillBar() {
 let paused = false;
 function openJob() {
   const nextTier = Math.min(3, Math.floor(S.level / 50));
-  if (S.tier > 0 && !JOBS[S.job]) S.tier = 0;   // 직업 정보가 비어 있으면 처음부터 고르게
+  fixJob();   // 이 캐릭터의 직업이 아니면 처음부터 고르게
   if (S.tier >= nextTier || player.dead || !started) return;
   paused = true; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   const box = $('jobC'); box.innerHTML = '';
-  const lines = S.tier === 0 ? Object.keys(JOBS) : [S.job];
+  const lines = S.tier === 0 ? Object.keys(JOBS).filter(k => JOBS[k].cls === CUR) : [S.job];
   $('jobT').textContent = S.tier === 0 ? '전직할 수 있어요!' : `${S.tier + 1}차 전직할 수 있어요!`;
   $('jobP').textContent = S.tier === 0 ? `Lv ${S.level} 달성. 갈 길을 하나 골라 주세요. 50레벨마다 다음 전직이 열려요.` : `Lv ${S.level} 달성. 새 스킬이 열려요.`;
   lines.forEach(k => {
@@ -1853,7 +2048,7 @@ function doJob(k) {
   for (let i = 0; i < 40; i++) glow.spawn({ x: player.pos.x + rand(-.6, .6), y: rand(0, 2), z: player.pos.z + rand(-.6, .6), vy: rand(2, 5), g: 0, s: rand(.06, .14), life: rand(.6, 1.2), col: i % 2 ? glowCol() : 0xffffff });
   refreshHud(true);
 }
-function applyJobLook() { hero.setJob(S.job ? JOBS[S.job].pal : null, S.tier); }
+function applyJobLook() { hero.setJob(hasJob() ? JOBS[S.job].pal : null, S.tier); }
 $('job').addEventListener('pointerdown', e => e.stopPropagation());
 
 /* ───────── 업데이트 ───────── */
@@ -1871,7 +2066,7 @@ function updatePlayer(dt) {
     let m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; m = 1; }
     if (!started) { ix = iz = m = 0; }
     P.move = lerp(P.move, m, 1 - Math.exp(-dt * 14));
-    const spd = 4.3 * (BUF.spd > 0 ? 1.4 : 1);
+    const spd = 4.3 * C().move * (BUF.spd > 0 ? 1.4 : 1);
     P.pos.x += ix * spd * dt + P.kb.x * dt; P.pos.z += iz * spd * dt + P.kb.z * dt;
     P.kb.multiplyScalar(Math.exp(-dt * 9));
     collide(P.pos, P.r);
@@ -1881,19 +2076,21 @@ function updatePlayer(dt) {
     P.atkCd -= dt;
     let best = null, bd = 1e9;
     for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - P.pos.x, cz - P.pos.z) - e.r; if (d < bd) { bd = d; best = e; } }
-    const RANGE = 1.15;
+    const RANGE = C().range, RANGED = CUR !== 'knight';
     if (best && bd < RANGE && P.atkCd <= 0 && P.swing < 0 && started && P.dashT <= 0 && P.bladeN <= 0) {
       P.swing = 0; P.swingHit = false; P.target = best;
-      P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.comboT = 1.1;
-      P.atkCd = (P.combo === 2 ? .62 : .46) / stat.spd(); SFX.swing();
+      if (RANGED) { P.combo = 0; P.atkCd = .62 / stat.spd(); }
+      else { P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.comboT = 1.1;
+        P.atkCd = (P.combo === 2 ? .62 : .46) / stat.spd(); SFX.swing(); }
     }
     P.comboT -= dt;
     if (P.swing >= 0) {
       if (P.target && P.target.alive) P.face = angLerp(P.face, Math.atan2(P.target.pos.x - P.pos.x, P.target.pos.z - P.pos.z), 1 - Math.exp(-dt * 30));
-      P.swing += dt / (P.combo === 2 ? .32 : .26);
+      P.swing += dt / (RANGED ? .3 : P.combo === 2 ? .32 : .26);
       // 앞으로 살짝 내딛기
-      if (P.swing > .25 && P.swing < .6 && P.target && P.target.alive) { const [tcx, tcz] = ctr(P.target), tx = tcx - P.pos.x, tz = tcz - P.pos.z, td = Math.hypot(tx, tz); if (td - P.target.r > .55) { P.pos.x += tx / td * 3.2 * dt; P.pos.z += tz / td * 3.2 * dt; } }
-      if (!P.swingHit && P.swing >= .42) {
+      if (!RANGED && P.swing > .25 && P.swing < .6 && P.target && P.target.alive) { const [tcx, tcz] = ctr(P.target), tx = tcx - P.pos.x, tz = tcz - P.pos.z, td = Math.hypot(tx, tz); if (td - P.target.r > .55) { P.pos.x += tx / td * 3.2 * dt; P.pos.z += tz / td * 3.2 * dt; } }
+      if (RANGED && !P.swingHit && P.swing >= .45) { P.swingHit = true; if (P.target && P.target.alive) fireBasic(P.target); }
+      else if (!P.swingHit && P.swing >= .42) {
         P.swingHit = true;
         const flip = P.combo === 1 ? Math.PI : 0;
         if (P.combo === 2) { addFx(chopGeo, 0xfff3c4, P.pos.x + Math.sin(P.face) * .9, .06, P.pos.z + Math.cos(P.face) * .9, P.face, .22, .6, 1.25, .85); addFx(ringGeo, 0xffd27a, P.pos.x + Math.sin(P.face) * 1.1, .07, P.pos.z + Math.cos(P.face) * 1.1, 0, .3, .2, 1.3, .7); SFX.slam(); shake = Math.max(shake, .35);
@@ -2397,11 +2594,11 @@ function frame() {
 
   // HP 바
   placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);
-  for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, e.alive && e.appear > .6);
+  for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, false);   // 몬스터 체력 게이지는 숨김
   const bossE = enemies.find(e => e.K.boss && e.alive && e.state !== 'idle' && e.state !== 'wander' && e.state !== 'return');
   const bossOn = !!bossE;
   if (bossOn && bossT.textContent !== STAGE_NAME[bossE.stage] + bossE.K.name) bossT.textContent = STAGE_NAME[bossE.stage] + bossE.K.name;
-  bossUI.style.display = bossOn ? 'flex' : 'none';
+  bossUI.style.display = 'none';
   if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.maxHp) + '%';
   updatePops(real);
   if (started && (miniT -= real) <= 0) { miniT = .066; drawMini(); }
@@ -2423,13 +2620,41 @@ const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
 $('gear').addEventListener('pointerdown', e => e.stopPropagation());
 tap('bStart', () => startGame());
+// 캐릭터 고르기 (메인 화면)
+const CLS_ICON = {
+  knight: ICON.sword,
+  archer: pix(['..bw....', '.b.w....', 'b..w....', 'b..waaaA', 'b..w....', '.b.w....', '..bw....', '........'], { b: '#a0703a', w: '#f2eee0', a: '#d8c8a8', A: '#9dff6a' }),
+  mage: pix(['.....pp.', '....pWWp', '.....pp.', '....b...', '...b....', '..b.....', '.b......', 'b.......'], { p: '#b07aff', W: '#ffffff', b: '#a0703a' })
+};
+function savedLv(c) { if (c === CUR) return S.level; try { return (JSON.parse(localStorage.getItem(saveKey(c)) || '{}').level) || 1; } catch (e) { return 1; } }
+function drawCls() {
+  const box = $('cls');
+  if (!box.children.length) Object.keys(CLS).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cb o'; b.dataset.c = c; b.addEventListener('click', e => { e.stopPropagation(); audioOn(); switchClass(c); }); box.appendChild(b); });
+  [...box.children].forEach(b => { const c = b.dataset.c; b.classList.toggle('on', c === CUR); b.innerHTML = `${CLS_ICON[c]}<span>${CLS[c].n}</span><small>Lv ${savedLv(c)}</small>`; });
+  $('clsP').innerHTML = `<b>장점</b> ${C().pro}<br><i>단점</i> ${C().con}`;
+}
+function switchClass(c) {
+  if (c === CUR || started || !CLS[c]) return;
+  try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
+  CUR = c; try { localStorage.setItem('dgr-cls', c); } catch (e) {}
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(saveKey(c)) || '{}'); } catch (e) {}
+  const snd = S.snd; for (const k in S) delete S[k];
+  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true }, saved);
+  if (saved.snd === undefined && snd !== undefined) S.snd = snd;
+  fixJob();
+  for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
+  setHeroLook(lookFor(S.level)); applyJobLook(); buildSkillBar(); applyBiome(biomeFor(S.level));
+  player.hp = stat.maxHp(); enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } });
+  drawCls(); refreshHud(true); SFX.coin();
+}
+drawCls();
 tap('bOpt', () => { drawOpt(); show('opt'); });
 tap('gear', () => { drawOpt(); show('opt'); });
 tap('oSnd', () => { S.snd = S.snd === false; drawOpt(); refreshHud(true); });
 tap('oAuto', () => { S.auto = !S.auto; autoB.classList.toggle('on', S.auto); drawOpt(); refreshHud(true); });
 tap('oClose', closeMenus);
 tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
-  try { localStorage.setItem('pixelhunt-v1', JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
   closeMenus(); started = false; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   for (const k in keys) keys[k] = false;
   $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('mini').style.display = 'none';
@@ -2462,7 +2687,7 @@ tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); r
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
-window.__G = { S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame };
+window.__G = { switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame };
 }
 </script>
 </body>
