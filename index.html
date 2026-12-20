@@ -159,7 +159,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.setClearColor(0x14231a, 1);
 
-const PPU = 20;                     // 저해상도 화면에서 월드 1칸 = 20픽셀
+let PPU = 20;                       // 저해상도 화면에서 월드 1칸 = 몇 픽셀 (화면 크기에 맞춰 계산)
 const PITCH = Math.PI / 4, CAMD = 60;
 const scene = new THREE.Scene();
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 200);
@@ -203,9 +203,10 @@ function resize() {
   renderer.setPixelRatio(dpr); renderer.setSize(cssW, cssH, false);
   const devW = Math.round(cssW * dpr), devH = Math.round(cssH * dpr);
   const portrait = devH >= devW;
-  const scale = Math.max(1, Math.round(Math.min(devW, devH) / (portrait ? 196 : 240)));
+  const scale = Math.max(1, Math.round(Math.min(devW, devH) / (portrait ? 300 : 370)));   // 내부 해상도 (높을수록 선명)
   rtW = Math.ceil(devW / scale); rtH = Math.ceil(devH / scale);
   pxCss = scale / dpr;
+  PPU = portrait ? rtW / 9.75 : rtH / 13.4;   // 보이는 범위는 그대로 두고 픽셀만 촘촘하게
   if (!rt || rt.width !== rtW || rt.height !== rtH) {
     if (rt) rt.dispose();
     const dt = new THREE.DepthTexture(rtW, rtH); dt.type = THREE.UnsignedIntType;
@@ -287,7 +288,7 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), groundMat);
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 function makeGround(B) {
   const GRASS = B.grass.map(hex), MOSS = B.moss.map(hex), DIRT = B.dirt.map(hex), RED = B.red.map(hex), SP = hex(B.speck), PB = hex(B.pebble), FL = B.flowers.map(hex);
-  const TEX = 8, N = WORLD * TEX;
+  const TEX = 10, N = WORLD * TEX;
   const cv = document.createElement('canvas'); cv.width = cv.height = N;
   const g = cv.getContext('2d'), img = g.createImageData(N, N), d = img.data;
   const boss = ZONES.find(z => z.boss);
