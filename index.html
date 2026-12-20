@@ -1870,14 +1870,14 @@ function spawnEnemy(role, zone) {
 // 몬스터 레벨은 내 레벨을 따라 올라가요 (태어날 때 정해짐)
 // 지역이 바뀌었거나 강화 단계가 오르면 모습을 새로 만듦
 function setLevel(e) {
-  // 첫 사냥터(Lv1~20)에는 보스 없이 일반 몬스터만 (던전 보스는 그대로)
-  const bi0 = bioIdx >= 0 ? bioIdx : biomeFor(S.level), role = e.kind === 'boss' && bi0 === 0 && !e.zone.dungeon ? 'big' : e.kind;
+  // 첫 사냥터(Lv1~20)는 쉬운 곳: 큰 몹·보스 없이 기본 몬스터(멧돼지·좀비·새끼 거미)만, '단단한'·'광폭한'도 없음 (던전은 그대로)
+  const bi0 = bioIdx >= 0 ? bioIdx : biomeFor(S.level), easy = bi0 === 0 && !e.zone.dungeon, role = easy ? 'small' : e.kind;
   e.role = role;
   // 몬스터 레벨은 사냥터 구간을 따름: 사냥터 n번째 = Lv 20n+1 ~ 20n+20 (작은 몹 아래쪽, 큰 몹 가운데, 보스 위쪽). 던전은 +3
   const bi = bioIdx >= 0 ? bioIdx : biomeFor(S.level), lo = bi * 20 + 1, hi = lo + 19;
   const [a, b] = e.role === 'boss' ? [lo + 15, hi] : e.role === 'big' ? [lo + 7, lo + 15] : [lo, lo + 12];
   e.lvl = clamp(Math.round(rand(a, b)) + (e.zone.dungeon ? 3 : 0), 1, MAX_LV);
-  const stage = clamp(Math.floor((e.lvl - lo) / 8), 0, 2);
+  const stage = easy ? 0 : clamp(Math.floor((e.lvl - lo) / 8), 0, 2);
   const K = kindFor(e.role, e.zone);
   if (K.name !== e.K.name || stage !== e.stage || K.boss !== e.K.boss) {
     const vis = e.h.root.visible; scene.remove(e.h.root);
