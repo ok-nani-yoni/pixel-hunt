@@ -116,6 +116,31 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #buffs{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 108px);display:flex;flex-direction:column;gap:4px;pointer-events:none}
 #buffs .pn{font:800 11px/1 system-ui,sans-serif;padding:4px 6px;gap:6px}#buffs .pn b{min-width:16px;text-align:right;color:#fff}
 #gear{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 60px);width:40px;height:40px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);background:var(--panel);color:#ffe3a0;font:900 20px/1 system-ui,sans-serif;display:none;cursor:pointer;touch-action:manipulation}
+#bag{position:absolute;left:56px;top:calc(env(safe-area-inset-top) + 60px);width:40px;height:40px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);background:var(--panel);display:none;cursor:pointer;touch-action:manipulation;padding:0;align-items:center;justify-content:center}
+#bag svg{width:26px;height:26px}
+#inv svg,#shop svg{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+#inv #bag svg{width:26px}
+#shopB{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 120px);transform:translateX(-50%);padding:10px 18px;font:900 15px/1 system-ui,sans-serif;color:#fff;background:#8a5a14;border:2px solid #000;box-shadow:inset 0 0 0 2px #ffd27a,0 3px 0 #000;display:none;cursor:pointer;touch-action:manipulation;animation:blink 1.2s infinite}
+.ist{width:min(92vw,380px);font:800 12px/1.5 system-ui,sans-serif;color:#d8cfb8;text-align:center}
+.ist b{color:#fff}
+.eqg{width:min(92vw,380px);display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ivg{width:min(92vw,380px);display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.ic2{min-height:52px;padding:4px 3px;background:#1c140a;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--g,#555);color:var(--g,#888);font:800 11px/1.25 system-ui,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;word-break:keep-all}
+.ic2 small{color:#a89a80;font-weight:700;font-size:10px}
+.ic2.sel{background:#3a2a10;outline:2px solid #fff;outline-offset:-2px}
+.ic2.emp{color:#5a5040;box-shadow:inset 0 0 0 2px #3a3020}
+.ivg .ic2{min-height:46px;font-size:10px}
+.ivg .ic2 b{font-size:13px}
+#invD,.shr{width:min(92vw,380px);padding:10px 12px;background:var(--panel);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);font:700 13px/1.45 system-ui,sans-serif;color:#e8dcc4}
+#invD h3,.shr h3{margin:0 0 2px;font:900 15px/1.2 system-ui,sans-serif}
+#invD .up2{color:#8dff7e}#invD .dn2{color:#ff8a7a}
+.shr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shr p{margin:0;font-size:12px;color:#c8bca4}
+.ibt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ibt button,.shr button{min-height:36px;padding:4px 10px;font:800 13px/1.1 system-ui,sans-serif;color:#fff;background:#4f3414;border:2px solid #000;cursor:pointer;touch-action:manipulation}
+.ibt button.g,.shr button.g{background:#1f6b22}.ibt button.r{background:#7a1a14}
+.ibt button:disabled,.shr button:disabled{opacity:.45}
+#shopMsg,#invMsg{margin:0;min-height:16px;font:800 13px/1.2 system-ui,sans-serif;color:#ffd27a;text-align:center}
 @keyframes blink{50%{opacity:.55}}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;font:700 15px/1.6 system-ui,sans-serif;background:#0d1810}
 
@@ -148,6 +173,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="msg" class="o"></div>
   <div id="job"><h2 class="o" id="jobT">전직할 수 있어요!</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
   <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
+  <button id="bag" type="button" aria-label="가방"></button>
+  <button id="shopB" class="o" type="button">상점 열기</button>
   <div id="start">
     <h1 class="o">디지리</h1>
     <div id="cls" class="clsRow"></div>
@@ -188,6 +215,23 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="row o"><span>던전</span><span class="bt"><button id="dDun" type="button">바로 생성</button></span></div>
     <div class="row o"><span>전직</span><span class="bt"><button id="dJob" type="button">전직 초기화</button></span></div>
     <button id="dClose" class="mb o" type="button">닫기</button>
+  </div>
+  <div id="inv" class="panel">
+    <h2 class="o">가방</h2>
+    <div id="invS" class="ist o"></div>
+    <div id="invE" class="eqg"></div>
+    <div id="invD" class="o"></div>
+    <p id="invMsg" class="o"></p>
+    <div class="ist o" id="invN"></div>
+    <div id="invG" class="ivg"></div>
+    <div class="menu2"><button id="invSell" class="mb o" type="button">일반·고급 모두 팔기</button><button id="invClose" class="mb go o" type="button">닫기</button></div>
+  </div>
+  <div id="shop" class="panel">
+    <h2 class="o">떠돌이 상인 두루</h2>
+    <div class="ist o" id="shopG"></div>
+    <p id="shopMsg" class="o"></p>
+    <div id="shopL" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="menu2"><button id="shopInv" class="mb o" type="button">가방 (팔기)</button><button id="shopClose" class="mb go o" type="button">닫기</button></div>
   </div>
   <div id="err">이 기기에서 3D 그래픽(WebGL)을 켤 수 없어요.<br>Safari나 Chrome 최신 버전에서 열어 주세요.</div>
 </div>
@@ -663,6 +707,25 @@ tent(3.6, -2.9, -.5, 0xc9b48a);
 [[-1.9, 1.3, .9], [1.9, 1.2, -.9]].forEach(([x, z, r]) => { const l = mesh(new THREE.CylinderGeometry(.2, .2, 1.3, 7), LM(0x7a4e2a), x, .2, z, camp); l.rotation.set(0, r, Math.PI / 2); l.rotation.order = 'YXZ'; obstacles.push({ x, z, r: .45 }); });
 [[-5.2, .6], [5.4, .1], [5.9, .9]].forEach(([x, z], i) => { mesh(BOX, LM(i ? 0x8a5a2e : 0x9a6a36), x, .28 + (i === 2 ? .55 : 0), z, camp).scale.set(.56, .56, .56); if (i < 2) obstacles.push({ x, z, r: .45 }); });
 addRock(-5.6, 3.6, .7); addRock(5.2, 4.2, .55); addRock(-4.8, 4.6, .35);
+// 캠프 상인 노점 (장비만 사고팖)
+const SHOP_P = [.6, -3.0];
+const merchant = new THREE.Group();
+{
+  const st = new THREE.Group(); st.position.set(SHOP_P[0], 0, SHOP_P[1]); camp.add(st);
+  mesh(BOX, LM(0x8a5a2e), 0, .38, .25, st).scale.set(1.7, .12, .72);
+  [[-.75, -.05], [.75, -.05], [-.75, .55], [.75, .55]].forEach(([x, z]) => mesh(BOX, LM(0x5a3a1c), x, .17, z, st).scale.set(.09, .34, .09));
+  [[-.8, -.15], [.8, -.15]].forEach(([x, z]) => mesh(BOX, LM(0x5a3a1c), x, .95, z, st).scale.set(.08, 1.9, .08));
+  [0xc83a2a, 0xf2e6c8, 0xc83a2a, 0xf2e6c8, 0xc83a2a].forEach((c, i) => { const r = mesh(BOX, LM(c), -.72 + i * .36, 1.9, .2, st); r.scale.set(.36, .06, 1.05); r.rotation.x = .28; });
+  [[-.5, 0xb8b8c8, .18], [-.15, 0x7a4e2a, .14], [.2, 0x5ab4ff, .12], [.55, 0xffcf33, .1]].forEach(([x, c, h]) => mesh(BOX, LM(c, { emissive: c === 0x5ab4ff ? 0x1a3a7a : 0 }), x, .44 + h / 2, .25, st).scale.set(.22, h, .22));
+  mesh(BOX, LM(0xb8b8c8), -.5, .62, .22, st).scale.set(.05, .5, .05);
+  merchant.position.set(0, 0, -.45); st.add(merchant);
+  mesh(new THREE.CylinderGeometry(.2, .34, .95, 7), LM(0x2e6a5a), 0, .48, 0, merchant);
+  mesh(new THREE.SphereGeometry(.21, 8, 6), LM(0xf0c8a0), 0, 1.13, 0, merchant);
+  mesh(new THREE.SphereGeometry(.17, 7, 5), LM(0x6a4a2a), 0, 1.0, .1, merchant).scale.set(1.1, .7, .8);
+  mesh(new THREE.ConeGeometry(.3, .45, 7), LM(0x7a2a5a), 0, 1.45, 0, merchant);
+  mesh(new THREE.CylinderGeometry(.34, .34, .04, 8), LM(0x7a2a5a), 0, 1.24, 0, merchant);
+  obstacles.push({ x: SHOP_P[0], z: SHOP_P[1] - .05, r: .95 });
+}
 // 캠프 깃발 (바람에 펄럭임)
 const flag = new THREE.Group(); flag.position.set(-1.2, 0, -4.6); camp.add(flag);
 mesh(new THREE.CylinderGeometry(.05, .06, 3, 5), LM(0x5a3a20), 0, 1.5, 0, flag);
@@ -1592,7 +1655,7 @@ const tierFor = l => Math.min(5, Math.floor(l / 100));   // 스킬: 100레벨마
 let CUR = 'knight'; try { const c = localStorage.getItem('dgr-cls'); if (CLS[c]) CUR = c; } catch (e) {}
 const saveKey = c => c === 'knight' ? 'pixelhunt-v1' : 'pixelhunt-v1-' + c;
 const C = () => CLS[CUR];
-const S = { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true };
+const S = { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(saveKey(CUR)) || '{}')); } catch (e) {}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
@@ -1608,22 +1671,56 @@ const JOBS = {
   frost: { cls: 'mage', b: { atk: .2, cdr: .12, hp: .15 }, names: ['빙결술사', '서리 현자', '얼음 군주', '겨울의 왕', '절대 영도'], skills: ['icebolt', 'nova', 'blizzard', 'prison', 'absolute'], desc: '얼려서 적을 멈추고 오래 버텨요.', pal: { cape: 0x1a4a8a, glow: 0x8adcff } }
 };
 const hasJob = () => !!(S.job && JOBS[S.job] && JOBS[S.job].cls === CUR);
-function fixJob() { if (S.tier > 0 && !hasJob()) { S.tier = 0; S.job = null; } const mt = tierFor(S.level); if (S.tier > mt) { S.tier = mt; if (!S.tier) S.job = null; } if (S.level > MAX_LV) S.level = MAX_LV; }
+function fixJob() { if (!Array.isArray(S.inv)) S.inv = []; if (!S.eq || typeof S.eq !== 'object') S.eq = {}; if (!Array.isArray(S.shop)) S.shop = []; if (S.tier > 0 && !hasJob()) { S.tier = 0; S.job = null; } const mt = tierFor(S.level); if (S.tier > mt) { S.tier = mt; if (!S.tier) S.job = null; } if (S.level > MAX_LV) S.level = MAX_LV; }
 fixJob();
 const jobName = () => hasJob() && S.tier > 0 ? JOBS[S.job].names[S.tier - 1] : C().n;
+/* ───────── 장비 아이템 ───────── */
+const SLOTS = ['weapon', 'helm', 'armor', 'glove', 'boots', 'ring'];
+const SLOT_N = { weapon: '무기', helm: '머리', armor: '몸', glove: '장갑', boots: '신발', ring: '반지' };
+const NOUN = {
+  weapon: { knight: '검', archer: '활', mage: '지팡이' }, helm: { knight: '투구', archer: '두건', mage: '모자' },
+  armor: { knight: '갑옷', archer: '가죽옷', mage: '로브' }, glove: { knight: '건틀릿', archer: '팔보호대', mage: '장갑' },
+  boots: { knight: '철장화', archer: '가죽장화', mage: '신발' }, ring: { knight: '반지', archer: '반지', mage: '반지' }
+};
+const PRE = ['초보자의', '단단한', '청동', '강철', '은빛', '미스릴', '흑요석', '용비늘', '별빛', '심연의', '천상의'];
+const GRADE = ['일반', '고급', '희귀', '영웅', '전설'], GCOL = ['#e6e6e6', '#7dff6a', '#5ab4ff', '#c47aff', '#ffa53a'], GHEX = [0xe6e6e6, 0x7dff6a, 0x5ab4ff, 0xc47aff, 0xffa53a];
+const GMUL = [1, 1.25, 1.55, 2, 2.6];
+const ENC_RATE = [1, 1, .95, .9, .8, .7, .55, .45, .35, .25];   // +0→+1 … +9→+10 성공 확률
+const MAX_ENC = 10, BAG_MAX = 40;
+const itemName = it => (it.e ? '+' + it.e + ' ' : '') + PRE[Math.min(10, Math.floor(it.lv / 50))] + ' ' + NOUN[it.s][CUR];
+const itPow = it => (5 + .8 * it.lv) * GMUL[it.g] * (1 + .08 * it.e);
+function itemStats(it) {   // 아이템 하나가 주는 능력치
+  const p = itPow(it), o = {};
+  if (it.s === 'weapon') o.atk = Math.round(p);
+  if (it.s === 'helm') o.hp = Math.round(p * 1.5);
+  if (it.s === 'armor') o.hp = Math.round(p * 3);
+  if (it.s === 'glove') { o.atk = Math.round(p * .3); o.crit = +(.01 + .01 * it.g + .004 * it.e).toFixed(3); }
+  if (it.s === 'boots') { o.hp = Math.round(p); o.mv = +(.015 + .015 * it.g + .003 * it.e).toFixed(3); }
+  if (it.s === 'ring') { o.atk = Math.round(p * .25); o.rg = +(p * .02).toFixed(1); }
+  return o;
+}
+const ST_N = { atk: '공격력', hp: '체력', crit: '치명타', mv: '이동 속도', rg: '회복' };
+const stFmt = (k, v) => k === 'crit' || k === 'mv' ? `${ST_N[k]} +${Math.round(v * 1000) / 10}%` : k === 'rg' ? `${ST_N[k]} +${v}/s` : `${ST_N[k]} +${v}`;
+function eqStat(k) { let t = 0; if (S.eq) for (const sl of SLOTS) { const it = S.eq[sl]; if (it) t += itemStats(it)[k] || 0; } return t; }
+const sellPrice = it => Math.round((6 + it.lv * 1.6) * GMUL[it.g] ** 1.6 * (1 + .35 * it.e));
+const encCost = it => Math.round((20 + it.lv * 3) * (1 + it.e * .7) * GMUL[it.g]);
+let itemSeq = 0;
+function makeItem(lv, g, s) { return { id: Date.now().toString(36) + (itemSeq++), s: s || SLOTS[(Math.random() * SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; }
+function rollGrade(luck) { const r = Math.random() * luck; return r < .004 ? 4 : r < .03 ? 3 : r < .11 ? 2 : r < .33 ? 1 : 0; }
 const JB = k => 1 + (hasJob() ? JOBS[S.job].b[k] || 0 : 0) * S.tier * .6;   // 전직 5단계 기준
 const stat = {
   // 레벨업마다 직업에 맞게 자동으로 오름 (예전에 산 강화도 그대로 반영)
-  atkB: () => Math.round((20 + (S.level - 1) * C().gr.atk + S.ua * 5) * JB('atk') * C().atk),
+  atkB: () => Math.round((20 + (S.level - 1) * C().gr.atk + S.ua * 5 + eqStat('atk')) * JB('atk') * C().atk),
   atk: () => Math.round(stat.atkB() * (BUF.atk > 0 ? 1.5 : 1)),
-  maxHp: () => Math.round((100 + (S.level - 1) * C().gr.hp + S.uh * 20) * JB('hp') * C().hp),
-  regen: () => +((0.5 + (S.level - 1) * C().gr.rg + S.ur * .3) * JB('regen')).toFixed(1),
+  maxHp: () => Math.round((100 + (S.level - 1) * C().gr.hp + S.uh * 20 + eqStat('hp')) * JB('hp') * C().hp),
+  regen: () => +((0.5 + (S.level - 1) * C().gr.rg + S.ur * .3 + eqStat('rg')) * JB('regen')).toFixed(1),
   // 작은 몬스터 경험치 × 잡아야 할 수 (Lv1 약 12마리 → Lv500 약 1060마리). 하루 10시간씩 약 한 달이면 Lv500
   need: () => Math.round(7 * (1 + .22 * (S.level - 1)) * (12 + 2.1 * (S.level - 1))),
   spd: () => JB('spd') * C().aspd,      // 공격 속도
   cdr: () => C().cdr / JB('cdr'),       // 스킬 대기시간
   taken: () => C().taken / JB('taken'), // 받는 피해
-  crit: () => C().crit + (hasJob() ? JOBS[S.job].b.crit || 0 : 0) * S.tier * .6
+  crit: () => C().crit + (hasJob() ? JOBS[S.job].b.crit || 0 : 0) * S.tier * .6 + eqStat('crit'),
+  move: () => C().move * (1 + Math.min(.15, eqStat('mv')))
 };
 const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 1.45 ** S.uh), r: () => Math.round(20 * 1.5 ** S.ur) };
 
@@ -1695,7 +1792,7 @@ const joy = $('joy'), knob = $('knob'), JR = 48;
 const input = { x: 0, z: 0, pid: null, ox: 0, oy: 0 };
 const keys = {};
 let started = false;
-function startGame() { if (started) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('mini').style.display = 'block'; if (S.tier < tierFor(S.level)) setTimeout(openJob, 500); }
+function startGame() { if (started) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('mini').style.display = 'block'; if (S.tier < tierFor(S.level)) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
@@ -1803,6 +1900,7 @@ function explode(e, dir) {
   const nGold = Math.min(8, Math.ceil(g / 2)), nExp = Math.min(8, Math.ceil(x / 4));
   for (let i = 0; i < nGold; i++) spawnOrb('gold', e.pos, Math.round(g / nGold) || 1, i);
   for (let i = 0; i < nExp; i++) spawnOrb('exp', e.pos, Math.round(x / nExp) || 1, i);
+  dropLoot(e);
   if (e.K.boss) { const nm = STAGE_NAME[e.stage] + e.K.name, bc = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28; message(`${nm}${bc ? '을' : '를'} 쓰러뜨렸어요!`, 'lv', 2); }
 }
 
@@ -1837,6 +1935,58 @@ function updateOrbs(dt) {
     o.m.position.copy(o.p); o.m.rotation.y += dt * 6; o.m.rotation.x += dt * 3;
   }
   if (goldAccT > 0 && (goldAccT -= dt) <= 0 && goldAcc) { popup(ICON.coin + '+' + goldAcc, 'gold', player.pos.x, 2.2, player.pos.z, .8, 24); goldAcc = 0; }
+}
+/* 땅에 떨어진 장비: 가까이 가면 주움. 희귀 이상은 빛기둥 */
+const loot = [], lootGeo = new THREE.OctahedronGeometry(.2, 0), beamGeo = new THREE.CylinderGeometry(.06, .14, 3.2, 6, 1, true);
+beamGeo.translate(0, 1.6, 0);
+let bagFullT = 0, selIt = null, shopNear = false;
+function dropItem(it, at, i = 0) {
+  const g = new THREE.Group(), m = new THREE.Mesh(lootGeo, new THREE.MeshLambertMaterial({ color: GHEX[it.g], emissive: GHEX[it.g], emissiveIntensity: .45, flatShading: true }));
+  m.scale.set(1, 1.5, 1); m.castShadow = true; g.add(m);
+  if (it.g >= 2) { const b = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: GHEX[it.g], transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false })); g.add(b); }
+  scene.add(g);
+  const a = rand(0, 6.28), sp = rand(1.2, 2.4);
+  loot.push({ it, g, m, x: at.x, z: at.z, y: .7, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: rand(4, 6), t: -.5 - i * .1, life: 120 });
+}
+function takeItem(it) {
+  if (S.inv.length >= BAG_MAX) return false;
+  S.inv.push(it); return true;
+}
+function updateLoot(dt) {
+  const P = player; if (bagFullT > 0) bagFullT -= dt;
+  for (let i = loot.length - 1; i >= 0; i--) {
+    const L = loot[i]; L.t += dt; L.life -= dt;
+    if (L.vy || L.y > .35) { L.vy -= 18 * dt; L.y += L.vy * dt; L.x += L.vx * dt; L.z += L.vz * dt; if (L.y <= .35) { L.y = .35; L.vy = 0; L.vx = L.vz = 0; } }
+    const dx = wrapD(L.x - P.pos.x), dz = wrapD(L.z - P.pos.z), d = Math.hypot(dx, dz);
+    if (L.t > 0 && !P.dead && d < 1.1) {
+      if (takeItem(L.it)) {
+        scene.remove(L.g); loot.splice(i, 1); SFX.up();
+        popup(`<span style="color:${GCOL[L.it.g]}">${itemName(L.it)}</span>`, 'info', P.pos.x, 2.6, P.pos.z, 1.3, 30);
+        if (L.it.g >= 3) { message(GRADE[L.it.g] + ' 장비를 얻었어요!', 'lv', 1.8); flashG(.6); }
+        for (let k = 0; k < 12; k++) glow.spawn({ x: P.pos.x + rand(-.4, .4), y: rand(.3, 1.4), z: P.pos.z + rand(-.4, .4), vy: rand(1.5, 3), g: 0, s: rand(.06, .1), life: rand(.4, .7), col: GHEX[L.it.g] });
+        refreshHud(true); continue;
+      } else if (bagFullT <= 0) { bagFullT = 4; popup('가방이 가득 찼어요', 'hurt', P.pos.x, 2.4, P.pos.z, 1, 20); }
+    }
+    if (L.life <= 0) { scene.remove(L.g); loot.splice(i, 1); continue; }
+    L.g.position.set(P.pos.x + dx, 0, P.pos.z + dz); L.m.position.y = L.y + (L.vy ? 0 : Math.sin(L.t * 3 + i) * .06);
+    L.m.rotation.y += dt * 2.5; L.g.visible = L.life > 8 || Math.sin(L.life * 12) > 0;
+  }
+}
+function clearLoot(collect) {
+  for (const L of loot) { scene.remove(L.g); if (collect) takeItem(L.it); }
+  loot.length = 0;
+}
+// 몬스터가 죽을 때 장비를 떨굼
+function dropLoot(e) {
+  const dun = e.zone.dungeon, big = e.K.boss ? 'boss' : e.role === 'big' ? 'big' : 'small';
+  const ch = (big === 'boss' ? 1 : big === 'big' ? .14 : .05) * (dun ? 1.8 : 1) * (BUF.exp > 0 ? 1.3 : 1);
+  if (Math.random() >= ch) return;
+  const n = big === 'boss' ? (dun ? 2 : 1) : 1;
+  for (let i = 0; i < n; i++) {
+    let g = rollGrade(big === 'boss' ? (dun ? .2 : .4) : dun ? .7 : 1);
+    if (dun && big === 'boss' && i === 0) g = Math.max(2, g);   // 던전 보스는 희귀 이상 하나는 꼭
+    dropItem(makeItem(e.lvl + rand(-2, 2), g), e.pos, i);
+  }
 }
 function gainExp(v) {
   if (S.level >= MAX_LV) { S.exp = 0; return; }   // 만렙
@@ -2329,7 +2479,7 @@ function updatePlayer(dt) {
     let m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; m = 1; }
     if (!started) { ix = iz = m = 0; }
     P.move = lerp(P.move, m, 1 - Math.exp(-dt * 14));
-    const spd = 4.3 * C().move * (BUF.spd > 0 ? 1.4 : 1) * (P.webT > 0 ? .45 : 1);   // 거미줄에 걸리면 느려짐
+    const spd = 4.3 * stat.move() * (BUF.spd > 0 ? 1.4 : 1) * (P.webT > 0 ? .45 : 1);   // 거미줄에 걸리면 느려짐
     P.pos.x += ix * spd * dt + P.kb.x * dt; P.pos.z += iz * spd * dt + P.kb.z * dt;
     P.kb.multiplyScalar(Math.exp(-dt * 9));
     if (P.webT > 0) { P.webT -= dt; if (Math.random() < dt * 10) glow.spawn({ x: P.pos.x + rand(-.4, .4), y: rand(.1, .9), z: P.pos.z + rand(-.4, .4), vy: rand(.1, .4), g: 0, s: rand(.05, .08), life: .5, col: 0xeeeeee }); }
@@ -2752,7 +2902,7 @@ function fade(cb) {
 }
 function collectOrbs() {
   for (const o of orbs) { scene.remove(o.m); if (o.type === 'gold') S.gold += o.val; else gainExp(o.val); }
-  orbs.length = 0;
+  orbs.length = 0; clearLoot(true);
 }
 function restoreLights() {
   renderer.setClearColor(BIO.sky, 1);
@@ -2871,7 +3021,7 @@ function frame() {
     updateSkills(dt);
     for (const e of enemies) updateEnemy(e, dt);
     updateWebs(dt);
-    updateOrbs(dt);
+    updateOrbs(dt); updateLoot(dt); updateShopNear();
     updateChests(dt);
     updateDungeons(dt);
     debris.update(dt); glow.update(dt); updateFx(dt);
@@ -2923,7 +3073,7 @@ function frame() {
 frame();
 /* ───────── 메인 화면 · 옵션 · 개발자 모드 ───────── */
 const DEV = { god: false, nocd: false, ok: false };
-const panels = ['opt', 'pw', 'dev', 'rs'];
+const panels = ['opt', 'pw', 'dev', 'rs', 'inv', 'shop'];
 const menuOpen = () => panels.some(id => $(id).style.display === 'flex') || $('start').style.display !== 'none' && !started;
 let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
@@ -2954,7 +3104,7 @@ function switchClass(c) {
   CUR = c; try { localStorage.setItem('dgr-cls', c); } catch (e) {}
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(saveKey(c)) || '{}'); } catch (e) {}
   const snd = S.snd; for (const k in S) delete S[k];
-  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true }, saved);
+  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0 }, saved);
   if (saved.snd === undefined && snd !== undefined) S.snd = snd;
   fixJob();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
@@ -2963,16 +3113,96 @@ function switchClass(c) {
   drawCls(); refreshHud(true); SFX.coin();
 }
 drawCls();
+/* ───────── 가방 · 장비 · 강화 · 상점 ───────── */
+$('bag').innerHTML = pix(['..bbbb..', '.b....b.', 'bBBBBBBb', 'BLLLLLLB', 'BLLggLLB', 'BLLLLLLB', 'BLLLLLLB', '.BBBBBB.'], { b: '#6b4423', B: '#3a240e', L: '#a8703a', g: '#ffcf33' });
+$('bag').addEventListener('pointerdown', e => e.stopPropagation()); $('shopB').addEventListener('pointerdown', e => e.stopPropagation());
+const findIt = id => { for (const sl of SLOTS) if (S.eq[sl] && S.eq[sl].id === id) return { it: S.eq[sl], eq: sl }; const i = S.inv.findIndex(x => x.id === id); return i >= 0 ? { it: S.inv[i], i } : null; };
+const stLine = o => Object.keys(o).map(k => stFmt(k, o[k])).join(' · ');
+function invMsg(t) { $('invMsg').textContent = t; }
+function drawInv() {
+  const crit = Math.round(stat.crit() * 1000) / 10, mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
+  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 <b>${crit}%</b> · 이동 속도 <b>+${mv}%</b> · ${ICON.coin}<b>${S.gold}</b>`;
+  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><small>${SLOT_N[sl]}</small>${itemName(it)}</button>` : `<button type="button" class="ic2 emp"><small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
+  $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
+  $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><small>${SLOT_N[it.s]}</small><b>${it.e ? '+' + it.e : ''}</b>${NOUN[it.s][CUR]}</button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
+  $('invSell').style.display = shopNear ? '' : 'none';
+  const f = selIt && findIt(selIt), D = $('invD');
+  if (!f) { selIt = null; D.innerHTML = '장비를 누르면 자세히 볼 수 있어요.'; return; }
+  const it = f.it, st = itemStats(it), cur = f.eq ? null : S.eq[it.s];
+  let cmp = '';
+  if (cur) { const cs = itemStats(cur); cmp = '<br>' + Object.keys({ ...st, ...cs }).map(k => { const d = (st[k] || 0) - (cs[k] || 0); if (!d) return ''; const v = k === 'crit' || k === 'mv' ? Math.round(d * 1000) / 10 + '%' : k === 'rg' ? (+d.toFixed(1)) + '/s' : d; return `<span class="${d > 0 ? 'up2' : 'dn2'}">${ST_N[k]} ${d > 0 ? '▲' : '▼'}${String(v).replace('-', '')}</span>`; }).filter(Boolean).join(' · ') + ' <small>(지금 착용한 것과 비교)</small>'; }
+  const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
+  D.innerHTML = `<h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${cmp}
+  <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용</button>`}
+  ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
+  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)}</button>` : ''}</div>
+  ${!f.eq && !shopNear ? '<small>팔기는 캠프 상인에게서 할 수 있어요.</small>' : it.e >= 5 && it.e < MAX_ENC ? '<small>+6부터는 강화에 실패하면 한 단계 내려가요.</small>' : ''}`;
+}
+function invAct(a) {
+  const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
+  if (a === 'on') { const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); }
+  if (a === 'off') { if (S.inv.length >= BAG_MAX) { invMsg('가방이 가득 찼어요'); return; } delete S.eq[f.eq]; S.inv.push(it); invMsg(itemName(it) + ' 벗음'); }
+  if (a === 'sell') { const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr} 골드에 팔았어요`); }
+  if (a === 'enc') {
+    const c = encCost(it); if (S.gold < c) { invMsg('골드가 모자라요'); return; }
+    S.gold -= c;
+    if (Math.random() < ENC_RATE[it.e]) { it.e++; SFX.lvl(); invMsg(`강화 성공! ${itemName(it)}`); flashG(.5); }
+    else if (it.e >= 6) { it.e--; SFX.hurt(); invMsg(`강화 실패… +${it.e}로 내려갔어요`); flashR(.3); }
+    else { SFX.hurt(); invMsg('강화 실패… 그대로예요'); }
+  }
+  player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
+}
+$('inv').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audioOn();
+  if (b.dataset.id) { selIt = selIt === b.dataset.id ? null : b.dataset.id; invMsg(''); drawInv(); }
+  else if (b.dataset.a) invAct(b.dataset.a);
+});
+function openInv() { invMsg(''); drawInv(); show('inv'); }
+tap('bag', openInv);
+tap('invClose', closeMenus);
+tap('invSell', () => {   // 일반·고급 장비를 한 번에 팔기
+  let n = 0, g = 0; S.inv = S.inv.filter(it => { if (it.g <= 1 && it.e === 0) { n++; g += sellPrice(it); return false; } return true; });
+  S.gold += g; if (n) SFX.coin(); selIt = null; invMsg(n ? `${n}개를 ${g} 골드에 팔았어요` : '팔 일반·고급 장비가 없어요 (강화한 건 빼고)'); refreshHud(true); drawInv();
+});
+// 상점: 지금 레벨에 맞는 장비 (10레벨마다 새 물건)
+const buyPrice = it => sellPrice(it) * 5;
+function stockShop() {
+  const lv = Math.floor(S.level / 10);
+  if (S.shopLv === lv && S.shop.length) return;
+  S.shopLv = lv; S.shop = SLOTS.map(sl => makeItem(Math.max(1, S.level), Math.random() < .25 ? 1 : 0, sl));
+  if (Math.random() < .35) S.shop.push(makeItem(Math.max(1, S.level), 2));
+}
+function drawShop() {
+  stockShop();
+  $('shopG').innerHTML = `${ICON.coin}<b>${S.gold}</b> · 가방 ${S.inv.length} / ${BAG_MAX}<br>${Math.floor(S.level / 10) * 10 + 10}레벨이 되면 새 물건이 들어와요`;
+  $('shopL').innerHTML = S.shop.map((it, i) => `<div class="shr"><div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}</p></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+}
+$('shop').addEventListener('click', e => {
+  const b = e.target.closest('button[data-b]'); if (!b) return; e.stopPropagation(); audioOn();
+  const i = +b.dataset.b, it = S.shop[i]; if (!it) return; const pr = buyPrice(it);
+  if (S.gold < pr) { $('shopMsg').textContent = '골드가 모자라요'; return; }
+  if (S.inv.length >= BAG_MAX) { $('shopMsg').textContent = '가방이 가득 찼어요'; return; }
+  S.gold -= pr; S.shop.splice(i, 1); S.inv.push(it); SFX.coin(); $('shopMsg').textContent = itemName(it) + '을(를) 샀어요. 가방에서 착용하세요'; refreshHud(true); drawShop();
+});
+function openShop() { $('shopMsg').textContent = ''; drawShop(); show('shop'); }
+tap('shopB', openShop);
+tap('shopInv', openInv);
+tap('shopClose', closeMenus);
+function updateShopNear() {
+  const P = player, near = started && !inDungeon && !P.dead && wHyp(P.pos.x - SHOP_P[0], P.pos.z - SHOP_P[1]) < 2.4;
+  if (near !== shopNear) { shopNear = near; $('shopB').style.display = near ? 'block' : 'none'; }
+  merchant.rotation.y = Math.sin(performance.now() / 900) * .25;
+}
 tap('bOpt', () => { drawOpt(); show('opt'); });
 tap('gear', () => { drawOpt(); show('opt'); });
 tap('oSnd', () => { S.snd = S.snd === false; drawOpt(); refreshHud(true); });
 tap('oAuto', () => { S.auto = !S.auto; autoB.classList.toggle('on', S.auto); drawOpt(); refreshHud(true); });
 tap('oClose', closeMenus);
-tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 골드, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
+tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 골드, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
 tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
   const keep = { snd: S.snd, auto: true }; for (const k in S) delete S[k];
-  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0 }, keep);
+  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0 }, keep);
   try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
   setHeroLook(lookFor(S.level)); applyJobLook(); buildSkillBar(); applyBiome(biomeFor(S.level));
@@ -2984,7 +3214,7 @@ tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
   try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
   closeMenus(); started = false; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   for (const k in keys) keys[k] = false;
-  $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('mini').style.display = 'none';
+  $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('bag').style.display = 'none'; $('shopB').style.display = 'none'; $('mini').style.display = 'none';
 });
 tap('oDev', () => { if (DEV.ok) { drawDev(); show('dev'); return; } $('pwIn').value = ''; $('pwMsg').textContent = ''; show('pw'); setTimeout(() => $('pwIn').focus(), 50); });
 function tryPw() { if ($('pwIn').value === '8908') { DEV.ok = true; $('pwIn').value = ''; drawDev(); show('dev'); } else { $('pwMsg').textContent = '비밀번호가 달라요'; $('pwIn').value = ''; } }
@@ -3014,7 +3244,7 @@ tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); r
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(biomeFor(S.level)); applyJobLook(); buildSkillBar(); refreshHud(true);
-window.__G = { pause(v) { paused = v; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame };
+window.__G = { pause(v) { paused = v; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, loot, makeItem, dropItem, openInv, openShop, invAct, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
 }
 </script>
 </body>
