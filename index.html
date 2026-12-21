@@ -67,6 +67,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .up:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--edge),0 1px 0 #000}
 .up:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #skills{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#skills.many{flex-wrap:wrap-reverse;max-height:calc(5 * 64px + 70px);align-content:flex-start;column-gap:8px}
 .sk{position:relative;width:56px;height:56px;padding:0;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 3px 0 #000;background:#3a2612;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 9px/1 system-ui,sans-serif;overflow:hidden;touch-action:none;cursor:pointer}
 .sk svg{width:26px;height:26px}
 .sk .cd{position:absolute;left:0;right:0;top:0;height:0;background:rgba(0,0,0,.62);pointer-events:none}
@@ -225,6 +226,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="row o"><span>레벨 <b id="dLv">1</b></span><span class="bt"><button data-lv="-10">-10</button><button data-lv="-1">-1</button><button data-lv="1">+1</button><button data-lv="10">+10</button><button data-lv="100">+100</button></span></div>
     <div class="row o"><span>무적</span><button id="dGod" class="tg" type="button"></button></div>
     <div class="row o"><span>스킬 대기시간 없음</span><button id="dCd" class="tg" type="button"></button></div>
+    <div class="row o"><span>전체 스킬 활성화</span><button id="dAll" class="tg" type="button"></button></div>
     <div class="row o"><span>골드</span><span class="bt"><button id="dGold" type="button">+10000</button></span></div>
     <div class="row o col"><span>지역 바꾸기</span><span class="bt" id="dBio"></span></div>
     <div class="row o col"><span>바로 가기</span><span class="bt" id="dGo"></span></div>
@@ -1236,7 +1238,11 @@ function setLandmarks(i) {
 
 LM_READY = true; if (bioIdx >= 0) setLandmarks(bioIdx);
 const biomeFor = l => Math.min(BIOMES.length - 1, Math.floor(l / 20));   // 20레벨마다 새 사냥터
-const zoneNow = () => Number.isInteger(S.zone) && S.zone >= 0 && S.zone <= biomeFor(S.level) ? S.zone : biomeFor(S.level);   // 미니맵에서 고른 사냥터 (지나온 곳만)
+// 지금까지 가 본 가장 먼 사냥터와 가장 높은 변신은 레벨이 내려가도 그대로 (다시 간 사냥터에서도 최종 변신 유지)
+const maxZone = () => Math.max(biomeFor(S.level), S.bestZone || 0);
+const lookNow = () => Math.max(lookFor(S.level), S.bestLook || 0);
+function bumpBest() { S.bestZone = maxZone(); S.bestLook = lookNow(); }
+const zoneNow = () => Number.isInteger(S.zone) && S.zone >= 0 && S.zone <= maxZone() ? S.zone : biomeFor(S.level);   // 미니맵에서 고른 사냥터 (지나온 곳만)
 function applyBiome(i) {
   if (i === bioIdx) return; bioIdx = i; BIO = BIOMES[i];
   makeGround(BIO);
@@ -3367,7 +3373,7 @@ function setHeroLook(lk) {
   if (prev) { hero.root.position.copy(prev.root.position); hero.root.rotation.y = prev.root.rotation.y; scene.remove(prev.root); }
   if (typeof applyJobLook === 'function' && typeof JOBS !== 'undefined') applyJobLook();
 }
-setHeroLook(lookFor(S.level));
+setHeroLook(lookNow());
 const player = {
   pos: new THREE.Vector3(0, 0, 3.2), face: 0, flashT: 0, combo: 0, comboT: 0, dustT: 0, r: .42, hp: stat.maxHp(), kb: new THREE.Vector3(),
   atkCd: 0, swing: -1, swingHit: false, target: null, hurt: 0, inv: 0, dead: 0, deadT: 0, regenT: 0, move: 0, bar: makeBar('me'),
@@ -3654,7 +3660,7 @@ function gainExp(v) {
   S.exp += Math.round(v * (BUF.exp > 0 ? 2 : 1) * (1 + eqOp('exp') / 100));
   while (S.level < MAX_LV && S.exp >= stat.need()) {
     S.exp -= stat.need(); S.level++;
-    if (lookFor(S.level) !== hero.look) { setHeroLook(lookFor(S.level)); column(player.pos.x, player.pos.z, glowCol(), .5); message('모습이 바뀌었어요!', 'lv', 1.6); }
+    bumpBest(); if (lookNow() !== hero.look) { setHeroLook(lookNow()); column(player.pos.x, player.pos.z, glowCol(), .5); message('모습이 바뀌었어요!', 'lv', 1.6); }
     if (S.level % 100 === 0 && S.tier < tierFor(S.level)) setTimeout(openJob, 900);
     if (S.level >= MAX_LV) { S.exp = 0; setTimeout(() => message('최고 레벨 500 달성!', 'lv', 3), 600); }
     if (S.level % 20 === 0 && S.level <= 480) setTimeout(() => { S.zone = biomeFor(S.level); applyBiome(zoneNow()); message('새 사냥터: ' + BIO.name, 'lv', 2.4); flashG(.8);
@@ -3793,7 +3799,9 @@ const SK = {
 const skCd = {};
 const projs = [], timers = [];
 const later = (t, fn) => timers.push({ t, fn });
-const skillList = () => hasJob() ? JOBS[S.job].skills.slice(0, S.tier) : [];
+const DEV = { god: false, nocd: false, ok: false, allSk: false };
+// 개발자 모드 '전체 스킬 활성화': 직업이 있으면 그 직업 스킬 5개 전부, 없으면 이 캐릭터의 모든 직업 스킬
+const skillList = () => DEV.allSk ? (hasJob() ? JOBS[S.job].skills.slice() : [...new Set(Object.values(JOBS).filter(j => j.cls === CUR).flatMap(j => j.skills))]) : hasJob() ? JOBS[S.job].skills.slice(0, S.tier) : [];
 const glowCol = () => hasJob() ? JOBS[S.job].pal.glow : { knight: 0xff3a1a, archer: 0x9dff6a, mage: 0xb07aff }[CUR];
 function nearest(maxD, from = player.pos) {
   let best = null, bd = 1e9;
@@ -4079,6 +4087,7 @@ function buildSkillBar() {
     skBox.appendChild(el); skBtns.push({ id, el, cd: el.querySelector('.cd'), cn: el.querySelector('.cn'), last: -1 });
   });
   autoB.style.display = skBtns.length ? 'block' : 'none';
+  skBox.classList.toggle('many', skBtns.length > 5);   // 스킬이 많으면 옆으로 한 줄 더
   autoB.classList.toggle('on', !!S.auto);
 }
 autoB.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); S.auto = !S.auto; autoB.classList.toggle('on', S.auto); refreshHud(true); });
@@ -4766,7 +4775,6 @@ function frame() {
 }
 frame();
 /* ───────── 메인 화면 · 옵션 · 개발자 모드 ───────── */
-const DEV = { god: false, nocd: false, ok: false };
 const panels = ['opt', 'pw', 'dev', 'rs', 'inv', 'shop', 'zones'];
 const menuOpen = () => panels.some(id => $(id).style.display === 'flex') || $('start').style.display !== 'none' && !started;
 let pausedByMenu = false;
@@ -4774,7 +4782,7 @@ function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' :
 function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
 function drawOpt() { tg($('oSnd'), S.snd !== false); tg($('oAuto'), S.auto); tg($('oMonHp'), S.monHp !== false); $('oHome').style.display = started ? '' : 'none'; }
-function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); }
+function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
 const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
 $('gear').addEventListener('pointerdown', e => e.stopPropagation());
@@ -4802,7 +4810,7 @@ function switchClass(c) {
   if (saved.snd === undefined && snd !== undefined) S.snd = snd;
   fixJob(); migrateItems();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
-  setHeroLook(lookFor(S.level)); applyJobLook(); buildSkillBar(); applyBiome(zoneNow());
+  setHeroLook(lookNow()); applyJobLook(); buildSkillBar(); applyBiome(zoneNow());
   player.hp = stat.maxHp(); enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } }); holdKing();
   drawCls(); refreshHud(true); SFX.coin();
 }
@@ -4898,7 +4906,7 @@ function holdKing() { for (const e of enemies) if (e.kind === 'king' && Date.now
 /* 미니맵을 누르면: 지나온 사냥터 목록 → 골라서 이동 */
 function zoneMobs(i) { return (i === 0 ? '멧돼지 · 좀비 · 새끼 거미' : [FAM[i].small.name, FAM[i].big.name].join(' · ')) + ` · 왕: ${kingBase(i).name} 왕`; }
 function drawZones() {
-  const top = biomeFor(S.level), cur = zoneNow();
+  const top = maxZone(), cur = zoneNow();
   let h = '';
   for (let i = 0; i <= Math.min(BIOMES.length - 1, top + 1); i++) {
     const lock = i > top, lo = i * 20 + 1, hi = i * 20 + 20;   // 몬스터 레벨 구간
@@ -4908,7 +4916,7 @@ function drawZones() {
   $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : '지나온 사냥터로 다시 갈 수 있어요';
 }
 function goZone(i) {
-  if (inDungeon || i > biomeFor(S.level) || i === zoneNow()) { closeMenus(); return; }
+  if (inDungeon || i > maxZone() || i === zoneNow()) { closeMenus(); return; }
   closeMenus();
   fade(() => {
     S.zone = i; applyBiome(i);
@@ -4933,10 +4941,10 @@ tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음�
 tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
   const keep = { snd: S.snd, auto: true }; for (const k in S) delete S[k];
-  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0 }, keep);
+  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0 }, keep);
   try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
-  setHeroLook(lookFor(S.level)); applyJobLook(); buildSkillBar(); applyBiome(zoneNow());
+  setHeroLook(lookNow()); applyJobLook(); buildSkillBar(); applyBiome(zoneNow());
   player.hp = stat.maxHp(); player.pos.set(tileOf(player.pos.x), 0, tileOf(player.pos.z) + 3.2); camT.copy(player.pos);
   enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } }); holdKing();
   closeMenus(); drawCls(); refreshHud(true); message(C().n + ' 캐릭터를 처음부터 시작해요', 'lv', 2);
@@ -4954,15 +4962,15 @@ $('pwIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 tap('pwNo', () => { drawOpt(); show('opt'); });
 tap('dClose', closeMenus);
 tap('dGod', () => { DEV.god = !DEV.god; drawDev(); });
+tap('dAll', () => { DEV.allSk = !DEV.allSk; buildSkillBar(); drawDev(); });
 tap('dCd', () => { DEV.nocd = !DEV.nocd; if (DEV.nocd) for (const k in skCd) skCd[k] = 0; drawDev(); });
 tap('dDun', () => { const d = spawnDungeon(true); if (d) { player.pos.set(nearV(d.x, player.pos.x), 0, nearV(d.z, player.pos.z) + 3); camT.copy(player.pos); } closeMenus(); });
 tap('dGold', () => { S.gold += 10000; refreshHud(true); });
 function devLevel(L) {
   const before = biomeFor(S.level);
-  S.level = clamp(L, 1, MAX_LV); S.exp = 0;
-  if (S.tier > tierFor(S.level)) { S.tier = tierFor(S.level); if (!S.tier) S.job = null; applyJobLook(); buildSkillBar(); }
+  bumpBest(); S.level = clamp(L, 1, MAX_LV); S.exp = 0; bumpBest();   // 레벨을 낮춰도 전직·변신은 그대로
   S.zone = biomeFor(S.level); applyBiome(zoneNow());
-  setHeroLook(lookFor(S.level));
+  setHeroLook(lookNow());
   enemies.forEach(e => { if (!e.alive) return; setLevel(e); e.hp = e.maxHp; });
   player.hp = stat.maxHp(); drawDev(); refreshHud(true);
 }
