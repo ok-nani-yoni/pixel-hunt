@@ -46,10 +46,12 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #lv{flex:none;flex-direction:column;gap:1px;padding:4px 8px;background:#2a1c0c}
 #lv small{font-size:9px;color:#ffcf6a}#lv b{font-size:16px}
 #xpw{flex:1;flex-direction:column;align-items:stretch;gap:3px}
-#xpb{height:7px;background:#12202a;border:1px solid #000}
+#xpbar{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 6px);display:flex;align-items:center;gap:6px;pointer-events:none;font:900 10px/1 system-ui,sans-serif}
+#xpbar b{color:#7fe3ff;letter-spacing:.5px}
+#xpb{flex:1;height:8px;background:#12202a;border:1px solid #000;box-shadow:0 1px 0 rgba(0,0,0,.5)}
 #xpf{display:block;height:100%;width:0;background:#4fd8ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:width .15s}
 #hpr{display:flex;align-items:center;gap:5px}#hpr b{font-size:10px;color:#ff8a7a}#hpb{flex:1;height:9px;background:#2a0b0b;border:1px solid #000}#hpf{display:block;height:100%;width:100%;background:linear-gradient(#ff6a5a,#c8261c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}#hpt{font-size:10px;color:#ffd0c8;min-width:52px;text-align:right}
-#xpt{font-size:10px;color:#bfefff;text-align:center}
+#xpt{font-size:10px;color:#bfefff;min-width:84px;text-align:right}
 .chip{flex:none}.chip svg{width:14px;height:14px}
 #boss{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 152px);transform:translateX(-50%);width:min(76vw,340px);display:none;flex-direction:column;gap:3px;align-items:stretch;pointer-events:none}
 #boss .t{font:900 12px/1 system-ui,sans-serif;color:#ffcf6a;text-align:center}
@@ -57,7 +59,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #boss .b i{display:block;height:100%;background:linear-gradient(#ff6a4a,#c8261c);width:100%}
 #joy{position:absolute;left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid rgba(255,255,255,.7)}
-#ups{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);display:none;gap:7px;justify-content:center}
+#ups{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom) + 26px);display:none;gap:7px;justify-content:center}
 .up{flex:1;max-width:130px;min-height:58px;padding:5px 4px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 3px 0 #000;background:#3a2612;color:#fff;font:800 12px/1.15 system-ui,sans-serif;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:5px;align-items:center;text-align:left;touch-action:none;cursor:pointer}
 .up .ic{grid-row:span 2;width:22px;height:22px}.up .ic svg{width:22px;height:22px}
 .up .v{font-size:10px;color:#ffe9b8}
@@ -66,7 +68,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .up.ok{background:#4f3414}.up.ok .c{background:#1f6b22;color:#fff}
 .up:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--edge),0 1px 0 #000}
 .up:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#skills{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#skills{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #skills.many{flex-wrap:wrap-reverse;max-height:calc(5 * 64px + 70px);align-content:flex-start;column-gap:8px}
 .sk{position:relative;width:56px;height:56px;padding:0;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 3px 0 #000;background:#3a2612;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 9px/1 system-ui,sans-serif;overflow:hidden;touch-action:none;cursor:pointer}
 .sk svg{width:26px;height:26px}
@@ -172,7 +174,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="fade"></div>
   <div id="hud">
     <div id="lv" class="pn o"><small id="jobN">견습</small><b id="lvN">1</b></div>
-    <div id="xpw" class="pn o"><div id="hpr"><b>HP</b><div id="hpb"><i id="hpf"></i></div><span id="hpt">0</span></div><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
+    <div id="xpw" class="pn o"><div id="hpr"><b>HP</b><div id="hpb"><i id="hpf"></i></div><span id="hpt">0</span></div></div>
     <div class="pn chip o"><span id="icK"></span><b id="kN">0</b></div>
     <div class="pn chip o"><span id="icG"></span><b id="gN">0</b></div>
   </div>
@@ -186,6 +188,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <button id="uR" class="up o" type="button"><span class="ic"></span><span>회복속도</span><span class="v"></span><span class="c"><i></i><b></b></span></button>
   </div>
   <div id="skills"><button id="auto" class="o" type="button">AUTO</button></div>
+  <div id="xpbar" class="o"><b>EXP</b><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
   <div id="msg" class="o"></div>
   <div id="job"><h2 class="o" id="jobT">전직할 수 있어요!</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
   <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
@@ -3510,7 +3513,7 @@ function refreshHud(force) {
   const key = [S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto].join();
   if (key === hudKey && !force) return; hudKey = key;
   $('lvN').textContent = S.level; $('jobN').textContent = jobName(); $('kN').textContent = S.kills; $('gN').textContent = S.gold;
-  const mx = S.level >= MAX_LV; $('xpf').style.width = (mx ? 100 : 100 * S.exp / need) + '%'; $('xpt').textContent = mx ? 'MAX' : `${S.exp} / ${need}`;
+  const mx = S.level >= MAX_LV; $('xpf').style.width = (mx ? 100 : 100 * S.exp / need) + '%'; $('xpt').textContent = mx ? 'MAX' : `${S.exp} / ${need} (${(100 * S.exp / need).toFixed(1)}%)`;
   UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c; u.el.classList.toggle('ok', S.gold >= c); });
   try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
 }
