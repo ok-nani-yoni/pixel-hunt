@@ -408,7 +408,7 @@ const ZONES = [
   { x: -10, z: -9, kinds: ['small', 'small', 'small', 'big'] },
   { x: -15, z: 7, kinds: ['big', 'small', 'big'] },
   { x: 11, z: 10, kinds: ['small', 'small', 'small', 'small'] },
-  { x: 3, z: -23, kinds: ['king', 'big', 'small'], boss: true },   // 몬스터 왕 자리 (사냥터마다 한 마리, 30분마다 다시 나옴)
+  { x: 3, z: -23, kinds: ['big', 'big', 'small'], boss: true },   // 몬스터 왕은 이제 던전에서만 나옴
   { x: -20, z: 22, kinds: ['big', 'big', 'small', 'small'], spider: true },
   { x: 21, z: 25, kinds: ['big', 'big', 'small', 'small', 'small'], zombie: true }
 ];
@@ -3592,6 +3592,7 @@ function killEnemy(e, dir) {
   hitstop = Math.max(hitstop, e.K.boss ? .2 : .1); shake = Math.max(shake, e.K.boss ? .8 : .4);
   S.kills++;
   if (e.zone.dungeon && e.K.boss) dungeonCleared(e);
+  else if (e.zone.dungeon && inDungeon && !dunBoss && !dunCleared && !enemies.some(o => o.alive && o !== e)) dungeonCleared(e);   // 왕이 없는 던전은 다 잡으면 클리어
   if (e.kind === 'king') { S.kingAt = S.kingAt || {}; S.kingAt[zoneNow()] = Date.now() + KING_WAIT; e.resp = 5; }   // 몬스터 왕은 30분 뒤에 다시
 }
 function explode(e, dir) {
@@ -3687,9 +3688,9 @@ function dropLoot(e) {
   const dun = e.zone.dungeon, big = e.K.boss ? 'boss' : e.role === 'big' ? 'big' : 'small';
   const ch = (big === 'boss' ? 1 : big === 'big' ? .14 : .05) * (dun ? 1.8 : 1) * (BUF.exp > 0 ? 1.3 : 1);
   if (Math.random() >= ch) return;
-  const king = e.kind === 'king', n = king ? 2 : big === 'boss' ? (dun ? 2 : 1) : 1;
+  const king = e.kind === 'king', n = king ? (dun ? 3 : 2) : big === 'boss' ? (dun ? 2 : 1) : 1;   // 던전 몬스터 왕: 장비 3개
   for (let i = 0; i < n; i++) {
-    let g = rollGrade(king ? .2 : big === 'boss' ? (dun ? .2 : .4) : dun ? .7 : 1);
+    let g = rollGrade(king ? (dun ? .1 : .2) : big === 'boss' ? (dun ? .2 : .4) : dun ? .7 : 1);
     if ((king || dun && big === 'boss') && i === 0) g = Math.max(2, g);   // 몬스터 왕·던전 보스는 희귀 이상 하나는 꼭   // 던전 보스는 희귀 이상 하나는 꼭
     dropItem(makeItem(e.lvl + rand(-2, 2), g), e.pos, i);
   }
@@ -4377,7 +4378,7 @@ function updatePlayer(dt) {
 function updateEnemy(e, dt) {
   const K = e.K, P = player;
   // 몬스터 왕: 나타나고 10분 안에 못 잡으면 사라지고, 30분 뒤에 다시 나옴
-  if (e.kind === 'king') {
+  if (e.kind === 'king' && !e.zone.dungeon) {
     if (!e.alive) e.bornAt = 0;
     else {
       if (!e.bornAt || e.bornZone !== zoneNow()) { if (e.bornZone !== zoneNow()) { kingSpot(e); placeAtHome(e); } e.bornAt = Date.now(); e.bornZone = zoneNow(); }
@@ -4673,6 +4674,8 @@ function updateChests(dt) {
 
 /* ───────── 던전: 맵 곳곳에 랜덤으로 생기는 입구 → 안의 보스를 잡으면 사라짐 ───────── */
 const DX = 48 + WORLD * 50, DZ = 48 + WORLD * 50, AR = 11.5;   // 던전 안 (바깥 맵과 떨어진 따로 된 공간)
+const DUN_KING = .5;   // 던전에 몬스터 왕이 나올 확률
+let dunBoss = false;
 let inDungeon = null, owStash = [], dunCleared = false, exitT = 0, fadeBusy = false, dunT = 60;   // 첫 던전은 1분쯤 뒤, 그다음은 깬 뒤 약 20분마다
 const DUN_GAP = () => rand(18, 22) * 60;
 const dungeons = [];
@@ -4801,10 +4804,12 @@ function enterDungeon(d) {
     arena.visible = true; exitP.g.visible = false; backP.g.visible = true; dunInT = 1.2;
     renderer.setClearColor(0x06040a, 1); hemi.color.setHex(0xb8a8ff); hemi.groundColor.setHex(0x1a1426); hemi.intensity = .75; sun.color.setHex(0xc8b8ff); sun.intensity = .9;
     player.pos.set(DX, 0, DZ + 2); player.kb.set(0, 0, 0); player.face = Math.PI; camT.copy(player.pos);
+    dunBoss = Math.random() < DUN_KING;   // 몬스터 왕은 던전에서 확률로만 나옴
     DROOMS.forEach((o, k) => {   // 방마다 몬스터를 놓고, 그 방을 집으로 삼게 함
       if (!o.mobs) return;
       const [a, b, c, d] = RECTS[k], zone = { x: (a + c) / 2, z: (b + d) / 2, kinds: [], dungeon: true };
       o.mobs.forEach(([role, x, z]) => {
+        if (role === 'boss') { if (!dunBoss) return; role = 'king'; }
         const e = spawnEnemy(role, zone);
         if (role === 'boss') { e.K = Object.assign({}, e.K, { scale: e.K.scale * 1.2, r: e.K.r * 1.1 }); e.r = e.K.r; e.maxHp = Math.round(e.maxHp * 1.3); e.atk = Math.round(e.atk * 1.15); }
         e.lvl += 1; e.bar.lv.textContent = 'Lv' + e.lvl; e.hp = e.maxHp;
@@ -4835,10 +4840,11 @@ function leaveDungeon(byDeath) {
     tiles.forEach(t => t.visible = true); camp.visible = true; butterflies.forEach(b => b.g.visible = BIO.fly);
     chests.forEach(c => c.m.g.visible = c.state !== 'gone');
     arena.visible = false; exitP.g.visible = false; backP.g.visible = false; restoreLights();
-    if (dunCleared) {
-      dunT = DUN_GAP(); dungeons.splice(dungeons.indexOf(d), 1); scene.remove(d.m.g);
+    {   // 깨든 포기하든(입구로 나옴·귀환·죽음) 나오면 그 던전은 바로 사라짐
+      const won = dunCleared;
+      dunT = DUN_GAP(); { const k = dungeons.indexOf(d); if (k >= 0) dungeons.splice(k, 1); } scene.remove(d.m.g);
       const i = miniMarks.indexOf(d); if (i >= 0) miniMarks.splice(i, 1);
-      setTimeout(() => message('던전이 사라졌어요', 'lv', 1.8), 300);
+      setTimeout(() => message(won ? '던전이 사라졌어요' : '던전을 포기해서 입구가 사라졌어요', won ? 'lv' : 'info', 1.8), 300);
       for (let j = 0; j < 26; j++) glow.spawn({ x: d.wx + rand(-1, 1), y: rand(.2, 2.4), z: d.wz + rand(-.6, .3), vx: rand(-1, 1), vy: rand(1, 3), vz: rand(-1, 1), g: 0, s: rand(.06, .12), life: rand(.6, 1.1), col: j % 2 ? 0xc8a0ff : 0xffffff });
     }
     dungeons.forEach(o => o.m.g.visible = true);
