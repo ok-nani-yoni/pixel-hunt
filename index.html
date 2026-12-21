@@ -213,7 +213,6 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <h2 class="o">옵션</h2>
     <div class="row o"><span>소리</span><button id="oSnd" class="tg" type="button"></button></div>
     <div class="row o"><span>스킬 자동 사용</span><button id="oAuto" class="tg" type="button"></button></div>
-    <div class="row o"><span>몬스터 체력 보기</span><button id="oMonHp" class="tg" type="button"></button></div>
     <button id="oDev" class="mb o" type="button">개발자 모드</button>
     <button id="oHome" class="mb o" type="button">메인 화면으로</button>
     <button id="oReset" class="mb o" type="button">캐릭터 초기화</button>
@@ -5006,7 +5005,7 @@ function frame() {
 
   // HP 바
   placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);
-  for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, S.monHp !== false && e.alive && !e.dying && e.h.root.visible);   // 몬스터 체력 게이지 (옵션에서 끄고 켤 수 있음)
+  for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, false);   // 몬스터 체력은 완전히 비공개 (게이지·숫자 모두 숨김)
   { const T = $('tname'), e = tgtE;   // 치고 있는 몬스터 이름
     if (e && e.alive && e.state !== 'dead' && performance.now() < tgtUntil && !player.dead) {
       const [sx, sy, on] = toScreen(e.pos.x, e.h.height + .7, e.pos.z);
@@ -5032,7 +5031,7 @@ let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
 function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
-function drawOpt() { tg($('oSnd'), S.snd !== false); tg($('oAuto'), S.auto); tg($('oMonHp'), S.monHp !== false); $('oHome').style.display = started ? '' : 'none'; }
+function drawOpt() { tg($('oSnd'), S.snd !== false); tg($('oAuto'), S.auto); $('oHome').style.display = started ? '' : 'none'; }
 function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
 const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
@@ -5189,7 +5188,6 @@ tap('zClose', closeMenus);
 tap('bOpt', () => { drawOpt(); show('opt'); });
 tap('gear', () => { drawOpt(); show('opt'); });
 tap('oSnd', () => { S.snd = S.snd === false; drawOpt(); refreshHud(true); });
-tap('oMonHp', () => { S.monHp = S.monHp === false; drawOpt(); refreshHud(true); });
 tap('oAuto', () => { S.auto = !S.auto; autoB.classList.toggle('on', S.auto); drawOpt(); refreshHud(true); });
 tap('oClose', closeMenus);
 tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 골드, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
