@@ -1371,8 +1371,17 @@ const STUDIO = (() => {
   function BMAT(o) { const mt = new THREE.MeshBasicMaterial(o); return mt; }
   function mkMat(color, opts) { return SMAT(Object.assign({ color }, opts || {})); }
   function mkGlowMat(color, intensity) { return SMAT({ color, emissive: color, emissiveIntensity: intensity != null ? intensity : 0.9 }); }
+  // 모서리를 둥글린 상자 (같은 크기는 한 번만 만들어 나눠 씀)
+  const RBC = new Map();
+  function RB(w, h, d) {
+    const key = w + '|' + h + '|' + d; if (RBC.has(key)) return RBC.get(key);
+    const r = Math.min(w, h, d) * .3, g = new THREE.BoxGeometry(w, h, d, 4, 4, 4), pa = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
+    const hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
+    for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); c.set(clamp(v.x, -hx, hx), clamp(v.y, -hy, hy), clamp(v.z, -hz, hz)); v.sub(c); if (v.lengthSq() > 1e-10) v.setLength(r); v.add(c); pa.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); RBC.set(key, g); return g;
+  }
   function mkBox(w, h, d, mat, x, y, z) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const m = new THREE.Mesh(RB(w, h, d), mat);
     m.position.set(x || 0, y || 0, z || 0);
     m.castShadow = true;
     m.receiveShadow = true;
@@ -1922,10 +1931,76 @@ const STUDIO = (() => {
   // =========================================================================
   // 6. APP STATE & UI BINDING
 
-  function build(m, zone) { MATS = []; const rig = buildMonsterRig(m, zone); rig.root.scale.setScalar(1); rig.mats = MATS; return rig; }
+  // 몬스터마다 눈에 띄는 특징 하나씩 (멧돼지 큰 엄니, 늑대·들개 송곳니와 벌어지는 턱, 곰 발톱, 거미 독니, 도마뱀 등가시, 두꺼비 혹, 골렘 수정, 좀비 붕대, 슬라임 방울)
+  const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+  function boxOf(o) { o.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(o); }
+  function stick(parent, geo, mat, wp, dir, scale = 1) {   // 세계 자리 wp에, dir 쪽을 향하게 붙임
+    const m = new THREE.Mesh(geo, mat); parent.updateWorldMatrix(true, false);
+    m.position.copy(parent.worldToLocal(wp.clone()));
+    const pq = new THREE.Quaternion(); parent.getWorldQuaternion(pq);
+    m.quaternion.copy(pq.invert().multiply(_q.setFromUnitVectors(UP, dir.clone().normalize())));
+    m.scale.setScalar(scale); m.castShadow = true; parent.add(m); return m;
+  }
+  function addFeatures(rig, m) {
+    const ivory = mkMat('#fff4dc', { emissive: '#fff4dc', emissiveIntensity: .18 }), white = mkMat('#f8fafc'), dark = mkMat('#2a1418'), pink = mkMat('#e06a7a');
+    const big = rig.isBoss ? 1.3 : m.tier === 'large' ? 1.12 : 1;
+    const H = rig.head, hb = H ? boxOf(H) : null;
+    if (rig.arch === 'boar' && H) {
+      H.children.filter(c => c.geometry && c.geometry.type === 'ConeGeometry').forEach(c => H.remove(c));   // 작은 엄니 대신
+      const tusk = new THREE.ConeGeometry(.1, .62, 7); tusk.translate(0, .31, 0);
+      const tip = new THREE.ConeGeometry(.06, .26, 6); tip.translate(0, .13, 0);
+      [-1, 1].forEach(sd => {
+        const base = new THREE.Vector3(sd * (hb.max.x - hb.min.x) * .27, hb.min.y + .14, hb.max.z - .06);
+        stick(H, tusk, ivory, base, new THREE.Vector3(sd * .45, 1, .5), big);
+        const t2 = base.clone().add(new THREE.Vector3(sd * .45, 1, .5).normalize().multiplyScalar(.58 * big));
+        stick(H, tip, ivory, t2, new THREE.Vector3(sd * .15, 1, -.25), big);   // 끝이 안쪽 위로 휘어짐
+      });
+    }
+    if ((rig.arch === 'wolf' || rig.arch === 'dog' || rig.arch === 'bear' || rig.arch === 'spider') && H) {
+      const front = hb.max.z, bot = hb.min.y, w = hb.max.x - hb.min.x;
+      const fang = new THREE.ConeGeometry(.045, .2, 5); fang.translate(0, .1, 0);
+      if (rig.arch !== 'spider') {
+        // 아래턱: 공격할 때 벌어짐
+        const jaw = new THREE.Group(); H.add(jaw); H.updateWorldMatrix(true, false);
+        jaw.position.copy(H.worldToLocal(new THREE.Vector3(0, bot + .04, front - .3)));
+        const jm = mkBox(.3, .08, .3, rig.arch === 'bear' ? mkMat(m.secondary) : mkMat(m.secondary), 0, -.03, .16); jaw.add(jm);
+        jaw.add(mkBox(.2, .03, .22, pink, 0, .02, .14));   // 혀
+        [-1, 1].forEach(sd => { const f = new THREE.Mesh(fang, white); f.position.set(sd * .08, .0, .27); f.castShadow = true; jaw.add(f); });
+        rig.jaw = jaw;
+        [-1, 1].forEach(sd => stick(H, fang, white, new THREE.Vector3(sd * .09, bot + .1, front - .05), new THREE.Vector3(0, -1, .15), 1.25 * big));   // 윗송곳니
+      } else {
+        const chel = new THREE.ConeGeometry(.07, .3, 6); chel.translate(0, .15, 0);
+        [-1, 1].forEach(sd => stick(H, chel, mkMat('#7f1d1d', { emissive: '#b91c1c', emissiveIntensity: .3 }), new THREE.Vector3(sd * w * .18, bot + .06, front - .04), new THREE.Vector3(sd * .2, -1, .5), big));
+      }
+      if (rig.arch === 'bear') rig.legs.slice(0, 2).forEach(L => { const lb = boxOf(L); for (let k = -1; k <= 1; k++) stick(L, fang, white, new THREE.Vector3((lb.min.x + lb.max.x) / 2 + k * .07, lb.min.y + .05, lb.max.z), new THREE.Vector3(0, -.4, 1), 1.1); });
+    }
+    const B = rig.body, bb = B ? boxOf(B) : null;
+    if (rig.arch === 'lizard' && B) {
+      const sp = new THREE.ConeGeometry(.08, .3, 5); sp.translate(0, .15, 0); const sm = mkMat(m.accent || m.secondary);
+      for (let k = 0; k < 6; k++) stick(B, sp, sm, new THREE.Vector3(0, bb.max.y - .04, lerp(bb.max.z - .2, bb.min.z + .15, k / 5)), new THREE.Vector3(0, 1, -.35), (k === 1 || k === 2 ? 1.3 : 1) * big);
+    }
+    if (rig.arch === 'toad' && B) {
+      const wart = new THREE.SphereGeometry(.07, 6, 4), wm = mkMat(m.secondary);
+      [[-.2, .1], [.22, -.05], [0, -.2], [-.12, -.3], [.15, .22], [-.3, -.1]].forEach(([x, z]) => stick(B, wart, wm, new THREE.Vector3(x, bb.max.y - .03, z), UP, big));
+    }
+    if (rig.arch === 'golem' && B) {
+      const cr = new THREE.ConeGeometry(.12, .42, 5); cr.translate(0, .21, 0); const cm = mkGlowMat(m.accent || '#7dd3fc', .7);
+      [[-.35, .1], [.3, -.05], [0, -.2]].forEach(([x, z], k) => stick(B, cr, cm, new THREE.Vector3(x, bb.max.y - .05, z), new THREE.Vector3(x * .6, 1, z), (k === 2 ? 1.3 : 1) * big));
+    }
+    if (rig.arch === 'zombie' && rig.arms[0]) {
+      const A = rig.arms[0], ab = boxOf(A), wm = mkMat('#e7e1cf');
+      for (let k = 0; k < 3; k++) { const z = lerp(ab.min.z + .1, ab.max.z - .1, k / 2); const b = mkBox(.27, .07, .1, wm, 0, 0, 0); A.add(b); A.updateWorldMatrix(true, false); b.position.copy(A.worldToLocal(new THREE.Vector3((ab.min.x + ab.max.x) / 2, (ab.min.y + ab.max.y) / 2, z))); b.rotation.z = (k - 1) * .3; }
+      if (H) { const st = mkMat('#1f1a1a'); for (let k = 0; k < 4; k++) stick(H, new THREE.BoxGeometry(.03, .1, .03), st, new THREE.Vector3(-.12 + k * .08, hb.max.y - .12, hb.max.z - .02), new THREE.Vector3(0, 1, 0)); }   // 이마 꿰맨 자국
+    }
+    if (rig.arch === 'slime' && B) {
+      rig.bubbles = []; const bm = mkMat('#ffffff', { transparent: true, opacity: .55 });
+      for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.06 + k * .015, 6, 4), bm); B.add(b); b.userData.o = { x: (k % 2 ? .2 : -.18) + k * .03, z: (k < 2 ? .15 : -.12), p: k * .27 }; rig.bubbles.push(b); }
+    }
+  }
+  function build(m, zone) { MATS = []; const rig = buildMonsterRig(m, zone); rig.root.scale.setScalar(1); addFeatures(rig, m); rig.mats = MATS; rig._p = new THREE.Vector3(); rig._s = 1; return rig; }
   // 디지리 몬스터 상태(걷기·공격 준비·공격·맞음)에 맞춰 스튜디오 동작을 재생
-  function animate(rig, s) {
-    const t = s.t;
+  function animate(rig, s, dt = .016) {
+    const t = s.t, quad = rig.legs.length === 4;
     rig.root.position.set(0, 0, 0); rig.root.rotation.set(0, 0, 0); rig.root.scale.setScalar(1);
     if (rig.head) rig.head.rotation.set(0, 0, 0);
     if (rig.body) { rig.body.rotation.set(0, 0, 0); rig.body.scale.set(1, 1, 1); }
@@ -1949,7 +2024,9 @@ const STUDIO = (() => {
       else if (rig.arch === 'spider') { rig.root.position.y = Math.abs(Math.sin(w * 1.4)) * .08; rig.legs.forEach((l, i) => { l.rotation.z = Math.sin(w * 1.3 + i * 1.4) * .24; l.rotation.y = Math.cos(w * 1.3 + i * 1.4) * .18; }); }
       else {
         rig.root.position.y = Math.abs(Math.sin(w)) * .12; rig.root.rotation.z = Math.sin(w * .5) * .06;
-        rig.legs.forEach((l, i) => { l.rotation.x = Math.sin(w) * .48 * (i % 2 === 0 ? 1 : -1); });
+        rig.legs.forEach((l, i) => { l.rotation.x = Math.sin(w) * (quad ? .62 : .5) * (quad ? (i === 0 || i === 3 ? 1 : -1) : (i % 2 === 0 ? 1 : -1)); });   // 네발은 대각선 다리끼리 같이 (종종걸음)
+        if (rig.body) rig.body.rotation.x = quad ? Math.sin(w * 2) * .03 : .08;   // 두 발은 앞으로 살짝 숙임
+        if (rig.head) rig.head.rotation.x = -Math.sin(w * 2) * .06;
         rig.arms.forEach((a, i) => { a.rotation.x = Math.sin(w + (i % 2) * Math.PI) * .35; });
         if (rig.tail) rig.tail.rotation.y = Math.sin(w) * .45;
         if (rig.cape) rig.cape.rotation.x = .22 + Math.sin(w) * .14;
@@ -1960,7 +2037,8 @@ const STUDIO = (() => {
       if (rig.arch === 'slime') { rig.body.scale.set(1 + b * .07, 1 - b * .08, 1 + b * .07); rig.root.position.y = Math.max(0, -b) * .08; }
       else {
         rig.root.position.y = Math.abs(b) * .04;
-        if (rig.head) rig.head.rotation.x = Math.sin(t * 2) * .05;
+        if (rig.head) { rig.head.rotation.x = Math.sin(t * 2) * .05; rig.head.rotation.y = Math.sin(t * .55 + rig.legs.length) * .28; }   // 두리번거림
+        if (rig.body) rig.body.scale.set(1 - Math.sin(t * 2.6) * .012, 1 + Math.sin(t * 2.6) * .035, 1);   // 숨쉬기
         if (rig.tail) rig.tail.rotation.y = Math.sin(t * 3.5) * .28;
         if (rig.cape) rig.cape.rotation.x = .06 + Math.sin(t * 2.8) * .08;
         rig.arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 2.4 + i * Math.PI) * .09; });
@@ -1969,8 +2047,12 @@ const STUDIO = (() => {
     if (s.wind > 0 && !(s.atk >= 0)) {   // 공격 준비: 뒤로 몸을 젖힘
       const p = clamp(s.wind, 0, 1);
       rig.root.position.z = -p * .35; rig.root.rotation.x = -p * .26; rig.arms.forEach(a => { a.rotation.x = -p * 1.1; });
+      if (rig.jaw) rig.jaw.rotation.x = p * .55; if (rig.head) rig.head.rotation.x = -p * (rig.arch === 'boar' ? .35 : .2);
+      if (rig.body) rig.body.scale.set(1 + p * .06, 1 - p * .08, 1 + p * .06);   // 웅크림
     } else if (s.atk >= 0) {           // 공격: 앞으로 덮치고 돌아옴
       const a = clamp(s.atk, 0, 1);
+      if (rig.jaw) rig.jaw.rotation.x = a < .45 ? .75 * Math.sin(Math.min(1, a / .3) * Math.PI / 2) : .75 * (1 - (a - .45) / .55);   // 물 때 턱이 크게 벌어졌다 닫힘
+      if (rig.head && rig.arch === 'boar') rig.head.rotation.x = a < .45 ? .4 * Math.sin(a / .45 * Math.PI) : 0;   // 멧돼지는 엄니로 퍼 올림
       if (a < .45) { const p = a / .45; rig.root.position.z = -.35 + p * .92; rig.root.position.y = Math.sin(p * Math.PI) * .28; rig.root.rotation.x = -.26 + p * .58; rig.arms.forEach(x => { x.rotation.x = -1.1 + p * 2; }); }
       else { const e = 1 - (a - .45) / .55; rig.root.position.z = .57 * e; rig.root.rotation.x = .32 * e; rig.arms.forEach(x => { x.rotation.x = .9 * e; }); }
     }
@@ -1979,6 +2061,9 @@ const STUDIO = (() => {
       rig.root.position.z -= k * .3; rig.root.position.x += Math.sin(t * 48) * .06 * k; rig.root.rotation.x -= k * .35;
       rig.root.scale.set(1 + k * .1, 1 - k * .12, 1);
     }
+    if (rig.bubbles) rig.bubbles.forEach(b => { const o = b.userData.o, f = (t * .45 + o.p) % 1; b.position.set(o.x, -.3 + f * .65, o.z); b.scale.setScalar(Math.sin(f * Math.PI)); });   // 슬라임 안에서 올라가는 방울
+    // 상태가 바뀔 때 몸 위치가 튀지 않게 부드럽게 이어 줌
+    const k = 1 - Math.exp(-dt * 16); rig._p.lerp(rig.root.position, k); rig.root.position.copy(rig._p);
   }
   return { build, animate };
 })();
@@ -2214,7 +2299,7 @@ const MODEL_FACTORY = {
     sword.rotation.x = Math.PI / 2;
     let wT = 0, bowZ = 0, zL = 0, zR = 0, nockK = 0;
     const JOINTS = [upper, head, AL.sh, AL.el, AR.sh, AR.el, LL.hip, LL.knee, LR.hip, LR.knee], jPrev = JOINTS.map(() => ({}));
-    let ph = 0, swRot = Math.PI / 2, capeLag = 0, capeLag2 = 0, prevFace = 0, lookY = 0, glowLv = 0, idleT = 0, flour = -1, spinY = 0;
+    let mvS = 0, ph = 0, swRot = Math.PI / 2, capeLag = 0, capeLag2 = 0, prevFace = 0, lookY = 0, glowLv = 0, idleT = 0, flour = -1, spinY = 0;
     return {
       root, height: 1.95, sword, tipY, look: L10, cls, fx0, fx1,
       flash: v => { for (const m of mats) { if (m.userData.blade) continue; m.emissive.setScalar(v * .95); } },
@@ -2227,14 +2312,16 @@ const MODEL_FACTORY = {
         for (const m of mats) if (m.userData.base === CAPE) m.color.setHex(pal ? pal.cape : CAPE);
       },
       update(dt, s) {
-        const mv = s.move;
-        ph += dt * 12.5 * mv;
-        const sw = Math.sin(ph) * .85 * mv;
-        LL.hip.rotation.x = sw; LR.hip.rotation.x = -sw;
-        LL.knee.rotation.x = Math.max(0, Math.sin(ph + 1.6)) * 1.1 * mv;
-        LR.knee.rotation.x = Math.max(0, Math.sin(ph + 1.6 + Math.PI)) * 1.1 * mv;
+        // 달리기: 출발·멈춤이 부드럽게 이어지고, 다리는 크게 내딛고 뒤로 찰 때 무릎을 접음. 골반·어깨가 서로 반대로 비틀림
+        mvS += (s.move - mvS) * (1 - Math.exp(-dt * 9)); const mv = mvS;
+        ph += dt * 11.5 * Math.min(1, mv * 1.15);
+        const sw = Math.sin(ph) * .95 * mv;
+        LL.hip.rotation.x = sw - .06 * mv; LR.hip.rotation.x = -sw - .06 * mv;
+        LL.knee.rotation.x = (Math.max(0, Math.sin(ph + 1.7)) * 1.45 + .12) * mv;
+        LR.knee.rotation.x = (Math.max(0, Math.sin(ph + 1.7 + Math.PI)) * 1.45 + .12) * mv;
         const breathe = Math.sin(s.t * 2.4);
-        body.position.y = Math.abs(Math.sin(ph)) * .08 * mv + breathe * .012 * (1 - mv);
+        body.position.y = (Math.abs(Math.sin(ph)) * .1 - .03) * mv + breathe * .012 * (1 - mv);   // 발이 땅에 닿을 때 살짝 내려앉음
+        body.rotation.z = Math.sin(ph) * .045 * mv; body.rotation.y = -Math.sin(ph) * .1 * mv;
         upper.scale.y = 1 + breathe * .012 * (1 - mv);
         let dF = s.face - prevFace; dF = ((dF + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; prevFace = s.face;
         pose.rotation.z = lerp(pose.rotation.z, clamp(-dF / Math.max(dt, 1e-3) * .03, -.25, .25) * mv, .2);
@@ -2246,7 +2333,7 @@ const MODEL_FACTORY = {
         tails.forEach((t, i) => { t.rotation.x = capeLag2 + Math.sin(s.t * 7 + i * 1.7) * .12 * (.4 + mv); });
         hairT.rotation.x = .2 + mv * .5 + Math.sin(s.t * 5 + ph) * .1;
         lookY = lerp(lookY, Math.sin(s.t * .7) * .25 * (1 - mv), .05);
-        head.rotation.y = lookY; head.rotation.x = Math.sin(ph * 2) * .04 * mv;
+        head.rotation.y = lookY; head.rotation.x = -Math.cos(ph * 2) * .05 * mv - .08 * mv;   // 머리는 흔들림을 받아내 앞을 봄
         core.scale.x = core.userData.bx + Math.sin(s.t * 17) * .03 * (glowLv + 1);
         wings.forEach(w => { w.g.rotation.y = w.sx * (.35 + Math.sin(s.t * 3) * .18 + mv * .3); w.g.rotation.x = Math.sin(s.t * 3 + 1) * .1; });
         if (s.atk >= 0) {
@@ -2305,10 +2392,10 @@ const MODEL_FACTORY = {
           }
           if (!s.legsSet) { LL.hip.rotation.x = .45; LR.hip.rotation.x = -.35; LR.knee.rotation.x = .3; }
         } else {
-          AR.sh.rotation.x = lerp(AR.sh.rotation.x, -sw * .8 - .12, .3); AR.sh.rotation.y = lerp(AR.sh.rotation.y, 0, .3);
-          AR.el.rotation.x = lerp(AR.el.rotation.x, -.25 - .45 * mv, .3);
-          AL.sh.rotation.x = lerp(AL.sh.rotation.x, sw * .8, .3); AL.el.rotation.x = lerp(AL.el.rotation.x, -.3 - .5 * mv, .3);
-          upper.rotation.y = lerp(upper.rotation.y, 0, .3); upper.rotation.x = lerp(upper.rotation.x, .1 * mv, .2);
+          AR.sh.rotation.x = lerp(AR.sh.rotation.x, -sw * .9 - .12 - .1 * mv, .3); AR.sh.rotation.y = lerp(AR.sh.rotation.y, 0, .3);
+          AR.el.rotation.x = lerp(AR.el.rotation.x, -.25 - (.75 + Math.max(0, Math.sin(ph)) * .35) * mv, .3);   // 달릴 때 팔꿈치를 굽혀 앞뒤로 흔듦
+          AL.sh.rotation.x = lerp(AL.sh.rotation.x, sw * .9 - .1 * mv, .3); AL.el.rotation.x = lerp(AL.el.rotation.x, -.3 - (.75 + Math.max(0, -Math.sin(ph)) * .35) * mv, .3);
+          upper.rotation.y = lerp(upper.rotation.y, 0, .3); upper.rotation.x = lerp(upper.rotation.x, .17 * mv, .2);   // 달릴 때 몸을 앞으로 숙임
           swRot = lerp(swRot, Math.PI / 2, .2);
           wT = lerp(wT, 0, .2); bowZ = lerp(bowZ, 0, .25); zL = lerp(zL, 0, .3); zR = lerp(zR, 0, .3); nockK = 0;
           if (!s.dead) pose.position.y = lerp(pose.position.y, 0, .3);
@@ -2664,7 +2751,7 @@ const MODEL_FACTORY = {
     if (rig.aura) rig.aura.scale.setScalar(.6);   // 왕의 바닥 빛 고리는 작게
     const bb = new THREE.Box3().setFromObject(rig.root);
     return { root, height: (bb.max.y - bb.min.y) * sc + .1, flash: this._flash(rig.mats), mats: rig.mats, aura: K.king ? 0xffc83a : undefined, studio: rig,
-      update(dt, s) { STUDIO.animate(rig, s); } };
+      update(dt, s) { STUDIO.animate(rig, s, dt); } };
   },
 
   /* 좀비 3D 모델: 상자 몸을 숨기고, 모델의 머리·몸통·팔·다리를 같은 관절에 붙여서 기존 걷기·공격 동작을 그대로 씀 */
