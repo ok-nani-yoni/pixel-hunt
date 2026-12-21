@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .hp{position:absolute;left:0;top:0;display:flex;align-items:center;gap:2px;font:800 10px/1 system-ui,sans-serif;white-space:nowrap;will-change:transform}
 .hp .bar{width:30px;height:5px;background:#2a0b0b;border:1px solid #000;box-shadow:0 1px 0 rgba(0,0,0,.5)}
 .hp .bar i{display:block;height:100%;background:#e8473d;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-.hp.me .bar{width:34px}.hp.me .bar i{background:#59de4f}
+.hp.me .n{display:none}.hp.me .bar{width:34px}.hp.me .bar i{background:#59de4f}
 .hp.big .bar{width:44px;height:6px}
 .hp .nm{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);font-size:10px;color:#ffcf6a}
 .pop{position:absolute;left:0;top:0;display:flex;align-items:center;gap:3px;font:900 13px/1 system-ui,sans-serif;white-space:nowrap;will-change:transform,opacity}
@@ -4196,7 +4196,7 @@ function updatePlayer(dt) {
       P.regenT -= 1;
       const max = stat.maxHp();
       if (P.hp < max) {
-        const r = (inCamp ? Math.max(stat.regen() * 3, max * .05) : stat.regen()) + (BUF.heal > 0 ? max * .06 : 0);   // 캠프에서는 빨리 참
+        const r = (inCamp ? Math.max(stat.regen() * 3, max * .05) * 2 : stat.regen()) + (BUF.heal > 0 ? max * .06 : 0);   // 캠프에서는 빨리 참 (전보다 2배: 회복속도의 6배 또는 최대 체력의 10%를 1초마다)
         P.hp = Math.min(max, P.hp + r);
         popup(`${ICON.heartG}+${r >= 10 ? Math.round(r) : +r.toFixed(1)}/s`, 'heal', P.pos.x + .3, 1.9, P.pos.z, 1, 26);
       }
