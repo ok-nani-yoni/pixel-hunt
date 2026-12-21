@@ -396,8 +396,8 @@ function mesh(geo, mat, x = 0, y = 0, z = 0, parent, shadow = true) {
 const WORLD = 96, HALF = WORLD / 2, BOUND = 34, CAMP_R = 6.2;
 const CAMP = { x: 0, z: 0 };
 const ZONES = [
-  { x: 9, z: -7, kinds: ['small', 'small', 'small'] },
-  { x: -10, z: -9, kinds: ['small', 'small', 'big'] },
+  { x: 9, z: -7, kinds: ['small', 'small', 'small', 'small'] },
+  { x: -10, z: -9, kinds: ['small', 'small', 'small', 'big'] },
   { x: -15, z: 7, kinds: ['big', 'small', 'big'] },
   { x: 11, z: 10, kinds: ['small', 'small', 'small', 'small'] },
   { x: 3, z: -23, kinds: ['king', 'big', 'small'], boss: true },   // 몬스터 왕 자리 (사냥터마다 한 마리, 30분마다 다시 나옴)
@@ -3013,8 +3013,8 @@ window.MODEL_FACTORY = MODEL_FACTORY;
 
 // 역할별 기본 능력치 (작은 몹 · 큰 몹 · 우두머리)
 const ROLES = {
-  small: { scale: 1, hp: 70, atk: 8, spd: 1.5, chase: 3.3, r: .55, exp: 7, gold: [2, 4], resp: 7, aggro: 6, wind: .5, cspd: 9, cdur: .42, ccd: [3, 5.5], bcd: 1.3 },
-  big: { scale: 1.45, hp: 230, atk: 15, spd: 1.3, chase: 3.0, r: .9, exp: 20, gold: [7, 11], resp: 11, aggro: 7, wind: .65, cspd: 10, cdur: .55, ccd: [3.5, 5.5], bcd: 1.5 },
+  small: { scale: 1, hp: 70, atk: 8, spd: 1.5, chase: 3.3, r: .55, exp: 7, gold: [2, 4], resp: 5.6, aggro: 6, wind: .5, cspd: 9, cdur: .42, ccd: [3, 5.5], bcd: 1.3 },
+  big: { scale: 1.45, hp: 230, atk: 15, spd: 1.3, chase: 3.0, r: .9, exp: 20, gold: [7, 11], resp: 8.8, aggro: 7, wind: .65, cspd: 10, cdur: .55, ccd: [3.5, 5.5], bcd: 1.5 },
   boss: { scale: 2.3, hp: 1500, atk: 30, spd: 1.2, chase: 2.8, r: 1.6, exp: 160, gold: [60, 80], resp: 35, aggro: 8.5, wind: .85, cspd: 11, cdur: .7, ccd: [3, 4.5], bcd: 1.6, boss: true }
 };
 // 지역마다 사는 몬스터 (100레벨마다 바뀜). spider 는 어느 지역에나 있는 거미굴
