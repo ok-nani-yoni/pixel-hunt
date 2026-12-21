@@ -472,7 +472,7 @@ function GB(name, g, d, l, sky, sun, amb, o = {}) {
 }
 let BIO = BIOMES[0], bioIdx = -1;
 const groundMat = new THREE.MeshLambertMaterial();
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD), groundMat);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD, WORLD, 96, 96), groundMat);
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const MB = 192, miniBase = document.createElement('canvas'); miniBase.width = miniBase.height = MB;
 function makeMiniBase(src) {
@@ -1060,20 +1060,169 @@ function buildLandmarks(idx, theme) {
       const me = new THREE.Mesh(g, bk.m); me.castShadow = bk.sh; me.receiveShadow = true; if (!bk.sh) me.renderOrder = -1; merged.add(me); }
     return { grp: merged, obs, ponds, theme: THEMES[idx] };
   }
-  return { build, THEMES };
+  function terrainHeight(x, z, theme, idx) {
+    const r = Math.hypot(x, z);
+    const edgeFade = Math.max(0, Math.min(1, 1 - Math.pow(r / 54, 4)));
+    const s = (idx + 1) * 0.63;
+    switch (theme.tType) {
+      case 'hills':
+        return (Math.sin(x * 0.08 + s) * Math.cos(z * 0.07) * 3.8 + Math.sin((x + z) * 0.05) * 2.1) * edgeFade;
+      case 'meadow':
+        return (Math.cos(r * 0.09) * 2.8 + Math.sin(x * 0.06) * Math.sin(z * 0.06) * 2.2 + 1.2) * edgeFade;
+      case 'forest_mounds':
+        return (Math.abs(Math.sin(x * 0.095 + s) * Math.cos(z * 0.095 - s)) * 5.2 + Math.sin(r * 0.14) * 1.3) * edgeFade;
+      case 'mushroom_mounds': {
+        const m1 = Math.exp(-Math.pow((x - 16) / 14, 2) - Math.pow((z + 10) / 14, 2)) * 5.5;
+        const m2 = Math.exp(-Math.pow((x + 18) / 13, 2) - Math.pow((z - 12) / 13, 2)) * 4.8;
+        return (m1 + m2 + Math.sin(r * 0.16) * 1.8) * edgeFade;
+      }
+      case 'swamp_basin': {
+        const basin = -Math.exp(-Math.pow(r / 25, 2)) * 4.2;
+        const islands = Math.max(0, Math.sin(x * 0.12 + 0.6) * Math.cos(z * 0.12 - 0.5)) * 4.6;
+        return (basin + islands) * edgeFade;
+      }
+      case 'autumn_hills': {
+        const h = Math.sin(x * 0.075 + 0.5) * 3.2 + Math.cos(z * 0.085) * 3.2 + 1.5;
+        return (Math.round(h * 0.6) / 0.6 * 0.65 + h * 0.35) * edgeFade;
+      }
+      case 'canyon_terrace': {
+        const ridge = Math.min(1, Math.abs(x) / 26);
+        const step = Math.floor(ridge * 3.5) * 2.8;
+        const rough = Math.sin(z * 0.13 + x * 0.06) * 1.6;
+        return (step - 1.5 + rough) * edgeFade;
+      }
+      case 'sand_dunes':
+        return (Math.sin(x * 0.095 + Math.sin(z * 0.055) * 2.2) * 4.6 + Math.cos(z * 0.06) * 1.4) * edgeFade;
+      case 'oasis_basin': {
+        const pool = -Math.exp(-Math.pow(r / 18, 2)) * 4.6;
+        const duneRim = Math.exp(-Math.pow((r - 30) / 12, 2)) * 4.4;
+        return (pool + duneRim + Math.sin(x * 0.09 + z * 0.05) * 1.1) * edgeFade;
+      }
+      case 'beach_slope': {
+        const slope = (x / 46) * 4.8;
+        const wave = Math.sin(z * 0.11 + x * 0.05) * 1.2;
+        return (slope + wave) * edgeFade;
+      }
+      case 'bamboo_ridge': {
+        const tier = Math.sin(z * 0.08 + x * 0.04) * 3.6;
+        return (Math.round(tier * 0.7) / 0.7 * 0.55 + tier * 0.45 + 1.0) * edgeFade;
+      }
+      case 'snow_peaks': {
+        const rimPeak = Math.pow(Math.min(1, r / 38), 1.6) * (6.2 + Math.sin(Math.atan2(z, x) * 5 + s) * 3.2);
+        const drift = Math.sin(x * 0.11) * Math.cos(z * 0.09) * 2.4;
+        return (rimPeak + drift - 1.2) * edgeFade;
+      }
+      case 'glacier_valley': {
+        const vValley = Math.pow(Math.min(1, Math.abs(x) / 34), 1.2) * 11.5 - 3.5;
+        const crag = Math.abs(Math.sin(z * 0.14 + x * 0.09)) * 2.8;
+        return (vValley + crag) * edgeFade;
+      }
+      case 'plateau': {
+        const mesa = r < 24 ? 5.2 : r < 31 ? 5.2 * (1 - (r - 24) / 7) : 0;
+        const und = Math.sin(x * 0.1) * Math.cos(z * 0.1) * 0.9;
+        return (mesa + und - 0.8) * edgeFade;
+      }
+      case 'toxic_swamp': {
+        const c1 = -Math.exp(-Math.pow((x - 10) / 14, 2) - Math.pow((z - 8) / 14, 2)) * 4.2;
+        const c2 = -Math.exp(-Math.pow((x + 14) / 12, 2) - Math.pow((z + 10) / 12, 2)) * 3.8;
+        const boil = Math.sin(r * 0.22) * 1.4;
+        return (c1 + c2 + boil + 0.8) * edgeFade;
+      }
+      case 'badlands':
+        return (Math.abs(Math.sin(x * 0.14 + s)) * 3.4 - Math.abs(Math.cos(z * 0.11)) * 2.6 + Math.sin(r * 0.17) * 1.5) * edgeFade;
+      case 'red_dunes': {
+        const dune = Math.sin(x * 0.09 - z * 0.04 + Math.cos(z * 0.06) * 1.6) * 4.8;
+        const mesa = Math.exp(-Math.pow((x + 18) / 11, 2) - Math.pow((z + 16) / 11, 2)) * 6.5;
+        return (dune + mesa) * edgeFade;
+      }
+      case 'volcano_crater': {
+        const crater = -Math.exp(-Math.pow(r / 15, 2)) * 6.5;
+        const rim = Math.exp(-Math.pow((r - 26) / 9.5, 2)) * 9.5;
+        const jag = Math.sin(Math.atan2(z, x) * 7 + s) * 1.8;
+        return (crater + rim + jag) * edgeFade;
+      }
+      case 'lava_channels': {
+        const river = Math.exp(-Math.pow((x - Math.sin(z * 0.08) * 14) / 9.5, 2)) * -5.4;
+        const banks = Math.sin(z * 0.12) * Math.cos(x * 0.11) * 2.2 + 2.0;
+        return (river + banks) * edgeFade;
+      }
+      case 'crystal_basin': {
+        const rim = Math.pow(Math.min(1, r / 36), 1.8) * 8.2;
+        const facet = Math.round((Math.sin(x * 0.15) + Math.cos(z * 0.15)) * 1.8) / 1.8 * 2.2;
+        return (rim + facet - 2.0) * edgeFade;
+      }
+      case 'fairy_swamp': {
+        const pool = -Math.exp(-Math.pow(r / 20, 2)) * 3.8;
+        const islet = Math.exp(-Math.pow(r / 7.5, 2)) * 4.2;
+        const outer = Math.sin(Math.atan2(z, x) * 4) * 1.8 * Math.min(1, r / 26);
+        return (pool + islet + outer) * edgeFade;
+      }
+      case 'dark_forest': {
+        const ravine = -Math.exp(-Math.pow((z + x * 0.3) / 12, 2)) * 4.2;
+        const mounds = Math.abs(Math.sin(x * 0.11) * Math.cos(z * 0.12)) * 4.8;
+        return (ravine + mounds) * edgeFade;
+      }
+      case 'ruins_courtyard': {
+        const step = r < 14 ? 2.6 : r < 26 ? 1.0 : r < 38 ? 3.2 : 0.4;
+        return step * edgeFade;
+      }
+      case 'sky_island': {
+        const dome = Math.max(0, 1 - Math.pow(r / 42, 2.2)) * 4.6;
+        const dip = r > 36 ? -(r - 36) * 0.45 : 0;
+        return (dome + dip + Math.sin(x * 0.08) * Math.cos(z * 0.08) * 1.1) * (r < 52 ? 1 : 0);
+      }
+      case 'chaos_rift': {
+        const rift = -Math.exp(-Math.pow((x * 0.8 + z * 0.6) / 8.5, 2)) * 6.8;
+        const shards = Math.round(Math.sin(x * 0.16) * Math.cos(z * 0.14) * 3.0) * 1.6;
+        return (rift + shards + 1.5) * edgeFade;
+      }
+      default:
+        return 0;
+    }
+  }
+  
+  return { build, THEMES, terrainHeight };
 })();
 
 let LM_OBS = [], LM_READY = false;
+/* 낮은 언덕: 리디자인 스튜디오의 지형 모양을 낮게(약 1/3) 깔고, 캠프·연못·맵 가장자리는 평평하게 (끝없이 이어지는 맵이 매끄럽게) */
+const HN = 96, HG = new Float32Array((HN + 1) * (HN + 1)); let HG_ON = false;
+const smooth01 = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const inDun = () => { try { return !!inDungeon; } catch (err) { return false; } };
+function buildHeights(i, ponds) {
+  const T = MAP_STUDIO.THEMES[i];
+  for (let iz = 0; iz <= HN; iz++) for (let ix = 0; ix <= HN; ix++) {
+    const lx = ix / HN * WORLD - WORLD / 2, lz = iz / HN * WORLD - WORLD / 2, r = Math.hypot(lx, lz);
+    let h = clamp(MAP_STUDIO.terrainHeight(lx, lz, T, i) * .32, -1.1, 1.5);
+    h *= smooth01(10, 18, r) * smooth01(WORLD / 2, WORLD / 2 - 9, Math.max(Math.abs(lx), Math.abs(lz)));
+    for (const q of ponds) h *= smooth01(q.r + 1, q.r + 6, Math.hypot(lx - q.x, lz - q.z));
+    HG[iz * (HN + 1) + ix] = h;
+  }
+  HG_ON = true;
+  // 땅 그물을 언덕 모양으로 (네 장이 같은 모양을 나눠 씀)
+  const pa = ground.geometry.attributes.position;
+  for (let k = 0; k < pa.count; k++) pa.setZ(k, GHl(pa.getX(k), -pa.getY(k)));
+  pa.needsUpdate = true; ground.geometry.computeVertexNormals();
+}
+function GHl(lx, lz) {   // 맵 한 장 안의 자리로 높이 읽기
+  const fx = clamp((lx + WORLD / 2) / WORLD * HN, 0, HN - 1e-4), fz = clamp((lz + WORLD / 2) / WORLD * HN, 0, HN - 1e-4);
+  const ix = fx | 0, iz = fz | 0, tx = fx - ix, tz = fz - iz, W = HN + 1;
+  const a = HG[iz * W + ix], b = HG[iz * W + ix + 1], c = HG[(iz + 1) * W + ix], d = HG[(iz + 1) * W + ix + 1];
+  return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
+}
+function GH(x, z) { if (!HG_ON || inDun()) return 0; return GHl(x - Math.round(x / WORLD) * WORLD, z - Math.round(z / WORLD) * WORLD); }
 const mixHex = (a, b, t) => { const f = s => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t); return (f(16) << 16) | (f(8) << 8) | f(0); };
 function setLandmarks(i) {
   if (!LM_READY) return;
   for (const t of tiles) if (t.userData.lm) { t.remove(t.userData.lm); t.userData.lm = null; }
   for (const o of LM_OBS) { const k = obstacles.indexOf(o); if (k >= 0) obstacles.splice(k, 1); }
   const L = MAP_STUDIO.build(i); LM_OBS = L.obs; obstacles.push(...L.obs);
+  buildHeights(i, L.ponds);
+  L.grp.traverse(o => { if (o.isMesh) { const pa = o.geometry.attributes.position; for (let k = 0; k < pa.count; k++) pa.setY(k, pa.getY(k) + GHl(pa.getX(k), pa.getZ(k))); pa.needsUpdate = true; } });   // 랜드마크도 언덕 위에
   // 연못 안에 있던 나무·바위·풀은 숨기고 부딪힘도 뺌
   const inPond = (x, z) => L.ponds.some(p => Math.hypot(x - p.x, z - p.z) < p.r);
   for (const k in inst) { const I = inst[k]; if (!I.mesh) continue;
-    I.list.forEach((q, j) => { dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(q.rx, q.ry, 0); if (inPond(q.x, q.z)) dummy.scale.setScalar(0); else dummy.scale.set(q.sx, q.sy, q.sz); dummy.updateMatrix(); I.mesh.setMatrixAt(j, dummy.matrix); });
+    I.list.forEach((q, j) => { dummy.position.set(q.x, q.y + GHl(q.x, q.z), q.z); dummy.rotation.set(q.rx, q.ry, 0); if (inPond(q.x, q.z)) dummy.scale.setScalar(0); else dummy.scale.set(q.sx, q.sy, q.sz); dummy.updateMatrix(); I.mesh.setMatrixAt(j, dummy.matrix); });
     I.mesh.instanceMatrix.needsUpdate = true; }
   if (!setLandmarks.hid) setLandmarks.hid = [];
   obstacles.push(...setLandmarks.hid); setLandmarks.hid = obstacles.filter(o => !LM_OBS.includes(o) && Math.hypot(o.x, o.z) > 8 && inPond(o.x, o.z));
@@ -2692,6 +2841,7 @@ function makeParticles(max, mat, shadow) {
   const P = [];
   return {
     spawn(o) {
+      if (!o.abs) o = Object.assign({}, o, { y: (o.y || 0) + GH(o.x, o.z) });
       if (P.length >= max) P.shift();
       P.push({ p: new THREE.Vector3(o.x, o.y, o.z), v: new THREE.Vector3(o.vx || 0, o.vy || 0, o.vz || 0), s: o.s || .15, life: o.life || 1, max: o.life || 1, col: o.col, g: o.g ?? 22, b: o.b ?? .35, rot: new THREE.Euler(rand(0, 3), rand(0, 3), 0), spin: rand(-12, 12), grow: o.grow || 0 });
     },
@@ -2701,7 +2851,8 @@ function makeParticles(max, mat, shadow) {
         if (q.life <= 0) { P.splice(i, 1); continue; }
         q.v.y -= q.g * dt; q.p.addScaledVector(q.v, dt);
         const half = q.s / 2;
-        if (q.g > 0 && q.p.y < half) { q.p.y = half; q.v.y *= -q.b; q.v.x *= .55; q.v.z *= .55; q.spin *= .5; if (Math.abs(q.v.y) < .6) q.v.y = 0; }
+        const fl = half + (q.gy ?? (q.gy = GH(q.p.x, q.p.z)));
+        if (q.g > 0 && q.p.y < fl) { q.p.y = fl; q.v.y *= -q.b; q.v.x *= .55; q.v.z *= .55; q.spin *= .5; if (Math.abs(q.v.y) < .6) q.v.y = 0; }
         q.rot.x += q.spin * dt; q.rot.y += q.spin * .7 * dt;
       }
       P.forEach((q, i) => {
@@ -2723,6 +2874,7 @@ const slashGeo2 = new THREE.RingGeometry(.7, 1.3, 16, 1, -Math.PI / 2 - 1.3, 2.6
 const chopGeo = new THREE.PlaneGeometry(.35, 1.9);
 const ringGeo = new THREE.RingGeometry(.85, 1, 28);
 function addFx(geo, color, x, y, z, ry, dur, s0, s1, op = .95, flip = 0) {
+  y += GH(x, z);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.x = -Math.PI / 2; if (flip) m.scale.x = -1; g.add(m); scene.add(g);
@@ -2770,7 +2922,7 @@ const SFX = {
 const labels = $('labels');
 const v3 = new THREE.Vector3();
 function toScreen(x, y, z) {
-  v3.set(x, y, z).project(cam);
+  v3.set(x, y + GH(x, z), z).project(cam);
   return [Math.round((v3.x + 1) / 2 * cssW / pxCss) * pxCss, Math.round((1 - v3.y) / 2 * cssH / pxCss) * pxCss, v3.x > -1.15 && v3.x < 1.15 && v3.y > -1.15 && v3.y < 1.2];
 }
 function makeBar(cls, name) {
@@ -3259,7 +3411,7 @@ function updateLoot(dt) {
       } else if (bagFullT <= 0) { bagFullT = 4; popup('가방이 가득 찼어요', 'hurt', P.pos.x, 2.4, P.pos.z, 1, 20); }
     }
     if (L.life <= 0) { scene.remove(L.g); loot.splice(i, 1); continue; }
-    L.g.position.set(P.pos.x + dx, 0, P.pos.z + dz); L.m.position.y = L.y + .25 + (L.vy ? 0 : Math.sin(L.t * 3 + i) * .06); L.g.visible = L.life > 8 || Math.sin(L.life * 12) > 0;
+    L.g.position.set(P.pos.x + dx, GH(P.pos.x + dx, P.pos.z + dz), P.pos.z + dz); L.m.position.y = L.y + .25 + (L.vy ? 0 : Math.sin(L.t * 3 + i) * .06); L.g.visible = L.life > 8 || Math.sin(L.life * 12) > 0;
   }
 }
 function clearLoot(collect) {
@@ -3459,7 +3611,7 @@ function shot(o) {
   const orb = kind === 'orb';
   const m = new THREE.Mesh(orb ? orbGeoS : arrowGeo, new THREE.MeshBasicMaterial({ color: o.col || 0xf6ecd0, transparent: orb, opacity: .95, blending: orb ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !orb }));
   if (o.size) m.scale.setScalar(o.size);
-  const fw = o.fwd || .45; m.position.set(P.pos.x + Math.sin(a) * fw, o.y || 1.05, P.pos.z + Math.cos(a) * fw); m.rotation.y = a; scene.add(m);
+  const fw = o.fwd || .45; m.position.set(P.pos.x + Math.sin(a) * fw, (o.y || 1.05) + GH(P.pos.x, P.pos.z), P.pos.z + Math.cos(a) * fw); m.rotation.y = a; scene.add(m);
   const sp = o.speed || 20;
   projs.push({ kind: 'shot', sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy, noRing: o.noRing });
 }
@@ -3611,15 +3763,15 @@ function updateSkills(dt) {
       hitArea(q.m.position.x, q.m.position.z, 1.1, 2.5, { skip: q.hit, from: P.pos });
     } else if (q.kind === 'shot') {
       if (q.tg && q.tg.alive && !q.pierce) { const [cx, cz] = ctr(q.tg); tmp.set(cx - q.m.position.x, 0, cz - q.m.position.z); const d = tmp.length(); if (d > .01) q.v.copy(tmp.multiplyScalar(q.sp / d)); }
-      q.m.position.addScaledVector(q.v, dt); q.m.rotation.y = Math.atan2(q.v.x, q.v.z); if (q.sk === 'orb') q.m.rotation.x += dt * 9;
-      if (Math.random() < (q.sk === 'orb' ? .9 : .6)) glow.spawn({ x: q.m.position.x, y: q.m.position.y, z: q.m.position.z, g: 0, s: (q.sk === 'orb' ? rand(.08, .13) : .05) * q.m.scale.x, life: .18, col: q.trail });
+      { const g0 = GH(q.m.position.x, q.m.position.z); q.m.position.addScaledVector(q.v, dt); q.m.position.y += GH(q.m.position.x, q.m.position.z) - g0; } q.m.rotation.y = Math.atan2(q.v.x, q.v.z); if (q.sk === 'orb') q.m.rotation.x += dt * 9;
+      if (Math.random() < (q.sk === 'orb' ? .9 : .6)) glow.spawn({ abs: 1, x: q.m.position.x, y: q.m.position.y, z: q.m.position.z, g: 0, s: (q.sk === 'orb' ? rand(.08, .13) : .05) * q.m.scale.x, life: .18, col: q.trail });
       for (const e of enemies) { if (!e.alive || q.hit.has(e)) continue; const [cx, cz] = ctr(e); if (Math.hypot(cx - q.m.position.x, cz - q.m.position.z) < e.r + .35) { q.hit.add(e); shotHit(q, e); if (!q.pierce) { q.t = q.dur; break; } } }
     } else if (q.kind === 'fall') { q.m.position.y = lerp(q.y0, .1, k); if (k >= 1) for (let j = 0; j < 3; j++) debris.spawn({ x: q.m.position.x, y: .1, z: q.m.position.z, vx: rand(-1, 1), vy: rand(1, 2), vz: rand(-1, 1), s: .06, life: .4, col: 0x7a5933 }); }
     else if (q.kind === 'col') { q.m.material.opacity = .95 * (1 - k); q.m.scale.set(1 - k * .7, 1, 1 - k * .7); }
     else if (q.kind === 'streak') { q.m.material.opacity = .9 * (1 - k); q.m.scale.y = q.m.scale.z = 1 - k * .5; q.m.position.x += dt * .8; }
     else if (q.kind === 'meteor') {
       const e = k * k; q.m.position.set(lerp(q.sx, q.tx, e), lerp(q.sy, .5, e), lerp(q.sz, q.tz, e)); q.m.rotation.x += dt * 8; q.m.rotation.z += dt * 6;
-      glow.spawn({ x: q.m.position.x + rand(-.3, .3), y: q.m.position.y + rand(-.3, .3), z: q.m.position.z + rand(-.3, .3), g: 0, s: rand(.12, .22), life: .4, col: Math.random() < .5 ? 0xff5a10 : 0xffc040 });
+      glow.spawn({ abs: 1, x: q.m.position.x + rand(-.3, .3), y: q.m.position.y + rand(-.3, .3), z: q.m.position.z + rand(-.3, .3), g: 0, s: rand(.12, .22), life: .4, col: Math.random() < .5 ? 0xff5a10 : 0xffc040 });
       if (k >= 1) {
         hitArea(q.tx, q.tz, 3.6, q.mul || 6, { heavy: true }); SFX.slam(); shake = Math.max(shake, 1.3); hitstop = Math.max(hitstop, .1);
         addFx(ringGeo, 0xff8a3a, q.tx, .1, q.tz, 0, .5, .5, 5, .95);
@@ -3833,7 +3985,7 @@ function updatePlayer(dt) {
   }
   P.inv -= dt; P.hurt = Math.max(0, P.hurt - dt * 5);
   if (P.flashT > 0 && (P.flashT -= dt) <= 0) hero.flash(0);
-  hero.root.position.copy(P.pos); hero.root.rotation.y = P.face + (P.spinT > 0 ? (1 - P.spinT / .42) * Math.PI * 4 : 0);
+  hero.root.position.copy(P.pos); hero.root.position.y += GH(P.pos.x, P.pos.z); hero.root.rotation.y = P.face + (P.spinT > 0 ? (1 - P.spinT / .42) * Math.PI * 4 : 0);
 
   // 발걸음 흙먼지
   if (P.move > .4 && !P.dead) { P.dustT -= dt; if (P.dustT <= 0) { P.dustT = .16; debris.spawn({ x: P.pos.x + rand(-.15, .15), y: .06, z: P.pos.z + rand(-.15, .15), vx: rand(-.4, .4), vy: rand(.6, 1.4), vz: rand(-.4, .4), g: 3, s: rand(.05, .09), life: .45, col: [0x9a7a52, 0x8a6a44, 0xb0946a][(Math.random() * 3) | 0] }); } }
@@ -3849,8 +4001,8 @@ function updateEnemy(e, dt) {
       e.pos.addScaledVector(e.dieDir, (e.K.boss ? 1.5 : 5) * dt);
       const r = e.h.root, m = e.K.model, k = 1 - e.dying / (e.K.boss ? .45 : .24);
       // 몬스터마다 쓰러지는 모습이 달라요
-      if (m === 'slime') { r.position.set(e.pos.x, 0, e.pos.z); const sc = e.K.scale; r.scale.set(sc * (1 + k * .8), sc * Math.max(.15, 1 - k), sc * (1 + k * .8)); }
-      else if (m === 'biped') { r.position.set(e.pos.x, 0, e.pos.z); r.rotation.x = -k * 1.4; r.rotation.y = e.face; }
+      if (m === 'slime') { r.position.set(e.pos.x, GH(e.pos.x, e.pos.z), e.pos.z); const sc = e.K.scale; r.scale.set(sc * (1 + k * .8), sc * Math.max(.15, 1 - k), sc * (1 + k * .8)); }
+      else if (m === 'biped') { r.position.set(e.pos.x, GH(e.pos.x, e.pos.z), e.pos.z); r.rotation.x = -k * 1.4; r.rotation.y = e.face; }
       else if (m === 'spider') { r.position.set(e.pos.x, Math.max(0, r.position.y + e.dieV * dt * .6), e.pos.z); r.rotation.z = k * Math.PI; r.rotation.y = e.face; }
       else { r.position.set(e.pos.x, Math.max(0, r.position.y + e.dieV * dt), e.pos.z); r.rotation.x -= dt * (e.K.boss ? 3 : 14); r.rotation.y = e.face; }
       e.h.flash(Math.sin(time * 60) > 0 ? 1 : .3);
@@ -3959,17 +4111,17 @@ function updateEnemy(e, dt) {
   e.h.root.position.copy(e.pos); e.h.root.rotation.y = e.face;
   // 맞으면 살짝 뜨기
   if (e.hopV || e.hopY) { e.hopY = (e.hopY || 0) + (e.hopV || 0) * dt; e.hopV = (e.hopV || 0) - 28 * dt; if (e.hopY <= 0) { e.hopY = 0; e.hopV = 0; } }
-  e.h.root.position.y = e.hopY || 0;
+  e.h.root.position.y = (e.hopY || 0) + GH(e.pos.x, e.pos.z);
   if ((e.move > .6 || e.state === 'charge') && Math.random() < dt * (e.state === 'charge' ? 30 : 7)) debris.spawn({ x: e.pos.x + rand(-.3, .3) * K.scale, y: .06, z: e.pos.z + rand(-.3, .3) * K.scale, vx: rand(-.6, .6), vy: rand(.8, 1.8), vz: rand(-.6, .6), g: 4, s: rand(.06, .11) * K.scale, life: .5, col: [0x9a7a52, 0x8a6a44][(Math.random() * 2) | 0] });
   if (e.h.aura && Math.random() < dt * 8) glow.spawn({ x: e.pos.x + rand(-.5, .5) * K.scale, y: rand(.1, .6), z: e.pos.z + rand(-.5, .5) * K.scale, vy: rand(1, 2), g: 0, s: rand(.05, .09), life: .6, col: e.h.aura });
   e.h.update(dt, { t: time + e.zone.x, idle: e.state === 'idle', move: e.move, atk: e.bite, wind: e.state === 'wind' || e.state === 'spit' ? e.wind : 0, charge: e.state === 'charge', hurt: e.hurt, dead: 0 });
 }
 
 /* ───────── 카메라 (부드러운 추적 + 픽셀 스냅 + 흔들림) ───────── */
-const camT = new THREE.Vector3().copy(player.pos);
+const camT = new THREE.Vector3().copy(player.pos), tmpCam = new THREE.Vector3();
 const LZ = sunOff.clone().normalize(), LX = new THREE.Vector3(0, 1, 0).cross(LZ).normalize(), LY = LZ.clone().cross(LX);
 function updateCamera(dt) {
-  camT.lerp(player.pos, 1 - Math.exp(-dt * 6));
+  camT.lerp(tmpCam.set(player.pos.x, GH(player.pos.x, player.pos.z), player.pos.z), 1 - Math.exp(-dt * 6));
   const x = camT.dot(camRight), y = camT.dot(camUp);
   const sx = Math.round(x * PPU) / PPU, sy = Math.round(y * PPU) / PPU;
   const t = camT.clone().addScaledVector(camRight, sx - x).addScaledVector(camUp, sy - y);
@@ -4096,7 +4248,7 @@ function updateChests(dt) {
       continue;
     }
     const wx = nearV(c.x, P.pos.x), wz = nearV(c.z, P.pos.z);
-    G.position.set(wx, 0, wz);
+    G.position.set(wx, GH(wx, wz), wz);
     if (c.state === 'idle') {
       c.appear = Math.min(1, (c.appear ?? 1) + dt * 3); G.scale.setScalar(easeOut(c.appear));
       c.m.gem.position.y = 1.2 + Math.sin(time * 3 + c.ry * 9) * .12; c.m.gem.rotation.y += dt * 2.5;
@@ -4300,7 +4452,7 @@ function updateDungeons(dt) {
   if (!inDungeon) {
     if (started && !dungeons.length && (dunT -= dt) <= 0) { dunT = DUN_GAP(); spawnDungeon(); }   // 던전은 한 번에 하나, 깬 뒤 약 20분 뒤에 다른 곳에 랜덤으로
     for (const d of dungeons) {
-      const wx = nearV(d.x, P.pos.x), wz = nearV(d.z, P.pos.z); d.m.g.position.set(wx, 0, wz);
+      const wx = nearV(d.x, P.pos.x), wz = nearV(d.z, P.pos.z); d.m.g.position.set(wx, GH(wx, wz), wz);
       d.appear = Math.min(1, d.appear + dt * 1.5); d.m.g.scale.setScalar(easeOut(d.appear));
       d.m.swirl.rotation.z -= dt * 3.2; d.m.floor.scale.setScalar(1 + Math.sin(time * 3) * .06);
       if (Math.random() < dt * 9) glow.spawn({ x: wx + rand(-.7, .7), y: rand(.2, 2), z: wz - .1, vx: rand(-.2, .2), vy: rand(.4, 1.2), vz: rand(.1, .4), g: 0, s: rand(.05, .09), life: rand(.6, 1), col: Math.random() < .5 ? 0xb07aff : 0xe8d8ff });
