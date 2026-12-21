@@ -1921,6 +1921,127 @@ const STUDIO = (() => {
       if (rig.isBoss) attachBossGear(rig, 0.52, 0, 0.56, -0.38, m.accent);
     }
 
+    // 고목 정령·예티: 두 번째로 보내 주신 13종 스튜디오에서 가져옴
+    else if (m.arch === "treant") {
+      const body = new THREE.Group();
+      body.position.y = 0.72;
+      root.add(body);
+      rig.body = body;
+
+      const barkDark = mkMat("#52341f", { roughness: 0.9 });
+      const leafMat = mkMat(m.secondary || "#4d9e45", { roughness: 0.72 });
+      const leafBright = mkMat("#78c850", { roughness: 0.68 });
+
+      // Sturdy bark trunk body
+      body.add(mkBox(0.84, 0.96, 0.7, pMat, 0, 0.08, 0));
+      body.add(mkBox(0.18, 0.88, 0.08, barkDark, -0.26, 0.08, 0.34));
+      body.add(mkBox(0.14, 0.78, 0.08, barkDark, 0.24, 0.04, 0.34));
+      // Jagged cute wooden mouth
+      body.add(mkBox(0.42, 0.08, 0.08, barkDark, 0, 0.02, 0.36));
+      body.add(mkBox(0.08, 0.07, 0.08, barkDark, -0.14, -0.02, 0.36));
+      body.add(mkBox(0.08, 0.07, 0.08, barkDark, 0.14, -0.02, 0.36));
+      // Glowing amber eyes
+      rig.eyes = mkCuteEyes(body, 0.19, 0.24, 0.36, m.eye || "#fbbf24", 0.13);
+
+      // Leafy mossy layered crown
+      const head = new THREE.Group();
+      head.position.set(0, 0.6, 0);
+      head.add(mkBox(1.26, 0.56, 1.06, leafMat, 0, 0.24, 0));
+      head.add(mkBox(0.96, 0.34, 0.82, leafBright, 0, 0.6, 0));
+      head.add(mkBox(0.46, 0.34, 0.66, leafMat, -0.58, 0.18, 0.04));
+      head.add(mkBox(0.46, 0.34, 0.66, leafMat, 0.58, 0.18, -0.02));
+      // Sprouting little branch twigs with leaves
+      [-1, 1].forEach((side) => {
+        const twig = mkBox(0.09, 0.3, 0.09, barkDark, side * 0.42, 0.62, 0.14);
+        twig.rotation.z = -side * 0.48;
+        const leaf = mkBox(0.22, 0.1, 0.14, leafBright, side * 0.54, 0.78, 0.14);
+        head.add(twig, leaf);
+      });
+      body.add(head);
+      rig.head = head;
+
+      // Root arms with tiny leaf sprouts
+      [-1, 1].forEach((side) => {
+        const arm = new THREE.Group();
+        arm.position.set(side * 0.56, 0.28, 0.02);
+        arm.add(mkBox(0.28, 0.66, 0.3, pMat, 0, -0.22, 0));
+        arm.add(mkBox(0.32, 0.16, 0.34, barkDark, side * 0.02, -0.54, 0.06));
+        const sprout = mkBox(0.18, 0.1, 0.12, leafBright, side * 0.18, -0.06, 0);
+        sprout.rotation.z = -side * 0.4;
+        arm.add(sprout);
+        body.add(arm);
+        rig.arms.push(arm);
+      });
+
+      // Forked sturdy root feet
+      [-0.26, 0.26].forEach((lx) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.42, 0);
+        leg.add(mkBox(0.3, 0.38, 0.34, pMat, 0, -0.19, 0));
+        leg.add(mkBox(0.38, 0.14, 0.46, barkDark, 0, -0.35, 0.08));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.8, 0, 0.44, -0.38, m.accent);
+    }
+
+    else if (m.arch === "yeti") {
+      const body = new THREE.Group();
+      body.position.y = 0.78;
+      root.add(body);
+      rig.body = body;
+
+      const furWhite = mkMat(m.primary || "#f1f5f9", { roughness: 0.78 });
+      const furIce = mkMat("#dbeafe", { roughness: 0.72 });
+      const skinSlate = mkMat(m.secondary || "#7c93aa", { roughness: 0.6 });
+      const hornMat = mkMat("#e8d9b5", { roughness: 0.38 });
+
+      // Shaggy rounded-voxel torso + chest ruff
+      body.add(mkBox(1.12, 0.96, 0.84, furWhite, 0, 0.1, 0));
+      body.add(mkBox(0.86, 0.42, 0.16, furIce, 0, -0.06, 0.4));
+
+      // Shaggy head with cool slate-blue face patch
+      const head = new THREE.Group();
+      head.position.set(0, 0.64, 0.06);
+      head.add(mkBox(0.92, 0.74, 0.76, furWhite, 0, 0.24, 0));
+      head.add(mkBox(0.64, 0.48, 0.16, skinSlate, 0, 0.2, 0.36)); // face
+      head.add(mkBox(0.34, 0.06, 0.08, darkMat, 0, 0.05, 0.44)); // grumpy cute mouth
+      // Fur crest tufts
+      head.add(mkBox(0.56, 0.16, 0.44, furIce, 0, 0.64, 0));
+      // Curved cream horns
+      [-1, 1].forEach((side) => {
+        const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 6), hornMat);
+        h1.position.set(side * 0.42, 0.56, 0.08);
+        h1.rotation.z = -side * 0.58;
+        h1.rotation.x = 0.22;
+        head.add(h1);
+      });
+      rig.eyes = mkCuteEyes(head, 0.18, 0.27, 0.44, m.eye || "#38bdf8", 0.12);
+      body.add(head);
+      rig.head = head;
+
+      // Sturdy shaggy arms with slate-blue hands
+      [-1, 1].forEach((side) => {
+        const arm = new THREE.Group();
+        arm.position.set(side * 0.72, 0.3, 0.04);
+        arm.add(mkBox(0.38, 0.64, 0.4, furWhite, 0, -0.2, 0));
+        arm.add(mkBox(0.32, 0.22, 0.34, skinSlate, 0, -0.54, 0.04));
+        body.add(arm);
+        rig.arms.push(arm);
+      });
+
+      // Big sturdy legs with clawed slate-blue feet
+      [-0.3, 0.3].forEach((lx) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.46, 0);
+        leg.add(mkBox(0.38, 0.4, 0.42, furWhite, 0, -0.2, 0));
+        leg.add(mkBox(0.4, 0.14, 0.48, skinSlate, 0, -0.39, 0.06));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.74, 0, 0.54, -0.44, m.accent);
+    }
+
     // Scale hierarchy: normal = 1.0, large = 1.12, boss = 1.26
     const scaleVal = m.tier === "boss" ? 1.26 : m.tier === "large" ? 1.12 : 1.0;
     root.scale.setScalar(scaleVal);
@@ -1991,6 +2112,16 @@ const STUDIO = (() => {
       const A = rig.arms[0], ab = boxOf(A), wm = mkMat('#e7e1cf');
       for (let k = 0; k < 3; k++) { const z = lerp(ab.min.z + .1, ab.max.z - .1, k / 2); const b = mkBox(.27, .07, .1, wm, 0, 0, 0); A.add(b); A.updateWorldMatrix(true, false); b.position.copy(A.worldToLocal(new THREE.Vector3((ab.min.x + ab.max.x) / 2, (ab.min.y + ab.max.y) / 2, z))); b.rotation.z = (k - 1) * .3; }
       if (H) { const st = mkMat('#1f1a1a'); for (let k = 0; k < 4; k++) stick(H, new THREE.BoxGeometry(.03, .1, .03), st, new THREE.Vector3(-.12 + k * .08, hb.max.y - .12, hb.max.z - .02), new THREE.Vector3(0, 1, 0)); }   // 이마 꿰맨 자국
+    }
+    if (rig.arch === 'treant' && B) {   // 줄기에 빛나는 작은 버섯
+      const cap = new THREE.SphereGeometry(.11, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), cm = mkGlowMat(m.accent || '#a3e635', .6);
+      [[-1, .1, .55], [1, -.15, .35], [-1, -.3, .2]].forEach(([sd, y, f]) => stick(B, cap, cm, new THREE.Vector3(sd * (bb.max.x - bb.min.x) * .5, lerp(bb.min.y, bb.max.y, f + .2), (bb.min.z + bb.max.z) / 2 + .05), new THREE.Vector3(sd, .6, 0), big));
+    }
+    if (rig.arch === 'yeti' && H) {   // 아래에서 솟은 송곳니, 팔에 고드름
+      const fang = new THREE.ConeGeometry(.05, .2, 5); fang.translate(0, .1, 0); const wm = mkMat('#f8fafc');
+      [-1, 1].forEach(sd => stick(H, fang, wm, new THREE.Vector3(sd * .12, hb.min.y + .22, hb.max.z - .02), new THREE.Vector3(0, 1, .1), 1.2 * big));
+      const ic = new THREE.ConeGeometry(.06, .28, 5); ic.translate(0, .14, 0); const im = mkGlowMat(m.accent || '#bae6fd', .5);
+      rig.arms.forEach(A => { const ab = boxOf(A); for (let k = 0; k < 2; k++) stick(A, ic, im, new THREE.Vector3((ab.min.x + ab.max.x) / 2 + (k - .5) * .12, ab.max.y - .1 - k * .15, ab.min.z + .02), new THREE.Vector3(0, -.2, -1), big); });
     }
     if (rig.arch === 'slime' && B) {
       rig.bubbles = []; const bm = mkMat('#ffffff', { transparent: true, opacity: .55 });
@@ -2075,7 +2206,8 @@ function studioArch(K) {
   if (K.model === 'boar') return 'boar'; if (K.model === 'spider') return 'spider'; if (K.model === 'slime') return 'slime';
   const sh = K.shape; if (sh === 'zombie') return 'zombie'; if (sh === 'golem') return 'golem'; if (sh === 'shroom') return 'mushroom';
   if (sh === 'wolf') return /들개/.test(K.name) ? 'dog' : 'wolf'; if (sh === 'bear' || sh === 'lizard' || sh === 'toad') return sh;
-  return null;   // 고목 정령·예티는 원래 디지리 모델
+  if (sh === 'treant') return 'treant'; if (sh === 'yeti') return 'yeti';
+  return null;
 }
 const hexS = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
 function studioFor(K) {
