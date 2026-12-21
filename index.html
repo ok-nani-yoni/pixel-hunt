@@ -801,6 +801,653 @@ const _tc = new THREE.Color(), _hsl = {};
 function gameTone(c, dark = .68, sat = 1.25) { const sp = THREE.SRGBColorSpace; _tc.setHex(c).getHSL(_hsl, sp); _tc.setHSL(_hsl.h, Math.min(1, _hsl.s * sat), _hsl.l * dark, sp); return _tc.getHex(); }
 let BG = null;   // 보내 주신 멧돼지 3D 모델 (푸른 초원 멧돼지·큰 멧돼지·멧돼지 왕)
 let WG = null;   // 보내 주신 늑대 3D 모델 (늑대·들개 모양 몬스터 모두, 무리마다 색만 다르게)
+
+/* ───────── 몬스터 스튜디오 모델 (보내 주신 '25개 사냥터 통합 3D 몬스터 스튜디오'의 몬스터를 그대로 옮김) ───────── */
+const STUDIO = (() => {
+  let MATS = [];   // 지금 만드는 몬스터의 재질 (맞았을 때 번쩍임용)
+  const col = c => new THREE.Color(c);
+  function SMAT(o) {
+    const p = Object.assign({}, o); delete p.roughness; delete p.metalness; const ei = p.emissiveIntensity; delete p.emissiveIntensity;
+    const mt = new THREE.MeshLambertMaterial(Object.assign({ flatShading: true }, p));
+    if (p.emissive !== undefined) { mt.emissive = col(p.emissive).multiplyScalar(ei ?? 1); if ((ei ?? 1) >= .5) mt.userData.glow = col(p.emissive).multiplyScalar(Math.min(1.6, (ei ?? 1) / .55)).getHex(); }
+    MATS.push(mt); return mt;
+  }
+  function BMAT(o) { const mt = new THREE.MeshBasicMaterial(o); return mt; }
+  function mkMat(color, opts) { return SMAT(Object.assign({ color }, opts || {})); }
+  function mkGlowMat(color, intensity) { return SMAT({ color, emissive: color, emissiveIntensity: intensity != null ? intensity : 0.9 }); }
+  function mkBox(w, h, d, mat, x, y, z) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  }
+
+  function mkCuteEyes(head, xSpread, y, z, eyeColor, size) {
+    const s = size || 0.11;
+    const eyeMat = mkGlowMat(eyeColor, 0.65);
+    const pupilMat = mkMat("#0f172a", { roughness: 0.25 });
+    const shineMat = BMAT({ color: "#ffffff" });
+    const blushMat = mkMat("#fb7185", { roughness: 0.7, transparent: true, opacity: 0.55 });
+
+    const leftEye = new THREE.Group();
+    const rightEye = new THREE.Group();
+    leftEye.position.set(-xSpread, y, z);
+    rightEye.position.set(xSpread, y, z);
+
+    [leftEye, rightEye].forEach((e) => {
+      const base = new THREE.Mesh(new THREE.BoxGeometry(s, s * 1.1, s * 0.45), eyeMat);
+      const pupil = new THREE.Mesh(new THREE.BoxGeometry(s * 0.52, s * 0.58, s * 0.52), pupilMat);
+      pupil.position.set(0, -s * 0.06, s * 0.08);
+      const shine = new THREE.Mesh(new THREE.BoxGeometry(s * 0.28, s * 0.28, s * 0.56), shineMat);
+      shine.position.set(-s * 0.16, s * 0.2, s * 0.12);
+      e.add(base, pupil, shine);
+      head.add(e);
+    });
+
+    // Cute rosy cheeks
+    const cL = new THREE.Mesh(new THREE.BoxGeometry(s * 0.9, s * 0.42, s * 0.2), blushMat);
+    cL.position.set(-(xSpread + s * 0.55), y - s * 0.72, z - 0.01);
+    const cR = cL.clone();
+    cR.position.x = xSpread + s * 0.55;
+    head.add(cL, cR);
+
+    return { leftEye, rightEye };
+  }
+
+  // Boss Golden Crown + Royal Cape + Aura Ring
+  function attachBossGear(rig, crownY, crownZ, capeY, capeZ, accentHex) {
+    const goldMat = mkMat("#fbbf24", { roughness: 0.22, metalness: 0.85, emissive: "#b45309", emissiveIntensity: 0.25 });
+    const gemMat = mkGlowMat(accentHex || "#f43f5e", 1.1);
+    const capeMat = mkMat("#991b1b", { roughness: 0.65, metalness: 0.1, side: THREE.DoubleSide });
+    const capeTrimMat = mkMat("#fbbf24", { roughness: 0.35, metalness: 0.75 });
+
+    // Golden Crown
+    const crown = new THREE.Group();
+    crown.position.set(0, crownY, crownZ || 0);
+    const band = mkBox(0.54, 0.14, 0.54, goldMat, 0, 0.07, 0);
+    crown.add(band);
+    const corners = [
+      [-0.22, 0.22], [0.22, 0.22], [-0.22, -0.22], [0.22, -0.22],
+      [0, 0.24], [0, -0.24]
+    ];
+    corners.forEach(([cx, cz], idx) => {
+      const h = idx === 4 ? 0.26 : 0.19;
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.08, h, 4), goldMat);
+      spike.position.set(cx, 0.14 + h * 0.5, cz);
+      spike.rotation.y = Math.PI / 4;
+      crown.add(spike);
+    });
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), gemMat);
+    gem.position.set(0, 0.15, 0.29);
+    crown.add(gem);
+    (rig.head || rig.body || rig.root).add(crown);
+    rig.crown = crown;
+
+    // Royal Cape
+    const capePivot = new THREE.Group();
+    capePivot.position.set(0, capeY, capeZ);
+    const cape = mkBox(0.86, 0.88, 0.08, capeMat, 0, -0.44, -0.05);
+    cape.rotation.x = 0.22;
+    const trim = mkBox(0.9, 0.09, 0.1, capeTrimMat, 0, -0.84, -0.14);
+    capePivot.add(cape, trim);
+    (rig.body || rig.root).add(capePivot);
+    rig.cape = capePivot;
+
+    // Boss Aura Ring on floor
+    const aura = new THREE.Group();
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.18, 0.045, 8, 40),
+      mkGlowMat("#fbbf24", 1.1)
+    );
+    ring1.rotation.x = Math.PI / 2;
+    ring1.position.y = 0.05;
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.92, 0.025, 8, 32),
+      mkGlowMat(accentHex || "#fbbf24", 0.9)
+    );
+    ring2.rotation.x = Math.PI / 2;
+    ring2.position.y = 0.06;
+    aura.add(ring1, ring2);
+
+    // 4 floating boss diamonds
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), mkGlowMat("#fde047", 1.2));
+      d.position.set(Math.cos(a) * 1.18, 0.22, Math.sin(a) * 1.18);
+      aura.add(d);
+    }
+    rig.root.add(aura);
+    rig.aura = aura;
+  }
+
+  // =========================================================================
+  // 5. ALL 11 ARTICULATED 3D MONSTER BUILDERS
+  // =========================================================================
+  function buildMonsterRig(m, zone) {
+    const root = new THREE.Group();
+    const rig = { root, body: null, head: null, eyes: null, legs: [], arms: [], tail: null, extras: [], arch: m.arch, isBoss: m.tier === "boss" };
+    const pMat = mkMat(m.primary);
+    const sMat = mkMat(m.secondary);
+    const aMat = mkGlowMat(m.accent || zone.accent, 0.65);
+    const darkMat = mkMat("#1e293b", { roughness: 0.7 });
+
+    if (m.arch === "zombie") {
+      const body = new THREE.Group();
+      body.position.y = 0.72;
+      root.add(body);
+      rig.body = body;
+
+      body.add(mkBox(0.68, 0.72, 0.42, sMat, 0, 0.14, 0));
+      body.add(mkBox(0.7, 0.12, 0.44, darkMat, 0, -0.18, 0)); // belt
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.56, 0);
+      head.add(mkBox(0.68, 0.62, 0.62, pMat, 0, 0.31, 0));
+      head.add(mkBox(0.72, 0.1, 0.66, aMat, 0, 0.48, 0)); // glowing headband
+      head.add(mkBox(0.24, 0.1, 0.08, darkMat, 0, 0.13, 0.31)); // cute mouth
+      rig.eyes = mkCuteEyes(head, 0.16, 0.31, 0.31, m.eye, 0.12);
+      body.add(head);
+      rig.head = head;
+
+      // Outstretched arms
+      [-1, 1].forEach((side) => {
+        const arm = new THREE.Group();
+        arm.position.set(side * 0.46, 0.4, 0.05);
+        arm.add(mkBox(0.24, 0.24, 0.66, pMat, 0, 0, 0.26));
+        body.add(arm);
+        rig.arms.push(arm);
+      });
+
+      // Legs
+      [-1, 1].forEach((side) => {
+        const leg = new THREE.Group();
+        leg.position.set(side * 0.19, 0.52, 0);
+        leg.add(mkBox(0.26, 0.52, 0.28, darkMat, 0, -0.26, 0));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.64, 0, 0.46, -0.22, m.accent);
+    }
+
+    else if (m.arch === "boar") {
+      const body = new THREE.Group();
+      body.position.y = 0.62;
+      root.add(body);
+      rig.body = body;
+
+      body.add(mkBox(0.84, 0.66, 1.06, pMat, 0, 0.14, 0));
+      body.add(mkBox(0.56, 0.24, 0.72, sMat, 0, -0.1, 0)); // belly
+      // Mohawk ridge
+      for (let i = 0; i < 4; i++) {
+        body.add(mkBox(0.14, 0.2, 0.16, darkMat, 0, 0.52, 0.28 - i * 0.22));
+      }
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.2, 0.56);
+      head.add(mkBox(0.76, 0.6, 0.54, pMat, 0, 0.06, 0.12));
+      head.add(mkBox(0.46, 0.28, 0.2, sMat, 0, -0.06, 0.44)); // snout
+      head.add(mkBox(0.08, 0.08, 0.05, darkMat, -0.1, -0.05, 0.54)); // nostril L
+      head.add(mkBox(0.08, 0.08, 0.05, darkMat, 0.1, -0.05, 0.54));  // nostril R
+      // Curved cute tusks
+      const tuskMat = mkMat("#f8fafc", { roughness: 0.25 });
+      [-1, 1].forEach((s) => {
+        const t = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.28, 6), tuskMat);
+        t.position.set(s * 0.26, -0.06, 0.44);
+        t.rotation.x = 0.65;
+        t.rotation.z = -s * 0.35;
+        head.add(t);
+        const ear = mkBox(0.16, 0.2, 0.12, sMat, s * 0.3, 0.38, 0.05);
+        ear.rotation.z = -s * 0.25;
+        head.add(ear);
+      });
+      rig.eyes = mkCuteEyes(head, 0.2, 0.16, 0.39, m.eye, 0.11);
+      body.add(head);
+      rig.head = head;
+
+      const tail = new THREE.Group();
+      tail.position.set(0, 0.26, -0.54);
+      tail.add(mkBox(0.12, 0.22, 0.12, sMat, 0, 0.08, -0.08));
+      body.add(tail);
+      rig.tail = tail;
+
+      [[-0.28, 0.32], [0.28, 0.32], [-0.28, -0.32], [0.28, -0.32]].forEach(([lx, lz]) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.42, lz);
+        leg.add(mkBox(0.22, 0.42, 0.22, darkMat, 0, -0.21, 0));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.4, 0.12, 0.48, -0.52, m.accent);
+    }
+
+    else if (m.arch === "spider") {
+      const body = new THREE.Group();
+      body.position.y = 0.56;
+      root.add(body);
+      rig.body = body;
+
+      // Abdomen
+      body.add(mkBox(0.84, 0.62, 0.86, pMat, 0, 0.18, -0.36));
+      body.add(mkBox(0.5, 0.16, 0.52, aMat, 0, 0.49, -0.36)); // cute back marking
+
+      // Cephalothorax (Head)
+      const head = new THREE.Group();
+      head.position.set(0, 0.06, 0.28);
+      head.add(mkBox(0.64, 0.48, 0.54, sMat, 0, 0.06, 0.08));
+      rig.eyes = mkCuteEyes(head, 0.15, 0.12, 0.35, m.eye, 0.11);
+      // Little secondary side eyes
+      const seMat = mkGlowMat(m.eye, 0.8);
+      [-0.24, 0.24].forEach((ex) => head.add(mkBox(0.07, 0.07, 0.05, seMat, ex, 0.14, 0.35)));
+      // Cute fangs
+      [-0.1, 0.1].forEach((fx) => head.add(mkBox(0.08, 0.16, 0.08, mkMat("#f8fafc"), fx, -0.14, 0.32)));
+      body.add(head);
+      rig.head = head;
+
+      // 8 articulated legs
+      [-1, 1].forEach((side) => {
+        for (let i = 0; i < 4; i++) {
+          const leg = new THREE.Group();
+          const zOff = 0.22 - i * 0.22;
+          leg.position.set(side * 0.36, 0.05, zOff);
+          const upper = mkBox(0.52, 0.11, 0.11, darkMat, side * 0.24, 0.16, 0);
+          upper.rotation.z = side * 0.55;
+          const lower = mkBox(0.11, 0.62, 0.11, pMat, side * 0.54, -0.16, 0);
+          lower.rotation.z = -side * 0.28;
+          leg.add(upper, lower);
+          body.add(leg);
+          rig.legs.push(leg);
+        }
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.33, 0.08, 0.45, -0.78, m.accent);
+    }
+
+    else if (m.arch === "slime") {
+      const body = new THREE.Group();
+      body.position.y = 0.55;
+      root.add(body);
+      rig.body = body;
+
+      // Inner glowing core
+      const core = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.46), mkGlowMat(m.accent || m.secondary, 0.6));
+      core.position.y = -0.02;
+      body.add(core);
+      rig.extras.push(core);
+
+      // Cute translucent outer jelly cube
+      const jellyMat = SMAT({
+        color: m.primary,
+        roughness: 0.12,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.78
+      });
+      const outer = mkBox(1.06, 0.96, 1.02, jellyMat, 0, 0, 0);
+      body.add(outer);
+
+      const cap = mkBox(0.76, 0.18, 0.72, mkMat(m.secondary, { transparent: true, opacity: 0.72, roughness: 0.2 }), 0, 0.5, 0);
+      body.add(cap);
+
+      // Tiny side slime drops
+      [-0.58, 0.58].forEach((ox) => {
+        const drop = mkBox(0.18, 0.26, 0.18, jellyMat, ox, -0.22, 0);
+        body.add(drop);
+      });
+
+      const head = new THREE.Group();
+      head.position.set(0, 0, 0);
+      rig.eyes = mkCuteEyes(head, 0.22, 0.06, 0.52, m.eye, 0.14);
+      head.add(mkBox(0.18, 0.07, 0.06, darkMat, 0, -0.13, 0.52)); // smile
+      body.add(head);
+      rig.head = head;
+
+      // Cute crown flower/crystal accent on slime
+      const topOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), aMat);
+      topOrb.position.set(0.24, 0.64, 0.1);
+      body.add(topOrb);
+      rig.extras.push(topOrb);
+
+      if (rig.isBoss) attachBossGear(rig, 0.58, 0, 0.36, -0.52, m.accent);
+    }
+
+    else if (m.arch === "toad") {
+      const body = new THREE.Group();
+      body.position.y = 0.52;
+      root.add(body);
+      rig.body = body;
+
+      body.add(mkBox(1.06, 0.62, 0.92, pMat, 0, 0.06, -0.04));
+      // Cute puffed throat sac
+      const throat = mkBox(0.72, 0.32, 0.34, sMat, 0, -0.1, 0.42);
+      body.add(throat);
+      rig.extras.push(throat);
+      // Dorsal spots
+      [[-0.3, -0.2], [0.28, -0.14], [0, -0.32]].forEach(([sx, sz]) => {
+        body.add(mkBox(0.22, 0.1, 0.22, aMat, sx, 0.38, sz));
+      });
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.24, 0.26);
+      [-0.32, 0.32].forEach((bx) => head.add(mkBox(0.28, 0.26, 0.26, pMat, bx, 0.24, 0.08))); // eye bumps
+      rig.eyes = mkCuteEyes(head, 0.32, 0.25, 0.22, m.eye, 0.12);
+      head.add(mkBox(0.56, 0.08, 0.08, darkMat, 0, -0.04, 0.22)); // big toad smile
+      body.add(head);
+      rig.head = head;
+
+      // Front stubby legs & chunky hind legs
+      [-0.5, 0.5].forEach((lx) => {
+        const fl = new THREE.Group();
+        fl.position.set(lx, 0.36, 0.26);
+        fl.add(mkBox(0.22, 0.36, 0.26, sMat, 0, -0.18, 0.08));
+        root.add(fl);
+        rig.legs.push(fl);
+
+        const bl = new THREE.Group();
+        bl.position.set(lx * 1.15, 0.38, -0.24);
+        bl.add(mkBox(0.3, 0.36, 0.42, pMat, 0, -0.18, -0.08));
+        bl.add(mkBox(0.34, 0.1, 0.38, sMat, 0, -0.34, 0.08));
+        root.add(bl);
+        rig.legs.push(bl);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.28, -0.06, 0.36, -0.5, m.accent);
+    }
+
+    else if (m.arch === "lizard") {
+      const body = new THREE.Group();
+      body.position.y = 0.62;
+      root.add(body);
+      rig.body = body;
+
+      body.add(mkBox(0.68, 0.5, 1.04, pMat, 0, 0.08, 0));
+      body.add(mkBox(0.48, 0.18, 0.88, sMat, 0, -0.16, 0)); // belly
+      // Dorsal crest spines
+      for (let i = 0; i < 4; i++) {
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 4), aMat);
+        sp.position.set(0, 0.42, 0.32 - i * 0.24);
+        body.add(sp);
+      }
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.28, 0.54);
+      head.add(mkBox(0.58, 0.46, 0.62, pMat, 0, 0.08, 0.16));
+      head.add(mkBox(0.42, 0.18, 0.36, sMat, 0, -0.06, 0.44)); // snout
+      rig.eyes = mkCuteEyes(head, 0.19, 0.16, 0.46, m.eye, 0.11);
+      body.add(head);
+      rig.head = head;
+
+      const tail = new THREE.Group();
+      tail.position.set(0, 0.08, -0.52);
+      tail.add(mkBox(0.38, 0.28, 0.48, pMat, 0, 0, -0.22));
+      tail.add(mkBox(0.24, 0.2, 0.44, aMat, 0, 0.04, -0.62));
+      body.add(tail);
+      rig.tail = tail;
+
+      [[-0.4, 0.3], [0.4, 0.3], [-0.4, -0.32], [0.4, -0.32]].forEach(([lx, lz]) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.46, lz);
+        leg.add(mkBox(0.22, 0.46, 0.24, pMat, 0, -0.23, 0));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.34, 0.14, 0.34, -0.5, m.accent);
+    }
+
+    else if (m.arch === "wolf" || m.arch === "dog") {
+      const isDog = m.arch === "dog";
+      const body = new THREE.Group();
+      body.position.y = 0.68;
+      root.add(body);
+      rig.body = body;
+
+      body.add(mkBox(isDog ? 0.58 : 0.66, 0.54, 1.0, pMat, 0, 0.08, 0));
+      // Fluffy chest ruff
+      body.add(mkBox(isDog ? 0.62 : 0.78, 0.48, 0.34, sMat, 0, 0.1, 0.36));
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.34, 0.52);
+      head.add(mkBox(isDog ? 0.58 : 0.64, 0.56, 0.56, pMat, 0, 0.12, 0.08));
+      head.add(mkBox(0.32, 0.24, 0.32, sMat, 0, -0.02, 0.42)); // muzzle
+      head.add(mkBox(0.14, 0.1, 0.08, darkMat, 0, 0.06, 0.58)); // nose
+      // Ears
+      [-1, 1].forEach((s) => {
+        const ear = mkBox(0.16, isDog ? 0.32 : 0.26, 0.14, sMat, s * 0.21, 0.48, 0.06);
+        ear.rotation.z = isDog ? -s * 0.28 : -s * 0.08;
+        head.add(ear);
+      });
+      rig.eyes = mkCuteEyes(head, 0.16, 0.18, 0.37, m.eye, 0.11);
+      body.add(head);
+      rig.head = head;
+
+      const tail = new THREE.Group();
+      tail.position.set(0, 0.22, -0.5);
+      const tMesh = mkBox(0.22, 0.52, 0.22, sMat, 0, 0.22, -0.14);
+      tMesh.rotation.x = -0.55;
+      tail.add(tMesh);
+      body.add(tail);
+      rig.tail = tail;
+
+      [[-0.22, 0.34], [0.22, 0.34], [-0.22, -0.34], [0.22, -0.34]].forEach(([lx, lz]) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.52, lz);
+        leg.add(mkBox(0.2, 0.52, 0.2, pMat, 0, -0.26, 0));
+        leg.add(mkBox(0.21, 0.12, 0.22, sMat, 0, -0.46, 0.02));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.46, 0.08, 0.38, -0.48, m.accent);
+    }
+
+    else if (m.arch === "bear") {
+      const body = new THREE.Group();
+      body.position.y = 0.86;
+      root.add(body);
+      rig.body = body;
+
+      body.add(mkBox(1.06, 0.96, 0.82, pMat, 0, 0.08, 0));
+      body.add(mkBox(0.68, 0.62, 0.12, sMat, 0, 0.02, 0.4)); // belly patch
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.62, 0.08);
+      head.add(mkBox(0.84, 0.72, 0.72, pMat, 0, 0.26, 0));
+      head.add(mkBox(0.42, 0.28, 0.2, sMat, 0, 0.1, 0.4)); // snout
+      head.add(mkBox(0.14, 0.1, 0.08, darkMat, 0, 0.18, 0.5)); // nose
+      // Round cute ears
+      [-0.32, 0.32].forEach((ex) => head.add(mkBox(0.24, 0.24, 0.16, pMat, ex, 0.64, 0)));
+      rig.eyes = mkCuteEyes(head, 0.2, 0.32, 0.36, m.eye, 0.12);
+      body.add(head);
+      rig.head = head;
+
+      // Arms
+      [-1, 1].forEach((side) => {
+        const arm = new THREE.Group();
+        arm.position.set(side * 0.66, 0.32, 0.06);
+        arm.add(mkBox(0.32, 0.66, 0.34, pMat, 0, -0.22, 0));
+        body.add(arm);
+        rig.arms.push(arm);
+      });
+
+      // Legs
+      [-0.3, 0.3].forEach((lx) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.52, 0);
+        leg.add(mkBox(0.34, 0.52, 0.4, pMat, 0, -0.26, 0));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.68, 0, 0.54, -0.42, m.accent);
+    }
+
+    else if (m.arch === "mushroom") {
+      const body = new THREE.Group();
+      body.position.y = 0.5;
+      root.add(body);
+      rig.body = body;
+
+      // Stalk body
+      body.add(mkBox(0.64, 0.68, 0.6, sMat, 0, 0.04, 0));
+      rig.eyes = mkCuteEyes(body, 0.16, 0.08, 0.31, m.eye, 0.11);
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.42, 0);
+      head.add(mkBox(1.16, 0.42, 1.12, pMat, 0, 0.16, 0));
+      head.add(mkBox(0.84, 0.24, 0.82, pMat, 0, 0.46, 0));
+      // Glowing cap spots
+      [[-0.34, 0.28, 0.42], [0.34, 0.28, 0.38], [0, 0.58, 0.18], [0.22, 0.58, -0.2], [-0.28, 0.28, -0.4]].forEach(([sx, sy, sz]) => {
+        head.add(mkBox(0.2, 0.12, 0.2, aMat, sx, sy, sz));
+      });
+      body.add(head);
+      rig.head = head;
+
+      [-0.4, 0.4].forEach((side) => {
+        const arm = new THREE.Group();
+        arm.position.set(side, 0.06, 0);
+        arm.add(mkBox(0.2, 0.32, 0.2, sMat, side * 0.08, -0.1, 0));
+        body.add(arm);
+        rig.arms.push(arm);
+      });
+      [-0.2, 0.2].forEach((lx) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.28, 0);
+        leg.add(mkBox(0.24, 0.28, 0.28, darkMat, 0, -0.14, 0));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.62, 0, 0.26, -0.34, m.accent);
+    }
+
+    else if (m.arch === "golem") {
+      const body = new THREE.Group();
+      body.position.y = 0.96;
+      root.add(body);
+      rig.body = body;
+
+      body.add(mkBox(1.12, 0.88, 0.72, pMat, 0, 0.14, 0));
+      // Glowing rune core
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), aMat);
+      core.position.set(0, 0.16, 0.38);
+      body.add(core);
+      rig.extras.push(core);
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.62, 0.04);
+      head.add(mkBox(0.62, 0.52, 0.56, sMat, 0, 0.22, 0));
+      head.add(mkBox(0.22, 0.26, 0.18, aMat, 0, 0.54, 0)); // ice horn
+      rig.eyes = mkCuteEyes(head, 0.15, 0.22, 0.29, m.eye, 0.11);
+      body.add(head);
+      rig.head = head;
+
+      // Huge heavy gauntlets
+      [-1, 1].forEach((side) => {
+        const arm = new THREE.Group();
+        arm.position.set(side * 0.78, 0.34, 0);
+        arm.add(mkBox(0.42, 0.44, 0.46, sMat, 0, 0.08, 0)); // pauldron
+        arm.add(mkBox(0.38, 0.68, 0.4, pMat, 0, -0.34, 0.04));
+        body.add(arm);
+        rig.arms.push(arm);
+      });
+
+      [-0.32, 0.32].forEach((lx) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.58, 0);
+        leg.add(mkBox(0.38, 0.58, 0.42, sMat, 0, -0.29, 0));
+        root.add(leg);
+        rig.legs.push(leg);
+      });
+      if (rig.isBoss) attachBossGear(rig, 0.52, 0, 0.56, -0.38, m.accent);
+    }
+
+    // Scale hierarchy: normal = 1.0, large = 1.12, boss = 1.26
+    const scaleVal = m.tier === "boss" ? 1.26 : m.tier === "large" ? 1.12 : 1.0;
+    root.scale.setScalar(scaleVal);
+
+    return rig;
+  }
+
+  // =========================================================================
+  // 6. APP STATE & UI BINDING
+
+  function build(m, zone) { MATS = []; const rig = buildMonsterRig(m, zone); rig.root.scale.setScalar(1); rig.mats = MATS; return rig; }
+  // 디지리 몬스터 상태(걷기·공격 준비·공격·맞음)에 맞춰 스튜디오 동작을 재생
+  function animate(rig, s) {
+    const t = s.t;
+    rig.root.position.set(0, 0, 0); rig.root.rotation.set(0, 0, 0); rig.root.scale.setScalar(1);
+    if (rig.head) rig.head.rotation.set(0, 0, 0);
+    if (rig.body) { rig.body.rotation.set(0, 0, 0); rig.body.scale.set(1, 1, 1); }
+    if (rig.tail) rig.tail.rotation.set(0, 0, 0);
+    if (rig.cape) rig.cape.rotation.set(0, 0, 0);
+    rig.legs.forEach(l => l.rotation.set(0, 0, 0)); rig.arms.forEach(a => a.rotation.set(0, 0, 0));
+    const blink = t % 3.2 > 3.06 ? .14 : 1;
+    if (rig.eyes) { rig.eyes.leftEye.scale.y = blink; rig.eyes.rightEye.scale.y = blink; }
+    if (rig.aura) { rig.aura.rotation.y = t * .9; rig.aura.position.y = Math.sin(t * 2.4) * .03; }
+    if (rig.crown) rig.crown.rotation.y = Math.sin(t * 1.5) * .06;
+    rig.extras.forEach((ex, i) => {
+      if (rig.arch === 'slime' && i === 0) ex.rotation.y = t * 1.4;
+      if (rig.arch === 'golem' && i === 0) ex.rotation.z = t * 1.6;
+      if (rig.arch === 'toad') ex.scale.setScalar(1 + Math.sin(t * 3.2) * .08);
+    });
+    const mv = clamp(s.move || 0, 0, 1);
+    if (mv > .1 || s.charge) {   // 걷기 (돌진하면 더 빠르게)
+      const w = t * (s.charge ? 11 : 6.5);
+      if (rig.arch === 'slime') { const hop = Math.abs(Math.sin(w * .65)); rig.root.position.y = hop * .42; rig.body.scale.set(1 + (1 - hop) * .16, 1 - (1 - hop) * .16, 1 + (1 - hop) * .16); }
+      else if (rig.arch === 'toad') { const hop = Math.max(0, Math.sin(w * .72)); rig.root.position.y = hop * .48; rig.root.rotation.x = -hop * .22; rig.legs.forEach((l, i) => { l.rotation.x = (i % 2 === 0 ? -1 : 1) * hop * .55; }); }
+      else if (rig.arch === 'spider') { rig.root.position.y = Math.abs(Math.sin(w * 1.4)) * .08; rig.legs.forEach((l, i) => { l.rotation.z = Math.sin(w * 1.3 + i * 1.4) * .24; l.rotation.y = Math.cos(w * 1.3 + i * 1.4) * .18; }); }
+      else {
+        rig.root.position.y = Math.abs(Math.sin(w)) * .12; rig.root.rotation.z = Math.sin(w * .5) * .06;
+        rig.legs.forEach((l, i) => { l.rotation.x = Math.sin(w) * .48 * (i % 2 === 0 ? 1 : -1); });
+        rig.arms.forEach((a, i) => { a.rotation.x = Math.sin(w + (i % 2) * Math.PI) * .35; });
+        if (rig.tail) rig.tail.rotation.y = Math.sin(w) * .45;
+        if (rig.cape) rig.cape.rotation.x = .22 + Math.sin(w) * .14;
+      }
+      if (s.charge) rig.root.rotation.x += .18;
+    } else {   // 대기
+      const b = Math.sin(t * 2.8);
+      if (rig.arch === 'slime') { rig.body.scale.set(1 + b * .07, 1 - b * .08, 1 + b * .07); rig.root.position.y = Math.max(0, -b) * .08; }
+      else {
+        rig.root.position.y = Math.abs(b) * .04;
+        if (rig.head) rig.head.rotation.x = Math.sin(t * 2) * .05;
+        if (rig.tail) rig.tail.rotation.y = Math.sin(t * 3.5) * .28;
+        if (rig.cape) rig.cape.rotation.x = .06 + Math.sin(t * 2.8) * .08;
+        rig.arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 2.4 + i * Math.PI) * .09; });
+      }
+    }
+    if (s.wind > 0 && !(s.atk >= 0)) {   // 공격 준비: 뒤로 몸을 젖힘
+      const p = clamp(s.wind, 0, 1);
+      rig.root.position.z = -p * .35; rig.root.rotation.x = -p * .26; rig.arms.forEach(a => { a.rotation.x = -p * 1.1; });
+    } else if (s.atk >= 0) {           // 공격: 앞으로 덮치고 돌아옴
+      const a = clamp(s.atk, 0, 1);
+      if (a < .45) { const p = a / .45; rig.root.position.z = -.35 + p * .92; rig.root.position.y = Math.sin(p * Math.PI) * .28; rig.root.rotation.x = -.26 + p * .58; rig.arms.forEach(x => { x.rotation.x = -1.1 + p * 2; }); }
+      else { const e = 1 - (a - .45) / .55; rig.root.position.z = .57 * e; rig.root.rotation.x = .32 * e; rig.arms.forEach(x => { x.rotation.x = .9 * e; }); }
+    }
+    if (s.hurt > 0) {                   // 맞음: 뒤로 밀렸다가 돌아옴
+      const k = Math.sin(clamp(s.hurt, 0, 1) * Math.PI);
+      rig.root.position.z -= k * .3; rig.root.position.x += Math.sin(t * 48) * .06 * k; rig.root.rotation.x -= k * .35;
+      rig.root.scale.set(1 + k * .1, 1 - k * .12, 1);
+    }
+  }
+  return { build, animate };
+})();
+// 디지리 몬스터 → 스튜디오 몬스터 찾기 (이름이 같으면 그 몬스터, 아니면 같은 종류에 그 몬스터 색)
+const MON_STUDIO = true;
+const STUDIO_ZONES = [{"id": 1, "name": "푸른 초원", "accent": "#a3e635", "monsters": [{"name": "멧돼지", "arch": "boar", "tier": "normal", "primary": "#8d5b3c", "secondary": "#c99a74", "eye": "#fef08a", "accent": "#f8fafc"}, {"name": "좀비", "arch": "zombie", "tier": "normal", "primary": "#6ea86d", "secondary": "#4d7c4c", "eye": "#fef08a", "accent": "#64748b"}, {"name": "새끼 거미", "arch": "spider", "tier": "normal", "primary": "#43384a", "secondary": "#6d597a", "eye": "#fb7185", "accent": "#c084fc"}, {"name": "멧돼지 왕", "arch": "boar", "tier": "boss", "primary": "#6d3b22", "secondary": "#b47b52", "eye": "#fde047", "accent": "#f59e0b"}]}, {"id": 2, "name": "꽃 들판", "accent": "#f472b6", "monsters": [{"name": "꽃 슬라임", "arch": "slime", "tier": "normal", "primary": "#f472b6", "secondary": "#fbcfe8", "eye": "#1e293b", "accent": "#fde047"}, {"name": "들판 들개", "arch": "dog", "tier": "large", "primary": "#d99b52", "secondary": "#f3d5a5", "eye": "#fde047", "accent": "#f472b6"}, {"name": "들판 들개 왕", "arch": "dog", "tier": "boss", "primary": "#b8742a", "secondary": "#fde68a", "eye": "#fbbf24", "accent": "#ec4899"}]}, {"id": 3, "name": "깊은 숲", "accent": "#34d399", "monsters": [{"name": "숲 늑대", "arch": "wolf", "tier": "normal", "primary": "#556b5d", "secondary": "#9ab0a2", "eye": "#6ee7b7", "accent": "#34d399"}, {"name": "갈색 곰", "arch": "bear", "tier": "large", "primary": "#7c4a2b", "secondary": "#b8845d", "eye": "#fde68a", "accent": "#4ade80"}, {"name": "갈색 곰 왕", "arch": "bear", "tier": "boss", "primary": "#5c3319", "secondary": "#c79263", "eye": "#fbbf24", "accent": "#f59e0b"}]}, {"id": 4, "name": "버섯 숲", "accent": "#e879f9", "monsters": [{"name": "독버섯 꼬마", "arch": "mushroom", "tier": "normal", "primary": "#c026d3", "secondary": "#f5d0fe", "eye": "#fef08a", "accent": "#a855f7"}, {"name": "버섯 두꺼비", "arch": "toad", "tier": "large", "primary": "#7c3aed", "secondary": "#ddd6fe", "eye": "#f472b6", "accent": "#e879f9"}, {"name": "버섯 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#581c87", "secondary": "#f0abfc", "eye": "#fde047", "accent": "#e879f9"}]}, {"id": 5, "name": "안개 늪", "accent": "#5eead4", "monsters": [{"name": "늪 슬라임", "arch": "slime", "tier": "normal", "primary": "#38a391", "secondary": "#99f6e4", "eye": "#0f172a", "accent": "#5eead4"}, {"name": "늪 두꺼비", "arch": "toad", "tier": "large", "primary": "#3f6a58", "secondary": "#86b8a0", "eye": "#a7f3d0", "accent": "#2dd4bf"}, {"name": "늪 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#22453a", "secondary": "#5eead4", "eye": "#fde047", "accent": "#14b8a6"}]}, {"id": 6, "name": "황혼의 단풍숲", "accent": "#fb923c", "monsters": [{"name": "단풍 들개", "arch": "dog", "tier": "normal", "primary": "#dc5a2b", "secondary": "#fed7aa", "eye": "#fef08a", "accent": "#fb923c"}, {"name": "갈색 곰", "arch": "bear", "tier": "large", "primary": "#854d27", "secondary": "#c9905c", "eye": "#fde68a", "accent": "#f97316"}, {"name": "단풍 들개 왕", "arch": "dog", "tier": "boss", "primary": "#b91c1c", "secondary": "#fdba74", "eye": "#fde047", "accent": "#fb923c"}]}, {"id": 7, "name": "바위 협곡", "accent": "#f59e0b", "monsters": [{"name": "바위 도마뱀", "arch": "lizard", "tier": "normal", "primary": "#7c7063", "secondary": "#c4b6a6", "eye": "#fbbf24", "accent": "#f59e0b"}, {"name": "협곡 멧돼지", "arch": "boar", "tier": "large", "primary": "#6e5544", "secondary": "#b89b84", "eye": "#fb923c", "accent": "#e2e8f0"}, {"name": "협곡 멧돼지 왕", "arch": "boar", "tier": "boss", "primary": "#523c2f", "secondary": "#d6c3b3", "eye": "#fde047", "accent": "#f59e0b"}]}, {"id": 8, "name": "모래 사막", "accent": "#facc15", "monsters": [{"name": "모래 슬라임", "arch": "slime", "tier": "normal", "primary": "#e5b85c", "secondary": "#fef08a", "eye": "#451a03", "accent": "#fbbf24"}, {"name": "사막 도마뱀", "arch": "lizard", "tier": "large", "primary": "#c99242", "secondary": "#f5dca3", "eye": "#fef08a", "accent": "#f59e0b"}, {"name": "사막 도마뱀 왕", "arch": "lizard", "tier": "boss", "primary": "#a16207", "secondary": "#fde68a", "eye": "#facc15", "accent": "#f97316"}]}, {"id": 9, "name": "오아시스", "accent": "#67e8f9", "monsters": [{"name": "물방울 슬라임", "arch": "slime", "tier": "normal", "primary": "#38bdf8", "secondary": "#bae6fd", "eye": "#0f172a", "accent": "#67e8f9"}, {"name": "오아시스 두꺼비", "arch": "toad", "tier": "large", "primary": "#0d9488", "secondary": "#99f6e4", "eye": "#fef08a", "accent": "#22d3ee"}, {"name": "오아시스 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#0f766e", "secondary": "#67e8f9", "eye": "#fde047", "accent": "#38bdf8"}]}, {"id": 10, "name": "해변 모래톱", "accent": "#38bdf8", "monsters": [{"name": "바닷물 슬라임", "arch": "slime", "tier": "normal", "primary": "#0ea5e9", "secondary": "#e0f2fe", "eye": "#0c4a6e", "accent": "#7dd3fc"}, {"name": "갯벌 두꺼비", "arch": "toad", "tier": "large", "primary": "#4c7a82", "secondary": "#a8dadc", "eye": "#fef08a", "accent": "#38bdf8"}, {"name": "갯벌 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#1e5566", "secondary": "#7dd3fc", "eye": "#fde047", "accent": "#0ea5e9"}]}, {"id": 11, "name": "대나무 숲", "accent": "#86efac", "monsters": [{"name": "죽순 버섯", "arch": "mushroom", "tier": "normal", "primary": "#4d9e5f", "secondary": "#d8f3dc", "eye": "#1b4332", "accent": "#86efac"}, {"name": "대나무 곰", "arch": "bear", "tier": "large", "primary": "#f1f5f9", "secondary": "#1f2937", "eye": "#86efac", "accent": "#4ade80"}, {"name": "대나무 곰 왕", "arch": "bear", "tier": "boss", "primary": "#e2e8f0", "secondary": "#0f172a", "eye": "#fde047", "accent": "#22c55e"}]}, {"id": 12, "name": "얼어붙은 설원", "accent": "#67e8f9", "monsters": [{"name": "얼음 슬라임", "arch": "slime", "tier": "normal", "primary": "#7dd3fc", "secondary": "#f0f9ff", "eye": "#0369a1", "accent": "#bae6fd"}, {"name": "설원 늑대", "arch": "wolf", "tier": "large", "primary": "#e2e8f0", "secondary": "#94a3b8", "eye": "#38bdf8", "accent": "#67e8f9"}, {"name": "설원 늑대 왕", "arch": "wolf", "tier": "boss", "primary": "#f8fafc", "secondary": "#60a5fa", "eye": "#fde047", "accent": "#38bdf8"}]}, {"id": 13, "name": "빙하 계곡", "accent": "#22d3ee", "monsters": [{"name": "얼음 늑대", "arch": "wolf", "tier": "normal", "primary": "#38bdf8", "secondary": "#e0f2fe", "eye": "#fef08a", "accent": "#67e8f9"}, {"name": "빙하 골렘", "arch": "golem", "tier": "large", "primary": "#60a5fa", "secondary": "#dbeafe", "eye": "#22d3ee", "accent": "#e0f2fe"}, {"name": "빙하 골렘 왕", "arch": "golem", "tier": "boss", "primary": "#0284c7", "secondary": "#bae6fd", "eye": "#fde047", "accent": "#22d3ee"}]}, {"id": 14, "name": "고원 초원", "accent": "#bef264", "monsters": [{"name": "고원 멧돼지", "arch": "boar", "tier": "normal", "primary": "#7c6248", "secondary": "#c7b299", "eye": "#bef264", "accent": "#f8fafc"}, {"name": "고원 늑대", "arch": "wolf", "tier": "large", "primary": "#7c8b85", "secondary": "#cbd5d1", "eye": "#fde047", "accent": "#bef264"}, {"name": "고원 늑대 왕", "arch": "wolf", "tier": "boss", "primary": "#475569", "secondary": "#d9f99d", "eye": "#fde047", "accent": "#a3e635"}]}, {"id": 15, "name": "독 늪", "accent": "#a3e635", "monsters": [{"name": "독 슬라임", "arch": "slime", "tier": "normal", "primary": "#84cc16", "secondary": "#d9f99d", "eye": "#3b0764", "accent": "#c084fc"}, {"name": "독 두꺼비", "arch": "toad", "tier": "large", "primary": "#65a30d", "secondary": "#d8b4fe", "eye": "#e879f9", "accent": "#a3e635"}, {"name": "독 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#3f6212", "secondary": "#e879f9", "eye": "#fde047", "accent": "#a3e635"}]}, {"id": 16, "name": "잿빛 황무지", "accent": "#d4d4d8", "monsters": [{"name": "잿빛 들개", "arch": "dog", "tier": "normal", "primary": "#71717a", "secondary": "#d4d4d8", "eye": "#fb7185", "accent": "#e4e4e7"}, {"name": "잿빛 좀비", "arch": "zombie", "tier": "large", "primary": "#64748b", "secondary": "#94a3b8", "eye": "#fda4af", "accent": "#fb7185"}, {"name": "잿빛 좀비 왕", "arch": "zombie", "tier": "boss", "primary": "#3f3f46", "secondary": "#a1a1aa", "eye": "#fde047", "accent": "#fb7185"}]}, {"id": 17, "name": "붉은 사막", "accent": "#fb923c", "monsters": [{"name": "붉은 도마뱀", "arch": "lizard", "tier": "normal", "primary": "#dc2626", "secondary": "#fca5a5", "eye": "#fde047", "accent": "#fb923c"}, {"name": "붉은 멧돼지", "arch": "boar", "tier": "large", "primary": "#b91c1c", "secondary": "#f87171", "eye": "#fde047", "accent": "#fef08a"}, {"name": "붉은 멧돼지 왕", "arch": "boar", "tier": "boss", "primary": "#7f1d1d", "secondary": "#fdba74", "eye": "#fde047", "accent": "#f97316"}]}, {"id": 18, "name": "불타는 화산지대", "accent": "#f97316", "monsters": [{"name": "용암 슬라임", "arch": "slime", "tier": "normal", "primary": "#f97316", "secondary": "#fef08a", "eye": "#450a0a", "accent": "#ef4444"}, {"name": "화염 도마뱀", "arch": "lizard", "tier": "large", "primary": "#ea580c", "secondary": "#fde047", "eye": "#fef08a", "accent": "#ef4444"}, {"name": "화염 도마뱀 왕", "arch": "lizard", "tier": "boss", "primary": "#9a3412", "secondary": "#fb923c", "eye": "#fde047", "accent": "#facc15"}]}, {"id": 19, "name": "용암 동굴 지대", "accent": "#fb923c", "monsters": [{"name": "용암 슬라임", "arch": "slime", "tier": "normal", "primary": "#ef4444", "secondary": "#fdba74", "eye": "#fef08a", "accent": "#f97316"}, {"name": "용암 두꺼비", "arch": "toad", "tier": "large", "primary": "#b91c1c", "secondary": "#fb923c", "eye": "#fef08a", "accent": "#f97316"}, {"name": "용암 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#7f1d1d", "secondary": "#facc15", "eye": "#fde047", "accent": "#ef4444"}]}, {"id": 20, "name": "수정 동굴", "accent": "#a78bfa", "monsters": [{"name": "수정 슬라임", "arch": "slime", "tier": "normal", "primary": "#a78bfa", "secondary": "#e0e7ff", "eye": "#312e81", "accent": "#38bdf8"}, {"name": "수정 도마뱀", "arch": "lizard", "tier": "large", "primary": "#8b5cf6", "secondary": "#7dd3fc", "eye": "#fef08a", "accent": "#c4b5fd"}, {"name": "수정 도마뱀 왕", "arch": "lizard", "tier": "boss", "primary": "#5b21b6", "secondary": "#67e8f9", "eye": "#fde047", "accent": "#e879f9"}]}, {"id": 21, "name": "보랏빛 요정늪", "accent": "#f0abfc", "monsters": [{"name": "독버섯 꼬마", "arch": "mushroom", "tier": "normal", "primary": "#d946ef", "secondary": "#fae8ff", "eye": "#fef08a", "accent": "#67e8f9"}, {"name": "늪 두꺼비", "arch": "toad", "tier": "large", "primary": "#7e22ce", "secondary": "#e9d5ff", "eye": "#f0abfc", "accent": "#c084fc"}, {"name": "독버섯 꼬마 왕", "arch": "mushroom", "tier": "boss", "primary": "#a21caf", "secondary": "#fde68a", "eye": "#fde047", "accent": "#f0abfc"}]}, {"id": 22, "name": "어둠의 숲", "accent": "#818cf8", "monsters": [{"name": "어둠 늑대", "arch": "wolf", "tier": "normal", "primary": "#334155", "secondary": "#64748b", "eye": "#f43f5e", "accent": "#818cf8"}, {"name": "어둠 곰", "arch": "bear", "tier": "large", "primary": "#1e293b", "secondary": "#475569", "eye": "#a78bfa", "accent": "#6366f1"}, {"name": "어둠 곰 왕", "arch": "bear", "tier": "boss", "primary": "#0f172a", "secondary": "#6366f1", "eye": "#fde047", "accent": "#a855f7"}]}, {"id": 23, "name": "고대 유적", "accent": "#fbbf24", "monsters": [{"name": "유적 슬라임", "arch": "slime", "tier": "normal", "primary": "#d6b87c", "secondary": "#fef3c7", "eye": "#451a03", "accent": "#fbbf24"}, {"name": "유적 좀비", "arch": "zombie", "tier": "large", "primary": "#a8a29e", "secondary": "#78716c", "eye": "#fbbf24", "accent": "#fde047"}, {"name": "유적 좀비 왕", "arch": "zombie", "tier": "boss", "primary": "#78716c", "secondary": "#d4a353", "eye": "#fde047", "accent": "#f59e0b"}]}, {"id": 24, "name": "하늘 섬", "accent": "#fde047", "monsters": [{"name": "구름 슬라임", "arch": "slime", "tier": "normal", "primary": "#e0f2fe", "secondary": "#ffffff", "eye": "#0284c7", "accent": "#fde047"}, {"name": "하늘 늑대", "arch": "wolf", "tier": "large", "primary": "#f8fafc", "secondary": "#7dd3fc", "eye": "#38bdf8", "accent": "#fde047"}, {"name": "하늘 늑대 왕", "arch": "wolf", "tier": "boss", "primary": "#bae6fd", "secondary": "#fef08a", "eye": "#fde047", "accent": "#38bdf8"}]}, {"id": 25, "name": "혼돈의 땅", "accent": "#f43f5e", "monsters": [{"name": "혼돈 슬라임", "arch": "slime", "tier": "normal", "primary": "#9333ea", "secondary": "#f472b6", "eye": "#fde047", "accent": "#22d3ee"}, {"name": "혼돈 도마뱀", "arch": "lizard", "tier": "large", "primary": "#6b21a8", "secondary": "#f43f5e", "eye": "#22d3ee", "accent": "#fbbf24"}, {"name": "혼돈 도마뱀 왕", "arch": "lizard", "tier": "boss", "primary": "#4c1d95", "secondary": "#ec4899", "eye": "#fde047", "accent": "#22d3ee"}]}];
+const STUDIO_BY_NAME = {}; STUDIO_ZONES.forEach(z => z.monsters.forEach(m => { if (!STUDIO_BY_NAME[m.name]) STUDIO_BY_NAME[m.name] = { m, zone: z }; }));
+function studioArch(K) {
+  if (K.model === 'boar') return 'boar'; if (K.model === 'spider') return 'spider'; if (K.model === 'slime') return 'slime';
+  const sh = K.shape; if (sh === 'zombie') return 'zombie'; if (sh === 'golem') return 'golem'; if (sh === 'shroom') return 'mushroom';
+  if (sh === 'wolf') return /들개/.test(K.name) ? 'dog' : 'wolf'; if (sh === 'bear' || sh === 'lizard' || sh === 'toad') return sh;
+  return null;   // 고목 정령·예티는 원래 디지리 모델
+}
+const hexS = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
+function studioFor(K) {
+  if (!MON_STUDIO) return null;
+  const hit = STUDIO_BY_NAME[K.name], arch = hit ? hit.m.arch : studioArch(K);
+  if (!arch) return null;
+  const tier = K.king || K.boss ? 'boss' : K.role === 'big' ? 'large' : 'normal';
+  const base = hit ? hit.m : { name: K.name, primary: hexS(K.col), secondary: hexS(K.belly ?? K.col), eye: hexS(K.eye ?? 0xfde047), accent: hexS(K.ridge ?? K.col) };
+  const zone = hit ? hit.zone : STUDIO_ZONES[clamp(bioIdx >= 0 ? bioIdx : 0, 0, 24)];
+  const tone = c => hexS(gameTone(parseInt(c.slice(1), 16), .88, .9));   // 게임 화면에 맞게 조금 어둡게
+  return { m: Object.assign({}, base, { arch, tier, primary: tone(base.primary), secondary: tone(base.secondary) }), zone };
+}
+
 const MODEL_FACTORY = {
   _part(parent, w, h, d, col, x, y, z, mats, round) {
     const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); m.userData.base = col; mats.push(m);
@@ -1438,9 +2085,12 @@ const MODEL_FACTORY = {
     }
   },
   make(K, stage) {
-    const h = K.model === 'boar' ? this.boar(K) : K.model === 'slime' ? this.slime(K) : K.model === 'biped' ? this.biped(K) : K.model === 'spider' ? this.spider(K) : this.beast(K);
-    if (K.glb === 'zombie' && ZG && h.limbs) this.swapGLB(h);
-    if (K.glb === 'boar' && BG && h.limbs) this.swapQuad(h, K, BG);
+    const sm = studioFor(K);
+    const h = sm ? this.studio(K, sm, stage) : K.model === 'boar' ? this.boar(K) : K.model === 'slime' ? this.slime(K) : K.model === 'biped' ? this.biped(K) : K.model === 'spider' ? this.spider(K) : this.beast(K);
+    if (sm) { /* 스튜디오 몬스터는 그대로 */ }
+    else if (K.glb === 'zombie' && ZG && h.limbs) this.swapGLB(h);
+    if (sm) { }
+    else if (K.glb === 'boar' && BG && h.limbs) this.swapQuad(h, K, BG);
     else if (K.model === 'beast' && K.shape === 'wolf' && WG && h.limbs) this.swapQuad(h, K, WG);
     else this.upgrade(h, stage);
     // 몬스터 관절도 끊기지 않고 부드럽게 이어서 움직이게
@@ -1448,6 +2098,17 @@ const MODEL_FACTORY = {
     const up = h.update.bind(h);
     h.update = (dt, st) => { up(dt, st); const k = 1 - Math.exp(-dt * 24); for (const j of js) { const r = j.o.rotation; j.x += (r.x - j.x) * k; j.y += (r.y - j.y) * k; j.z += (r.z - j.z) * k; r.set(j.x, j.y, j.z); } };
     return h;
+  },
+
+  // 스튜디오 몬스터: 단계(단단한·광폭한)가 오르면 조금 커지고 색이 짙어짐
+  studio(K, sm, stage) {
+    const m = stage ? Object.assign({}, sm.m, { primary: hexS(shade(parseInt(sm.m.primary.slice(1), 16), -.1 * stage)), secondary: hexS(shade(parseInt(sm.m.secondary.slice(1), 16), -.08 * stage)) }) : sm.m;
+    const rig = STUDIO.build(m, sm.zone), root = new THREE.Group(); root.add(rig.root);
+    const sc = K.scale * (1 + .06 * stage); root.scale.setScalar(sc);
+    if (rig.aura) rig.aura.scale.setScalar(.6);   // 왕의 바닥 빛 고리는 작게
+    const bb = new THREE.Box3().setFromObject(rig.root);
+    return { root, height: (bb.max.y - bb.min.y) * sc + .1, flash: this._flash(rig.mats), mats: rig.mats, aura: K.king ? 0xffc83a : undefined, studio: rig,
+      update(dt, s) { STUDIO.animate(rig, s); } };
   },
 
   /* 좀비 3D 모델: 상자 몸을 숨기고, 모델의 머리·몸통·팔·다리를 같은 관절에 붙여서 기존 걷기·공격 동작을 그대로 씀 */
