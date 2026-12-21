@@ -45,8 +45,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .pn{background:var(--panel);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);padding:4px 7px;display:flex;align-items:center;gap:5px;font:800 13px/1 system-ui,sans-serif}
 #lv{flex:none;flex-direction:column;gap:1px;padding:4px 8px;background:#2a1c0c}
 #lv small{font-size:9px;color:#ffcf6a}#lv b{font-size:16px}
-#xpw{flex:0 0 auto;width:50vw;max-width:420px;flex-direction:column;align-items:stretch;gap:3px}   /* HP 창: 왼쪽 위, 화면 폭의 절반 */
-#xpw + .chip{margin-left:auto}
+#xpw{flex:1 1 0;min-width:0;max-width:50vw;flex-direction:column;align-items:stretch;gap:3px}   /* HP 창: 왼쪽 위, 화면 폭의 절반까지 (좁은 폰에서는 킬 수·골드가 잘리지 않게 줄어듦) */
+#hud .chip{flex:none}#xpw + .chip{margin-left:auto}
 #xpbar{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 6px);display:flex;align-items:center;gap:6px;pointer-events:none;font:900 10px/1 system-ui,sans-serif}
 #xpbar b{color:#ffd84a;letter-spacing:.5px}
 #xpb{flex:1;height:8px;background:#2a220a;border:1px solid #000;box-shadow:0 1px 0 rgba(0,0,0,.5)}
@@ -683,7 +683,6 @@ function placeWorld(px, pz) {
   const bx = tileOf(px), bz = tileOf(pz), sx = px >= bx ? 1 : -1, sz = pz >= bz ? 1 : -1;
   tiles[0].position.set(bx, 0, bz); tiles[1].position.set(bx + sx * WORLD, 0, bz);
   tiles[2].position.set(bx, 0, bz + sz * WORLD); tiles[3].position.set(bx + sx * WORLD, 0, bz + sz * WORLD);
-  camp.position.set(bx, 0, bz);
 }
 
 
@@ -1191,10 +1190,12 @@ function buildLandmarks(idx, theme) {
 })();
 
 let LM_OBS = [], LM_READY = false;
+let inTown = false, twStash = [];   // 베이스캠프(따로 떨어진 마을)에 있는지
+const TC = WORLD * 200;   // 베이스캠프 자리: 사냥터와 멀리 떨어진 따로 된 공간 (맵 한 장의 가운데와 같은 자리라 캠프 물건 충돌이 그대로 맞음)
 /* 낮은 언덕: 리디자인 스튜디오의 지형 모양을 낮게(약 1/3) 깔고, 캠프·연못·맵 가장자리는 평평하게 (끝없이 이어지는 맵이 매끄럽게) */
 const HN = 96, HG = new Float32Array((HN + 1) * (HN + 1)); let HG_ON = false;
 const smooth01 = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const inDun = () => { try { return !!inDungeon; } catch (err) { return false; } };
+const inDun = () => { try { return !!inDungeon || inTown; } catch (err) { return inTown; } };
 function buildHeights(i, ponds) {
   const T = MAP_STUDIO.THEMES[i];
   for (let iz = 0; iz <= HN; iz++) for (let ix = 0; ix <= HN; ix++) {
@@ -1271,7 +1272,7 @@ function applyBiome(i) {
 }
 
 /* 캠프: 돌 화덕 · 모닥불 · 천막 2동 */
-const camp = new THREE.Group(); scene.add(camp);
+const camp = new THREE.Group(); camp.position.set(TC, 0, TC); scene.add(camp);
 for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; const s = new THREE.Mesh(inst.rock.geo, LM(i % 2 ? 0x7b7e86 : 0x60636b)); s.position.set(Math.cos(a) * .78, .13, Math.sin(a) * .78); s.scale.set(.22, .16, .2); s.rotation.y = a; s.castShadow = s.receiveShadow = true; camp.add(s); }
 for (let i = 0; i < 3; i++) { const l = mesh(new THREE.CylinderGeometry(.09, .09, 1, 6), LM(0x6b4423), 0, .14, 0, camp); l.rotation.set(Math.PI / 2, 0, 0); l.rotation.order = 'YXZ'; l.rotation.y = i * 2.1; }
 const fireG = new THREE.Group(); fireG.position.y = .2; camp.add(fireG);
@@ -1315,6 +1316,7 @@ flagMat.onBeforeCompile = sh => {
 const flagGeo = new THREE.PlaneGeometry(1, .62, 8, 2); flagGeo.translate(.5, 0, 0);
 mesh(flagGeo, flagMat, .05, 2.6, 0, flag).rotation.y = -.3;
 obstacles.push({ x: -1.2, z: -4.6, r: .2 });
+obstacles.forEach(o => { if (wHyp(o.x, o.z) < CAMP_R + 1) o.camp = true; });   // 여기까지가 캠프 물건 (베이스캠프 안에서만 부딪힘)
 
 // 나비 (꽃밭 위를 팔랑팔랑)
 const butterflies = [];
@@ -3724,7 +3726,12 @@ function collide(p, r, self) {
     for (const [a, b, c, d] of RECTS) { const qx = clamp(p.x, a + r, c - r), qz = clamp(p.z, b + r, d - r), dd = (qx - p.x) ** 2 + (qz - p.z) ** 2; if (dd < bd) { bd = dd; bx = qx; bz = qz; } }
     p.x = bx; p.z = bz; return;
   }
-  for (const o of obstacles) { const dx = wrapD(p.x - o.x), dz = wrapD(p.z - o.z); if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const d = Math.hypot(dx, dz), m = o.r + r; if (d < m && d > 1e-4) { p.x += dx / d * m - dx; p.z += dz / d * m - dz; } }
+  if (inTown) {   // 베이스캠프: 울타리 안에서만, 캠프 물건에만 부딪힘
+    const dx = p.x - TC, dz = p.z - TC, d = Math.hypot(dx, dz), R = 10.6 - r; if (d > R) { p.x = TC + dx / d * R; p.z = TC + dz / d * R; }
+    for (const o of obstacles) { if (!o.camp) continue; const ox = wrapD(p.x - o.x), oz = wrapD(p.z - o.z), od = Math.hypot(ox, oz), m = o.r + r; if (od < m && od > 1e-4) { p.x += ox / od * m - ox; p.z += oz / od * m - oz; } }
+    return;
+  }
+  for (const o of obstacles) { if (o.camp) continue; const dx = wrapD(p.x - o.x), dz = wrapD(p.z - o.z); if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const d = Math.hypot(dx, dz), m = o.r + r; if (d < m && d > 1e-4) { p.x += dx / d * m - dx; p.z += dz / d * m - dz; } }
 }
 
 /* ───────── 스킬 (직업마다 3개, 전직할 때마다 하나씩 열림) ───────── */
@@ -4141,8 +4148,8 @@ function updatePlayer(dt) {
   const P = player;
   if (P.dead) {
     P.dead = Math.min(1, P.dead + dt * 3); P.deadT -= dt;
-    if (P.deadT <= 0) { if (inDungeon) leaveDungeon(true); P.dead = 0; P.hp = 1;   // 캠프에서 체력 1로 일어나 차오름
-      P.pos.set(tileOf(P.pos.x), 0, tileOf(P.pos.z) + 3.2); camT.copy(P.pos); P.kb.set(0, 0, 0); P.inv = 1.5; flashG(.8); }
+    if (P.deadT <= 0) { if (inDungeon) leaveDungeon(true); P.dead = 0; P.hp = 1;   // 베이스캠프에서 체력 1로 일어나 차오름
+      enterTown(true); P.kb.set(0, 0, 0); P.inv = 1.5; flashG(.8); }
   } else {
     let ix = input.x, iz = input.z;
     if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
@@ -4203,7 +4210,7 @@ function updatePlayer(dt) {
       if (P.swing >= 1) P.swing = -1;
     }
     // 초당 회복
-    const inCamp = wHyp(P.pos.x, P.pos.z) < CAMP_R;
+    const inCamp = inTown;   // 베이스캠프 안에서는 빨리 참
     P.regenT += dt;
     if (P.regenT >= 1) {
       P.regenT -= 1;
@@ -4227,6 +4234,19 @@ function updatePlayer(dt) {
 
 function updateEnemy(e, dt) {
   const K = e.K, P = player;
+  // 몬스터 왕: 나타나고 10분 안에 못 잡으면 사라지고, 30분 뒤에 다시 나옴
+  if (e.kind === 'king') {
+    if (!e.alive) e.bornAt = 0;
+    else {
+      if (!e.bornAt || e.bornZone !== zoneNow()) { e.bornAt = Date.now(); e.bornZone = zoneNow(); }
+      if (Date.now() - e.bornAt > 10 * 60 * 1000) {
+        S.kingAt = S.kingAt || {}; S.kingAt[zoneNow()] = Date.now() + KING_WAIT;
+        e.alive = false; e.state = 'dead'; e.dying = 0; e.resp = 5; e.bornAt = 0; e.h.root.visible = false; e.bar.el.style.display = 'none';
+        for (let j = 0; j < 20; j++) glow.spawn({ x: e.pos.x + rand(-1, 1), y: rand(.2, 2.4), z: e.pos.z + rand(-1, 1), vy: rand(1, 3), g: 0, s: rand(.06, .12), life: rand(.6, 1.1), col: 0xff6a3a });
+        { const nm = monName(e), bc = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28; message(`${nm}${bc ? '이' : '가'} 사라졌어요`, 'info', 2); } return;
+      }
+    }
+  }
   if (!e.alive) {
     if (e.dying > 0) {
       e.dying -= dt; e.dieV -= 30 * dt;
@@ -4642,8 +4662,6 @@ function enterDungeon(d) {
       });
     });
     SFX.slam(); shake = .5;
-    message('던전 입장! 안쪽 보스 방까지 가세요', 'lv', 2.4);
-    setTimeout(() => { if (inDungeon) message('왼쪽 문으로 나갈 수 있어요', 'info', 2.2); }, 2600);
   });
 }
 function dungeonCleared(boss) {
@@ -4678,6 +4696,70 @@ function leaveDungeon(byDeath) {
     if (!byDeath) { player.pos.set(d.wx, 0, d.wz + 1.8); player.kb.set(0, 0, 0); player.face = 0; camT.copy(player.pos); }
   };
   if (byDeath) go(); else fade(go);
+}
+/* ───────── 베이스캠프: 따로 떨어진 마을 (상점·빠른 회복·부활). 남쪽 포탈로 사냥터에, 사냥터 가운데 포탈로 돌아옴 ───────── */
+const townG = new THREE.Group(); townG.position.set(TC, 0, TC); townG.visible = false; scene.add(townG);
+{
+  const gnd = new THREE.Mesh(new THREE.CircleGeometry(12.5, 40), LM(0x557d35)); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true; townG.add(gnd);
+  const dirt = new THREE.Mesh(new THREE.CircleGeometry(4.8, 30), LM(0x7a5a38)); dirt.rotation.x = -Math.PI / 2; dirt.position.y = .01; dirt.receiveShadow = true; townG.add(dirt);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 6), LM(0x7a5a38)); path.rotation.x = -Math.PI / 2; path.position.set(0, .012, 7); path.receiveShadow = true; townG.add(path);
+  const edge = new THREE.Mesh(new THREE.RingGeometry(12.5, 40, 40), LM(0x2f4a22)); edge.rotation.x = -Math.PI / 2; edge.position.y = -.01; townG.add(edge);
+  const wood = LM(0x6b4a2a), woodD = LM(0x4a3018);
+  for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; if (Math.abs(Math.atan2(Math.cos(a), Math.sin(a))) < .2) continue;   // 남쪽은 포탈 길
+    mesh(BOX, i % 2 ? wood : woodD, Math.cos(a) * 11.2, .45, Math.sin(a) * 11.2, townG).scale.set(.22, .9, .22);
+    const r = mesh(BOX, wood, Math.cos(a + .078) * 11.2, .62, Math.sin(a + .078) * 11.2, townG); r.scale.set(.12, .1, 1.8); r.rotation.y = -a; }
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + .2, rr = 13 + (i % 3) * 1.4, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+    const t = mesh(new THREE.CylinderGeometry(.18, .26, 1.2, 6), LM(0x5b3a20), x, .6, z, townG); t.castShadow = true;
+    const c = mesh(new THREE.ConeGeometry(1.1, 2.2, 7), LM(i % 2 ? 0x2f6b2a : 0x3a7d2f), x, 2.1, z, townG); c.castShadow = true; }
+  [[-3.6, 5.4], [3.6, 5.4]].forEach(([x, z]) => { mesh(BOX, woodD, x, 1, z, townG).scale.set(.14, 2, .14); const l = mesh(BOX, LM(0xffd27a, { emissive: 0xffb040 }), x, 2.05, z, townG); l.scale.set(.3, .3, .3); });   // 길가 등불
+}
+const townP = makePortal(true); townP.g.visible = false; townP.g.position.set(TC, 0, TC + 8.2);
+const retP = makePortal(true); retP.g.visible = false;   // 사냥터 가운데: 베이스캠프로 돌아가는 포탈
+{ const gm = new THREE.MeshBasicMaterial({ color: 0x2a9a5a, side: THREE.DoubleSide }), gg = new THREE.MeshBasicMaterial({ color: 0x9dffb8, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  for (const q of [townP, retP]) { q.disc.material = gm; q.swirl.material = gg; q.floor.material = gg; } }
+let retArm = false, townArm = false;
+function enterTown(instant) {
+  const go = () => {
+    if (inTown) { player.pos.set(TC, 0, TC + 3.2); camT.copy(player.pos); return; }
+    collectOrbs(); clearLoot(true);
+    twStash = enemies.splice(0); twStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
+    tiles.forEach(t => t.visible = false); butterflies.forEach(b => b.g.visible = false);
+    chests.forEach(c => c.m.g.visible = false); dungeons.forEach(o => o.m.g.visible = false); retP.g.visible = false;
+    townG.visible = true; camp.visible = true; townP.g.visible = true; inTown = true; townArm = false;
+    renderer.setClearColor(0x16220f, 1); hemi.color.setHex(0xffeccc); hemi.groundColor.setHex(0x3a4a22); hemi.intensity = 1.5; sun.color.setHex(0xffdcab); sun.intensity = 2.4;
+    player.pos.set(TC, 0, TC + 3.2); player.kb.set(0, 0, 0); player.face = 0; camT.copy(player.pos);
+  };
+  if (instant) go(); else fade(go);
+}
+function leaveTown() {
+  if (!inTown) return;
+  fade(() => {
+    applyBiome(zoneNow());
+    enemies.push(...twStash); twStash = [];
+    enemies.forEach(e => { e.alive = true; e.dying = 0; e.h.root.visible = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); });
+    holdKing();
+    tiles.forEach(t => t.visible = true); butterflies.forEach(b => b.g.visible = BIO.fly);
+    chests.forEach(c => c.m.g.visible = c.state !== 'gone'); dungeons.forEach(o => o.m.g.visible = true);
+    townG.visible = false; camp.visible = false; townP.g.visible = false; inTown = false; retArm = false;
+    restoreLights();
+    const P = player; P.pos.set(tileOf(P.pos.x), 0, tileOf(P.pos.z) + 2.6); P.kb.set(0, 0, 0); P.face = 0; camT.copy(P.pos);
+    message('사냥터: ' + BIO.name, 'lv', 2.2); refreshHud(true);
+  });
+}
+function updateTown(dt) {
+  const P = player, spin = q => { q.swirl.rotation.z -= dt * 3.2; q.floor.scale.setScalar(1 + Math.sin(time * 3) * .06); };
+  if (inTown) {
+    spin(townP); const d = Math.hypot(P.pos.x - TC, P.pos.z - (TC + 8.2));
+    if (d > 2.4) townArm = true;
+    if (started && townArm && !P.dead && d < 1.1 && !fadeBusy) leaveTown();
+    if (Math.random() < dt * 8) glow.spawn({ x: TC + rand(-.7, .7), y: rand(.2, 2), z: TC + 8.1, vy: rand(.4, 1.2), g: 0, s: rand(.05, .09), life: rand(.6, 1), col: 0x9dffb8 });
+    return;
+  }
+  if (inDungeon) { retP.g.visible = false; return; }
+  const wx = tileOf(P.pos.x), wz = tileOf(P.pos.z); retP.g.visible = true; retP.g.position.set(wx, GH(wx, wz), wz); spin(retP);
+  const d = wHyp(P.pos.x, P.pos.z);
+  if (d > 2.2) retArm = true;
+  if (started && retArm && !P.dead && d < 1.1 && !fadeBusy) enterTown();
 }
 function updateDungeons(dt) {
   const P = player;
@@ -4724,14 +4806,14 @@ function frame() {
     updateWebs(dt);
     updateOrbs(dt); updateLoot(dt); updateShopNear();
     updateChests(dt);
-    updateDungeons(dt);
+    updateDungeons(dt); updateTown(dt);
     debris.update(dt); glow.update(dt); updateFx(dt);
   }
   U_TIME.value = time;
   updateButterflies(time);
   // 모닥불 연기 · 떨어지는 나뭇잎 · 떠다니는 꽃가루
   if (dt > 0) {
-    smokeT -= dt; if (smokeT <= 0) { smokeT = .22; debris.spawn({ x: camp.position.x + rand(-.2, .2), y: 1.2, z: camp.position.z + rand(-.2, .2), vx: rand(-.15, .15) + .25, vy: rand(.7, 1.1), vz: rand(-.15, .15), g: -.15, s: rand(.1, .16), grow: 2.2, life: rand(1.6, 2.4), col: [0x6d6a66, 0x87837d, 0x5a5652][(Math.random() * 3) | 0] }); }
+    smokeT -= dt; if (inTown && smokeT <= 0) { smokeT = .22; debris.spawn({ x: camp.position.x + rand(-.2, .2), y: 1.2, z: camp.position.z + rand(-.2, .2), vx: rand(-.15, .15) + .25, vy: rand(.7, 1.1), vz: rand(-.15, .15), g: -.15, s: rand(.1, .16), grow: 2.2, life: rand(1.6, 2.4), col: [0x6d6a66, 0x87837d, 0x5a5652][(Math.random() * 3) | 0] }); }
     const A = inDungeon ? 'none' : BIO.amb;
     leafT -= dt; if (leafT <= 0) { leafT = A === 'leaves' ? .1 : .35; const tr = inst.crown.list[(Math.random() * inst.crown.list.length) | 0], tx = nearV(tr.x, camT.x), tz = nearV(tr.z, camT.z); if (A !== 'snow' && A !== 'embers' && A !== 'none' && Math.abs(tx - camT.x) < 9 && Math.abs(tz - camT.z) < 16 && tr.y > 1) debris.spawn({ x: tx + rand(-.5, .5), y: tr.y, z: tz + rand(-.5, .5), vx: rand(.2, .8), vy: 0, vz: rand(-.3, .3), g: .9, b: 0, s: rand(.06, .1), life: rand(2.5, 3.5), col: BIO.leaf[(Math.random() * 5) | 0] }); }
     moteT -= dt; if (moteT <= 0) {
@@ -4743,7 +4825,7 @@ function frame() {
   // 모닥불
   flames.forEach((f, i) => { const k = 1 + Math.sin(time * (11 + i * 4) + i) * .12 + Math.sin(time * 23 + i * 2) * .06; f.scale.set(1 / k, k, 1 / k); f.rotation.y += real * (2 + i); });
   fireLight.intensity = 12 + Math.sin(time * 13) * 2 + Math.sin(time * 29) * 1.2;
-  emberT -= real; if (emberT <= 0) { emberT = .09; glow.spawn({ x: camp.position.x + rand(-.3, .3), y: .5, z: camp.position.z + rand(-.3, .3), vx: rand(-.3, .3), vy: rand(1.2, 2.2), vz: rand(-.3, .3), g: -.4, s: rand(.04, .08), life: rand(.7, 1.3), col: Math.random() < .5 ? 0xffb030 : 0xff6a1a }); }
+  emberT -= real; if (inTown && emberT <= 0) { emberT = .09; glow.spawn({ x: camp.position.x + rand(-.3, .3), y: .5, z: camp.position.z + rand(-.3, .3), vx: rand(-.3, .3), vy: rand(1.2, 2.2), vz: rand(-.3, .3), g: -.4, s: rand(.04, .08), life: rand(.7, 1.3), col: Math.random() < .5 ? 0xffb030 : 0xff6a1a }); }
 
   shake = Math.max(0, shake - real * 2.6);
   updateCamera(real);
@@ -4896,7 +4978,7 @@ tap('shopB', openShop);
 tap('shopInv', openInv);
 tap('shopClose', closeMenus);
 function updateShopNear() {
-  const P = player, near = started && !inDungeon && !P.dead && wHyp(P.pos.x - SHOP_P[0], P.pos.z - SHOP_P[1]) < 2.4;
+  const P = player, near = started && inTown && !P.dead && wHyp(P.pos.x - SHOP_P[0], P.pos.z - SHOP_P[1]) < 2.4;
   if (near !== shopNear) { shopNear = near; $('shopB').style.display = near ? 'block' : 'none'; }
   const t = performance.now() / 1000, dx = wrapD(P.pos.x - SHOP_P[0]), dz = wrapD(P.pos.z - SHOP_P[1]), d = Math.hypot(dx, dz);
   const want = d < 7 ? Math.atan2(dx, dz) : Math.sin(t * .4) * .5, da = Math.atan2(Math.sin(want - MER.body.rotation.y), Math.cos(want - MER.body.rotation.y));
@@ -4914,20 +4996,21 @@ function drawZones() {
   let h = '';
   for (let i = 0; i <= Math.min(BIOMES.length - 1, top + 1); i++) {
     const lock = i > top, lo = i * 20 + 1, hi = i * 20 + 20;   // 몬스터 레벨 구간
-    h += `<button type="button" class="zr${i === cur ? ' on' : ''}${lock ? ' lock' : ''}" data-z="${i}" ${lock ? 'disabled' : ''}><b>${i + 1}</b><span>${BIOMES[i].name}${i === cur ? ' (지금 여기)' : ''}<small>${lock ? `Lv ${i * 20}부터 열려요` : `몬스터 Lv ${lo}~${hi} · ${zoneMobs(i)}`}</small></span></button>`;
+    h += `<button type="button" class="zr${i === cur ? ' on' : ''}${lock ? ' lock' : ''}" data-z="${i}" ${lock ? 'disabled' : ''}><b>${i + 1}</b><span>${BIOMES[i].name}${i === cur ? (inTown ? ' (최근 사냥터)' : ' (지금 여기)') : ''}<small>${lock ? `Lv ${i * 20}부터 열려요` : `몬스터 Lv ${lo}~${hi} · ${zoneMobs(i)}`}</small></span></button>`;
   }
   $('zList').innerHTML = h;
-  $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : '지나온 사냥터로 다시 갈 수 있어요';
+  $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : inTown ? '고른 사냥터로 바로 나가요' : '지나온 사냥터로 다시 갈 수 있어요';
 }
 function goZone(i) {
-  if (inDungeon || i > maxZone() || i === zoneNow()) { closeMenus(); return; }
+  if (inDungeon || i > maxZone() || (!inTown && i === zoneNow())) { closeMenus(); return; }
   closeMenus();
+  if (inTown) { S.zone = i; leaveTown(); return; }   // 베이스캠프에서는 고른 사냥터로 바로 나감
   fade(() => {
     S.zone = i; applyBiome(i);
     enemies.forEach(e => { e.alive = true; e.dying = 0; e.h.root.visible = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); });
     holdKing();
     clearLoot(true); collectOrbs();
-    const P = player; P.pos.set(tileOf(P.pos.x), 0, tileOf(P.pos.z) + 3.2); P.kb.set(0, 0, 0); camT.copy(P.pos);
+    const P = player; P.pos.set(tileOf(P.pos.x), 0, tileOf(P.pos.z) + 2.6); P.kb.set(0, 0, 0); camT.copy(P.pos); retArm = false;
     message('사냥터: ' + BIO.name, 'lv', 2.2); refreshHud(true);
   });
 }
@@ -4949,7 +5032,7 @@ tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
   try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
   setHeroLook(lookNow()); applyJobLook(); buildSkillBar(); applyBiome(zoneNow());
-  player.hp = stat.maxHp(); player.pos.set(tileOf(player.pos.x), 0, tileOf(player.pos.z) + 3.2); camT.copy(player.pos);
+  player.hp = stat.maxHp(); if (inDungeon) leaveDungeon(true); enterTown(true);
   enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } }); holdKing();
   closeMenus(); drawCls(); refreshHud(true); message(C().n + ' 캐릭터를 처음부터 시작해요', 'lv', 2);
 });
@@ -4987,6 +5070,7 @@ tap('dJob', () => { S.job = null; S.tier = 0; applyJobLook(); buildSkillBar(); r
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(zoneNow()); applyJobLook(); buildSkillBar(); refreshHud(true); holdKing();
+enterTown(true);   // 처음에는 베이스캠프에서 시작
 // 좀비 3D 모델 불러오기 (못 불러오면 원래 상자 좀비 그대로)
 const USE_ZGLB = true;   // 보내 주신 좀비 모델 (assets/zombie-3d.glb)
 if (USE_ZGLB || window.__ZGLB) MODEL_FACTORY.loadGLB(window.__ZGLB || 'assets/zombie-3d.glb').then(g => {
@@ -5008,7 +5092,7 @@ MODEL_FACTORY.loadGLB(window.__WGLB || 'assets/wolf-3d.glb').then(g => {
   WG = MODEL_FACTORY.prepQuad(g, 1.3, { 0: 'body', 1: 'body', 2: 'head', 3: 'tail', 4: 'l1', 5: 'l1', 6: 'l0', 7: 'l0', 8: 'l3', 9: 'l3', 10: 'l2', 11: 'l2' }, recolor);
   for (const e of enemies) if (e.K.model === 'beast' && e.K.shape === 'wolf') { const vis = e.h.root.visible; scene.remove(e.h.root); e.h = MODEL_FACTORY.make(e.K, e.stage); e.h.root.visible = vis; e.h.root.position.copy(e.pos); scene.add(e.h.root); }
 }).catch(err => console.log('wolf model not loaded', err && err.message));
-window.__G = { pause(v) { paused = v; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, setLevelAll() { enemies.forEach(e => { if (e.alive) setLevel(e); }); }, killE(e) { e.hp = 0; killEnemy(e, new THREE.Vector3(0, 0, 1)); }, holdKing, loot, makeItem, dropItem, openInv, openShop, invAct, itemIcon, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
+window.__G = { pause(v) { paused = v; }, get inTown() { return inTown; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, setLevelAll() { enemies.forEach(e => { if (e.alive) setLevel(e); }); }, killE(e) { e.hp = 0; killEnemy(e, new THREE.Vector3(0, 0, 1)); }, holdKing, loot, makeItem, dropItem, openInv, openShop, invAct, itemIcon, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
 }
 </script>
 </body>
