@@ -795,6 +795,7 @@ const HERO_THEMES = {
     [0x3a1a1a, 0xff9a3a, 0x6a1a10], [0x141018, 0xffcf55, 0x5a0a3a], [0xe4e0ee, 0xffcf55, 0x2a3aa0], [0x10142a, 0xc8a0ff, 0x2a145a], [0xf6f4ff, 0xffe0a0, 0xe8d8a0]]
 };
 let ZG = null;   // 보내 주신 좀비 3D 모델 (불러오면 채워짐)
+let BG = null;   // 보내 주신 멧돼지 3D 모델 (푸른 초원 멧돼지·큰 멧돼지·멧돼지 왕)
 const MODEL_FACTORY = {
   _part(parent, w, h, d, col, x, y, z, mats, round) {
     const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); m.userData.base = col; mats.push(m);
@@ -1175,7 +1176,7 @@ const MODEL_FACTORY = {
     root.scale.setScalar(K.scale);
     let ph = 0, sniff = 0, sniffT = rand(1, 4), flickT = rand(.5, 3), flick = 0;
     return {
-      root, height: 1.25 * K.scale, flash: this._flash(mats),
+      root, height: 1.25 * K.scale, flash: this._flash(mats), mats, limbs: { body, head, tail, legs },
       update(dt, s) {
         const run = s.charge ? 2.6 : s.move;
         ph += dt * 13 * Math.max(run, s.wind > 0 ? 1.3 : 0);
@@ -1427,8 +1428,9 @@ const MODEL_FACTORY = {
   },
   make(K, stage) {
     const h = K.model === 'boar' ? this.boar(K) : K.model === 'slime' ? this.slime(K) : K.model === 'biped' ? this.biped(K) : K.model === 'spider' ? this.spider(K) : this.beast(K);
-    if (K.glb && ZG && h.limbs) this.swapGLB(h);
-    this.upgrade(h, stage);
+    if (K.glb === 'zombie' && ZG && h.limbs) this.swapGLB(h);
+    if (K.glb === 'boar' && BG && h.limbs) this.swapBoar(h, K);
+    else this.upgrade(h, stage);
     // 몬스터 관절도 끊기지 않고 부드럽게 이어서 움직이게
     const js = []; h.root.traverse(o => { if (o !== h.root && o.isGroup) js.push({ o, x: o.rotation.x, y: o.rotation.y, z: o.rotation.z }); });
     const up = h.update.bind(h);
@@ -1453,6 +1455,36 @@ const MODEL_FACTORY = {
       const m = new THREE.Mesh(p.geo, mt); M.multiplyMatrices(rels[p.g], p.mat); M.decompose(m.position, m.quaternion, m.scale);
       m.castShadow = true; map[p.g].add(m);
     }
+  },
+  /* 멧돼지 3D 모델: 몸통·머리·꼬리·다리 네 개를 원래 멧돼지 관절에 그대로 붙여서 달리기·들이받기 동작을 씀 */
+  swapBoar(h, K) {
+    const L = h.limbs; h.root.traverse(o => { if (o.isMesh) o.visible = false; });
+    h.root.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(h.root.matrixWorld).invert(), M = new THREE.Matrix4();
+    const tgt = { body: L.body, head: L.head, tail: L.tail, l0: L.legs[0], l1: L.legs[1], l2: L.legs[2], l3: L.legs[3] }, rels = {};
+    for (const k in tgt) rels[k] = new THREE.Matrix4().multiplyMatrices(inv, tgt[k].matrixWorld).invert();
+    const tint = c => K.king ? mixC(shade(c, -.25), 0x5a1410, .35) : K.role === 'big' ? shade(c, -.2) : c;   // 왕은 어둡고 붉게, 큰 멧돼지는 조금 어둡게
+    for (const p of BG.parts) {
+      const col = tint(p.col), mt = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); mt.userData.base = col; h.mats.push(mt);
+      const m = new THREE.Mesh(p.geo, mt); M.multiplyMatrices(rels[p.g], p.mat); M.decompose(m.position, m.quaternion, m.scale); m.castShadow = true; tgt[p.g].add(m);
+    }
+    if (K.king) {   // 멧돼지 왕: 머리에 큰 뿔, 등에 검붉은 가시, 붉은 기운
+      const bone = new THREE.MeshLambertMaterial({ color: 0xf0e4c8, flatShading: true }), spk = new THREE.MeshLambertMaterial({ color: 0x3a0e0a, flatShading: true }); h.mats.push(bone, spk);
+      const put = (g, geo, mt, x, y, z, rx, rz) => { const m = new THREE.Mesh(geo, mt); const w = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(1, 1, 1)); M.multiplyMatrices(rels[g], w); M.decompose(m.position, m.quaternion, m.scale); m.castShadow = true; tgt[g].add(m); };
+      const horn = new THREE.ConeGeometry(.09, .5, 6); horn.translate(0, .25, 0);
+      [1, -1].forEach(sx => put('head', horn, bone, sx * .24, 1.0, .62, .55, -sx * .45));
+      const sp = new THREE.ConeGeometry(.08, .38, 5); sp.translate(0, .19, 0);
+      for (let i = 0; i < 5; i++) put('body', sp, spk, (i % 2 ? .1 : -.1), 1.02 - Math.abs(i - 2) * .04, .35 - i * .2, -.35, i % 2 ? -.25 : .25);
+      h.aura = 0xff3a1a;
+    }
+  },
+  prepBoar(gltf) {   // 모델의 부위: 0·1·2 몸통(2는 등 갈기) · 3 머리 · 4~7 다리 · 8 꼬리
+    const sc = gltf.scene; sc.updateMatrixWorld(true);
+    const top = sc.getObjectByName('WildBoar').children[0], box = new THREE.Box3().setFromObject(sc), s = 1.25 / (box.max.y - box.min.y);
+    const N = new THREE.Matrix4().makeScale(s, s, s).multiply(new THREE.Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, 0));
+    const key = { 0: 'body', 1: 'body', 2: 'body', 3: 'head', 4: 'l1', 5: 'l0', 6: 'l3', 7: 'l2', 8: 'tail' }, parts = [];
+    top.children.forEach((c, i) => c.traverse(o => { if (o.isMesh) parts.push({ g: key[i] || 'body', geo: o.geometry, mat: new THREE.Matrix4().multiplyMatrices(N, o.matrixWorld), col: o.material.color.getHex() }); }));
+    return { parts };
   },
   prepGLB(gltf, height) {
     const sc = gltf.scene; sc.updateMatrixWorld(true);
@@ -1506,8 +1538,8 @@ const ROLES = {
 };
 // 지역마다 사는 몬스터 (100레벨마다 바뀜). spider 는 어느 지역에나 있는 거미굴
 const FAM0 = [
-  { small: { name: '멧돼지', model: 'boar', col: 0xc44a30, belly: 0xa83a26, ridge: 0x6e2418, leg: 0x4a1d14 },
-    big: { name: '큰 멧돼지', model: 'boar', col: 0x9c2e20, belly: 0x7e2418, ridge: 0x3f0f0a, leg: 0x34120c },
+  { small: { name: '멧돼지', glb: 'boar', model: 'boar', col: 0xc44a30, belly: 0xa83a26, ridge: 0x6e2418, leg: 0x4a1d14 },
+    big: { name: '큰 멧돼지', glb: 'boar', model: 'boar', col: 0x9c2e20, belly: 0x7e2418, ridge: 0x3f0f0a, leg: 0x34120c },
     boss: { name: '붉은 멧돼지 왕', model: 'boar', col: 0x6e1d15, belly: 0x55140e, ridge: 0x1e0705, leg: 0x2a0c08 } },
   { small: { name: '단풍 들개', model: 'beast', shape: 'wolf', col: 0xc8662a, belly: 0xf0d0a0, ridge: 0x7a3a18, leg: 0x5a2a14 },
     big: { name: '갈색 곰', model: 'beast', shape: 'bear', col: 0x6a4024, belly: 0x9a6a44, ridge: 0x3a2214, leg: 0x2a1810 },
@@ -1558,9 +1590,9 @@ const SPIDERS = {
   boss: { name: '왕거미', model: 'spider', col: 0x241a1e, belly: 0xb8202a, ridge: 0xffcc33, leg: 0x1a1214, scaleMul: .85 }
 };
 const ZOMBIES = {
-  small: { name: '좀비', glb: 1, model: 'biped', shape: 'zombie', col: 0x7a9a5a, belly: 0x5a6a8a, ridge: 0x6a2a22, leg: 0x3a3a48 },
-  big: { name: '거대 좀비', glb: 1, model: 'biped', shape: 'zombie', col: 0x6a8a4a, belly: 0x7a4a3a, ridge: 0x5a1a14, leg: 0x2e2e3a, scaleMul: 1.05 },
-  boss: { name: '좀비 대장', glb: 1, model: 'biped', shape: 'zombie', col: 0x5a7a44, belly: 0x2a2a34, ridge: 0xc8a040, leg: 0x1e1e26, scaleMul: .95 }
+  small: { name: '좀비', glb: 'zombie', model: 'biped', shape: 'zombie', col: 0x7a9a5a, belly: 0x5a6a8a, ridge: 0x6a2a22, leg: 0x3a3a48 },
+  big: { name: '거대 좀비', glb: 'zombie', model: 'biped', shape: 'zombie', col: 0x6a8a4a, belly: 0x7a4a3a, ridge: 0x5a1a14, leg: 0x2e2e3a, scaleMul: 1.05 },
+  boss: { name: '좀비 대장', glb: 'zombie', model: 'biped', shape: 'zombie', col: 0x5a7a44, belly: 0x2a2a34, ridge: 0xc8a040, leg: 0x1e1e26, scaleMul: .95 }
 };
 const STAGE_NAME = ['', '단단한 ', '광폭한 '];
 const monName = e => (e.K.king ? '' : STAGE_NAME[e.stage]) + e.K.name;
@@ -3488,9 +3520,14 @@ applyBiome(zoneNow()); applyJobLook(); buildSkillBar(); refreshHud(true); holdKi
 const USE_ZGLB = true;   // 보내 주신 좀비 모델 (assets/zombie-3d.glb)
 if (USE_ZGLB || window.__ZGLB) MODEL_FACTORY.loadGLB(window.__ZGLB || 'assets/zombie-3d.glb').then(g => {
   ZG = MODEL_FACTORY.prepGLB(g, 1.72);
-  for (const e of enemies) if (e.K.glb) { const vis = e.h.root.visible; scene.remove(e.h.root); e.h = MODEL_FACTORY.make(e.K, e.stage); e.h.root.visible = vis; e.h.root.position.copy(e.pos); scene.add(e.h.root); }
+  for (const e of enemies) if (e.K.glb === 'zombie') { const vis = e.h.root.visible; scene.remove(e.h.root); e.h = MODEL_FACTORY.make(e.K, e.stage); e.h.root.visible = vis; e.h.root.position.copy(e.pos); scene.add(e.h.root); }
   if (window.__ZGLB) message('새 좀비 모델을 불러왔어요', 'lv', 2.5);
 }).catch(err => { console.log('zombie model not loaded', err && err.message); if (window.__ZGLB) message('좀비 모델을 못 불러왔어요', 'dead', 4); });
+// 멧돼지 3D 모델 불러오기 (못 불러오면 원래 상자 멧돼지 그대로)
+MODEL_FACTORY.loadGLB(window.__BGLB || 'assets/boar-3d.glb').then(g => {
+  BG = MODEL_FACTORY.prepBoar(g);
+  for (const e of enemies) if (e.K.glb === 'boar') { const vis = e.h.root.visible; scene.remove(e.h.root); e.h = MODEL_FACTORY.make(e.K, e.stage); e.h.root.visible = vis; e.h.root.position.copy(e.pos); scene.add(e.h.root); }
+}).catch(err => console.log('boar model not loaded', err && err.message));
 window.__G = { pause(v) { paused = v; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, applyJobLook, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, setLevelAll() { enemies.forEach(e => { if (e.alive) setLevel(e); }); }, killE(e) { e.hp = 0; killEnemy(e, new THREE.Vector3(0, 0, 1)); }, holdKing, loot, makeItem, dropItem, openInv, openShop, invAct, itemIcon, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
 }
 </script>
