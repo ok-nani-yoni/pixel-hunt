@@ -2781,9 +2781,8 @@ function explode(e, dir) {
   for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x, y: .6 * sc, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 10, s: rand(.06, .12), life: rand(.25, .5), col: 0xffffff });
   addFx(ringGeo, 0xffe6a0, e.pos.x, .08, e.pos.z, 0, .3, .4 * sc, 2.2 * sc, .8);
   const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1)) * (1 + .2 * e.stage)), x = Math.round(e.K.exp * (1 + .22 * (e.lvl - 1)) * (1 + .2 * e.stage) * (e.zone.dungeon ? 1.5 : 1));   // 던전 몬스터는 경험치 1.5배
-  const nGold = Math.min(8, Math.ceil(g / 2)), nExp = Math.min(8, Math.ceil(x / 4));
-  for (let i = 0; i < nGold; i++) spawnOrb('gold', e.pos, Math.round(g / nGold) || 1, i);
-  for (let i = 0; i < nExp; i++) spawnOrb('exp', e.pos, Math.round(x / nExp) || 1, i);
+  // 경험치·골드는 날아오는 구슬 없이 바로 받음
+  if (!player.dead) { S.gold += g; goldAcc += g; goldAccT = .18; SFX.coin(); gainExp(x); }
   dropLoot(e);
   if (e.K.boss) { const nm = monName(e), bc = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28; message(`${nm}${bc ? '을' : '를'} 쓰러뜨렸어요!`, 'lv', 2); }
 }
