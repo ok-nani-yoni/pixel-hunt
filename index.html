@@ -4418,8 +4418,7 @@ function updateEnemy(e, dt) {
   { const kx = Math.round((P.pos.x - e.pos.x) / WORLD), kz = Math.round((P.pos.z - e.pos.z) / WORLD); if (kx || kz) { e.pos.x += kx * WORLD; e.pos.z += kz * WORLD; } }
   const hx = nearV(e.zone.x, e.pos.x), hz = nearV(e.zone.z, e.pos.z);
   const homeD = Math.hypot(e.pos.x - hx, e.pos.z - hz);
-  const pCamp = wHyp(P.pos.x, P.pos.z) < CAMP_R + 1;
-  const canSee = started && !P.dead && !pCamp;
+  const canSee = started && !P.dead;   // 캠프는 따로 떨어진 마을이라 사냥터에 안전 지대 없음
   let vx = 0, vz = 0; e.move = 0;
   e.biteCd -= dt; e.chargeCd -= dt; e.st -= dt; e.webCd = (e.webCd ?? rand(.4, 1.4)) - dt;
   const reach = e.r + P.r + .3;
@@ -4435,7 +4434,7 @@ function updateEnemy(e, dt) {
       break;
     case 'chase':
       // 최근 8초 안에 맞았으면 멀리서 쏘는 궁수·마법사도 끝까지 쫓아감 (돌아가서 피 채우지 않음)
-      if (!canSee || homeD > (dun ? 999 : performance.now() - (e.hitAt || 0) < 8000 ? 40 : K.boss ? 18 : 16)) { e.state = 'return'; break; }   // 던전 몬스터는 방을 넘어 끝까지 쫓아옴
+      if (!canSee) { e.state = 'return'; break; }   // 한 번 쫓아오면 플레이어가 죽거나 마을·던전으로 갈 때까지 끝까지 쫓아옴
       if (dun && (nav[0] !== P.pos.x || nav[1] !== P.pos.z)) {   // 다른 방에 있으면 통로 입구를 거쳐서 감
         const nx = nav[0] - ecx, nz = nav[1] - ecz, nd = Math.hypot(nx, nz) || 1;
         vx = nx / nd * K.chase; vz = nz / nd * K.chase; e.move = 1; e.face = angLerp(e.face, Math.atan2(nx, nz), 1 - Math.exp(-dt * 10)); break;
