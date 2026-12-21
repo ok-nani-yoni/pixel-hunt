@@ -4421,7 +4421,17 @@ function drawMini() {
   const px = Math.round(Math.min(3, devicePixelRatio || 1) * 92);
   if (mini.width !== px) { mini.width = mini.height = px; }
   const W = mini.width, R = 24, s = W / (R * 2), cx = W / 2, P = player.pos;
-  mctx.imageSmoothingEnabled = false; mctx.fillStyle = '#0b120e'; mctx.fillRect(0, 0, W, W);
+  mctx.imageSmoothingEnabled = false; mctx.fillStyle = inTown ? '#000' : '#0b120e'; mctx.fillRect(0, 0, W, W);
+  if (inTown) {   // 마을: 마을 땅만 보이고 나머지는 검게
+    const u = W / 92, tw = (x, z) => [(x - P.x) * s + cx, (z - P.z) * s + cx];
+    { const [a, b] = tw(TC, TC); mctx.fillStyle = '#3d5a2e'; mctx.beginPath(); mctx.arc(a, b, 12.5 * s, 0, 6.283); mctx.fill(); mctx.fillStyle = '#8a6a44'; mctx.beginPath(); mctx.arc(a, b, 3.2 * s, 0, 6.283); mctx.fill(); mctx.fillRect(a - 1 * s, b, 2 * s, 8.2 * s); }
+    { const [a, b] = tw(TC, TC + 8.2); mctx.fillStyle = '#000'; mctx.fillRect(a - 3.5 * u, b - 3.5 * u, 7 * u, 7 * u); mctx.fillStyle = '#7dff9a'; mctx.fillRect(a - 2.5 * u, b - 2.5 * u, 5 * u, 5 * u); }
+    { const [a, b] = tw(TC + SHOP_P[0], TC + SHOP_P[1]); mctx.fillStyle = '#000'; mctx.fillRect(a - 3 * u, b - 3 * u, 6 * u, 6 * u); mctx.fillStyle = '#ffcf6a'; mctx.fillRect(a - 2 * u, b - 2 * u, 4 * u, 4 * u); }
+    mctx.save(); mctx.translate(cx, cx); mctx.rotate(-player.face + Math.PI);
+    mctx.fillStyle = '#000'; mctx.beginPath(); mctx.moveTo(0, -6 * u); mctx.lineTo(4.6 * u, 4.6 * u); mctx.lineTo(-4.6 * u, 4.6 * u); mctx.closePath(); mctx.fill();
+    mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.moveTo(0, -4.4 * u); mctx.lineTo(3 * u, 3.2 * u); mctx.lineTo(-3 * u, 3.2 * u); mctx.closePath(); mctx.fill();
+    mctx.restore(); return;
+  }
   const tx = tileOf(P.x), tz = tileOf(P.z), sz = WORLD * s;
   if (!inDungeon) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const l = (tx + i * WORLD - HALF - P.x) * s + cx, t = (tz + j * WORLD - HALF - P.z) * s + cx;
@@ -4437,8 +4447,6 @@ function drawMini() {
     { const [x, y] = at(BACK_C[0], BACK_C[1]); mctx.fillStyle = '#d8b8ff'; mctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u); }
     { const [x, y] = at(BOSS_C[0], BOSS_C[1]); mctx.fillStyle = exitP.g.visible ? '#d8b8ff' : '#ff3a2a'; mctx.fillRect(x - 2.5 * u, y - 2.5 * u, 5 * u, 5 * u); }
   }
-  // 캠프
-  if (!inDungeon) { const [a, b] = at(0, 0); mctx.fillStyle = '#000'; mctx.fillRect(a - 4 * u, b - 4 * u, 8 * u, 8 * u); mctx.fillStyle = '#ffcf6a'; mctx.fillRect(a - 3 * u, b - 3 * u, 6 * u, 6 * u); mctx.fillStyle = '#ff6a2a'; mctx.fillRect(a - 1 * u, b - 1 * u, 2 * u, 2 * u); }
   if (!inDungeon) for (const m of miniMarks) dot(m.x, m.z, m.r * u, m.c);
   for (const e of enemies) if (e.alive) dot(e.pos.x, e.pos.z, (e.K.boss ? 2.6 : 1.4) * u, e.K.boss ? '#ff3a2a' : e.K.model === 'spider' ? '#c070ff' : e.K.shape === 'zombie' ? '#8ad06a' : '#ff8a6a');
   // 나 (바라보는 방향 화살표)
