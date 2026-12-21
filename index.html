@@ -134,6 +134,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #scrollB{position:absolute;right:10px;top:calc(50% + 34px);width:46px;height:46px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);background:var(--panel);display:none;padding:0;cursor:pointer}#scrollB svg{width:30px;height:30px}#scrollB b{position:absolute;right:2px;bottom:1px;font:900 12px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000}#scrollB.cast{outline:2px solid #5fd0ff}
 #job,.panel{z-index:20}
 @media (orientation: landscape) and (max-height: 520px){#bag{left:10px;right:auto;top:calc(env(safe-area-inset-top) + 110px);transform:none}#scrollB{left:10px;right:auto;top:calc(env(safe-area-inset-top) + 164px)}#skills{grid-template-columns:repeat(3,56px)}}
+#invPop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:30}#invPop.on{display:flex}#invPop #invD{width:min(92vw,360px);max-height:84vh;overflow:auto;box-sizing:border-box}#invPop svg{width:13px;height:13px;vertical-align:-2px;margin-right:2px}#invPop #invD .ihd>svg{width:44px;height:44px;flex:none;background:#140e0a;border:2px solid #000;padding:2px;margin:0}#invPop .cur{margin-top:8px;padding-top:6px;border-top:1px solid #4a3a28;font-size:12px;color:#c8bca4}
+.ic2{position:relative}.ic2 .eqm{position:absolute;left:2px;top:2px;font:900 9px/1 system-ui,sans-serif;font-style:normal;background:#1f6b22;color:#fff;padding:2px 3px;border:1px solid #000}
 /* 가방 창: 화면 오른쪽 가운데에 뜨는 창 (게임 화면이 왼쪽에 보임) */
 #inv.panel{inset:auto;right:8px;top:50%;transform:translateY(-50%);width:min(94vw,380px);max-height:78vh;padding:12px 10px 14px;gap:8px;background:rgba(10,8,6,.95);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 4px 0 rgba(0,0,0,.5)}
 #inv.panel>:first-child{margin-top:0}#inv.panel>:last-child{margin-bottom:0}
@@ -247,13 +249,14 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="inv" class="panel">
     <h2 class="o">가방</h2>
     <div id="invS" class="ist o"></div>
+    <div class="ist o">착용 중인 장비</div>
     <div id="invE" class="eqg"></div>
-    <div id="invD" class="o"></div>
     <p id="invMsg" class="o"></p>
     <div class="ist o" id="invN"></div>
     <div id="invG" class="ivg"></div>
     <div class="menu2"><button id="invSell" class="mb o" type="button">일반·고급 모두 팔기</button><button id="invClose" class="mb go o" type="button">닫기</button></div>
   </div>
+  <div id="invPop"><div id="invD" class="o"></div></div>
   <div id="zones" class="panel">
     <h2 class="o">사냥터 이동</h2>
     <p class="ist o" id="zMsg">지나온 사냥터로 다시 갈 수 있어요</p>
@@ -5032,7 +5035,7 @@ const panels = ['opt', 'pw', 'dev', 'rs', 'inv', 'shop', 'zones', 'skw'];
 const menuOpen = () => panels.some(id => $(id).style.display === 'flex') || $('start').style.display !== 'none' && !started;
 let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
-function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
+function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); $('invPop').classList.remove('on'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
 function drawOpt() { tg($('oSnd'), S.snd !== false); tg($('oAuto'), S.auto); $('oHome').style.display = started ? '' : 'none'; }
 function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
@@ -5078,26 +5081,29 @@ function drawInv() {
   const crit = Math.round(stat.crit() * 1000) / 10, mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 100), mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
   $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 <b>${crit}%</b> · 공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b>`;
-  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}">${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp"><small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
+  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp"><small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
   $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><b>${it.e ? '+' + it.e : ''}</b>${itemIcon(it)}<small>${NOUN[it.s][CUR]}</small></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
   $('invSell').style.display = shopNear ? '' : 'none';
   const f = selIt && findIt(selIt), D = $('invD');
-  if (!f) { selIt = null; D.innerHTML = '장비를 누르면 자세히 볼 수 있어요.'; return; }
+  if (!f) { selIt = null; $('invPop').classList.remove('on'); return; }
+  $('invPop').classList.add('on');
   const it = f.it, st = itemStats(it), cur = f.eq ? null : S.eq[it.s];
   let cmp = '';
   if (cur) { const cs = itemStats(cur); cmp = '<br>' + Object.keys({ ...st, ...cs }).map(k => { const d = (st[k] || 0) - (cs[k] || 0); if (!d) return ''; const v = k === 'crit' || k === 'mv' ? Math.round(d * 1000) / 10 + '%' : k === 'rg' ? (+d.toFixed(1)) + '/s' : d; return `<span class="${d > 0 ? 'up2' : 'dn2'}">${ST_N[k]} ${d > 0 ? '▲' : '▼'}${String(v).replace('-', '')}</span>`; }).filter(Boolean).join(' · ') + ' <small>(지금 착용한 것과 비교)</small>'; }
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
   D.innerHTML = `<div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</div></div>${cmp}
-  <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용</button>`}
+  ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}</div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
+  <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
-  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)}</button>` : ''}</div>
+  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)}</button>` : ''}<button type="button" data-a="close">닫기</button></div>
   ${!f.eq && !shopNear ? '<small>팔기는 캠프 상인에게서 할 수 있어요.</small>' : it.e >= 5 && it.e < MAX_ENC ? '<small>+6부터는 강화에 실패하면 한 단계 내려가요.</small>' : ''}`;
 }
 function invAct(a) {
   const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
-  if (a === 'on') { const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); }
-  if (a === 'off') { if (S.inv.length >= BAG_MAX) { invMsg('가방이 가득 찼어요'); return; } delete S.eq[f.eq]; S.inv.push(it); invMsg(itemName(it) + ' 벗음'); }
+  if (a === 'close') { selIt = null; drawInv(); return; }
+  if (a === 'on') { const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); selIt = null; }
+  if (a === 'off') { if (S.inv.length >= BAG_MAX) { invMsg('가방이 가득 찼어요'); return; } delete S.eq[f.eq]; S.inv.push(it); invMsg(itemName(it) + ' 벗음'); selIt = null; }
   if (a === 'sell') { const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr} 골드에 팔았어요`); }
   if (a === 'enc') {
     const c = encCost(it); if (S.gold < c) { invMsg('골드가 모자라요'); return; }
@@ -5113,7 +5119,13 @@ $('inv').addEventListener('click', e => {
   if (b.dataset.id) { selIt = selIt === b.dataset.id ? null : b.dataset.id; invMsg(''); drawInv(); }
   else if (b.dataset.a) invAct(b.dataset.a);
 });
-function openInv() { invMsg(''); drawInv(); show('inv'); }
+$('invPop').addEventListener('pointerdown', e => e.stopPropagation());
+$('invPop').addEventListener('click', e => {
+  e.stopPropagation(); audioOn();
+  if (e.target.id === 'invPop') { selIt = null; drawInv(); return; }   // 바깥을 누르면 닫힘
+  const b = e.target.closest('button'); if (b && b.dataset.a) invAct(b.dataset.a);
+});
+function openInv() { invMsg(''); selIt = null; drawInv(); show('inv'); }
 tap('bag', openInv);
 tap('invClose', closeMenus);
 tap('invSell', () => {   // 일반·고급 장비를 한 번에 팔기
