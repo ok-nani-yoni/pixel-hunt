@@ -1823,22 +1823,47 @@ function itemTex(it) {   // 땅에 떨어진 장비 그림
   return (texCache[key] = t);
 }
 let itemSeq = 0;
-function makeItem(lv, g, s) { return { id: Date.now().toString(36) + (itemSeq++), s: s || SLOTS[(Math.random() * SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; }
+/* 장비 추가 옵션 (리니지M처럼 등급이 높을수록 옵션이 더 붙음): 고급 1 · 희귀 1 · 영웅 2 · 전설 3
+   힘·민첩·지능·체력은 직업에 맞는 것만 크게 도움이 됨: 힘=기사 공격, 민첩=궁수 공격·치명타, 지능=마법사 공격·스킬 대기, 체력=체력·회복 */
+const OP_N = { spd: '공격 속도', dmg: '추가 대미지', red: '대미지 감소', hp: '최대 체력', rg: '회복', crit: '치명타', mv: '이동 속도', exp: '경험치', STR: '힘', DEX: '민첩', INT: '지능', CON: '체력' };
+const OP_POOL = {
+  weapon: ['dmg', 'dmg', 'spd', 'crit', 'MAIN'], helm: ['hp', 'red', 'CON', 'rg'], armor: ['hp', 'red', 'red', 'CON'],
+  glove: ['spd', 'crit', 'dmg', 'MAIN'], boots: ['mv', 'hp', 'red', 'DEX'], ring: ['spd', 'exp', 'dmg', 'MAIN', 'CON']
+};
+const MAIN_STAT = { knight: 'STR', archer: 'DEX', mage: 'INT' };
+function rollOp(k, it) {
+  const r = rand(.6, 1), g = it.g, lv = it.lv;
+  if (k === 'MAIN') k = MAIN_STAT[CUR];
+  const v = k === 'spd' ? 1 + Math.round(Math.random() * (g >= 3 ? 3 : 2)) : k === 'crit' ? +(rand(.5, 1.5)).toFixed(1) : k === 'mv' ? 1 + Math.round(Math.random()) : k === 'exp' ? 1 + Math.round(Math.random() * 2)
+    : k === 'dmg' ? Math.max(1, Math.round((2 + lv * .25) * r)) : k === 'hp' ? Math.round((10 + lv * 2) * r) : k === 'red' ? Math.max(1, Math.round((1 + lv * .1) * r)) : k === 'rg' ? +((.2 + lv * .01) * r).toFixed(1)
+    : g >= 4 ? 3 : g >= 3 ? 2 : 1;   // 힘·민첩·지능·체력
+  return [k, v];
+}
+function rollOps(it) {
+  const n = [0, 1, 1, 2, 3][it.g], pool = OP_POOL[it.s].slice(), ops = [];
+  for (let i = 0; i < n && pool.length; i++) { const k = pool.splice((Math.random() * pool.length) | 0, 1)[0]; const o = rollOp(k, it); const same = ops.find(x => x[0] === o[0]); if (same) same[1] = +(same[1] + o[1]).toFixed(1); else ops.push(o); }
+  return ops;
+}
+function eqOp(k) { let t = 0; if (S.eq) for (const sl of SLOTS) { const it = S.eq[sl]; if (it && it.op) for (const [a, v] of it.op) if (a === k) t += v; } return t; }
+const opFmt = ([k, v]) => `${OP_N[k]} +${v}${k === 'spd' || k === 'crit' || k === 'mv' || k === 'exp' ? '%' : k === 'rg' ? '/s' : ''}`;
+function migrateItems() { for (const it of [...(S.inv || []), ...Object.values(S.eq || {}), ...(S.shop || [])]) if (it && !it.op) it.op = rollOps(it); }
+function makeItem(lv, g, s) { const it = { id: Date.now().toString(36) + (itemSeq++), s: s || SLOTS[(Math.random() * SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = rollOps(it); return it; }
+migrateItems();
 function rollGrade(luck) { const r = Math.random() * luck; return r < .004 ? 4 : r < .03 ? 3 : r < .11 ? 2 : r < .33 ? 1 : 0; }
 const JB = k => 1 + (hasJob() ? JOBS[S.job].b[k] || 0 : 0) * S.tier * .6;   // 전직 5단계 기준
 const stat = {
   // 레벨업마다 직업에 맞게 자동으로 오름 (예전에 산 강화도 그대로 반영)
-  atkB: () => Math.round((20 + (S.level - 1) * C().gr.atk + S.ua * 5 + eqStat('atk')) * JB('atk') * C().atk),
+  atkB: () => Math.round((20 + (S.level - 1) * C().gr.atk + S.ua * 5 + eqStat('atk') + eqOp('dmg')) * JB('atk') * C().atk * (1 + eqOp(MAIN_STAT[CUR]) * .02)),
   atk: () => Math.round(stat.atkB() * (BUF.atk > 0 ? 1.5 : 1)),
-  maxHp: () => Math.round((100 + (S.level - 1) * C().gr.hp + S.uh * 20 + eqStat('hp')) * JB('hp') * C().hp),
-  regen: () => +((0.5 + (S.level - 1) * C().gr.rg + S.ur * .3 + eqStat('rg')) * JB('regen')).toFixed(1),
+  maxHp: () => Math.round((100 + (S.level - 1) * C().gr.hp + S.uh * 20 + eqStat('hp') + eqOp('hp')) * JB('hp') * C().hp * (1 + eqOp('CON') * .02)),
+  regen: () => +((0.5 + (S.level - 1) * C().gr.rg + S.ur * .3 + eqStat('rg') + eqOp('rg')) * JB('regen') * (1 + eqOp('CON') * .03)).toFixed(1),
   // 작은 몬스터 경험치 × 잡아야 할 수 (Lv1 약 12마리 → Lv500 약 1060마리). 하루 10시간씩 약 한 달이면 Lv500
   need: () => Math.round(7 * (1 + .22 * (S.level - 1)) * (12 + 2.1 * (S.level - 1))),
-  spd: () => JB('spd') * C().aspd,      // 공격 속도
-  cdr: () => C().cdr / JB('cdr'),       // 스킬 대기시간
+  spd: () => JB('spd') * C().aspd * (1 + Math.min(.2, eqOp('spd') / 100)),      // 공격 속도 (장비 옵션 최대 +20%)
+  cdr: () => C().cdr / JB('cdr') / (CUR === 'mage' ? 1 + eqOp('INT') * .01 : 1),       // 스킬 대기시간
   taken: () => C().taken / JB('taken'), // 받는 피해
-  crit: () => C().crit + (hasJob() ? JOBS[S.job].b.crit || 0 : 0) * S.tier * .6 + eqStat('crit'),
-  move: () => C().move * (1 + Math.min(.15, eqStat('mv')))
+  crit: () => C().crit + (hasJob() ? JOBS[S.job].b.crit || 0 : 0) * S.tier * .6 + eqStat('crit') + eqOp('crit') / 100 + (CUR === 'archer' ? eqOp('DEX') * .003 : 0),
+  move: () => C().move * (1 + Math.min(.2, eqStat('mv') + eqOp('mv') / 100))
 };
 const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 1.45 ** S.uh), r: () => Math.round(20 * 1.5 ** S.ur) };
 
@@ -2118,7 +2143,7 @@ function dropLoot(e) {
 }
 function gainExp(v) {
   if (S.level >= MAX_LV) { S.exp = 0; return; }   // 만렙
-  S.exp += v * (BUF.exp > 0 ? 2 : 1);
+  S.exp += Math.round(v * (BUF.exp > 0 ? 2 : 1) * (1 + eqOp('exp') / 100));
   while (S.level < MAX_LV && S.exp >= stat.need()) {
     S.exp -= stat.need(); S.level++;
     if (lookFor(S.level) !== hero.look) { setHeroLook(lookFor(S.level)); column(player.pos.x, player.pos.z, glowCol(), .5); message('모습이 바뀌었어요!', 'lv', 1.6); }
@@ -2163,7 +2188,7 @@ function hurtPlayer(dmg, from, kb = 5) {
   if (player.dead || player.inv > 0) return;
   if (DEV.god || BUF.god > 0) return;
   if (player.aegisT > 0) { popup('막음', 'info', player.pos.x, 2.1, player.pos.z, .6, 20); return; }
-  dmg = Math.max(1, Math.round(dmg * stat.taken() * (player.shieldT > 0 ? .5 : 1) * (player.fortT > 0 ? .5 : 1)));
+  dmg = Math.max(1, Math.round(dmg * stat.taken() * (player.shieldT > 0 ? .5 : 1) * (player.fortT > 0 ? .5 : 1)) - eqOp('red'));   // 장비의 대미지 감소
   player.hp -= dmg; player.inv = .35; player.hurt = 1; hero.flash(.7); player.flashT = .09;
   tmp.subVectors(player.pos, from).setY(0).normalize(); player.kb.addScaledVector(tmp, kb);
   flashR(.55); shake = Math.max(shake, .25); hitstop = Math.max(hitstop, .05); SFX.hurt();   // 맞을 때 화면 번쩍임·흔들림을 줄임
@@ -2620,7 +2645,7 @@ function updatePlayer(dt) {
     if (best && bd < RANGE && P.atkCd <= 0 && P.swing < 0 && started && P.dashT <= 0 && P.bladeN <= 0) {
       P.swing = 0; P.swingHit = false; P.target = best;
       // 공격 동작이 돌아가며 바뀜: 기사 5단(베기·베기·찌르기·회전베기·내려찍기), 궁수·마법사 4가지
-      if (RANGED) { P.combo = P.comboT > 0 ? (P.combo + 1) % 4 : 0; P.comboT = 2; P.atkCd = (P.combo >= 2 ? .74 : .62) / stat.spd(); }
+      if (RANGED) { P.combo = P.comboT > 0 ? (P.combo + 1) % 4 : 0; P.comboT = 2.6; P.atkCd = (P.combo >= 2 ? .74 : .62) * (CUR === 'archer' ? 2 : 1) / stat.spd(); }   // 궁수 기본 화살은 2배 느리게
       else { P.combo = P.comboT > 0 ? (P.combo + 1) % 5 : 0; P.comboT = 1.1;
         P.atkCd = (P.combo >= 3 ? .62 : P.combo === 2 ? .5 : .46) / stat.spd(); SFX.swing(); }
     }
@@ -3264,7 +3289,7 @@ function switchClass(c) {
   const snd = S.snd; for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0 }, saved);
   if (saved.snd === undefined && snd !== undefined) S.snd = snd;
-  fixJob();
+  fixJob(); migrateItems();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
   setHeroLook(lookFor(S.level)); applyJobLook(); buildSkillBar(); applyBiome(zoneNow());
   player.hp = stat.maxHp(); enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } });
@@ -3279,7 +3304,8 @@ const stLine = o => Object.keys(o).map(k => stFmt(k, o[k])).join(' · ');
 function invMsg(t) { $('invMsg').textContent = t; }
 function drawInv() {
   const crit = Math.round(stat.crit() * 1000) / 10, mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
-  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 <b>${crit}%</b> · 이동 속도 <b>+${mv}%</b> · ${ICON.coin}<b>${S.gold}</b>`;
+  const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 100), mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
+  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 <b>${crit}%</b> · 공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b>`;
   $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}">${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp"><small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
   $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><b>${it.e ? '+' + it.e : ''}</b>${itemIcon(it)}<small>${NOUN[it.s][CUR]}</small></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
@@ -3290,7 +3316,7 @@ function drawInv() {
   let cmp = '';
   if (cur) { const cs = itemStats(cur); cmp = '<br>' + Object.keys({ ...st, ...cs }).map(k => { const d = (st[k] || 0) - (cs[k] || 0); if (!d) return ''; const v = k === 'crit' || k === 'mv' ? Math.round(d * 1000) / 10 + '%' : k === 'rg' ? (+d.toFixed(1)) + '/s' : d; return `<span class="${d > 0 ? 'up2' : 'dn2'}">${ST_N[k]} ${d > 0 ? '▲' : '▼'}${String(v).replace('-', '')}</span>`; }).filter(Boolean).join(' · ') + ' <small>(지금 착용한 것과 비교)</small>'; }
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
-  D.innerHTML = `<div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}</div></div>${cmp}
+  D.innerHTML = `<div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</div></div>${cmp}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용</button>`}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
   ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)}</button>` : ''}</div>
@@ -3333,7 +3359,7 @@ function stockShop() {
 function drawShop() {
   stockShop();
   $('shopG').innerHTML = `${ICON.coin}<b>${S.gold}</b> · 가방 ${S.inv.length} / ${BAG_MAX}<br>${Math.floor(S.level / 10) * 10 + 10}레벨이 되면 새 물건이 들어와요`;
-  $('shopL').innerHTML = S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+  $('shopL').innerHTML = S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
   const b = e.target.closest('button[data-b]'); if (!b) return; e.stopPropagation(); audioOn();
