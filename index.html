@@ -680,6 +680,412 @@ function placeWorld(px, pz) {
   camp.position.set(bx, 0, bz);
 }
 
+
+/* ───────── 사냥터 리디자인 (보내 주신 '25개 사냥터 3D 리디자인 스튜디오'의 사냥터별 랜드마크·빛 색) ───────── */
+const MAP_STUDIO = (() => {
+const THEMES = [
+  { mood:'청명 초원', terrain:'완만한 구릉', tLabel:'구릉 초원', landmark:'소나무·이끼바위', tType:'hills', lType:'meadow_pine', accent:'#4ade80', skyTop:'#2c7be5', skyMid:'#8ed4ff', skyBot:'#233d2c', sun:'#fff6dc', fog:'#86c8e8', fogDensity:0.0020, hemiSky:'#dff3ff', hemiGnd:'#3d5c35', key:'#fff4d4', keyInt:1.85, rim:'#93c5fd', pt:null, pType:'pollen', pColor:'#fef08a' },
+  { mood:'화사한 들판', terrain:'부드러운 꽃언덕', tLabel:'꽃 언덕', landmark:'거대 꽃·아치', tType:'meadow', lType:'flower_garden', accent:'#f472b6', skyTop:'#3d87f5', skyMid:'#ffd6e8', skyBot:'#3b4d37', sun:'#fff0e3', fog:'#e6cbd9', fogDensity:0.0021, hemiSky:'#ffeef7', hemiGnd:'#4a613c', key:'#ffe8d1', keyInt:1.9, rim:'#c4b5fd', pt:null, pType:'petal', pColor:'#f9a8d4' },
+  { mood:'신비한 심림', terrain:'깊은 숲 마운드', tLabel:'숲 마운드', landmark:'거대 침엽수·등불', tType:'forest_mounds', lType:'deep_forest', accent:'#34d399', skyTop:'#12352c', skyMid:'#2e6b58', skyBot:'#0f1f19', sun:'#d8ffea', fog:'#275245', fogDensity:0.0031, hemiSky:'#a7f3d0', hemiGnd:'#1c2b21', key:'#e2ffe9', keyInt:1.55, rim:'#5eead4', pt:'#34d399', pType:'firefly', pColor:'#bef264' },
+  { mood:'발광 균사', terrain:'균사 고리 둔덕', tLabel:'균사 둔덕', landmark:'발광 거대 버섯', tType:'mushroom_mounds', lType:'giant_mushrooms', accent:'#2dd4bf', skyTop:'#1b1b42', skyMid:'#3d427d', skyBot:'#17262b', sun:'#b5fff3', fog:'#2d3a5c', fogDensity:0.0030, hemiSky:'#a5f3fc', hemiGnd:'#2a2342', key:'#d9f9ff', keyInt:1.6, rim:'#c084fc', pt:'#2dd4bf', pType:'spore', pColor:'#67e8f9' },
+  { mood:'안개 비취', terrain:'침수 분지·섬', tLabel:'습지 분지', landmark:'습지 수면·고목', tType:'swamp_basin', lType:'swamp_mist', accent:'#6ee7b7', skyTop:'#2c4a47', skyMid:'#6e948e', skyBot:'#1c2b29', sun:'#e2f5ee', fog:'#5e827d', fogDensity:0.0038, hemiSky:'#cfe8e2', hemiGnd:'#293831', key:'#e4f7ee', keyInt:1.45, rim:'#99f6e4', pt:null, pType:'mist', pColor:'#ccfbf1' },
+  { mood:'황혼 단풍', terrain:'단풍 계단 언덕', tLabel:'단풍 언덕', landmark:'단풍나무·붉은문', tType:'autumn_hills', lType:'maple_shrine', accent:'#fb923c', skyTop:'#4a2c59', skyMid:'#e8844c', skyBot:'#3b2019', sun:'#ffbe76', fog:'#bf704d', fogDensity:0.0025, hemiSky:'#ffd1a9', hemiGnd:'#4a2b20', key:'#ffba75', keyInt:1.95, rim:'#fca5a5', pt:'#f97316', pType:'petal', pColor:'#fb923c' },
+  { mood:'적갈 협곡', terrain:'계단식 협곡 능선', tLabel:'계단 협곡', landmark:'바위 기둥·돌아치', tType:'canyon_terrace', lType:'canyon_arch', accent:'#f59e0b', skyTop:'#543832', skyMid:'#df9c62', skyBot:'#40291f', sun:'#ffe0a8', fog:'#c48b60', fogDensity:0.0023, hemiSky:'#ffe4c2', hemiGnd:'#543726', key:'#ffdaa0', keyInt:1.95, rim:'#fdba74', pt:null, pType:'dust', pColor:'#fde68a' },
+  { mood:'작열 사막', terrain:'곡선 모래 언덕', tLabel:'사막 사구', landmark:'선인장·사암바위', tType:'sand_dunes', lType:'desert_cacti', accent:'#fcd34d', skyTop:'#3d7cb8', skyMid:'#f5cf87', skyBot:'#6b4f2b', sun:'#fff2be', fog:'#dfb87d', fogDensity:0.0023, hemiSky:'#ffefd1', hemiGnd:'#7d5b30', key:'#ffe8ad', keyInt:2.1, rim:'#fef08a', pt:null, pType:'dust', pColor:'#fef3c7' },
+  { mood:'청록 오아시스', terrain:'오아시스 분지', tLabel:'오아시스', landmark:'야자수·청록연못', tType:'oasis_basin', lType:'oasis_palms', accent:'#22d3ee', skyTop:'#1f7ec2', skyMid:'#9be7e8', skyBot:'#4d4a31', sun:'#fff6cc', fog:'#8cccd0', fogDensity:0.0020, hemiSky:'#dcfce7', hemiGnd:'#6b5732', key:'#fff1c9', keyInt:1.95, rim:'#67e8f9', pt:'#22d3ee', pType:'pollen', pColor:'#bae6fd' },
+  { mood:'에메랄드 해변', terrain:'완만한 해안 사면', tLabel:'해안 사면', landmark:'해변 야자·석등', tType:'beach_slope', lType:'beach_palms', accent:'#38bdf8', skyTop:'#1b75d1', skyMid:'#8ee0f7', skyBot:'#234f5c', sun:'#fff9e0', fog:'#8ed6ed', fogDensity:0.0018, hemiSky:'#e0f7ff', hemiGnd:'#6e6243', key:'#fff5d6', keyInt:2.0, rim:'#7dd3fc', pt:null, pType:'wisp', pColor:'#e0f2fe' },
+  { mood:'청풍 죽림', terrain:'계단형 대숲 능선', tLabel:'대숲 능선', landmark:'대나무 군락·석등', tType:'bamboo_ridge', lType:'bamboo_grove', accent:'#86efac', skyTop:'#234f44', skyMid:'#7ab896', skyBot:'#1b3328', sun:'#eeffd9', fog:'#639c80', fogDensity:0.0029, hemiSky:'#dcfce7', hemiGnd:'#2a402e', key:'#ebffd6', keyInt:1.65, rim:'#6ee7b7', pt:null, pType:'petal', pColor:'#bbf7d0' },
+  { mood:'오로라 설원', terrain:'눈보라 봉우리', tLabel:'설원 봉우리', landmark:'빙결 침엽수·수정', tType:'snow_peaks', lType:'snow_spires', accent:'#7dd3fc', skyTop:'#1a3d66', skyMid:'#8cc8f0', skyBot:'#2b4157', sun:'#eef9ff', fog:'#92c4e6', fogDensity:0.0024, hemiSky:'#e0f4ff', hemiGnd:'#5c7d99', key:'#f0f9ff', keyInt:1.85, rim:'#67e8f9', pt:'#7dd3fc', pType:'snow', pColor:'#ffffff' },
+  { mood:'빙하 오로라', terrain:'V자 빙하 계곡', tLabel:'빙하 계곡', landmark:'거대 빙산·얼음창', tType:'glacier_valley', lType:'glacier_spikes', accent:'#38bdf8', skyTop:'#0f2c4d', skyMid:'#4da6d6', skyBot:'#18334d', sun:'#cff6ff', fog:'#4a90b8', fogDensity:0.0026, hemiSky:'#bae6fd', hemiGnd:'#2f5270', key:'#e0f7ff', keyInt:1.8, rim:'#22d3ee', pt:'#38bdf8', pType:'snow', pColor:'#e0f2fe' },
+  { mood:'청명 고원', terrain:'평탄 절벽 고원', tLabel:'고원 평지', landmark:'고원 바위·바람나무', tType:'plateau', lType:'highland_rocks', accent:'#a3e635', skyTop:'#2864b8', skyMid:'#a6d6e6', skyBot:'#394a31', sun:'#fff7db', fog:'#9bc7d4', fogDensity:0.0019, hemiSky:'#e6f5ff', hemiGnd:'#4a5938', key:'#fff4d1', keyInt:1.95, rim:'#bef264', pt:null, pType:'pollen', pColor:'#ecfccb' },
+  { mood:'맹독 습지', terrain:'독성 함몰 분지', tLabel:'독성 분지', landmark:'독 연못·기괴 버섯', tType:'toxic_swamp', lType:'toxic_pools', accent:'#a3e635', skyTop:'#1c2912', skyMid:'#4e6e2a', skyBot:'#161f0e', sun:'#d4ff78', fog:'#3e5723', fogDensity:0.0036, hemiSky:'#bef264', hemiGnd:'#262f18', key:'#d9f99d', keyInt:1.5, rim:'#4ade80', pt:'#84cc16', pType:'spore', pColor:'#a3e635' },
+  { mood:'잿빛 황야', terrain:'균열 악지 지형', tLabel:'황무지 악지', landmark:'흑석 오벨리스크', tType:'badlands', lType:'ash_waste', accent:'#cbd5e1', skyTop:'#262b33', skyMid:'#5e6775', skyBot:'#1d2128', sun:'#dce3ed', fog:'#4d5561', fogDensity:0.0032, hemiSky:'#cbd5e1', hemiGnd:'#2f3540', key:'#e2e8f0', keyInt:1.45, rim:'#94a3b8', pt:null, pType:'dust', pColor:'#cbd5e1' },
+  { mood:'황혼 적사', terrain:'붉은 사구·메사', tLabel:'붉은 사구', landmark:'적사암 첨탑', tType:'red_dunes', lType:'red_spires', accent:'#f87171', skyTop:'#472124', skyMid:'#c95d47', skyBot:'#381a18', sun:'#ffbe99', fog:'#a34f3e', fogDensity:0.0026, hemiSky:'#fecaca', hemiGnd:'#4f241c', key:'#ffb08a', keyInt:1.9, rim:'#fb923c', pt:'#ef4444', pType:'dust', pColor:'#fca5a5' },
+  { mood:'작열 화산', terrain:'화산 분화구', tLabel:'화산 분화구', landmark:'용암 분출구·흑요석', tType:'volcano_crater', lType:'volcano_vents', accent:'#fb923c', skyTop:'#240c0a', skyMid:'#8c2716', skyBot:'#1f0b08', sun:'#ff7b3b', fog:'#5e1d12', fogDensity:0.0029, hemiSky:'#ffedd5', hemiGnd:'#3d140c', key:'#ff8c42', keyInt:2.1, rim:'#ef4444', pt:'#ff5500', pType:'ember', pColor:'#ff9f43' },
+  { mood:'용암 심층', terrain:'함몰 용암 수로', tLabel:'용암 수로', landmark:'용암 강·현무암 기둥', tType:'lava_channels', lType:'lava_river', accent:'#f97316', skyTop:'#140707', skyMid:'#5c1912', skyBot:'#120605', sun:'#ff6b2b', fog:'#3d120d', fogDensity:0.0034, hemiSky:'#fed7aa', hemiGnd:'#300e09', key:'#ff7f32', keyInt:1.95, rim:'#f97316', pt:'#ff4500', pType:'ember', pColor:'#ffb347' },
+  { mood:'자수정 광휘', terrain:'각진 수정 분지', tLabel:'수정 분지', landmark:'발광 자수정 첨탑', tType:'crystal_basin', lType:'crystal_spires', accent:'#c084fc', skyTop:'#161233', skyMid:'#48368a', skyBot:'#120d26', sun:'#e9d5ff', fog:'#332666', fogDensity:0.0029, hemiSky:'#ddd6fe', hemiGnd:'#241b47', key:'#e9d5ff', keyInt:1.65, rim:'#38bdf8', pt:'#a855f7', pType:'crystal', pColor:'#e879f9' },
+  { mood:'요정 자홍', terrain:'요정 연못·소도', tLabel:'요정 습지', landmark:'보랏빛 연꽃·버섯', tType:'fairy_swamp', lType:'fairy_glow', accent:'#e879f9', skyTop:'#251238', skyMid:'#6e3a8f', skyBot:'#1c0f2b', sun:'#fbcfe8', fog:'#502a69', fogDensity:0.0031, hemiSky:'#f5d0fe', hemiGnd:'#2c1a40', key:'#f0abfc', keyInt:1.6, rim:'#818cf8', pt:'#e879f9', pType:'firefly', pColor:'#f5d0fe' },
+  { mood:'칠흑 수림', terrain:'어두운 협곡 수림', tLabel:'협곡 수림', landmark:'고목·푸른 등불', tType:'dark_forest', lType:'dark_trees', accent:'#818cf8', skyTop:'#0d1324', skyMid:'#243254', skyBot:'#0b0f1c', sun:'#c7d2fe', fog:'#1b2642', fogDensity:0.0035, hemiSky:'#a5b4fc', hemiGnd:'#161e30', key:'#c7d2fe', keyInt:1.35, rim:'#60a5fa', pt:'#6366f1', pType:'firefly', pColor:'#93c5fd' },
+  { mood:'고대 금빛', terrain:'계단식 석조 안뜰', tLabel:'유적 안뜰', landmark:'고대 신전 기둥·아치', tType:'ruins_courtyard', lType:'ancient_ruins', accent:'#fbbf24', skyTop:'#2e241b', skyMid:'#9c7948', skyBot:'#261d14', sun:'#ffe5a3', fog:'#785c37', fogDensity:0.0024, hemiSky:'#fef3c7', hemiGnd:'#42321f', key:'#ffd980', keyInt:1.9, rim:'#fbbf24', pt:'#f59e0b', pType:'crystal', pColor:'#fde68a' },
+  { mood:'천상 부유섬', terrain:'부유섬 하부 조각', tLabel:'부유섬 지형', landmark:'부유 구름·천상 고리', tType:'sky_island', lType:'sky_clouds', accent:'#7dd3fc', skyTop:'#1b65cc', skyMid:'#a8e6ff', skyBot:'#3b6fa3', sun:'#fffbe6', fog:'#9cdbf7', fogDensity:0.0017, hemiSky:'#f0f9ff', hemiGnd:'#6b9ec9', key:'#fff7db', keyInt:2.05, rim:'#e0f2fe', pt:'#7dd3fc', pType:'wisp', pColor:'#ffffff' },
+  { mood:'혼돈 균열', terrain:'파쇄 단층 균열', tLabel:'혼돈 균열', landmark:'흑요석 오벨리스크', tType:'chaos_rift', lType:'chaos_obelisks', accent:'#f43f5e', skyTop:'#180826', skyMid:'#6e1d4a', skyBot:'#14061a', sun:'#fda4af', fog:'#4a1436', fogDensity:0.0028, hemiSky:'#f5d0fe', hemiGnd:'#300e26', key:'#fb7185', keyInt:1.85, rim:'#a855f7', pt:'#e11d48', pType:'crystal', pColor:'#fda4af' }
+];
+
+  function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function lmMat(color, rough = .72, metal = .08, emissive = 0x000000, eInt = 0, trans = false, op = 1) {
+    const m = new THREE.MeshLambertMaterial({ color: gameTone(new THREE.Color(color).getHex(), .82, .9), flatShading: true, transparent: trans, opacity: op });   // 화면에 맞게 조금 어둡게
+    if (eInt > 0) { m.emissive = new THREE.Color(emissive).multiplyScalar(Math.min(1, eInt)); }
+    return m;
+  }
+  function addMesh(parent, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+  }
+function buildLandmarks(idx, theme) {
+  const grp = new THREE.Group();
+  grp.name = `BiomeLandmarks_${idx + 1}`;
+  const rng = mulberry32((idx + 1) * 9187);
+  const gY = () => 0;   // 디지리 땅은 평평해서 높이 0
+
+  const ringPts = (count, rMin, rMax) => {
+    const pts = [];
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.45;
+      const r = rMin + rng() * (rMax - rMin);
+      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+    }
+    return pts;
+  };
+
+  const makePine = (x, z, h, leafCol, trunkCol = 0x5c3d28) => {
+    const y = gY(x, z);
+    addMesh(grp, new THREE.CylinderGeometry(0.45, 0.75, h * 0.4, 6), lmMat(trunkCol, 0.9), x, y + h * 0.2, z);
+    addMesh(grp, new THREE.ConeGeometry(h * 0.28, h * 0.52, 7), lmMat(leafCol, 0.8), x, y + h * 0.48, z);
+    addMesh(grp, new THREE.ConeGeometry(h * 0.21, h * 0.45, 7), lmMat(leafCol, 0.78), x, y + h * 0.72, z);
+  };
+
+  const makePalm = (x, z, h, frondCol = 0x3f9142) => {
+    const y = gY(x, z);
+    const lean = (rng() - 0.5) * 0.28;
+    const rotY = rng() * Math.PI * 2;
+    const trunk = new THREE.Group();
+    trunk.position.set(x, y, z);
+    trunk.rotation.y = rotY;
+    trunk.rotation.z = lean;
+    addMesh(trunk, new THREE.CylinderGeometry(0.32, 0.65, h, 7), lmMat(0x8c6642, 0.88), 0, h * 0.5, 0);
+    for (let f = 0; f < 6; f++) {
+      const fa = (f / 6) * Math.PI * 2;
+      addMesh(trunk, new THREE.ConeGeometry(1.1, 5.8, 5), lmMat(frondCol, 0.75), Math.cos(fa) * 2.1, h + 0.1, Math.sin(fa) * 2.1, 0.25, -fa, -Math.PI / 2.6);
+    }
+    grp.add(trunk);
+  };
+
+  const makeCrystalCluster = (x, z, scale, color, eColor) => {
+    const y = gY(x, z);
+    const mat = lmMat(color, 0.18, 0.35, eColor, 0.72, true, 0.92);
+    for (let c = 0; c < 3; c++) {
+      const ch = (4.5 + rng() * 6.5) * scale;
+      const cr = (1.0 + rng() * 0.85) * scale;
+      addMesh(
+        grp,
+        new THREE.ConeGeometry(cr, ch, 6),
+        mat,
+        x + (rng() - 0.5) * 2.8,
+        y + ch * 0.42,
+        z + (rng() - 0.5) * 2.8,
+        (rng() - 0.5) * 0.42,
+        rng() * Math.PI,
+        (rng() - 0.5) * 0.42
+      );
+    }
+  };
+
+  const addWaterDisc = (r, color, yPos, emissive = 0x000000, eInt = 0, op = 0.78) => {
+    const m = addMesh(
+      grp,
+      new THREE.CylinderGeometry(r, r, 0.6, 40),
+      lmMat(color, 0.16, 0.25, emissive, eInt, op < 1, op),
+      0, yPos, 0
+    );
+    m.castShadow = false;
+    return m;
+  };
+
+  switch (theme.lType) {
+    case 'meadow_pine': {
+      ringPts(10, 22, 42).forEach(([x, z]) => makePine(x, z, 9 + rng() * 6, 0x3b8c4e));
+      ringPts(8, 16, 36).forEach(([x, z]) => addMesh(grp, new THREE.DodecahedronGeometry(1.6 + rng() * 1.4, 0), lmMat(0x7c8a87, 0.85), x, gY(x, z) + 0.7, z, rng(), rng(), rng(), 1.2, 0.75, 1));
+      break;
+    }
+    case 'flower_garden': {
+      const fCols = [0xf472b6, 0xfbbf24, 0xa78bfa, 0xfb7185, 0x38bdf8];
+      ringPts(16, 16, 42).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 3.2 + rng() * 3.0;
+        const c = fCols[Math.floor(rng() * fCols.length)];
+        addMesh(grp, new THREE.CylinderGeometry(0.18, 0.28, h, 5), lmMat(0x4d9a4a, 0.8), x, y + h * 0.5, z);
+        addMesh(grp, new THREE.TorusGeometry(1.15, 0.42, 6, 8), lmMat(c, 0.6), x, y + h, z, Math.PI / 2, 0, rng());
+        addMesh(grp, new THREE.SphereGeometry(0.65, 8, 6), lmMat(0xfef08a, 0.5, 0, 0xfde047, 0.25), x, y + h + 0.1, z);
+      });
+      break;
+    }
+    case 'deep_forest': {
+      ringPts(14, 20, 44).forEach(([x, z]) => makePine(x, z, 12 + rng() * 8, 0x1e563f, 0x3b2a1e));
+      ringPts(6, 12, 28).forEach(([x, z]) => {
+        const y = gY(x, z);
+        addMesh(grp, new THREE.CylinderGeometry(0.3, 0.4, 3.6, 6), lmMat(0x4b5563, 0.8), x, y + 1.8, z);
+        addMesh(grp, new THREE.OctahedronGeometry(0.85), lmMat(0xbef264, 0.2, 0, 0x84cc16, 0.9), x, y + 4.1, z);
+      });
+      break;
+    }
+    case 'giant_mushrooms': {
+      const caps = [0x2dd4bf, 0x818cf8, 0xe879f9, 0x38bdf8];
+      ringPts(12, 16, 40).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 5.5 + rng() * 7.5;
+        const cr = 2.6 + rng() * 2.8;
+        const col = caps[Math.floor(rng() * caps.length)];
+        addMesh(grp, new THREE.CylinderGeometry(0.55, 0.95, h, 8), lmMat(0xd6d3d1, 0.85), x, y + h * 0.48, z);
+        addMesh(grp, new THREE.SphereGeometry(cr, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), lmMat(col, 0.35, 0.1, col, 0.58), x, y + h * 0.88, z);
+      });
+      break;
+    }
+    case 'swamp_mist': {
+      addWaterDisc(28, 0x2a6963, -0.4, 0x164e4a, 0.15, 0.72);
+      ringPts(10, 22, 42).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 7 + rng() * 6;
+        addMesh(grp, new THREE.CylinderGeometry(0.4, 1.1, h, 6), lmMat(0x3f3c33, 0.9), x, y + h * 0.45, z, (rng() - 0.5) * 0.2, 0, (rng() - 0.5) * 0.2);
+        addMesh(grp, new THREE.DodecahedronGeometry(2.6 + rng() * 1.4, 0), lmMat(0x3a6b59, 0.82), x, y + h * 0.88, z, 0, rng(), 0, 1.3, 0.65, 1.2);
+      });
+      break;
+    }
+    case 'maple_shrine': {
+      const cols = [0xd9480f, 0xe8590c, 0xf59e0b, 0xc92a2a];
+      ringPts(12, 18, 42).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 7.5 + rng() * 5.5;
+        const c = cols[Math.floor(rng() * cols.length)];
+        addMesh(grp, new THREE.CylinderGeometry(0.45, 0.8, h * 0.65, 6), lmMat(0x4a2e22, 0.88), x, y + h * 0.32, z);
+        addMesh(grp, new THREE.DodecahedronGeometry(3.4 + rng() * 1.4, 1), lmMat(c, 0.75), x, y + h * 0.72, z, 0, rng(), 0, 1.25, 0.7, 1.25);
+      });
+      // Stylized crimson torii gate landmark
+      const gy = gY(0, 14);
+      const tMat = lmMat(0xb91c1c, 0.55, 0.12);
+      addMesh(grp, new THREE.CylinderGeometry(0.65, 0.78, 12, 8), tMat, -6.5, gy + 6, 14);
+      addMesh(grp, new THREE.CylinderGeometry(0.65, 0.78, 12, 8), tMat, 6.5, gy + 6, 14);
+      addMesh(grp, new THREE.BoxGeometry(17.5, 1.3, 1.6), tMat, 0, gy + 12.2, 14);
+      addMesh(grp, new THREE.BoxGeometry(14.5, 0.85, 1.1), lmMat(0x1f2937, 0.65), 0, gy + 9.4, 14);
+      break;
+    }
+    case 'canyon_arch': {
+      ringPts(9, 26, 44).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 8 + rng() * 11;
+        addMesh(grp, new THREE.CylinderGeometry(1.8 + rng() * 1.4, 3.8 + rng() * 1.6, h, 7), lmMat(0xa8643a, 0.88), x, y + h * 0.45, z, (rng() - 0.5) * 0.1, rng(), (rng() - 0.5) * 0.1);
+      });
+      // Stone arch bridge
+      addMesh(grp, new THREE.TorusGeometry(14, 2.2, 8, 22, Math.PI), lmMat(0x9a5532, 0.88), 0, gY(0, -14) + 1, -14, 0, 0.35, 0);
+      break;
+    }
+    case 'desert_cacti': {
+      ringPts(10, 18, 40).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 5 + rng() * 4.5;
+        const cMat = lmMat(0x4d7c43, 0.78);
+        addMesh(grp, new THREE.CylinderGeometry(0.65, 0.75, h, 7), cMat, x, y + h * 0.5, z);
+        addMesh(grp, new THREE.CylinderGeometry(0.42, 0.46, 2.8, 6), cMat, x + 1.15, y + h * 0.58, z, 0, 0, -Math.PI / 2.6);
+        addMesh(grp, new THREE.CylinderGeometry(0.42, 0.46, 2.4, 6), cMat, x - 1.05, y + h * 0.46, z, 0, 0, Math.PI / 2.8);
+      });
+      ringPts(6, 22, 42).forEach(([x, z]) => addMesh(grp, new THREE.DodecahedronGeometry(2.8 + rng() * 1.8, 0), lmMat(0xc29359, 0.9), x, gY(x, z) + 1.2, z, rng(), rng(), rng(), 1.3, 0.75, 1));
+      break;
+    }
+    case 'oasis_palms': {
+      addWaterDisc(19, 0x0ea5e9, -0.8, 0x0284c7, 0.25, 0.80);
+      ringPts(10, 18, 30).forEach(([x, z]) => makePalm(x, z, 7.5 + rng() * 5.0, 0x2f9e44));
+      break;
+    }
+    case 'beach_palms': {
+      addWaterDisc(26, 0x22d3ee, -1.6, 0x0891b2, 0.2, 0.72);
+      ringPts(8, 16, 36).forEach(([x, z]) => { if (x > 0) makePalm(x, z, 8 + rng() * 4.5, 0x37b24d); });
+      ringPts(6, 18, 36).forEach(([x, z]) => addMesh(grp, new THREE.DodecahedronGeometry(2.0 + rng() * 1.5, 0), lmMat(0x9ca3af, 0.85), x, gY(x, z) + 0.8, z));
+      break;
+    }
+    case 'bamboo_grove': {
+      ringPts(22, 16, 42).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 10 + rng() * 9;
+        addMesh(grp, new THREE.CylinderGeometry(0.32, 0.44, h, 6), lmMat(0x4d994e, 0.65), x, y + h * 0.5, z, (rng() - 0.5) * 0.08, 0, (rng() - 0.5) * 0.08);
+        addMesh(grp, new THREE.DodecahedronGeometry(1.5, 0), lmMat(0x86efac, 0.72), x, y + h * 0.92, z, 0, rng(), 0, 1.4, 0.55, 1.4);
+      });
+      break;
+    }
+    case 'snow_spires': {
+      ringPts(10, 22, 42).forEach(([x, z]) => makePine(x, z, 10 + rng() * 6, 0xe2e8f0, 0x4b5563));
+      ringPts(8, 20, 40).forEach(([x, z]) => makeCrystalCluster(x, z, 0.85, 0xbae6fd, 0x38bdf8));
+      break;
+    }
+    case 'glacier_spikes': {
+      ringPts(14, 20, 44).forEach(([x, z]) => makeCrystalCluster(x, z, 1.25, 0x7dd3fc, 0x0ea5e9));
+      break;
+    }
+    case 'highland_rocks': {
+      ringPts(9, 20, 40).forEach(([x, z]) => addMesh(grp, new THREE.DodecahedronGeometry(2.6 + rng() * 2.2, 0), lmMat(0x6b7280, 0.86), x, gY(x, z) + 1.4, z, rng(), rng(), rng(), 1.1, 1.5, 1));
+      ringPts(7, 14, 30).forEach(([x, z]) => makePine(x, z, 8 + rng() * 4.5, 0x65a30d));
+      break;
+    }
+    case 'toxic_pools': {
+      addWaterDisc(24, 0x65a30d, -0.5, 0x84cc16, 0.58, 0.82);
+      ringPts(12, 18, 40).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const r = 1.6 + rng() * 2.1;
+        addMesh(grp, new THREE.SphereGeometry(r, 10, 8), lmMat(0xa3e635, 0.35, 0.1, 0x65a30d, 0.65), x, y + r * 0.45, z);
+      });
+      break;
+    }
+    case 'ash_waste': {
+      ringPts(10, 20, 42).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 7 + rng() * 10;
+        addMesh(grp, new THREE.BoxGeometry(2.2, h, 2.2), lmMat(0x374151, 0.85, 0.15), x, y + h * 0.45, z, (rng() - 0.5) * 0.28, rng(), (rng() - 0.5) * 0.28);
+      });
+      break;
+    }
+    case 'red_spires': {
+      ringPts(12, 20, 44).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 9 + rng() * 12;
+        addMesh(grp, new THREE.ConeGeometry(2.8 + rng() * 1.4, h, 6), lmMat(0xb4533c, 0.88), x, y + h * 0.45, z, (rng() - 0.5) * 0.12, rng(), (rng() - 0.5) * 0.12);
+      });
+      break;
+    }
+    case 'volcano_vents': {
+      addWaterDisc(16, 0xff4500, -1.6, 0xff5500, 1.35, 0.96);
+      ringPts(10, 22, 42).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 7 + rng() * 9;
+        addMesh(grp, new THREE.ConeGeometry(3.2 + rng() * 1.8, h, 7), lmMat(0x1f191a, 0.72, 0.22), x, y + h * 0.4, z);
+        addMesh(grp, new THREE.SphereGeometry(0.95, 8, 6), lmMat(0xff6b00, 0.2, 0, 0xff4500, 1.25), x, y + h * 0.78, z);
+      });
+      break;
+    }
+    case 'lava_river': {
+      addWaterDisc(22, 0xff3b00, -1.8, 0xff5500, 1.3, 0.96);
+      ringPts(12, 16, 42).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 6 + rng() * 11;
+        addMesh(grp, new THREE.CylinderGeometry(1.1, 2.4, h, 6), lmMat(0x181518, 0.68, 0.25), x, y + h * 0.45, z, (rng() - 0.5) * 0.25, rng(), (rng() - 0.5) * 0.25);
+      });
+      break;
+    }
+    case 'crystal_spires': {
+      ringPts(14, 18, 42).forEach(([x, z]) => makeCrystalCluster(x, z, 1.15 + rng() * 0.5, 0xc084fc, 0x9333ea));
+      makeCrystalCluster(0, 0, 1.6, 0x38bdf8, 0x7c3aed);
+      break;
+    }
+    case 'fairy_glow': {
+      addWaterDisc(22, 0x701a75, -0.5, 0xa21caf, 0.45, 0.78);
+      ringPts(12, 16, 40).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 4.5 + rng() * 5.5;
+        addMesh(grp, new THREE.CylinderGeometry(0.4, 0.7, h, 6), lmMat(0x4c1d95, 0.8), x, y + h * 0.45, z);
+        addMesh(grp, new THREE.SphereGeometry(2.1 + rng() * 1.4, 10, 8), lmMat(0xf0abfc, 0.3, 0.1, 0xe879f9, 0.68), x, y + h * 0.9, z, 0, 0, 0, 1.2, 0.65, 1.2);
+      });
+      break;
+    }
+    case 'dark_trees': {
+      ringPts(14, 18, 42).forEach(([x, z]) => makePine(x, z, 12 + rng() * 7, 0x1e293b, 0x0f172a));
+      ringPts(6, 12, 26).forEach(([x, z]) => {
+        const y = gY(x, z);
+        addMesh(grp, new THREE.OctahedronGeometry(1.1), lmMat(0x818cf8, 0.15, 0.2, 0x6366f1, 1.1), x, y + 4.5, z);
+      });
+      break;
+    }
+    case 'ancient_ruins': {
+      const sMat = lmMat(0xc7b299, 0.82, 0.08);
+      ringPts(10, 19, 34).forEach(([x, z], i) => {
+        const y = gY(x, z);
+        const h = i % 3 === 0 ? 5.5 + rng() * 3 : 11 + rng() * 3.5;
+        addMesh(grp, new THREE.CylinderGeometry(1.05, 1.25, h, 8), sMat, x, y + h * 0.5, z);
+        addMesh(grp, new THREE.BoxGeometry(3.0, 0.9, 3.0), sMat, x, y + 0.45, z);
+      });
+      // Grand ruined arch
+      addMesh(grp, new THREE.TorusGeometry(11, 1.6, 8, 22, Math.PI), sMat, 0, gY(0, -14) + 1.5, -14, 0, 0, 0);
+      addMesh(grp, new THREE.OctahedronGeometry(2.2), lmMat(0xfbbf24, 0.2, 0.55, 0xf59e0b, 0.9), 0, gY(0, 0) + 6.5, 0);
+      break;
+    }
+    case 'sky_clouds': {
+      // Sculpted floating island underside cone
+      addMesh(grp, new THREE.ConeGeometry(44, 34, 14), lmMat(0x52657a, 0.88, 0.08), 0, -17.2, 0, Math.PI, 0, 0);
+      // Floating cloud puffs around rim
+      const cMat = lmMat(0xf8fafc, 0.92, 0, 0xe0f2fe, 0.12);
+      ringPts(10, 40, 56).forEach(([x, z]) => {
+        const cy = -4 + rng() * 14;
+        addMesh(grp, new THREE.SphereGeometry(5.5 + rng() * 3.5, 10, 8), cMat, x, cy, z, 0, rng(), 0, 1.5, 0.62, 1.2);
+      });
+      // Celestial glowing halo ring
+      addMesh(grp, new THREE.TorusGeometry(28, 0.45, 8, 48), lmMat(0x7dd3fc, 0.2, 0.4, 0x38bdf8, 0.78), 0, 26, 0, Math.PI / 2, 0, 0);
+      break;
+    }
+    case 'chaos_obelisks': {
+      ringPts(9, 20, 42).forEach(([x, z]) => {
+        const y = gY(x, z);
+        const h = 11 + rng() * 11;
+        addMesh(grp, new THREE.CylinderGeometry(0.4, 2.4, h, 4), lmMat(0x1f1428, 0.5, 0.45), x, y + h * 0.46, z, (rng() - 0.5) * 0.35, rng(), (rng() - 0.5) * 0.35);
+      });
+      // Floating chaos rift ring
+      addMesh(grp, new THREE.TorusGeometry(13, 1.0, 10, 40), lmMat(0xf43f5e, 0.2, 0.3, 0xe11d48, 1.15), 0, 20, 0, 0.4, 0.6, 0);
+      addMesh(grp, new THREE.OctahedronGeometry(3.8), lmMat(0xc084fc, 0.15, 0.5, 0xf43f5e, 1.2), 0, 20, 0);
+      break;
+    }
+  }
+
+  return grp;
+}
+
+
+  // 게임용으로 손질: 크기는 반으로, 캠프 자리(가운데)에 놓인 연못·아치는 옆으로 옮기고, 하늘에 뜬 고리·구름섬 밑동은 뺌
+  const SPOT = [24, -20];
+  function build(idx) {
+    const raw = buildLandmarks(idx, THEMES[idx]), out = new THREE.Group(), obs = [];
+    const kids = raw.children.slice();
+    for (const c of kids) {
+      const gt = c.geometry ? c.geometry.type : 'Group';
+      const y = c.position.y * .5;
+      if ((y > 6 && /Torus|Octahedron|Sphere|Icosahedron/.test(gt) && c.position.y > 12) || c.position.y < -6) continue;
+      let x = c.position.x, z = c.position.z;
+      if (Math.hypot(x, z) < 11) { x += SPOT[0]; z += SPOT[1]; }
+      c.position.set(x, y, z); c.scale.multiplyScalar(.5);
+      if (gt === 'CylinderGeometry' && c.geometry.parameters.radiusTop >= 10) { c.position.y = .03; c.scale.y = .08; c.receiveShadow = true; c.castShadow = false; c.renderOrder = -1; }   // 연못·용암 호수는 땅 위에 얇게
+      out.add(c);
+      // 땅에 선 큰 물체는 부딪히게
+      if (c.geometry && !/Torus/.test(gt) && c.position.y < 4) {
+        c.geometry.computeBoundingBox(); const bb = c.geometry.boundingBox, s = c.scale;
+        const r = Math.max((bb.max.x - bb.min.x) * s.x, (bb.max.z - bb.min.z) * s.z) * .42;
+        const flat = (bb.max.y - bb.min.y) * s.y < .5;
+        if (r > .45 && r < 6 && !flat) obs.push({ x, z, r: Math.min(r, 3) });
+      }
+      else if (!c.geometry) obs.push({ x, z, r: .6 });
+    }
+    const ponds = out.children.filter(c => c.geometry && c.geometry.type === 'CylinderGeometry' && c.geometry.parameters.radiusTop >= 10).map(c => ({ x: c.position.x, z: c.position.z, r: c.geometry.parameters.radiusTop * c.scale.x + .8 }));
+    // 그리는 횟수를 줄이려고 같은 재질끼리 한 덩어리로 합침
+    out.updateMatrixWorld(true);
+    const buckets = new Map();
+    out.traverse(o => { if (!o.isMesh) return; const m = o.material, key = m.color.getHex() + '|' + m.emissive.getHex() + '|' + m.opacity + '|' + (o.castShadow ? 1 : 0);
+      let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
+      if (!buckets.has(key)) buckets.set(key, { m, sh: o.castShadow, ps: [], ns: [] });
+      const bk = buckets.get(key); bk.ps.push(g.attributes.position.array); if (!g.attributes.normal) g.computeVertexNormals(); bk.ns.push(g.attributes.normal.array); });
+    const merged = new THREE.Group();
+    const cat = arrs => { const n = arrs.reduce((a, x) => a + x.length, 0), r = new Float32Array(n); let k = 0; for (const x of arrs) { r.set(x, k); k += x.length; } return r; };
+    for (const bk of buckets.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(cat(bk.ps), 3)); g.setAttribute('normal', new THREE.BufferAttribute(cat(bk.ns), 3));
+      const me = new THREE.Mesh(g, bk.m); me.castShadow = bk.sh; me.receiveShadow = true; if (!bk.sh) me.renderOrder = -1; merged.add(me); }
+    return { grp: merged, obs, ponds, theme: THEMES[idx] };
+  }
+  return { build, THEMES };
+})();
+
+let LM_OBS = [], LM_READY = false;
+const mixHex = (a, b, t) => { const f = s => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t); return (f(16) << 16) | (f(8) << 8) | f(0); };
+function setLandmarks(i) {
+  if (!LM_READY) return;
+  for (const t of tiles) if (t.userData.lm) { t.remove(t.userData.lm); t.userData.lm = null; }
+  for (const o of LM_OBS) { const k = obstacles.indexOf(o); if (k >= 0) obstacles.splice(k, 1); }
+  const L = MAP_STUDIO.build(i); LM_OBS = L.obs; obstacles.push(...L.obs);
+  // 연못 안에 있던 나무·바위·풀은 숨기고 부딪힘도 뺌
+  const inPond = (x, z) => L.ponds.some(p => Math.hypot(x - p.x, z - p.z) < p.r);
+  for (const k in inst) { const I = inst[k]; if (!I.mesh) continue;
+    I.list.forEach((q, j) => { dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(q.rx, q.ry, 0); if (inPond(q.x, q.z)) dummy.scale.setScalar(0); else dummy.scale.set(q.sx, q.sy, q.sz); dummy.updateMatrix(); I.mesh.setMatrixAt(j, dummy.matrix); });
+    I.mesh.instanceMatrix.needsUpdate = true; }
+  if (!setLandmarks.hid) setLandmarks.hid = [];
+  obstacles.push(...setLandmarks.hid); setLandmarks.hid = obstacles.filter(o => !LM_OBS.includes(o) && Math.hypot(o.x, o.z) > 8 && inPond(o.x, o.z));
+  for (const o of setLandmarks.hid) obstacles.splice(obstacles.indexOf(o), 1);
+  tiles.forEach((t, j) => { const g = j ? L.grp.clone() : L.grp; t.add(g); t.userData.lm = g; });
+  // 빛 색도 리디자인 쪽으로 (원래 색과 반반)
+  const T = L.theme, hx = c => parseInt(c.slice(1), 16);
+  hemi.color.setHex(mixHex(BIO.hemi[0], hx(T.hemiSky), .5)); hemi.groundColor.setHex(mixHex(BIO.hemi[1], hx(T.hemiGnd), .5));
+  sun.color.setHex(mixHex(BIO.sun[0], hx(T.key), .5));
+}
+
+LM_READY = true; if (bioIdx >= 0) setLandmarks(bioIdx);
 const biomeFor = l => Math.min(BIOMES.length - 1, Math.floor(l / 20));   // 20레벨마다 새 사냥터
 const zoneNow = () => Number.isInteger(S.zone) && S.zone >= 0 && S.zone <= biomeFor(S.level) ? S.zone : biomeFor(S.level);   // 미니맵에서 고른 사냥터 (지나온 곳만)
 function applyBiome(i) {
@@ -702,6 +1108,7 @@ function applyBiome(i) {
   hemi.color.setHex(BIO.hemi[0]); hemi.groundColor.setHex(BIO.hemi[1]); hemi.intensity = BIO.hemi[2];
   sun.color.setHex(BIO.sun[0]); sun.intensity = BIO.sun[1];
   butterflies.forEach(b => b.g.visible = BIO.fly);
+  setLandmarks(i);
 }
 
 /* 캠프: 돌 화덕 · 모닥불 · 천막 2동 */
