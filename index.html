@@ -795,6 +795,9 @@ const HERO_THEMES = {
     [0x3a1a1a, 0xff9a3a, 0x6a1a10], [0x141018, 0xffcf55, 0x5a0a3a], [0xe4e0ee, 0xffcf55, 0x2a3aa0], [0x10142a, 0xc8a0ff, 0x2a145a], [0xf6f4ff, 0xffe0a0, 0xe8d8a0]]
 };
 let ZG = null;   // 보내 주신 좀비 3D 모델 (불러오면 채워짐)
+// 보내 주신 모델 색을 게임 분위기에 맞게: 밝기는 낮추고 색은 조금 더 진하게
+const _tc = new THREE.Color(), _hsl = {};
+function gameTone(c, dark = .68, sat = 1.25) { const sp = THREE.SRGBColorSpace; _tc.setHex(c).getHSL(_hsl, sp); _tc.setHSL(_hsl.h, Math.min(1, _hsl.s * sat), _hsl.l * dark, sp); return _tc.getHex(); }
 let BG = null;   // 보내 주신 멧돼지 3D 모델 (푸른 초원 멧돼지·큰 멧돼지·멧돼지 왕)
 const MODEL_FACTORY = {
   _part(parent, w, h, d, col, x, y, z, mats, round) {
@@ -1451,7 +1454,7 @@ const MODEL_FACTORY = {
       if (k === 'LeftArm' || k === 'RightArm') rels[k].premultiply(new THREE.Matrix4().makeRotationX(ARM));
     }
     for (const p of ZG.parts) {
-      const mt = new THREE.MeshLambertMaterial({ color: p.col, flatShading: true }); mt.userData.base = p.col; h.mats.push(mt);
+      const col = gameTone(p.col, .56, .72), mt = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); mt.userData.base = col; h.mats.push(mt);
       const m = new THREE.Mesh(p.geo, mt); M.multiplyMatrices(rels[p.g], p.mat); M.decompose(m.position, m.quaternion, m.scale);
       m.castShadow = true; map[p.g].add(m);
     }
@@ -1463,7 +1466,7 @@ const MODEL_FACTORY = {
     const inv = new THREE.Matrix4().copy(h.root.matrixWorld).invert(), M = new THREE.Matrix4();
     const tgt = { body: L.body, head: L.head, tail: L.tail, l0: L.legs[0], l1: L.legs[1], l2: L.legs[2], l3: L.legs[3] }, rels = {};
     for (const k in tgt) rels[k] = new THREE.Matrix4().multiplyMatrices(inv, tgt[k].matrixWorld).invert();
-    const tint = c => K.king ? mixC(shade(c, -.25), 0x5a1410, .35) : K.role === 'big' ? shade(c, -.2) : c;   // 왕은 어둡고 붉게, 큰 멧돼지는 조금 어둡게
+    const tint = c => { c = gameTone(c, .62, .8); return K.king ? mixC(shade(c, -.25), 0x5a1410, .35) : K.role === 'big' ? shade(c, -.2) : c; };   // 왕은 어둡고 붉게, 큰 멧돼지는 조금 어둡게
     for (const p of BG.parts) {
       const col = tint(p.col), mt = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); mt.userData.base = col; h.mats.push(mt);
       const m = new THREE.Mesh(p.geo, mt); M.multiplyMatrices(rels[p.g], p.mat); M.decompose(m.position, m.quaternion, m.scale); m.castShadow = true; tgt[p.g].add(m);
