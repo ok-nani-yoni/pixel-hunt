@@ -128,6 +128,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #bag{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);background:var(--panel);display:none;cursor:pointer;touch-action:manipulation;padding:0;align-items:center;justify-content:center}
 #bag svg{width:26px;height:26px}
 #bag{width:46px!important;height:46px!important}#bag svg{width:30px;height:30px}
+#scrollB{position:absolute;right:10px;top:calc(50% + 34px);width:46px;height:46px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);background:var(--panel);display:none;padding:0;cursor:pointer}#scrollB svg{width:30px;height:30px}#scrollB b{position:absolute;right:2px;bottom:1px;font:900 12px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000}#scrollB.cast{outline:2px solid #5fd0ff}
 /* 가방 창: 화면 오른쪽 가운데에 뜨는 창 (게임 화면이 왼쪽에 보임) */
 #inv.panel{inset:auto;right:8px;top:50%;transform:translateY(-50%);width:min(94vw,380px);max-height:78vh;padding:12px 10px 14px;gap:8px;background:rgba(10,8,6,.95);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 4px 0 rgba(0,0,0,.5)}
 #inv.panel>:first-child{margin-top:0}#inv.panel>:last-child{margin-bottom:0}
@@ -194,6 +195,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="job"><h2 class="o" id="jobT">전직할 수 있어요!</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
   <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
   <button id="bag" type="button" aria-label="가방"></button>
+  <button id="scrollB" type="button" aria-label="귀환 주문서"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="2" width="8" height="8" fill="#f1e2b8"/><rect x="1" y="1" width="10" height="2" fill="#b8925a"/><rect x="1" y="9" width="10" height="2" fill="#b8925a"/><rect x="4" y="4" width="4" height="1" fill="#3a7bd5"/><rect x="5" y="5" width="2" height="2" fill="#5fd0ff"/><rect x="4" y="7" width="4" height="1" fill="#3a7bd5"/></svg><b id="scrollN">0</b></button>
   <button id="shopB" class="o" type="button">상점 열기</button>
   <div id="start">
     <h1 class="o">디지리</h1>
@@ -1189,7 +1191,7 @@ function buildLandmarks(idx, theme) {
   return { build, THEMES, terrainHeight };
 })();
 
-let LM_OBS = [], LM_READY = false;
+let LM_OBS = [], LM_READY = false, LM_PONDS = [];
 let inTown = false, twStash = [];   // 베이스캠프(따로 떨어진 마을)에 있는지
 const TC = WORLD * 200;   // 베이스캠프 자리: 사냥터와 멀리 떨어진 따로 된 공간 (맵 한 장의 가운데와 같은 자리라 캠프 물건 충돌이 그대로 맞음)
 /* 낮은 언덕: 리디자인 스튜디오의 지형 모양을 낮게(약 1/3) 깔고, 캠프·연못·맵 가장자리는 평평하게 (끝없이 이어지는 맵이 매끄럽게) */
@@ -1223,7 +1225,7 @@ function setLandmarks(i) {
   if (!LM_READY) return;
   for (const t of tiles) if (t.userData.lm) { t.remove(t.userData.lm); t.userData.lm = null; }
   for (const o of LM_OBS) { const k = obstacles.indexOf(o); if (k >= 0) obstacles.splice(k, 1); }
-  const L = MAP_STUDIO.build(i); LM_OBS = L.obs; obstacles.push(...L.obs);
+  const L = MAP_STUDIO.build(i); LM_OBS = L.obs; LM_PONDS = L.ponds || []; obstacles.push(...L.obs);
   buildHeights(i, L.ponds);
   L.grp.traverse(o => { if (o.isMesh) { const pa = o.geometry.attributes.position; for (let k = 0; k < pa.count; k++) pa.setY(k, pa.getY(k) + GHl(pa.getX(k), pa.getZ(k))); pa.needsUpdate = true; } });   // 랜드마크도 언덕 위에
   // 연못 안에 있던 나무·바위·풀은 숨기고 부딪힘도 뺌
@@ -2569,14 +2571,26 @@ const MODEL_FACTORY = {
           if (s.headY) head.rotation.y = s.headY;
         } else if (cls === 'mage') sword.rotation.x = wT - (AR.sh.rotation.x + AR.el.rotation.x);   // 지팡이: 걸을 때는 세우고, 쏠 때는 앞으로 기울임
         else sword.rotation.x = swRot;
-        if (s.hurt > 0) { upper.rotation.x -= s.hurt * .35; AL.sh.rotation.z = zL + s.hurt * .6; AR.sh.rotation.z = zR - s.hurt * .6; }
+        // 맞으면: 고개가 젖혀지고 상체가 뒤로 밀렸다가 돌아옴, 한 발 물러섬
+        if (s.hurt > 0) { const hk = Math.sin(Math.min(1, s.hurt) * Math.PI * .5); upper.rotation.x -= hk * .4; head.rotation.x -= hk * .3; AL.sh.rotation.z = zL + hk * .55; AR.sh.rotation.z = zR - hk * .55; if (!s.dead && mv < .3) { LR.hip.rotation.x -= hk * .35; LR.knee.rotation.x += hk * .3; } }
         else { AL.sh.rotation.z = zL; AR.sh.rotation.z = zR; }
-        pose.rotation.x = -s.hurt * .2 - easeOut(s.dead) * Math.PI / 2;
-        if (s.dead) pose.position.y = easeOut(s.dead) * .22;
+        // 쓰러짐: 무릎이 먼저 꺾이고, 팔이 힘없이 벌어지며 뒤로 넘어짐
+        const dE = easeOut(Math.max(0, (s.dead - .25) / .75));
+        pose.rotation.x = -s.hurt * .2 - dE * Math.PI / 2;
+        if (s.dead) { const kn = Math.sin(Math.min(1, s.dead * 3) * Math.PI * .5) * (1 - dE * .6); LL.knee.rotation.x = 1.1 * kn; LR.knee.rotation.x = .9 * kn; LL.hip.rotation.x = -.5 * kn; LR.hip.rotation.x = -.35 * kn;
+          pose.position.y = dE * .22 - kn * .18; AL.sh.rotation.z = zL + .9 * dE; AR.sh.rotation.z = zR - .9 * dE; AL.el.rotation.x = -.2; AR.el.rotation.x = -.2; head.rotation.x = -.35 * dE; }
+        // 가만히 서 있을 때: 좌우로 천천히 무게를 옮기고, 한쪽 무릎을 살짝 굽힘
+        const still = (1 - Math.min(1, mv * 4)) * (s.atk >= 0 || s.dead || s.pose ? 0 : 1);
+        if (still > 0) { const w = Math.sin(s.t * .85); pose.position.x = w * .025 * still; body.rotation.z += w * .025 * still; LL.knee.rotation.x += Math.max(0, w) * .12 * still; LR.knee.rotation.x += Math.max(0, -w) * .12 * still; upper.rotation.z = -w * .02 * still; }
+        else { pose.position.x *= .85; upper.rotation.z *= .85; }
+        // 공격할 때 무게를 앞발로 실음 (궁수는 버티고 서서 쏨)
+        if (s.atk >= 0 && !s.legsSet && cls !== 'archer' && !s.dead) { const ak = Math.sin(Math.min(1, s.atk) * Math.PI); body.position.y -= .05 * ak; upper.rotation.x += .08 * ak; }
         // 걸을 때 상체를 살짝 비틀고, 모든 관절은 부드럽게 이어서 움직임 (딱딱 끊기지 않게)
         upper.rotation.y += Math.sin(ph) * .14 * mv * (s.atk >= 0 ? 0 : 1); head.rotation.y -= Math.sin(ph) * .1 * mv;
-        const kS = 1 - Math.exp(-dt * 26);
+        // 관절마다 따라오는 속도를 달리해 겹침 동작을 만듦: 팔·다리는 빠르게, 상체는 조금, 머리는 더 늦게 따라옴
+        const atkOn = s.atk >= 0 || s.pose, base = atkOn ? 30 : 20;
         for (let i = 0; i < JOINTS.length; i++) { const j = JOINTS[i], q = jPrev[i]; if (!q.init) { q.x = j.rotation.x; q.y = j.rotation.y; q.z = j.rotation.z; q.init = 1; continue; }
+          const kS = 1 - Math.exp(-dt * (i === 1 ? base * .45 : i === 0 ? base * .7 : base));
           q.x += (j.rotation.x - q.x) * kS; q.y += (j.rotation.y - q.y) * kS; q.z += (j.rotation.z - q.z) * kS; j.rotation.set(q.x, q.y, q.z); }
       }
     };
@@ -3237,7 +3251,7 @@ const tierFor = l => Math.min(5, Math.floor(l / 100));   // 스킬: 100레벨마
 let CUR = 'knight'; try { const c = localStorage.getItem('dgr-cls'); if (CLS[c]) CUR = c; } catch (e) {}
 const saveKey = c => c === 'knight' ? 'pixelhunt-v1' : 'pixelhunt-v1-' + c;
 const C = () => CLS[CUR];
-const S = { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0 };
+const S = { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0, scroll: 3 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(saveKey(CUR)) || '{}')); } catch (e) {}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
@@ -3440,6 +3454,16 @@ function setLevel(e) {
   e.bar.lv.textContent = 'Lv' + e.lvl;
   const nm = e.bar.el.querySelector('.nm'); if (nm) nm.textContent = monName(e);
 }
+// 몬스터 왕: 나올 때마다 사냥터 안 아무 곳 (물·장애물·가운데 피함)
+function kingSpot(e) {
+  for (let i = 0; i < 200; i++) {
+    const x = rand(-40, 40), z = rand(-40, 40);
+    if (Math.hypot(x, z) < 14) continue;
+    if (LM_PONDS.some(q => Math.hypot(x - q.x, z - q.z) < q.r + 3)) continue;
+    if (obstacles.some(o => !o.camp && wHyp(o.x - x, o.z - z) < o.r + e.r + 1.6)) continue;
+    e.zone = Object.assign({}, e.zone, { x, z }); return;
+  }
+}
 function placeAtHome(e) {
   for (let i = 0; i < 30; i++) {
     const a = rand(0, 6.28), r = rand(0, e.K.boss ? 1.5 : 2.4);
@@ -3463,7 +3487,7 @@ const joy = $('joy'), knob = $('knob'), JR = 48;
 const input = { x: 0, z: 0, pid: null, ox: 0, oy: 0 };
 const keys = {};
 let started = false;
-function startGame() { if (started) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('mini').style.display = 'block'; if (S.tier < tierFor(S.level)) setTimeout(openJob, 500); }
+function startGame() { if (started) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (S.tier < tierFor(S.level)) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
@@ -4238,7 +4262,7 @@ function updateEnemy(e, dt) {
   if (e.kind === 'king') {
     if (!e.alive) e.bornAt = 0;
     else {
-      if (!e.bornAt || e.bornZone !== zoneNow()) { e.bornAt = Date.now(); e.bornZone = zoneNow(); }
+      if (!e.bornAt || e.bornZone !== zoneNow()) { if (e.bornZone !== zoneNow()) { kingSpot(e); placeAtHome(e); } e.bornAt = Date.now(); e.bornZone = zoneNow(); }
       if (Date.now() - e.bornAt > 10 * 60 * 1000) {
         S.kingAt = S.kingAt || {}; S.kingAt[zoneNow()] = Date.now() + KING_WAIT;
         e.alive = false; e.state = 'dead'; e.dying = 0; e.resp = 5; e.bornAt = 0; e.h.root.visible = false; e.bar.el.style.display = 'none';
@@ -4266,6 +4290,7 @@ function updateEnemy(e, dt) {
     if (e.resp <= 0 && e.kind === 'king' && Date.now() < kingAt()) { e.resp = 5; return; }
     if (e.resp <= 0) {
       // 화면 안에서는 다시 생기지 않음 (화면 밖이 될 때까지 기다림)
+      if (e.kind === 'king') kingSpot(e);
       placeAtHome(e); if (onScreen(e.pos.x, e.pos.z, e.K.scale)) { e.resp = .5; return; }
       e.alive = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.st = 1; e.appear = 0; e.h.root.visible = true; if (e.kind === 'king' && started) { message('몬스터 왕 ' + e.K.name + ' 등장!', 'dead', 2.6); shake = Math.max(shake, .4); } for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x + rand(-.5, .5), y: .2, z: e.pos.z + rand(-.5, .5), vy: rand(1, 3), g: 0, s: .1, life: .5, col: 0xffffff }); }
     return;
@@ -4755,12 +4780,25 @@ function updateTown(dt) {
     if (Math.random() < dt * 8) glow.spawn({ x: TC + rand(-.7, .7), y: rand(.2, 2), z: TC + 8.1, vy: rand(.4, 1.2), g: 0, s: rand(.05, .09), life: rand(.6, 1), col: 0x9dffb8 });
     return;
   }
-  if (inDungeon) { retP.g.visible = false; return; }
-  const wx = tileOf(P.pos.x), wz = tileOf(P.pos.z); retP.g.visible = true; retP.g.position.set(wx, GH(wx, wz), wz); spin(retP);
-  const d = wHyp(P.pos.x, P.pos.z);
-  if (d > 2.2) retArm = true;
-  if (started && retArm && !P.dead && d < 1.1 && !fadeBusy) enterTown();
+  retP.g.visible = false;
+  if (recallT > 0) {   // 귀환 주문서: 1초 동안 빛이 감싸고 마을로
+    if (performance.now() >= recallT) recallT = -1;
+    for (let j = 0; j < 3; j++) glow.spawn({ x: P.pos.x + rand(-.6, .6), y: rand(.1, 2), z: P.pos.z + rand(-.6, .6), vy: rand(1.5, 3), g: 0, s: rand(.06, .1), life: .5, col: j % 2 ? 0x5fd0ff : 0xffffff });
+    if (P.dead) { recallT = 0; $('scrollB').classList.remove('cast'); }
+    else if (recallT < 0) { recallT = 0; $('scrollB').classList.remove('cast'); if (inDungeon) leaveDungeon(true); enterTown(); }
+  }
 }
+// 귀환 주문서 (상점에서 삼, 처음 3장)
+const SCROLL_PRICE = 30; let recallT = 0;
+if (!Number.isInteger(S.scroll)) S.scroll = 3;
+function drawScroll() { $('scrollN').textContent = S.scroll; }
+function useScroll() {
+  if (!started || player.dead || recallT > 0 || fadeBusy) return;
+  if (inTown) { message('이미 마을이에요', 'info', 1.4); return; }
+  if (S.scroll <= 0) { message('귀환 주문서가 없어요. 마을 상점에서 살 수 있어요', 'info', 2); return; }
+  S.scroll--; drawScroll(); recallT = performance.now() + 1000; $('scrollB').classList.add('cast'); SFX.wind(); column(player.pos.x, player.pos.z, 0x5fd0ff, .5);
+}
+$('scrollB').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audioOn(); useScroll(); });
 function updateDungeons(dt) {
   const P = player;
   if (!inDungeon) {
@@ -4892,7 +4930,7 @@ function switchClass(c) {
   CUR = c; try { localStorage.setItem('dgr-cls', c); } catch (e) {}
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(saveKey(c)) || '{}'); } catch (e) {}
   const snd = S.snd; for (const k in S) delete S[k];
-  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0 }, saved);
+  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0, scroll: 3 }, saved);
   if (saved.snd === undefined && snd !== undefined) S.snd = snd;
   fixJob(); migrateItems();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
@@ -4964,9 +5002,11 @@ function stockShop() {
 function drawShop() {
   stockShop();
   $('shopG').innerHTML = `${ICON.coin}<b>${S.gold}</b> · 가방 ${S.inv.length} / ${BAG_MAX}<br>${Math.floor(S.level / 10) * 10 + 10}레벨이 되면 새 물건이 들어와요`;
-  $('shopL').innerHTML = S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+  $('shopL').innerHTML = `<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < SCROLL_PRICE ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE}</button></div>` + S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
+  const sc = e.target.closest('button[data-sc]');
+  if (sc) { e.stopPropagation(); audioOn(); if (S.gold < SCROLL_PRICE) { $('shopMsg').textContent = '골드가 모자라요'; return; } S.gold -= SCROLL_PRICE; S.scroll++; SFX.coin(); $('shopMsg').textContent = '귀환 주문서를 샀어요'; refreshHud(true); drawScroll(); drawShop(); return; }
   const b = e.target.closest('button[data-b]'); if (!b) return; e.stopPropagation(); audioOn();
   const i = +b.dataset.b, it = S.shop[i]; if (!it) return; const pr = buyPrice(it);
   if (S.gold < pr) { $('shopMsg').textContent = '골드가 모자라요'; return; }
@@ -5040,7 +5080,7 @@ tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
   try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
   closeMenus(); started = false; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   for (const k in keys) keys[k] = false;
-  $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('bag').style.display = 'none'; $('shopB').style.display = 'none'; $('mini').style.display = 'none';
+  $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('bag').style.display = 'none'; $('scrollB').style.display = 'none'; $('shopB').style.display = 'none'; $('mini').style.display = 'none';
 });
 tap('oDev', () => { if (DEV.ok) { drawDev(); show('dev'); return; } $('pwIn').value = ''; $('pwMsg').textContent = ''; show('pw'); setTimeout(() => $('pwIn').focus(), 50); });
 function tryPw() { if ($('pwIn').value === '8908') { DEV.ok = true; $('pwIn').value = ''; drawDev(); show('dev'); } else { $('pwMsg').textContent = '비밀번호가 달라요'; $('pwIn').value = ''; } }
