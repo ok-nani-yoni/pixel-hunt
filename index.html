@@ -535,7 +535,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.13</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.14</span></footer>
       </section>
     </div>
   </div>
@@ -6102,6 +6102,16 @@ function killEnemy(e, dir) {
   else if (e.zone.dungeon && inDungeon && !dunBoss && !dunCleared && !enemies.some(o => o.alive && o !== e)) dungeonCleared(e);   // 왕이 없는 던전은 다 잡으면 클리어
   if (e.kind === 'king') { S.kingAt = S.kingAt || {}; S.kingAt[zoneNow()] = Date.now() + KING_WAIT; e.resp = 5; }   // 몬스터 왕은 30분 뒤에 다시
 }
+/* EXP_PACING_V1: scales new combat rewards only, never saved EXP or XP requirements. */
+const huntExpRate = level => level < 20 ? 100 : level < 50 ? 95 : level < 100 ? 85 : level < 200 ? 78 : 72;
+const expWithBonuses = v => Math.round(v * (BUF.exp > 0 ? 2 : 1) * (1 + eqOp('exp') / 100));
+function monsterExp(e) {
+  const boss = e.K.king || (e.zone.dungeon && e.K.boss);
+  const mobLv = boss ? e.lvl : Math.min(e.lvl, S.level + 15);
+  const raw = Math.round(e.K.exp * (1 + .22 * (mobLv - 1)) * (1 + .2 * e.stage) * (e.zone.dungeon ? 1.5 : 1));
+  const v = expWithBonuses(raw * huntExpRate(S.level) / 100 * (e.zone.hotspot && !boss ? .82 : 1));
+  return boss ? Math.min(v, Math.floor(stat.need() * (e.zone.dungeon ? 25 : 20) / 100)) : v;
+}
 function explode(e, dir) {
   e.h.root.visible = false; e.h.root.rotation.set(0, 0, 0); e.h.root.position.y = 0; e.h.root.scale.setScalar(e.K.scale);
   if (e.K.model === 'slime') for (let i = 0; i < 16; i++) glow.spawn({ x: e.pos.x, y: .3, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 14, s: rand(.08, .16), life: rand(.4, .8), col: e.K.col });
@@ -6111,9 +6121,9 @@ function explode(e, dir) {
   for (let i = 0; i < n; i++) debris.spawn({ x: e.pos.x + rand(-.4, .4) * sc, y: rand(.3, 1) * sc, z: e.pos.z + rand(-.5, .5) * sc, vx: dir.x * rand(1, 4) + rand(-3.5, 3.5), vy: rand(3, 8), vz: dir.z * rand(1, 4) + rand(-3.5, 3.5), s: rand(.1, .26) * Math.sqrt(sc), life: rand(1.4, 2.6), col: cols[i % cols.length] });
   for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x, y: .6 * sc, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 10, s: rand(.06, .12), life: rand(.25, .5), col: 0xffffff });
   addFx(ringGeo, 0xffe6a0, e.pos.x, .08, e.pos.z, 0, .3, .4 * sc, 2.2 * sc, .8);
-  const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1)) * (1 + .2 * e.stage)), x = Math.round(e.K.exp * (1 + .22 * (e.lvl - 1)) * (1 + .2 * e.stage) * (e.zone.dungeon ? 1.5 : 1));   // 던전 몬스터는 경험치 1.5배
+  const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1)) * (1 + .2 * e.stage));
   // 경험치와 환은 날아오는 구슬 없이 바로 받음
-  if (!player.dead) { S.gold += g; goldAcc += g; goldAccT = .18; SFX.coin(); gainExp(x); }
+  if (!player.dead) { S.gold += g; goldAcc += g; goldAccT = .18; SFX.coin(); gainExp(monsterExp(e), true); }
   dropLoot(e);
   if (e.K.boss) { const nm = monName(e), bc = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28; message(`${nm}${bc ? '을' : '를'} 쓰러뜨렸어요!`, 'lv', 2); }
 }
@@ -6122,10 +6132,10 @@ function explode(e, dir) {
 const orbGeo = { gold: new THREE.OctahedronGeometry(.15, 0), exp: new THREE.IcosahedronGeometry(.12, 0) };
 const orbMat = { gold: new THREE.MeshLambertMaterial({ color: 0xffcf33, emissive: 0x7a5200, flatShading: true }), exp: new THREE.MeshBasicMaterial({ color: 0x7cf3ff }) };
 const orbs = [];
-function spawnOrb(type, at, val, i) {
+function spawnOrb(type, at, val, i, settledExp = false) {
   const m = new THREE.Mesh(orbGeo[type], orbMat[type]); m.castShadow = true; scene.add(m);
   const a = rand(0, 6.28), sp = rand(1.5, 3.5);
-  orbs.push({ m, type, val, p: new THREE.Vector3(at.x, .6, at.z), v: new THREE.Vector3(Math.cos(a) * sp, rand(4, 7), Math.sin(a) * sp), t: -.45 - i * .04 });
+  orbs.push({ m, type, val, settledExp, p: new THREE.Vector3(at.x, .6, at.z), v: new THREE.Vector3(Math.cos(a) * sp, rand(4, 7), Math.sin(a) * sp), t: -.45 - i * .04 });
 }
 let goldAcc = 0, goldAccT = 0;
 function updateOrbs(dt) {
@@ -6141,7 +6151,7 @@ function updateOrbs(dt) {
       if (d < .45) {
         scene.remove(o.m); orbs.splice(i, 1);
         if (o.type === 'gold') { S.gold += o.val; goldAcc += o.val; goldAccT = .18; SFX.coin(); }
-        else gainExp(o.val);
+        else gainExp(o.val, o.settledExp);
         glow.spawn({ x: o.p.x, y: o.p.y, z: o.p.z, vy: 1.5, g: 0, s: .1, life: .2, col: o.type === 'gold' ? 0xffe066 : 0x9ff7ff });
         continue;
       }
@@ -6222,9 +6232,9 @@ function deathPenalty() {
   setTimeout(() => message(S.level < lv0 ? `레벨이 내려갔어요  Lv ${lv0} → ${S.level}` : '경험치 10%를 잃었어요', 'dead', 2.4), 700);
   buildSkillBar(); refreshHud(true);
 }
-function gainExp(v) {
+function gainExp(v, settled = false) {
   if (S.level >= MAX_LV) { S.exp = 0; return; }   // 만렙
-  S.exp += Math.round(v * (BUF.exp > 0 ? 2 : 1) * (1 + eqOp('exp') / 100));
+  S.exp += settled ? v : expWithBonuses(v);
   while (S.level < MAX_LV && S.exp >= stat.need()) {
     S.exp -= stat.need(); S.level++; S.maxLv = Math.max(S.maxLv || 0, S.level);
     bumpBest(); if (lookNow() !== hero.look) { setHeroLook(lookNow()); column(player.pos.x, player.pos.z, glowCol(), .5); message(`변신: ${formName(CUR, hero.look)}`, 'lv', 1.8); }
@@ -7576,7 +7586,7 @@ function fade(cb) {
   setTimeout(() => { cb(); setTimeout(() => { f.style.opacity = 0; fadeBusy = false; }, 140); }, 280);
 }
 function collectOrbs() {
-  for (const o of orbs) { scene.remove(o.m); if (o.type === 'gold') S.gold += o.val; else gainExp(o.val); }
+  for (const o of orbs) { scene.remove(o.m); if (o.type === 'gold') S.gold += o.val; else gainExp(o.val, o.settledExp); }
   orbs.length = 0; clearLoot(true);
 }
 function restoreLights() {
@@ -7625,12 +7635,14 @@ function enterDungeon(d) {
   });
 }
 function dungeonCleared(boss) {
+  if (dunCleared) return;
   dunCleared = true; exitT = 18;
+  const xp = Math.floor(stat.need() * 15 / 100);
   setTimeout(() => {
     message('던전 클리어! 보상을 받았어요', 'lv', 2.4); flashG(1); SFX.lvl();
-    const at = boss.pos, gold = Math.round(60 * (1 + .12 * (S.level - 1))), xp = Math.round(stat.need() * .3);
+    const at = boss.pos, gold = Math.round(60 * (1 + .12 * (S.level - 1)));
     for (let i = 0; i < 8; i++) spawnOrb('gold', at, Math.round(gold / 8), i);
-    for (let i = 0; i < 8; i++) spawnOrb('exp', at, Math.round(xp / 8), i);
+    for (let i = 0; i < 8; i++) spawnOrb('exp', at, Math.floor(xp / 8) + (i < xp % 8 ? 1 : 0), i, true);
     exitP.g.visible = true; column(BOSS_C[0], BOSS_C[1], 0xc8a0ff, .6);
     addFx(ringGeo, 0xc8a0ff, BOSS_C[0], .1, BOSS_C[1], 0, .7, .4, 3.4, .9);
   }, 900);
