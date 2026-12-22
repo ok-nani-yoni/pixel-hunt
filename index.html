@@ -494,6 +494,10 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #invJobReset{display:flex;align-items:center;gap:7px;padding:6px 8px;background:linear-gradient(135deg,#30352a,#181d17);border:1px solid #7c8660;color:#e4ddac;font-size:12px}#invJobReset[hidden]{display:none!important}#invJobReset .dgrFateScroll{width:36px;height:36px}#invJobReset div{flex:1;min-width:0}#invJobReset small{display:block;color:#b4bf9b;font-size:10px;line-height:1.3}#invJobReset button{background:#344a37;border:1px solid #8c9f6b;color:#e6e5b3;font-weight:800;padding:5px 8px}#invJobReset button:disabled{opacity:.5}
 .dgrFateConfirm{padding:13px;line-height:1.6;font-size:13px;text-align:center;color:#d9cdb2}.dgrFateHead{padding:9px;border:1px solid #887a47;background:#30291a;display:grid;gap:4px}.dgrFateHead small{color:#c7ba8e}.dgrFateHead b{font-size:17px;color:#f9e4a4}.dgrFatePoints{color:#d0f2b5;background:#253422;border:1px solid #7b9761;padding:9px;font-weight:800}.dgrFateConfirm .menu2{margin-top:10px}
 
+
+.dgrAffixLine{color:#a5e0dd;font-size:12px;line-height:1.4}.dgrAffixLine small,.dgrAffixCompare small{color:#c7bda8;font-size:10px}.dgrAffixCompare{padding:5px 7px;background:#1b2925;border:1px solid #52645d;margin:4px 0;font-size:11px;line-height:1.45}
+
+#wakeRow{flex-wrap:wrap}#wakeStatus{flex-basis:100%;font-size:10px;line-height:1.35;color:#c5c9ae}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -546,7 +550,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.21</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.22</span></footer>
       </section>
     </div>
   </div>
@@ -617,6 +621,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="dgrPopupBody">
     <button id="oRename" class="mb o" type="button">캐릭터 이름 변경</button>
     <div class="row o"><span>효과음</span><button id="oSnd" class="tg" type="button"></button></div>
+    <div class="row o" id="wakeRow"><span>화면 켜짐 유지</span><button id="oWake" class="tg" type="button" aria-pressed="true">켜짐</button><small id="wakeStatus" role="status"></small></div>
     <div class="row o" id="bgmRow"><span>배경 음악</span><button id="oBgm" class="tg" type="button" aria-pressed="true">켜짐</button>
       <label class="bgmVolume" for="oBgmVolume"><span>음악 볼륨</span><input type="range" id="oBgmVolume" min="0" max="100" step="5" value="60" aria-label="배경 음악 볼륨"><output id="bgmValue" for="oBgmVolume">60%</output></label><small id="bgmStatus" role="status"></small>
     </div>
@@ -6212,6 +6217,57 @@ function dgrValidRelic(it){
  const d=typeof it.u==='string'&&Object.hasOwn(DGR_RELIC_BY_ID,it.u)?DGR_RELIC_BY_ID[it.u]:null;
  return !!d&&it.s===d.slot&&it.g===d.g&&it.lv===d.lv&&JSON.stringify(it.op)===JSON.stringify(dgrRelicOps(d));
 }
+/* DGR_AFFIX_V2 — individual, permanently rolled gear. Existing op arrays remain untouched. */
+const DGR_AFFIX_PREFIX='aff2-';
+const DGR_AFFIX_COUNT=[1,1,1,2,3];
+const DGR_AFFIX_POOL=Object.freeze({
+ weapon:['dmg','spd','crit','MAIN','critD'],
+ helm:['hp','red','CON','rg'],
+ armor:['hp','red','CON'],
+ glove:['spd','crit','dmg','MAIN','critD'],
+ boots:['mv','hp','red','DEX'],
+ ring:['spd','exp','dmg','MAIN','CON','critD'],
+ necklace:['hp','CON','rg','red'],
+ earring:['critD','crit','spd','dmg'],
+ belt:['rg','red','hp','mv']
+});
+const DGR_AFFIX_MAIN={knight:'STR',archer:'DEX',mage:'INT'};
+function dgrAffixPool(it,cls){
+ const base=Object.hasOwn(DGR_AFFIX_POOL,it.s)?DGR_AFFIX_POOL[it.s]:[];
+ const keys=it.g===0&&it.s==='armor'?[...base,'rg']:base;
+ return keys.filter(k=>(it.g!==0||!['MAIN','CON','DEX','exp','red'].includes(k))&&(k!=='DEX'||!cls||cls==='archer'))
+   .flatMap(k=>k==='MAIN'?(Object.hasOwn(DGR_AFFIX_MAIN,cls)?[DGR_AFFIX_MAIN[cls]]:Object.values(DGR_AFFIX_MAIN)):[k]);
+}
+function dgrAffixRange(k,it){
+ const g=it.g,lv=it.lv,accessory=DGR_EXTRA_SLOTS.includes(it.s);
+ // Keep high-grade ceilings at or below the historic single-affix maximum.
+ const upper={spd:g>=3?4:3,crit:1.5,critD:g>=4?5:g>=3?3:2,mv:2,exp:3,dmg:2+lv*.25,hp:10+lv*2,red:1+lv*.1,rg:.2+lv*.01,STR:g>=4?3:g>=3?2:1,DEX:g>=4?3:g>=3?2:1,INT:g>=4?3:g>=3?2:1,CON:g>=4?3:g>=3?2:1};
+ const fractional=['spd','crit','mv','exp','rg'].includes(k),step=fractional?10:1;
+ let top=upper[k]*(accessory?(k==='CON'?.34:k==='hp'||k==='red'||k==='dmg'?.25:k==='critD'||k==='crit'?.5:k==='spd'||k==='mv'?.35:.3):1);
+ top*=g===0?.15:g===1?.8:1;
+ const max=Math.max(1,Math.round(top*step)),min=Math.max(1,Math.round(max*(g===0?.45:.6)));
+ return {min,max,step};
+}
+function dgrRollAffixes(it,cls){
+ const pool=dgrAffixPool(it,cls),ops=[];
+ for(let i=0;i<DGR_AFFIX_COUNT[it.g]&&pool.length;i++){
+  const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0],{min,max,step}=dgrAffixRange(k,it);
+  ops.push([k,(min+Math.floor(Math.random()*(max-min+1)))/step]);
+ }
+ return ops;
+}
+function dgrValidAffixes(it,cls){
+ if(typeof it.id!=='string'||!it.id.startsWith(DGR_AFFIX_PREFIX))return true; // never reinterpret older gear.
+ if(it.u!==undefined||!Object.hasOwn(DGR_AFFIX_POOL,it.s)||!Number.isInteger(it.g)||it.g<0||it.g>4||!Number.isInteger(it.lv)||it.lv<1||it.lv>500||!Array.isArray(it.op)||it.op.length!==DGR_AFFIX_COUNT[it.g])return false;
+ const pool=dgrAffixPool(it,cls),seen=new Set();
+ return it.op.every(o=>{
+  if(!Array.isArray(o)||o.length!==2||!pool.includes(o[0])||seen.has(o[0])||typeof o[1]!=='number'||!Number.isFinite(o[1]))return false;
+  const {min,max,step}=dgrAffixRange(o[0],it),v=o[1]*step;
+  if(Math.abs(v-Math.round(v))>1e-8||v<min-1e-8||v>max+1e-8)return false;
+  seen.add(o[0]);return true;
+ });
+}
+
 /* DGR_LEGACY_POTION_ESCROW — preserve historical count and backup fields; no use, purchase, sale or exchange. */
 const DGR_POTION_CAP=999;
 function dgrValidPotionState(s){
@@ -6233,7 +6289,7 @@ function parseSaveRaw(raw){
  const s=JSON.parse(raw);
  if(!plainSave(s))throw new Error('저장 기록 형식 오류');
  if(!dgrValidPotionState(s)||!dgrValidJobResetState(s))throw new Error('소모품 저장 형식 오류');
- for(const it of [...(Array.isArray(s.inv)?s.inv:[]),...Object.values(s.eq||{}),...(Array.isArray(s.pendingLoot)?s.pendingLoot:[]),...(Array.isArray(s.shop)?s.shop:[])])if(it&&typeof it==='object'&&!dgrValidRelic(it))throw new Error('고유 장비 저장 형식 오류');
+ for(const it of [...(Array.isArray(s.inv)?s.inv:[]),...Object.values(s.eq||{}),...(Array.isArray(s.pendingLoot)?s.pendingLoot:[]),...(Array.isArray(s.shop)?s.shop:[])])if(it&&typeof it==='object'&&(!dgrValidRelic(it)||!dgrValidAffixes(it)))throw new Error('장비 저장 형식 오류');
  if(Array.isArray(s.shop)&&s.shop.some(it=>it?.u))throw new Error('상점 고유 장비 오류');
  if(Object.hasOwn(s,'costumes')&&!validCostumes(s.costumes))throw new Error('의상 저장 형식 오류');
  for(const k of ['inv','shop','pendingLoot'])if(Object.hasOwn(s,k)&&(!Array.isArray(s[k])||s[k].some(x=>!plainSave(x))))throw new Error('장비 목록 형식 오류');
@@ -6708,7 +6764,7 @@ function eqOp(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it
 const opFmt = ([k, v]) => `${OP_N[k]} +${v}${k === 'crit' || k === 'critD' ? '%p' : k === 'spd' || k === 'mv' || k === 'exp' ? '%' : k === 'rg' ? '/s' : ''}`;
 function migrateItems() { const ids=new Set();for (const it of [...(S.inv || []), ...Object.values(S.eq || {}), ...(S.pendingLoot || []), ...(S.shop || [])]) if(it){if(!it.op)it.op=rollOps(it,false);if(typeof it.id!=='string'||!it.id||ids.has(it.id))it.id=freshItemId();ids.add(it.id);}}
 function freshItemId(){try{return crypto.randomUUID();}catch(_){return Date.now().toString(36)+'-'+(itemSeq++)+'-'+Math.random().toString(36).slice(2);}}
-function makeItem(lv, g, s) { const it = { id: freshItemId(), s: s || OLD_SLOTS[(Math.random() * OLD_SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = rollOps(it); return it; }
+function makeItem(lv, g, s) { const it = { id: DGR_AFFIX_PREFIX+freshItemId(), s: s || OLD_SLOTS[(Math.random() * OLD_SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = dgrRollAffixes(it,CUR); return it; }
 migrateItems();
 function rollGrade(luck) { const r = Math.random() * luck; return r < .001 ? 4 : r < .009 ? 3 : r < .065 ? 2 : r < .30 ? 1 : 0; }
 const JB = k => 1 + (hasJob() ? JOBS[S.job].b[k] || 0 : 0) * S.tier * .6;   // 스킬 특화 5단계 기준
@@ -6943,7 +6999,39 @@ const joy = $('joy'), knob = $('knob'), JR = 48;
 const input = { x: 0, z: 0, pid: null, ox: 0, oy: 0 };
 const keys = {};
 let started = false;
-function startGame() { if (started||saveBlocked) return; if(!characterNameFor()){openCharacterName();return;} started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
+/* DGR_WAKE_LOCK_V1 — foreground gameplay only; never bypass browser/OS restrictions. */
+const dgrWakeLock=(()=>{
+ const key='dgr-screen-awake-v1';let enabled=true;try{enabled=localStorage.getItem(key)!=='off';}catch(_){}
+ let lock=null,busy=false,epoch=0,away=false,lastNote="";
+ const supported=()=>window.isSecureContext&&typeof navigator.wakeLock?.request==='function';
+ const desired=()=>enabled&&started&&!document.hidden&&!away;
+ function draw(note){
+  const el=$('oWake'),s=$('wakeStatus');if(!el||!s)return;if(note)lastNote=note;
+  el.textContent=enabled?'켜짐':'꺼짐';el.setAttribute('aria-pressed',String(enabled));el.classList.toggle('on',enabled);
+  s.textContent=note||(!enabled?'화면 자동 잠금은 기기 설정을 따릅니다.':!supported()?'이 브라우저는 화면 켜짐 유지를 지원하지 않습니다.':lock&&!lock.released?'게임 중 화면 켜짐 유지 중':busy?'화면 켜짐 유지 요청 중…':!started?'게임 시작 후 화면 켜짐을 유지합니다.':document.hidden||away?'화면을 벗어나 유지 기능을 해제했습니다.':lastNote||'기기에서 화면 유지가 해제되었습니다. 설정을 다시 켜거나 게임 화면으로 돌아오면 재시도합니다.');
+ }
+ function release(){
+  ++epoch;lastNote="";const old=lock;lock=null;if(old&&!old.released)Promise.resolve(old.release()).catch(()=>{});draw();
+ }
+ async function sync(){
+  if(!desired()){release();return;}
+  if(!supported()||busy||lock&&!lock.released){draw();return;}
+  const ticket=++epoch;lastNote="";busy=true;draw();
+  try{
+   const next=await navigator.wakeLock.request('screen');
+   if(ticket!==epoch||!desired()){if(!next.released)await next.release();return;}
+   lock=next;next.addEventListener('release',()=>{if(lock===next){lock=null;draw();}},{once:true});
+  }catch(_){if(ticket===epoch&&desired())draw('기기가 화면 켜짐 유지를 허용하지 않았습니다. 절전 모드 또는 브라우저 설정을 확인해 주세요.');}
+  finally{busy=false;if(ticket!==epoch&&desired())queueMicrotask(sync);else if(lock||!desired())draw();}
+ }
+ function toggle(){enabled=!enabled;try{localStorage.setItem(key,enabled?'on':'off');}catch(_){}sync();}
+ document.addEventListener('visibilitychange',()=>sync());
+ addEventListener('pagehide',()=>{away=true;release();});
+ addEventListener('pageshow',()=>{away=false;sync();});
+ return {sync,toggle,draw};
+})();
+
+function startGame() { if (started||saveBlocked) return; if(!characterNameFor()){openCharacterName();return;} started = true; dgrWakeLock.sync(); $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
@@ -8965,7 +9053,7 @@ let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
 function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); $('invPop').classList.remove('on'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
-function drawOpt() { $('oRename').disabled=!characterNameFor();tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; bgm.draw(); }
+function drawOpt() { $('oRename').disabled=!characterNameFor();tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; bgm.draw(); dgrWakeLock.draw(); }
 function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
 const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
@@ -9294,10 +9382,17 @@ $('bag').innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false
 $('bag').addEventListener('pointerdown', e => e.stopPropagation()); $('shopB').addEventListener('pointerdown', e => e.stopPropagation());
 const findIt = id => { for (const sl of SLOTS) if (S.eq[sl] && S.eq[sl].id === id) return { it: S.eq[sl], eq: sl }; const i = S.inv.findIndex(x => x.id === id); return i >= 0 ? { it: S.inv[i], i } : null; };
 const stLine = o => Object.keys(o).map(k => stFmt(k, o[k])).join(' · ');
+const dgrAffixLine=it=>it.op?.length?it.op.map(opFmt).join(' · '):'추가 옵션 없음';
+function dgrAffixCompare(it,cur){
+ const a=Object.fromEntries(it.op||[]),b=Object.fromEntries(cur.op||[]);
+ const changes=Object.keys({...a,...b}).map(k=>{const n=+((a[k]||0)-(b[k]||0)).toFixed(1);if(!n)return '';const label=opFmt([k,Math.abs(n)]).replace(' +',n>0?' ▲':' ▼');return '<span class="'+(n>0?'up2':'dn2')+'">'+label+'</span>';}).filter(Boolean);
+ return changes.length?'<div class="dgrAffixCompare"><small>추가 옵션 비교</small><br>'+changes.join(' · ')+'</div>':'<div class="dgrAffixCompare"><small>추가 옵션 동일</small></div>';
+}
+
 function invMsg(t) { $('invMsg').textContent = t; }
 function drawInv() {
   const crit = critPct(stat.crit()), critD=critPct(stat.critD()), mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
-  const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 100), mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
+  const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 1000)/10, mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
   $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b> 환`;
   $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   dgrDrawJobResetBag();
@@ -9315,9 +9410,9 @@ function drawInv() {
   const nextEq=f.eq?S.eq:{...S.eq,[it.s]:it}, cf=critPct(critChanceFor(nextEq)), cd=critPct(critDamageFor(nextEq));
   const critPreview=`<div class="critPreview">${f.eq?'현재 적용':'착용 시'} 치명타 확률 <b>${cf}%</b> · 피해량 <b>${cd}%</b><br><small>최대 확률 55% · 최대 피해량 250%</small></div>`;
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
-  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</div></div>${cmp}${critPreview}
+  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}<div class="dgrAffixLine"><small>추가 옵션</small><br>${dgrAffixLine(it)}</div></div></div>${cmp}${cur?dgrAffixCompare(it,cur):''}${critPreview}
   ${dgrRelicOrigin(it)}
-  ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}</div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
+  ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}<br><span class="dgrAffixLine">${dgrAffixLine(cur)}</span></div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} 환 · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
   ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 환</button>` : ''}</div>
@@ -9568,6 +9663,7 @@ for(const b of document.querySelectorAll('button[data-dgr-cancel]'))b.addEventLi
 });
 tap('gear', () => { drawOpt(); drawGraphicsQuality(); show('opt'); });
 for (const [id,q] of [['qHigh','high'],['qMid','mid'],['qLow','low']]) tap(id, () => applyGraphicsQuality(q));
+tap('oWake',()=>dgrWakeLock.toggle());
 tap('oSnd', () => { S.snd = S.snd === false; drawOpt(); refreshHud(true); });
 tap('oClose', closeMenus);
 /* DIGINI SAVE BACKUP V1 — only the three character saves and selected class. */
@@ -9582,10 +9678,10 @@ const DIGINI_BACKUP=(()=>{
  const itemKeys=new Set(['id','s','g','lv','e','op','u']);
  const only=(o,keys)=>rec(o)&&Object.keys(o).every(k=>keys.has(k));
  const copy=v=>JSON.parse(JSON.stringify(v));
- function item(v,ids,slot){
+ function item(v,ids,slot,cls){
   need(only(v,itemKeys),'장비 데이터 형식이 맞지 않아요.');
   need(typeof v.id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v.id)&&!ids.has(v.id),'장비 ID가 잘못되었거나 중복됐어요.');
-  ids.add(v.id);need(dgrValidRelic(v),'고유 장비 정보가 올바르지 않아요.');
+  ids.add(v.id);need(dgrValidRelic(v)&&dgrValidAffixes(v,cls),'고유 장비 또는 개별 옵션 정보가 올바르지 않아요.');
   need(SLOTS.includes(v.s)&&(!slot||v.s===slot)&&uint(v.g,4)&&uint(v.lv,MAX_LV,1)&&uint(v.e,MAX_ENC),'장비 정보가 올바르지 않아요.');
   if(own(v,'op')){need(Array.isArray(v.op)&&v.op.length<=3,'장비 옵션 형식이 맞지 않아요.');const seen=new Set();for(const p of v.op){
     need(Array.isArray(p)&&p.length===2&&typeof p[0]==='string'&&own(OP_N,p[0])&&!seen.has(p[0])&&finite(p[1],10000),'장비 능력치가 올바르지 않아요.');seen.add(p[0]);
@@ -9613,8 +9709,8 @@ const DIGINI_BACKUP=(()=>{
   if(own(v,'characterName'))need(typeof v.characterName==='string'&&cleanCharacterName(v.characterName)===v.characterName&&!!v.characterName,'캐릭터 이름이 올바르지 않아요.');
   if(own(v,'costumes'))need(validCostumes(v.costumes),'의상 보유 또는 착용 정보가 올바르지 않아요.');
   const ids=new Set();
-  for(const [k,max] of [['inv',BAG_MAX],['shop',SLOTS.length+1],['pendingLoot',10000]])if(own(v,k)){need(Array.isArray(v[k])&&v[k].length<=max,'장비 개수가 올바르지 않아요.');v[k].forEach(x=>{if(k==='shop')need(!own(x,'u'),'상점에는 고유 장비가 없어요.');item(x,ids);});}
-  if(own(v,'eq')){need(rec(v.eq)&&Object.keys(v.eq).every(k=>SLOTS.includes(k)),'장착 장비 기록이 올바르지 않아요.');for(const [k,x] of Object.entries(v.eq))item(x,ids,k);}
+  for(const [k,max] of [['inv',BAG_MAX],['shop',SLOTS.length+1],['pendingLoot',10000]])if(own(v,k)){need(Array.isArray(v[k])&&v[k].length<=max,'장비 개수가 올바르지 않아요.');v[k].forEach(x=>{if(k==='shop')need(!own(x,'u'),'상점에는 고유 장비가 없어요.');item(x,ids,undefined,c);});}
+  if(own(v,'eq')){need(rec(v.eq)&&Object.keys(v.eq).every(k=>SLOTS.includes(k)),'장착 장비 기록이 올바르지 않아요.');for(const [k,x] of Object.entries(v.eq))item(x,ids,k,c);}
   return copy(v);
  }
  function validate(data){
@@ -9707,7 +9803,7 @@ tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
 });
 tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
   if(!canChangeSave())return;collectOrbs();clearLoot(true);if(!saveCurrent())return;
-  closeMenus(); started = false; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
+  closeMenus(); started = false; dgrWakeLock.sync(); input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   for (const k in keys) keys[k] = false;
   $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('bag').style.display = 'none'; $('scrollB').style.display = 'none'; $('skB').style.display = 'none'; $('shopB').style.display = 'none'; $('mini').style.display = 'none';
 });
