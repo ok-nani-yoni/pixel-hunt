@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="디지리">
-<meta name="claude:search" content="디지리: 모바일 세로 화면용 픽셀 필터 로우폴리 3D 쿼터뷰 액션 RPG. 50레벨마다 직업별 외형이 변신하며, 50레벨에서 단 한 번 전직를 해금한다. 화면을 드래그하는 조이스틱으로 모험가를 움직이면 가까운 붉은 멧돼지를 자동으로 베고, 골드로 공격력·체력·회복 속도를 올린다. 모닥불과 천막이 있는 숲속 캠프, 저해상도 도트처럼 보이는 3D 그래픽, 체력바와 데미지 숫자가 뜨는 탑다운 사냥 게임.">
+<meta name="claude:search" content="디지리: 모바일 세로 화면용 픽셀 필터 로우폴리 3D 쿼터뷰 액션 RPG. 50레벨마다 직업별 외형이 변신하며, 50레벨에서 단 한 번 전직를 해금한다. 화면을 드래그하는 조이스틱으로 모험가를 움직이면 가까운 붉은 멧돼지를 자동으로 베고, 환으로 공격력·체력·회복 속도를 올린다. 모닥불과 천막이 있는 숲속 캠프, 저해상도 도트처럼 보이는 3D 그래픽, 체력바와 데미지 숫자가 뜨는 탑다운 사냥 게임.">
 <style>
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 :root{--ink:#fff;--panel:rgba(22,15,9,.82);--edge:#6d4b28;--gold:#ffd23f}
@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .pn{background:var(--panel);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);padding:4px 7px;display:flex;align-items:center;gap:5px;font:800 13px/1 system-ui,sans-serif}
 #lv{flex:none;flex-direction:column;gap:1px;padding:4px 8px;background:#2a1c0c}
 #lv small{font-size:9px;color:#ffcf6a}#lv b{font-size:16px}
-#xpw{flex:1 1 0;min-width:0;max-width:50vw;flex-direction:column;align-items:stretch;gap:3px}   /* HP 창: 왼쪽 위, 화면 폭의 절반까지 (좁은 폰에서는 킬 수·골드가 잘리지 않게 줄어듦) */
+#xpw{flex:1 1 0;min-width:0;max-width:50vw;flex-direction:column;align-items:stretch;gap:3px}   /* HP 창: 왼쪽 위, 화면 폭의 절반까지 (좁은 폰에서는 킬 수·환이 잘리지 않게 줄어듦) */
 #hud .chip{flex:none}#xpw + .chip{margin-left:auto}
 #xpbar{position:absolute;left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(env(safe-area-inset-bottom) + 6px);display:flex;align-items:center;gap:6px;pointer-events:none;font:900 10px/1 system-ui,sans-serif}
 #xpbar b{color:#ffd84a;letter-spacing:.5px}
@@ -177,6 +177,29 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .ibt button,.shr button{min-height:36px;padding:4px 10px;font:800 13px/1.1 system-ui,sans-serif;color:#fff;background:#4f3414;border:2px solid #000;cursor:pointer;touch-action:manipulation}
 .ibt button.g,.shr button.g{background:#1f6b22}.ibt button.r{background:#7a1a14}
 .ibt button:disabled,.shr button:disabled{opacity:.45}
+#shop #dgrShopTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+#shop #dgrShopTabs button{padding:7px 5px;min-height:34px;border:2px solid #100e0c;background:#2e2925;color:#d8cdbc;box-shadow:inset 0 0 0 1px #6b5a47;font:900 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#shop #dgrShopTabs button[aria-selected=true]{background:#584630;box-shadow:inset 0 0 0 1px #c4a46b;color:#fff0b9}
+#shop #dgrShopTabs button:focus-visible,#shop .dgrAdenCard button:focus-visible{outline:2px solid #fff1a0;outline-offset:-3px}
+#shop .dgrAdenIntro{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d4c6ac;font:700 11px/1.32 system-ui,sans-serif;margin:3px 0 9px}
+#shop .dgrAdenIntro strong{color:#ffe098;white-space:nowrap}
+#shop .dgrAdenGold{font:900 14px/1.25 system-ui,sans-serif;color:#f5d179}
+#shop .dgrAdenCards{display:grid;gap:6px}
+#shop .dgrAdenCard{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid #5b4c3b;background:linear-gradient(125deg,#302a26,#282720);min-height:74px;padding:4px 7px;box-shadow:inset 0 0 0 1px #17140f}
+#shop .dgrAdenCard.equipped{border-color:#be9d65;background:linear-gradient(125deg,#3a362a,#302d21)}
+#shop .dgrAdenCard .art{width:67px;height:79px;object-fit:contain;image-rendering:auto;background:radial-gradient(ellipse at 48% 42%,#47433c,#242620 75%);border:1px solid #615747}
+#shop .dgrAdenCard .dgrAdenDefaultArt{display:grid;place-items:center;color:#c1b39c;font:850 11px/1.3 system-ui,sans-serif}
+#shop .dgrAdenCard h3{margin:0;color:#f8e5bf;font:900 13px/1.28 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere}
+#shop .dgrAdenCard p{margin:2px 0;color:#cdbba6;font:700 10px/1.35 system-ui,sans-serif}
+#shop .dgrAdenCard .buff{display:inline-block;padding:1px 4px;color:#c2ead0;border:1px solid #55736b;background:#253831;font:820 10px/1.38 system-ui,sans-serif;margin:2px 0 0}
+#shop .dgrAdenCard button{min-width:68px;max-width:86px;min-height:34px;padding:3px 6px;background:#6a4f30;border:1px solid #ad8d56;color:#ffedb7;font:850 11px/1.25 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#shop .dgrAdenCard button[disabled]{background:#3a362c;border-color:#5e5748;color:#a99e86;cursor:default}
+#shop .dgrAdenCard .price{display:block;color:#e8b771;font-size:10px}
+#shop .dgrAdenNote{margin:8px 0 2px;color:#c9b99d;font:690 10px/1.35 system-ui,sans-serif}
+#shop [hidden]{display:none!important}
+@media(max-width:359px){#shop .dgrAdenCard{grid-template-columns:53px minmax(0,1fr) auto;gap:6px;padding:4px 5px}#shop .dgrAdenCard .art{width:51px;height:67px}#shop .dgrAdenCard button{min-width:57px}}
+.dgrCoinUnit{font-size:.79em;color:#e7c671;margin-left:1px}
+
 #shopMsg,#invMsg{margin:0;min-height:16px;font:800 13px/1.2 system-ui,sans-serif;color:#ffd27a;text-align:center}
 @keyframes blink{50%{opacity:.55}}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;font:700 15px/1.6 system-ui,sans-serif;background:#0d1810}
@@ -343,7 +366,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div id="lv" class="pn o"><small id="jobN">견습</small><b id="lvN">1</b></div>
     <div id="xpw" class="pn o"><div id="hpr"><b>HP</b><div id="hpb"><i id="hpf"></i></div><span id="hpt">0</span></div></div>
     <div class="pn chip o"><span id="icK"></span><b id="kN">0</b></div>
-    <div class="pn chip o"><span id="icG"></span><b id="gN">0</b></div>
+    <div class="pn chip o"><span id="icG"></span><b id="gN">0</b><span class="dgrCoinUnit" aria-hidden="true">환</span></div>
   </div>
   <canvas id="mini"></canvas>
   <div id="buffs"></div>
@@ -378,7 +401,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.10</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.11</span></footer>
       </section>
     </div>
   </div>
@@ -440,7 +463,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="row o"><span>무적</span><button id="dGod" class="tg" type="button"></button></div>
     <div class="row o"><span>스킬 대기시간 없음</span><button id="dCd" class="tg" type="button"></button></div>
     <div class="row o"><span>전체 스킬 활성화</span><button id="dAll" class="tg" type="button"></button></div>
-    <div class="row o"><span>골드</span><span class="bt"><button id="dGold" type="button">+10000</button></span></div>
+    <div class="row o"><span>환</span><span class="bt"><button id="dGold" type="button">+10000</button></span></div>
     <div class="row o col"><span>지역 바꾸기</span><span class="bt" id="dBio"></span></div>
     <div class="row o col"><span>바로 가기</span><span class="bt" id="dGo"></span></div>
     <div class="row o"><span>던전</span><span class="bt"><button id="dDun" type="button">바로 생성</button></span></div>
@@ -480,12 +503,14 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     </div>
   </div>
   <div id="shop" class="panel dgrPopup">
-    <header class="dgrPopupHeader"><h2 class="o">떠돌이 상인 두루</h2><button class="dgrPopupClose" type="button" aria-label="상점 닫기" title="상점 닫기" id="shopClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <header class="dgrPopupHeader"><h2 class="o">잡상인 이요한</h2><button class="dgrPopupClose" type="button" aria-label="상점 닫기" title="상점 닫기" id="shopClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
     <div class="dgrPopupBody">
+    <div id="dgrShopTabs" role="tablist" aria-label="상점 종류"><button id="shopItemsTab" type="button" role="tab" aria-controls="shopL" aria-selected="true" data-stock-tab="items">장비 · 주문서</button><button id="shopCostumesTab" type="button" role="tab" aria-controls="shopCostumes" aria-selected="false" data-stock-tab="costumes">의상 상점</button></div>
     <div class="ist o" id="shopG"></div>
-    <p id="shopMsg" class="o"></p>
-    <div id="shopL" style="display:flex;flex-direction:column;gap:6px"></div>
-    <div class="menu2"><button id="shopInv" class="mb o" type="button">가방 (팔기)</button></div>
+    <p id="shopMsg" class="o" role="status" aria-live="polite"></p>
+    <div id="shopL" role="tabpanel" aria-labelledby="shopItemsTab" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div id="shopCostumes" role="tabpanel" aria-labelledby="shopCostumesTab" hidden></div>
+    <div id="shopItemFooter" class="menu2"><button id="shopInv" class="mb o" type="button">가방 (팔기)</button></div>
     </div>
   </div>
   <div id="glLost" role="alert"><div>3D 그래픽 연결이 일시적으로 끊어졌어요.<br>자동으로 복구될 때까지 게임을 잠시 멈춥니다.</div><button id="glReload" class="mb o" type="button">복구되지 않으면 새로고침</button></div>
@@ -3240,6 +3265,22 @@ function studioFor(K) {
   return { m: Object.assign({}, base, { arch, tier, primary: tone(base.primary), secondary: tone(base.secondary) }), zone };
 }
 
+// DIGIRI_HWAN_COSTUME_V2 — one cosmetic outfit; one small non-stacking bonus.
+const COSTUME_SETS = Object.freeze({
+  silver:Object.freeze({name:'은빛 근위대',theme:'왕실 근위대',price:4000,stat:'hp',bonus:.03,buff:'최대 체력 +3%',detail:'아이보리 판금 · 청록 문장 망토',col:0xf4edce,trim:0xdeb377,deep:0x21474d,accent:0x278f8b}),
+  dusk:Object.freeze({name:'황혼 방랑자',theme:'변경의 여행자',price:12000,stat:'move',bonus:.02,buff:'이동 속도 +2%',detail:'검붉은 가죽 · 한쪽 털 어깨',col:0xaa2e3b,trim:0xc59666,deep:0x362629,accent:0xd95844}),
+  arcane:Object.freeze({name:'비전 수호자',theme:'고대 마법 결사',price:30000,stat:'cdr',bonus:.02,buff:'스킬 대기시간 −2%',detail:'은장 보라 후드 · 갈라진 예복',col:0x7353a1,trim:0xd7dceb,deep:0x32274e,accent:0x91bafa})
+});
+const isCostumeId=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(COSTUME_SETS,id);
+const emptyCostumes=()=>({owned:[],equipped:null});
+function validCostumes(v){
+ return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype&&Object.keys(v).length===2&&
+   Array.isArray(v.owned)&&v.owned.length<=Object.keys(COSTUME_SETS).length&&v.owned.every(isCostumeId)&&
+   new Set(v.owned).size===v.owned.length&&(v.equipped===null||isCostumeId(v.equipped)&&v.owned.includes(v.equipped));
+}
+function currentCostumeId(){const w=S.costumes;return w&&isCostumeId(w.equipped)&&Array.isArray(w.owned)&&w.owned.includes(w.equipped)?w.equipped:null;}
+function costumeBonus(stat){const id=currentCostumeId(),c=id?COSTUME_SETS[id]:null;return c?.stat===stat?c.bonus:0;}
+
 const MODEL_FACTORY = {
   _part(parent, w, h, d, col, x, y, z, mats, round) {
     const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); m.userData.base = col; mats.push(m);
@@ -3249,7 +3290,8 @@ const MODEL_FACTORY = {
   _flash(mats) { return v => { for (const m of mats) { if (v > 0) m.emissive.setScalar(v * .95); else if (m.userData.glow) m.emissive.setHex(m.userData.glow).multiplyScalar(.55); else m.emissive.setScalar(0); } }; },
 
   /* Same animation rig, class-specific geometry authored for each 50-level transformation. */
-  hero(look = 0, cls = 'knight', selectedBranch = null) {
+  hero(look = 0, cls = 'knight', selectedBranch = null, selectedCostume = null) {
+    const costume=isCostumeId(selectedCostume)?selectedCostume:null;
     const L10 = clamp(Math.trunc(look), 0, 10), K = cls === 'knight', A = cls === 'archer', M = cls === 'mage';
     const [, D, G, CAPE, LUX, Helm, Coat, Arms] = FORM_PROFILES[cls][L10];
     const branch=heroBranch(cls,selectedBranch,L10);
@@ -3641,15 +3683,15 @@ const MODEL_FACTORY = {
         C(head,.115,.028,.025,hairD,0,.15,.289);
         poly(head,[[-.052,.07],[.054,.07],[.037,-.064],[-.009,-.095],[-.04,-.015]],.035,hairHi,0,.066,.276,.005);
         C(head,.101,.024,.02,0x775957,0,.157,.306);
-        const hat=group(head,0,.464,-.032);hat.rotation.z=L10?[-.095,.055,-.24,.12,-.04,.16,-.21,.065,.015,.14,-.058][L10]:-.095;
+        const hat=group(head,0,.464,-.032);hat.visible=costume!=='arcane';hat.rotation.z=L10?[-.095,.055,-.24,.12,-.04,.16,-.21,.065,.015,.14,-.058][L10]:-.095;
         if(L10)hat.scale.set([1,.91,1.03,.95,1.04,1.15,.93,1.2,.84,1.17,1.17][L10],[1,1.15,1.34,1.39,1.27,.84,1.1,.95,1.53,1.05,1.29][L10],1);
         // Low, broad felt hat. Its stepped crown is not a recolor of the tall old wizard cone.
         const brimG=new THREE.CylinderGeometry(.421,.439,.083,8,1);OWN.add(brimG);
-        const brim=mesh(brimG,mk(L10?CAPE:0x3b456a),0,.047,0,hat);brim.scale.z=.84; brim.rotation.y=Math.PI/8;
+        const brim=mesh(brimG,mk(costume==='silver'?0x247374:costume==='dusk'?0x442429:L10?CAPE:0x3b456a),0,.047,0,hat);brim.scale.z=.84; brim.rotation.y=Math.PI/8;
         const capG=new THREE.CylinderGeometry(.218,.296,.185,8,1);OWN.add(capG);
-        mesh(capG,mk(L10?coat:0x4d587d),0,.155,0,hat).rotation.y=Math.PI/8;
+        mesh(capG,mk(costume==='silver'?0x365e60:costume==='dusk'?0x794047:L10?coat:0x4d587d),0,.155,0,hat).rotation.y=Math.PI/8;
         const tipG=new THREE.CylinderGeometry(.092,.21,.145,8,1);OWN.add(tipG);
-        const cap=mesh(tipG,mk(L10?coatLit:0x5b6687),.054,.289,-.02,hat);cap.rotation.z=-.36;
+        const cap=mesh(tipG,mk(costume==='silver'?0xf4e4ba:costume==='dusk'?0xab4b50:L10?coatLit:0x5b6687),.054,.289,-.02,hat);cap.rotation.z=-.36;
         C(hat,.283,.066,.042,0x7b5940,0,.132,.255);
         C(hat,.124,.071,.038,trim,-.049,.132,.278);
         C(hat,.058,.043,.024,0x5c4a41,-.049,.132,.304);
@@ -3858,13 +3900,210 @@ const MODEL_FACTORY = {
         C(staff,.051,.077,.026,0xf5cf81,-.042,.971,.098,.19);
         fx0=.78;fx1=1.051;tipY=.938;
       }
+      const wardrobeShell=costume?[
+        ...upper.children.filter(q=>q.isMesh&&q.position.y<1.303&&q.material.color.getHex()!==skin),
+        ...upper.children.filter(q=>q.isGroup&&q.position.y>.65&&q.position.y<.81),
+        ...[cape,cape2,...tails,LL.hip,LR.hip,LL.knee,LR.knee,AL.sh,AR.sh]
+          .flatMap(g=>g.children.filter(q=>q.isMesh)),
+        ...[AL.el,AR.el].flatMap(g=>g.children.filter(q=>q.isMesh&&q.position.y>-.18))
+      ]:[];
       addBranchBadge();
+      // DGR_WARDROBE_GEOMETRY_V2: complete silhouettes on the unchanged animated joints.
+      const addCostume=()=>{
+        if(!costume)return;
+        const {col,trim:edge,deep,accent}=COSTUME_SETS[costume];
+        const silver=costume==='silver',dusk=costume==='dusk',arc=costume==='arcane';
+        const glint=shade(edge,.16), light=shade(col,.28), yfit=A?.89:K?1.045:1;
+        // Replace the clothes, never the skin, hand transforms, face geometry,
+        // actual progression helmet/ears/weapons, spell charms, or original rig groups.
+        wardrobeShell.forEach(q=>{q.visible=false;});
+        const cb=(p,w,h,d,c,x,y,z,r=0,rx=0)=>C(p,w,h,d,c,x,y,z,r,rx);
+        const shape=(p,xy,d,c,x,y,z,b=.010)=>poly(p,xy,d,c,x,y,z,b);
+        const sq=(p,x,y,z,sz,c=edge)=>C(p,sz,sz,.030,c,x,y,z,Math.PI/4);
+        const bolt=(p,x,y,z,sz=.025)=>P(p,sz,sz,.023,glint,x,y,z);
+        // Polygon edge strips lie on the visible cloth/plate face and use the same attachments.
+        const seam=(p,x0,y0,x1,y1,z,c=edge,w=.026)=>C(p,w,Math.hypot(x1-x0,y1-y0)+.01,.028,c,(x0+x1)/2,(y0+y1)/2,z,-Math.atan2(x1-x0,y1-y0));
+        const fit=(xy,s=1)=>xy.map(([x,y])=>[x*s*yfit,y]);
+        const flaps=(p,xy,x,y,z,c,l,mirror=1,d=.055)=>{
+          const q=group(p,x,y,z);q.rotation.y=mirror*.11;
+          shape(q,fit(xy,mirror),d,c,0,0,0);
+          for(const [a,b,c1,d1] of l)seam(q,a*mirror*yfit,b,c1*mirror*yfit,d1,d/2+.012,edge,.028);
+          return q;
+        };
+        const sign=(p,x,y,z,s=.10)=>{
+          sq(p,x,y,z,s,edge);sq(p,x,y,z+.022,s*.73,deep);gem(p,x,y,z+.045,s*.25,s*.3,.015,accent);
+        };
+        const lining=(p,x,y,z,scale=1)=>{
+          const line=shape(p,fit([[-.235,.045],[.233,.045],[.225,-.24],[.31,-.65],[.16,-.69],[.09,-.62],[-.096,-.70],[-.27,-.65],[-.23,-.23]]),.051,deep,x,y,z,.009);
+          line.scale.setScalar(scale);return line;
+        };
+        // Outer torso wraps both sides: new front and back, not a sash on top of the old tunic.
+        const chest=K?.616:A?.542:.563;
+        P(upper,chest,.481,A?.432:.455,deep,0,1.054,-.005);
+        P(upper,chest*.85,.230,.423,col,0,.787,.008);
+        P(upper,chest*.82,.129,.413,col,0,1.258,.021);
+        for(const s of [-1,1]) {
+          cb(upper,.052,.392,.363,light,s*(chest/2-.022),1.032,-.024,s*.10);
+          cb(upper,.119,.255,.083,deep,s*.244,.771,-.104,s*.18);
+        }
+        cb(upper,chest*.96,.073,.47,deep,0,.822,.018);
+        cb(upper,chest*.90,.025,.485,edge,0,.861,.020);
+        cb(upper,chest*.85,.025,.474,edge,0,.788,.024);
+        sign(upper,0,.816,.274,.104);
+        // Knee and hip layers stay attached to their existing walk and attack bones.
+        for(const [s,L] of [[-1,LL],[1,LR]]){
+          cb(L.hip,A?.207:.224,.228,.241,deep,0,-.126,.003,s*.028);
+          P(L.knee,A?.221:.241,.230,A?.243:.255,deep,0,-.133,.006);
+          P(L.knee,A?.225:.252,.112,A?.321:.357,deep,0,-.316,.072);
+          cb(L.knee,A?.213:.229,.040,A?.314:.338,0x272331,0,-.376,.078);
+          cb(L.knee,.207,.038,.191,edge,0,-.269,.087);
+          if(silver){
+            shape(L.knee,[[-.078,.09],[.078,.093],[.091,.012],[.058,-.095],[-.069,-.095],[-.09,.018]],.041,col,0,-.119,.138);
+            seam(L.knee,0,-.042,0,-.199,.172,light,.026);
+          }else if(dusk){
+            for(let i=0;i<3;i++)cb(L.knee,.213,.021,.039,i===1?edge:col,0,-.093-i*.048,.139,s*(i%2?.274:-.258));
+          }else{
+            sq(L.knee,0,-.118,.153,.086,edge);cb(L.knee,.18,.019,.034,light,0,-.207,.145);
+          }
+        }
+        if(silver){
+          // Bright etched plate, a split teal/ivory surcoat and long rounded herald's cape.
+          shape(upper,fit([[-.288,.129],[-.214,.181],[-.082,.137],[0,.086],[.083,.137],[.218,.18],[.286,.126],[.264,-.100],[.137,-.186],[0,-.208],[-.137,-.186],[-.266,-.10]]),.094,col,0,1.103,.224,.017);
+          for(const s of [-1,1]){
+            const pa=group(upper,s*.124,1.184,.297);pa.rotation.z=s*.24;
+            cb(pa,.230,.064,.048,light,0,.005,-.006);
+            seam(upper,s*.235,1.200,0,1.102,.300,edge,.029);
+            seam(upper,s*.186,1.024,0,.965,.297,accent,.035);
+            cb(upper,.128,.057,.086,accent,s*.111,1.292,.201,s*.17);
+            bolt(upper,s*.204,1.243,.303);
+            const skirt=[[-.105,.025],[.139,.038],[.131,-.181],[.183,-.420],[.153,-.551],[-.09,-.522],[-.136,-.441],[-.112,-.182]];
+            const q=flaps(upper,skirt,s*.146,.756,.236,s===1?col:accent,[[-.075,.01,-.085,-.437],[.127,-.047,.158,-.435],[-.071,-.48,.129,-.516]],s);
+            q.scale.y=M?1.091:A?.85:1;
+            sq(q,0,-.412,.040,.073,glint);cb(q,.044,.29,.021,light,s*.052,-.208,.037,s*.14);
+          }
+          sign(upper,0,1.103,.321,.132);
+          const back=group(cape,0,-.034,-.112);back.rotation.x=-.14;
+          shape(back,fit([[-.284,.008],[-.09,.042],[.09,.042],[.284,.008],[.263,-.214],[.319,-.705],[.207,-.793],[-.205,-.793],[-.319,-.705],[-.263,-.214]]),.064,accent,0,0,0);
+          for(const s of [-1,1]){
+            seam(back,s*.237*yfit,-.034,s*.29*yfit,-.721,-.047,edge,.033);
+            seam(back,s*.29*yfit,-.721,s*.195*yfit,-.766,-.047,edge,.032);
+            seam(back,s*.175,-.08,s*.17,-.686,-.044,shade(accent,-.25),.038);
+          }
+          seam(back,-.19*yfit,-.766,.19*yfit,-.766,-.047,edge,.031);
+          sign(back,0,-.362,-.065,.198);
+          cb(back,.18,.037,.031,col,0,-.516,-.059);
+          if(K||A){const hs=K?.54:.49;cb(head,hs,.077,.063,edge,0,K?.534:.456,.190);}
+          else {shape(head,[[-.244,.013],[-.211,.115],[-.118,.089],[0,.155],[.125,.09],[.215,.111],[.246,.013],[.05,-.041],[-.055,-.042]],.063,col,0,.550,.310);sign(head,0,.608,.361,.105);}
+        }else if(dusk){
+          // Jagged dragon-leather coat: bold high scarf, one pelt and asymmetric short skirts.
+          shape(upper,fit([[-.291,.121],[-.212,.186],[.204,.165],[.299,.076],[.261,-.138],[.071,-.202],[-.238,-.17]]),.094,col,0,1.092,.222);
+          shape(upper,fit([[-.265,.139],[-.167,.172],[.171,-.134],[.141,-.179],[-.082,-.144],[-.27,.038]]),.044,deep,0,1.102,.284);
+          for(let j=0;j<4;j++){const y=.975+j*.085,x=-.166+j*.067;seam(upper,x-.104,y-.030,x+.194,y+.031,.321,j%2?light:accent,.035);bolt(upper,x+.14,y+.018,.348,.021);}
+          const cowl=group(upper,0,1.296,.079);cowl.rotation.z=-.11;
+          P(cowl,.482,.144,.408,col,0,0,0);
+          cb(cowl,.449,.042,.328,light,-.032,.041,.078,.023);
+          shape(upper,fit([[-.156,.063],[.026,.079],[.081,.024],[.052,-.18],[-.003,-.216],[-.113,-.173],[-.087,-.079]]),.047,accent,.148,1.255,.312);
+          const skirt=[[-.162,.043],[.132,.046],[.143,-.141],[.247,-.339],[.118,-.383],[-.166,-.312],[-.185,-.212]];
+          const q=flaps(upper,skirt,.151,.759,.224,col,[[-.143,-.073,-.158,-.28],[.205,-.309,.112,-.35]],1);
+          q.scale.y=A?.868:M?1.068:1;
+          for(let j=0;j<3;j++)bolt(q,-.102+j*.051,-.222-j*.027,.048,.036);
+          cb(upper,.171,.181,.135,deep,-.252,.733,.104,-.23);
+          sign(upper,-.254,.744,.203,.061);
+          const rear=group(cape,-.071,-.043,-.092);rear.rotation.z=-.15;rear.rotation.x=-.15;
+          shape(rear,fit([[-.31,.03],[.293,.059],[.23,-.189],[.34,-.435],[.098,-.377],[.043,-.522],[-.076,-.461],[-.176,-.525],[-.32,-.373],[-.244,-.197]]),.076,deep,0,0,0);
+          for(let j=0;j<5;j++)shape(rear,[[0,.055],[.068,.019],[.058,-.137],[.013,-.185],[-.035,-.119],[-.033,.012]],.031,j%2?light:col,-.20+j*.095,-.113-(j%2)*.07,-.051,.006);
+          shape(rear,fit([[-.073,.012],[.063,.043],[.116,-.552],[.056,-.673],[-.041,-.617]]),.043,accent,.143,-.133,-.089);
+          seam(rear,.206,-.439,.197,-.686,-.125,edge,.026);
+          if(!M){
+            shape(head,[[-.258,-.018],[-.288,.075],[-.151,.11],[-.13,.06],[.021,.109],[.174,.111],[.269,.059],[.277,-.012],[.119,-.039],[-.169,-.027]],.043,deep,0,K?.495:.453,.178);
+            for(let j=0;j<4;j++)bolt(head,-.153+j*.101,K?.542:.493,.216,.035);
+          }else{
+            const hatwrap=group(head,0,.529,.035);hatwrap.rotation.z=-.13;
+            cb(hatwrap,.616,.083,.443,col,0,0,.002);
+            shape(hatwrap,[[-.04,-.1],[.049,-.065],[.066,.193],[.028,.253],[-.043,.092]],.039,accent,.232,.152,-.138,.008).rotation.z=-.37;
+          }
+        }else{
+          // Silver-edged violet cassock. Tall hood sits behind the face, showing expressions.
+          shape(upper,fit([[-.261,.118],[-.166,.185],[-.099,.188],[0,.105],[.094,.186],[.187,.183],[.27,.115],[.228,-.153],[.119,-.203],[-.147,-.195],[-.246,-.14]]),.092,col,0,1.102,.216,.014);
+          for(const s of [-1,1]){
+            const xy=[[-.113,.101],[-.049,.157],[.102,.083],[.079,-.115],[-.031,-.181],[-.106,-.118]];
+            shape(upper,fit(xy,s),.055,light,s*.158,1.176,.278);
+            seam(upper,s*.229,1.288,s*.056,1.086,.326,edge,.048);
+            seam(upper,s*.167,1.152,s*.116,.934,.299,light,.031);
+            const skirt=[[-.128,.032],[.126,.05],[.168,-.208],[.231,-.53],[.204,-.628],[.039,-.659],[-.103,-.617],[-.142,-.541],[-.131,-.284]];
+            const q=flaps(upper,skirt,s*.147,.755,.222,s===1?col:shade(col,-.07),[[.147,-.16,.203,-.53],[-.104,-.58,.038,-.626],[.038,-.626,.177,-.603]],s,.059);
+            q.scale.y=M?1.045:A?.92:1;
+            seam(q,s*.065,-.103,s*.12,-.551,.042,light,.065);
+            sq(q,s*.034,-.497,.063,.069,edge);
+          }
+          sign(upper,0,1.094,.336,.148);
+          const rear=group(cape,0,-.027,-.103);rear.rotation.x=-.13;
+          lining(rear,0,-.155,-.025,1.19);
+          for(const s of [-1,1]){
+            const q=group(rear,s*.118,-.02,0);q.rotation.z=s*.12;
+            shape(q,fit([[-.139,.019],[.14,.026],[.177,-.182],[.193,-.516],[.241,-.729],[.103,-.833],[-.154,-.744]],s),.056,s===1?col:shade(col,-.12),0,0,-.031);
+            seam(q,s*.107,-.083,s*.15,-.745,-.079,light,.046);
+            seam(q,s*.234,-.704,s*.105,-.823,-.081,edge,.034);
+          }
+          sign(rear,0,-.382,-.102,.207);
+          const hoodY=M?.478:K?.489:.486, hoodW=M?.378:K?.351:.350;
+          const hood=group(head,0,hoodY,-.073);hood.rotation.x=.10;
+          shape(hood,[[-hoodW,-.128],[-hoodW,.078],[-.255,.206],[-.133,.311],[.039,.357],[.237,.266],[hoodW,.096],[hoodW,-.127],[.15,-.177],[-.154,-.177]],.251,deep,0,0,-.115,.019);
+          for(const s of [-1,1]){
+            const h=[[-.089,-.122],[-.216,.032],[-.13,.176],[-.027,.238],[.091,.156],[.053,.099],[-.042,.060],[-.064,-.009],[-.02,-.133]];
+            shape(hood,h.map(([x,y])=>[x*s,y]),.178,col,s*.181,0,.043,.015);
+            seam(hood,s*.156,.195,s*.286,.057,.146,edge,.031);
+            // Side folds join the crown to the shoulders without covering the face/ear tip.
+            shape(head,[[.032,.21],[.109,.228],[.135,.087],[.115,-.13],[.006,-.188],[-.09,-.156],[-.059,-.064],[-.032,.087]].map(([x,y])=>[x*s,y]),.159,col,s*(A?.260:.284),.225,-.119,.014);
+            seam(head,s*.312,.37,s*.354,.15,-.021,edge,.028);
+          }
+          shape(hood,[[-.226,.053],[-.133,.205],[.038,.289],[.194,.148],[.236,.043],[.153,.078],[.027,.175],[-.113,.133],[-.16,.058]],.121,col,0,.065,.023,.014);
+          gem(hood,.021,.224,.109,.054,.054,.030,accent);
+          shape(upper,fit([[-.254,.086],[-.19,.127],[-.082,.051],[.01,.016],[.104,.064],[.192,.127],[.253,.073],[.139,-.08],[-.137,-.074]]),.102,deep,0,1.277,.113,.012);
+        }
+        for(const [s,arm] of [[1,AL],[-1,AR]]){
+          const sh=arm.sh,el=arm.el;
+          P(sh,A?.198:.226,.278,.245,deep,0,-.086,.005,s*.065);
+          P(el,A?.184:.210,.178,.201,col,0,-.078,.006,s*.025);
+          cb(el,A?.205:.226,.055,.220,edge,0,-.141,.009);
+          cb(el,.147,.048,.036,light,0,-.058,.122);
+          if(silver){
+            const plate=fit([[-.127,-.09],[-.159,.053],[-.113,.138],[.058,.143],[.166,.046],[.202,-.061],[.076,-.117]],s);
+            shape(sh,plate,.265,col,s*.028,.021,.034,.013);
+            seam(sh,s*.011,.112,s*.134,.03,.186,light,.039);
+            cb(sh,.223,.044,.172,accent,s*.048,-.065,.111,s*.198);
+            bolt(sh,s*.058,.036,.190,.04);
+          }else if(dusk){
+            if(s>0){
+              const fur=A?0xb9a083:0x948272;
+              shape(sh,[[-.145,-.07],[-.133,.079],[-.035,.136],[.137,.147],[.194,.048],[.177,-.061],[.079,-.136],[-.078,-.106]],.286,fur,.037,.037,.025);
+              for(let j=0;j<5;j++){
+                const x=-.094+j*.062,y=.006-(j%2)*.048;
+                shape(sh,[[-.044,.05],[.046,.065],[.056,-.016],[.005,-.126],[-.036,-.072]],.049,shade(fur,.27-.095*j),x+.037,y,.191,.006);
+              }
+              cb(sh,.261,.044,.227,accent,.033,-.092,.077,.22);
+            }else{
+              for(let j=0;j<3;j++)P(sh,.246-j*.022,.058,.252-j*.018,j%2?light:col,s*.037,-j*.061,.033,s*.24);
+            }
+            sq(el,s*.037,-.117,.126,.05,accent);
+          }else{
+            shape(sh,fit([[-.132,.066],[-.123,.109],[.120,.119],[.147,.031],[.112,-.128],[-.116,-.101]],s),.244,col,0,.013,.012);
+            cb(sh,.231,.031,.221,edge,0,-.102,.042,s*.12);
+            P(el,.236,.107,.229,deep,0,-.135,.002,s*.03);
+            cb(el,.255,.041,.247,edge,0,-.172,.006);
+            cb(el,.224,.022,.058,light,0,-.102,.128);
+          }
+        }
+        // Transfer the earned level color as stitch/buckle accents, not wholesale replacement.
+        if(L10)for(let i=0;i<Math.min(3,1+Math.floor(L10/4));i++)sq(upper,-.127+i*.049,.825,.280,.026,G);
+      };
+      addCostume();
       return {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr};
     };
     const {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr}=buildBase();
     // Same material + same moving bone can share a draw call; never batch animated
     // weapon components or change the topology of the approved starting model.
-    if (L10 > 0) {
+    if (L10 > 0 || costume) {
       const bones=[];
       root.traverse(o=>{if(!o.isMesh)bones.push(o);});
       const v=new THREE.Vector3(), n=new THREE.Vector3(), normalMatrix=new THREE.Matrix3();
@@ -3912,7 +4151,7 @@ const MODEL_FACTORY = {
     const JOINTS=[upper,head,AL.sh,AL.el,AR.sh,AR.el,LL.hip,LL.knee,LR.hip,LR.knee], jPrev=JOINTS.map(()=>({}));
     let mvS=0,ph=0,swRot=Math.PI/2,capeLag=0,capeLag2=0,prevFace=0,lookY=0,idleT=0,flour=-1,spinY=0;
     return {
-      root, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, fx0, fx1,
+      root, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, fx0, fx1,
       flash(v) { for(const [key,m] of mats) m.emissive.setHex(v > 0 ? 0xffffff : key >= 0x1000000 ? key - 0x1000000 : 0).multiplyScalar(v > 0 ? v*.76 : 1); },
       dispose() { for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
@@ -4897,7 +5136,7 @@ const C = () => CLS[CUR];
 /* DIGIRI ITEM SAVE GUARD V1 — exact raw conflict detection and isolated recoverable checkpoints.
    Legacy canonical keys retained. Protected snapshots are never silently merged or restored. */
 const SAVE_CLASSES=['knight','archer','mage'];
-const savedDefault=()=>({level:1,exp:0,gold:0,kills:0,ua:0,uh:0,ur:0,job:null,tier:0,auto:true,inv:[],eq:{},shop:[],shopLv:0,scroll:3,sk:[0,0,0,0,0],skOff:[],pendingLoot:[]});
+const savedDefault=()=>({level:1,exp:0,gold:0,kills:0,ua:0,uh:0,ur:0,job:null,tier:0,auto:true,inv:[],eq:{},shop:[],shopLv:0,scroll:3,sk:[0,0,0,0,0],skOff:[],pendingLoot:[],costumes:emptyCostumes()});
 const checkpointKey=c=>'dgr-save-safe-v1-'+c,journalKey=c=>'dgr-save-history-v1-'+c;
 let saveBaseline=null,saveBlocked=false,saveBlockKind='',saveBootCandidate=null;
 const plainSave=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype;
@@ -4905,6 +5144,7 @@ function parseSaveRaw(raw){
  if(raw===null)return {};
  const s=JSON.parse(raw);
  if(!plainSave(s))throw new Error('저장 기록 형식 오류');
+ if(Object.hasOwn(s,'costumes')&&!validCostumes(s.costumes))throw new Error('의상 저장 형식 오류');
  for(const k of ['inv','shop','pendingLoot'])if(Object.hasOwn(s,k)&&(!Array.isArray(s[k])||s[k].some(x=>!plainSave(x))))throw new Error('장비 목록 형식 오류');
  if(Object.hasOwn(s,'eq')&&(!plainSave(s.eq)||Object.values(s.eq).some(x=>!plainSave(x))))throw new Error('착용 장비 형식 오류');
  return s;
@@ -4912,11 +5152,11 @@ function parseSaveRaw(raw){
 function readCheckpoint(c){
  try{const raw=localStorage.getItem(checkpointKey(c));if(!raw)return null;const v=JSON.parse(raw);if(!plainSave(v)||typeof v.raw!=='string'||!Number.isFinite(Date.parse(v.at)))return null;parseSaveRaw(v.raw);return v;}catch(_){return null;}
 }
-function inventorySignature(s){return JSON.stringify([s.inv||[],s.eq||{},s.pendingLoot||[]]);}
+function inventorySignature(s){return JSON.stringify([s.inv||[],s.eq||{},s.pendingLoot||[],s.costumes?.owned||[]]);}
 function ownedIds(s){return new Set([...(s.inv||[]),...Object.values(s.eq||{}),...(s.pendingLoot||[])].map(x=>x.id).filter(x=>typeof x==='string'));}
 function missingProtected(c,raw){
  const prior=readCheckpoint(c);if(!prior||prior.raw===raw)return false;
- try{const current=ownedIds(parseSaveRaw(raw));return [...ownedIds(parseSaveRaw(prior.raw))].some(id=>!current.has(id));}catch(_){return false;}
+ try{const old=parseSaveRaw(prior.raw),next=parseSaveRaw(raw),current=ownedIds(next);return [...ownedIds(old)].some(id=>!current.has(id))||(old.costumes?.owned||[]).some(id=>!next.costumes?.owned?.includes(id));}catch(_){return false;}
 }
 function saveGuardShow(text,kind='conflict'){
  saveBlocked=true;saveBlockKind=kind;const box=$('saveGuardOverlay');if(!box)return;
@@ -4947,7 +5187,7 @@ function loadActiveSave(c){
   const raw=localStorage.getItem(saveKey(c)),v=parseSaveRaw(raw);
   if(missingProtected(c,raw)){
    saveBaseline=raw;saveBootCandidate=v;
-   saveGuardShow('보호 기록에 있는 장비가 현재 브라우저 저장에서 누락됐어요. 다른 탭이나 이전 버전에서 저장이 변경됐을 수 있어요. 보호 기록을 먼저 파일로 보관한 뒤 비교·복원하세요.','protected');
+   saveGuardShow('보호 기록에 있는 장비 또는 의상이 현재 브라우저 저장에서 누락됐어요. 다른 탭이나 이전 버전에서 저장이 변경됐을 수 있어요. 보호 기록을 먼저 파일로 보관한 뒤 비교·복원하세요.','protected');
    return v;
   }
   saveBaseline=raw;saveBootCandidate=null;return v;
@@ -5225,15 +5465,15 @@ const stat = {
   // 레벨업마다 직업에 맞게 자동으로 오름 (예전에 산 강화도 그대로 반영)
   atkB: () => Math.round((20 + (S.level - 1) * C().gr.atk + S.ua * 5 + eqStat('atk') + eqOp('dmg')) * JB('atk') * C().atk * (1 + eqOp(MAIN_STAT[CUR]) * .02)),
   atk: () => Math.round(stat.atkB() * (BUF.atk > 0 ? 1.5 : 1) * (SKB.cry > 0 ? 1.3 : 1)),
-  maxHp: () => Math.round((100 + (S.level - 1) * C().gr.hp + S.uh * 20 + eqStat('hp') + eqOp('hp')) * JB('hp') * C().hp * (1 + eqOp('CON') * .02)),
+  maxHp: () => Math.round((100 + (S.level - 1) * C().gr.hp + S.uh * 20 + eqStat('hp') + eqOp('hp')) * JB('hp') * C().hp * (1 + eqOp('CON') * .02) * (1+costumeBonus('hp'))),
   regen: () => +((0.5 + (S.level - 1) * C().gr.rg + S.ur * .3 + eqStat('rg') + eqOp('rg')) * JB('regen') * (1 + eqOp('CON') * .03)).toFixed(1),
   // 작은 몬스터 경험치 × 잡아야 할 수 (Lv1 약 12마리 → Lv500 약 1060마리). 하루 10시간씩 약 한 달이면 Lv500
   need: () => Math.round(7 * (1 + .22 * (S.level - 1)) * (12 + 2.1 * (S.level - 1))),
   spd: () => JB('spd') * C().aspd * (1 + Math.min(.2, eqOp('spd') / 100)) * (SKB.foc > 0 ? 1.4 : 1),      // 공격 속도 (장비 옵션 최대 +20%)
-  cdr: () => C().cdr / JB('cdr') / (CUR === 'mage' ? 1 + eqOp('INT') * .01 : 1),       // 스킬 대기시간
+  cdr: () => C().cdr / JB('cdr') / (CUR === 'mage' ? 1 + eqOp('INT') * .01 : 1) * (1-costumeBonus('cdr')),       // 스킬 대기시간
   taken: () => C().taken / JB('taken'), // 받는 피해
   crit: () => critChanceFor(), critD: () => critDamageFor(),
-  move: () => C().move * (1 + Math.min(.2, eqStat('mv') + eqOp('mv') / 100))
+  move: () => C().move * (1 + Math.min(.2, eqStat('mv') + eqOp('mv') / 100 + costumeBonus('move')))
 };
 const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 1.45 ** S.uh), r: () => Math.round(20 * 1.5 ** S.ur) };
 
@@ -5241,9 +5481,9 @@ const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 
 const lookFor = l => Math.min(10, Math.floor(l / 50));   // 변신: 50레벨마다, 10번 (Lv500이 마지막)
 let hero = null;
 function setHeroLook(lk, force=false) {
-  const branch=heroBranch(CUR,S.job,lk);
-  if (!force && hero && hero.look === lk && hero.cls === CUR && hero.branch === branch) return;
-  const sc = CUR === 'archer' ? 1.12 : 1.18; const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR, branch); hero.root.scale.setScalar(sc); hero.height *= sc; scene.add(hero.root);
+  const branch=heroBranch(CUR,S.job,lk), costume=currentCostumeId();
+  if (!force && hero && hero.look === lk && hero.cls === CUR && hero.branch === branch && hero.costume===costume) return;
+  const sc = CUR === 'archer' ? 1.12 : 1.18; const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR, branch, costume); hero.root.scale.setScalar(sc); hero.height *= sc; scene.add(hero.root);
   if (prev) { hero.root.position.copy(prev.root.position); hero.root.rotation.y = prev.root.rotation.y; scene.remove(prev.root); prev.dispose(); }
 }
 setHeroLook(lookNow());
@@ -5483,7 +5723,7 @@ UP.forEach(u => {
   el.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); startGame();
     const c = cost[u.k]();
-    if (S.gold < c) { popup('골드가 모자라요', 'hurt', player.pos.x, 2.3, player.pos.z, .8, 18); return; }
+    if (S.gold < c) { popup('환이 부족해요', 'hurt', player.pos.x, 2.3, player.pos.z, .8, 18); return; }
     S.gold -= c; u.apply(); SFX.up(); flashG(.55);
     popup(u.label, 'heal', player.pos.x, 2.4, player.pos.z, 1, 30);
     for (let i = 0; i < 14; i++) glow.spawn({ x: player.pos.x + rand(-.5, .5), y: rand(.2, 1.4), z: player.pos.z + rand(-.5, .5), vy: rand(2, 4), g: 0, s: rand(.06, .12), life: rand(.5, .9), col: 0x8dff7e });
@@ -5497,9 +5737,9 @@ function refreshHud(force) {
   const need = stat.need();
   const key = [CUR, hero.look, S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto,S.inv.length,S.pendingLoot.length,Object.keys(S.eq).length].join();
   if (key === hudKey && !force) return; hudKey = key;
-  $('lvN').textContent = S.level; $('jobN').textContent = hasJob() ? JOBS[S.job].names[0] : C().n; $('kN').textContent = S.kills; $('gN').textContent = S.gold;
+  $('lvN').textContent = S.level; $('jobN').textContent = hasJob() ? JOBS[S.job].names[0] : C().n; $('kN').textContent = S.kills; $('gN').textContent = S.gold;$('gN').parentNode.setAttribute('aria-label',S.gold+' 환');
   const mx = S.level >= MAX_LV; $('xpf').style.width = (mx ? 100 : 100 * S.exp / need) + '%'; $('xpt').textContent = mx ? 'MAX' : `${S.exp} / ${need} (${(100 * S.exp / need).toFixed(1)}%)`;
-  UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c; u.el.classList.toggle('ok', S.gold >= c); });
+  UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c+' 환'; u.el.classList.toggle('ok', S.gold >= c); });
   saveCurrent();
 }
 refreshHud(true);
@@ -5567,13 +5807,13 @@ function explode(e, dir) {
   for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x, y: .6 * sc, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 10, s: rand(.06, .12), life: rand(.25, .5), col: 0xffffff });
   addFx(ringGeo, 0xffe6a0, e.pos.x, .08, e.pos.z, 0, .3, .4 * sc, 2.2 * sc, .8);
   const g = Math.round(rand(...e.K.gold) * (1 + .1 * (e.lvl - 1)) * (1 + .2 * e.stage)), x = Math.round(e.K.exp * (1 + .22 * (e.lvl - 1)) * (1 + .2 * e.stage) * (e.zone.dungeon ? 1.5 : 1));   // 던전 몬스터는 경험치 1.5배
-  // 경험치·골드는 날아오는 구슬 없이 바로 받음
+  // 경험치와 환은 날아오는 구슬 없이 바로 받음
   if (!player.dead) { S.gold += g; goldAcc += g; goldAccT = .18; SFX.coin(); gainExp(x); }
   dropLoot(e);
   if (e.K.boss) { const nm = monName(e), bc = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28; message(`${nm}${bc ? '을' : '를'} 쓰러뜨렸어요!`, 'lv', 2); }
 }
 
-/* 골드 · 경험치 구슬 */
+/* 환 · 경험치 구슬 */
 const orbGeo = { gold: new THREE.OctahedronGeometry(.15, 0), exp: new THREE.IcosahedronGeometry(.12, 0) };
 const orbMat = { gold: new THREE.MeshLambertMaterial({ color: 0xffcf33, emissive: 0x7a5200, flatShading: true }), exp: new THREE.MeshBasicMaterial({ color: 0x7cf3ff }) };
 const orbs = [];
@@ -5603,7 +5843,7 @@ function updateOrbs(dt) {
     }
     o.m.position.copy(o.p); o.m.rotation.y += dt * 6; o.m.rotation.x += dt * 3;
   }
-  if (goldAccT > 0 && (goldAccT -= dt) <= 0 && goldAcc) { popup(ICON.coin + '+' + goldAcc, 'gold', player.pos.x, 2.2, player.pos.z, .8, 24); goldAcc = 0; }
+  if (goldAccT > 0 && (goldAccT -= dt) <= 0 && goldAcc) { popup(ICON.coin + '+' + goldAcc + ' 환', 'gold', player.pos.x, 2.2, player.pos.z, .8, 24); goldAcc = 0; }
 }
 /* 땅에 떨어진 장비: 가까이 가면 주움. 희귀 이상은 빛기둥 */
 const loot = [], lootGeo = new THREE.OctahedronGeometry(.2, 0), beamGeo = new THREE.CylinderGeometry(.06, .14, 3.2, 6, 1, true);
@@ -7457,7 +7697,7 @@ function invMsg(t) { $('invMsg').textContent = t; }
 function drawInv() {
   const crit = critPct(stat.crit()), critD=critPct(stat.critD()), mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 100), mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
-  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b>`;
+  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b> 환`;
   $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
   $('invReserve').textContent=S.pendingLoot.length?'임시 보관 장비 '+S.pendingLoot.length+'개 · 가방에 빈 칸이 생기면 자동 이동':'';
@@ -7475,8 +7715,8 @@ function drawInv() {
   D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</div></div>${cmp}${critPreview}
   ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}</div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
-  ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
-  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)}</button>` : ''}</div>
+  ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} 환 · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
+  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 환</button>` : ''}</div>
   ${!f.eq && !shopNear ? '<small>팔기는 캠프 상인에게서 할 수 있어요.</small>' : it.e >= 5 && it.e < MAX_ENC ? '<small>+6부터는 강화에 실패하면 한 단계 내려가요.</small>' : ''}</div>`;
 }
 function invAct(a) {
@@ -7486,9 +7726,9 @@ function invAct(a) {
   if (a === 'close') { selIt = null; drawInv(); return; }
   if (a === 'on') { const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); selIt = null; }
   if (a === 'off') { if (S.inv.length >= BAG_MAX) { invMsg('가방이 가득 찼어요'); return; } delete S.eq[f.eq]; S.inv.push(it); invMsg(itemName(it) + ' 벗음'); selIt = null; }
-  if (a === 'sell') { if(!confirm(itemName(it)+' 장비를 판매할까요? 판매한 장비는 가방에서 사라져요.'))return;const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr} 골드에 팔았어요`); }
+  if (a === 'sell') { if(!confirm(itemName(it)+' 장비를 판매할까요? 판매한 장비는 가방에서 사라져요.'))return;const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr}환에 팔았어요`); }
   if (a === 'enc') {
-    const c = encCost(it); if (S.gold < c) { invMsg('골드가 모자라요'); return; }
+    const c = encCost(it); if (S.gold < c) { invMsg('환이 부족해요'); return; }
     S.gold -= c;
     if (Math.random() < ENC_RATE[it.e]) { it.e++; SFX.lvl(); invMsg(`강화 성공! ${itemName(it)}`); flashG(.5); }
     else if (it.e >= 6) { it.e--; SFX.hurt(); invMsg(`강화 실패… +${it.e}로 내려갔어요`); flashR(.3); }
@@ -7513,7 +7753,7 @@ tap('invClose', closeMenus);
 tap('invSell', () => {   // 일반·고급 장비를 한 번에 팔기
   if(!shopNear||!canChangeSave())return;const total=S.inv.filter(it=>it.g<=1&&it.e===0).length;if(!total){invMsg('팔 일반·고급 장비가 없어요.');return;}if(!confirm('강화하지 않은 일반·고급 장비 '+total+'개를 모두 판매할까요?'))return;
   let n = 0, g = 0; S.inv = S.inv.filter(it => { if (it.g <= 1 && it.e === 0) { n++; g += sellPrice(it); return false; } return true; });
-  S.gold += g;claimReserve();if (n) SFX.coin(); selIt = null; invMsg(n ? `${n}개를 ${g} 골드에 팔았어요` : '팔 일반·고급 장비가 없어요 (강화한 건 빼고)'); refreshHud(true); drawInv();
+  S.gold += g;claimReserve();if (n) SFX.coin(); selIt = null; invMsg(n ? `${n}개를 ${g}환에 팔았어요` : '팔 일반·고급 장비가 없어요 (강화한 건 빼고)'); refreshHud(true); drawInv();
 });
 // 상점: 지금 레벨에 맞는 장비 (10레벨마다 새 물건)
 const buyPrice = it => sellPrice(it) * 5;
@@ -7523,21 +7763,74 @@ function stockShop() {
   S.shopLv = lv; S.shop = SLOTS.map(sl => makeItem(Math.max(1, S.level), Math.random() < .25 ? 1 : 0, sl));
   if (Math.random() < .35) S.shop.push(makeItem(Math.max(1, S.level), 2));
 }
+const hwanNum=n=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:0}).format(n);
+let dgrStockTab='items';
+function chooseShopTab(tab){
+ dgrStockTab=tab==='costumes'?'costumes':'items';
+ const clothes=dgrStockTab==='costumes';
+ for (const id of ['shopItemsTab','shopCostumesTab']) $(''+id).setAttribute('aria-selected',String(id===(clothes?'shopCostumesTab':'shopItemsTab')));
+ $('shopL').hidden=clothes;$('shopItemFooter').hidden=clothes;$('shopCostumes').hidden=!clothes;
+ $('shopMsg').textContent='';
+ if(clothes)drawCostumes();else drawShop();
+}
+function drawCostumes(){
+ const equipped=currentCostumeId(), state=validCostumes(S.costumes)?S.costumes:emptyCostumes();
+ $('shopG').textContent='';
+ $('shopCostumes').innerHTML=
+  '<div class="dgrAdenIntro"><span class="dgrAdenGold">'+ICON.coin+' '+hwanNum(S.gold)+' 환</span><span>현재 외형 <strong>'+(equipped?COSTUME_SETS[equipped].name:'기본 외형')+'</strong></span></div><div class="dgrAdenCards">'+
+  '<article class="dgrAdenCard'+(!equipped?' equipped':'')+'"><span class="art dgrAdenDefaultArt">기본</span><div><h3>기본 외형</h3><p>레벨 변신 외형만 표시</p></div><button type="button" data-cost-equip="default" '+(!equipped?'disabled':'')+'>'+(!equipped?'착용 중':'기본으로')+'</button></article>'+
+  Object.entries(COSTUME_SETS).map(([id,co])=>{
+    const unlocked=state.owned.includes(id),on=id===equipped,afford=S.gold>=co.price;
+    const button=unlocked
+      ? '<button type="button" data-cost-equip="'+id+'" '+(on?'disabled':'')+'>'+(on?'착용 중':'착용하기')+'</button>'
+      : '<button type="button" data-cost-buy="'+id+'" '+(afford?'':'disabled aria-label="'+co.name+' 구매에 환 부족"')+'>'+(afford?'구매':'환 부족')+'<span class="price">'+hwanNum(co.price)+' 환</span></button>';
+    return '<article class="dgrAdenCard'+(on?' equipped':'')+'" data-costume="'+id+'"><img class="art" src="assets/costume_poc/'+CUR+'_'+id+'.png" alt="" width="67" height="79"><div><h3>'+co.name+'</h3><p>'+co.detail+'</p><span class="buff">'+co.buff+'</span></div>'+button+'</article>';
+  }).join('')+'</div><p class="dgrAdenNote">한 캐릭터에 한 벌만 착용합니다. 레벨 변신과 무기는 유지돼요.<br>이동 속도는 장비 효과를 합쳐 최대 +20%입니다.</p>';
+}
+function actCostume(kind,id){
+ if(!started||!inTown||!shopNear||player.dead||$('shop').style.display!=='flex'||dgrStockTab!=='costumes'||!canChangeSave())return false;
+ const state=validCostumes(S.costumes)?S.costumes:emptyCostumes();
+ const prev=S.costumes, gold=S.gold, hp=player.hp, action=kind==='buy';
+ let next;
+ if(action){
+  if(!isCostumeId(id)||state.owned.includes(id)||!Number.isSafeInteger(gold)||gold<COSTUME_SETS[id].price)return false;
+  next={owned:[...state.owned,id],equipped:state.equipped};
+  S.gold-=COSTUME_SETS[id].price;
+ } else {
+  const isDefault=id==='default';
+  if((!isDefault&&(!isCostumeId(id)||!state.owned.includes(id)))||state.equipped===(isDefault?null:id))return false;
+  next={owned:[...state.owned],equipped:isDefault?null:id};
+ }
+ S.costumes=next;
+ if(!saveCurrent()){S.costumes=prev;S.gold=gold;player.hp=hp;return false;}
+ if(!action){
+  // Buying is separate from equipping. Putting on extra max HP never heals or refills it.
+  player.hp=Math.min(hp,stat.maxHp());setHeroLook(lookNow()); 
+ }
+ if(SFX.coin)SFX.coin();refreshHud(true);drawCostumes();
+ $('shopMsg').textContent=action?(COSTUME_SETS[id].name+' 구매 완료. 착용할 때 효과가 적용돼요.'):(id==='default'?'기본 외형으로 돌아왔어요.':COSTUME_SETS[id].name+' 착용 완료.');
+ return true;
+}
+
 function drawShop() {
+  if(dgrStockTab==='costumes'){drawCostumes();return;}
   stockShop();
-  $('shopG').innerHTML = `${ICON.coin}<b>${S.gold}</b> · 가방 ${S.inv.length} / ${BAG_MAX}<br>${Math.floor(S.level / 10) * 10 + 10}레벨이 되면 새 물건이 들어와요`;
-  $('shopL').innerHTML = `<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < SCROLL_PRICE ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE}</button></div>` + S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+  $('shopG').innerHTML = `${ICON.coin}<b>${S.gold}</b> 환 · 가방 ${S.inv.length} / ${BAG_MAX}<br>${Math.floor(S.level / 10) * 10 + 10}레벨이 되면 새 물건이 들어와요`;
+  $('shopL').innerHTML = `<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < SCROLL_PRICE ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 환</button></div>` + S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 환</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
+  const tab=e.target.closest('button[data-stock-tab]');if(tab){e.stopPropagation();chooseShopTab(tab.dataset.stockTab);return;}
+  const buy=e.target.closest('button[data-cost-buy]'), equip=e.target.closest('button[data-cost-equip]');
+  if(buy||equip){e.stopPropagation();if(!(buy||equip).disabled)actCostume(buy?'buy':'equip',buy?.dataset.costBuy||equip.dataset.costEquip);return;}
   if(!canChangeSave())return;const sc = e.target.closest('button[data-sc]');
-  if (sc) { e.stopPropagation(); audioOn(); if (S.gold < SCROLL_PRICE) { $('shopMsg').textContent = '골드가 모자라요'; return; } S.gold -= SCROLL_PRICE; S.scroll++; SFX.coin(); $('shopMsg').textContent = '귀환 주문서를 샀어요'; refreshHud(true); drawScroll(); drawShop(); return; }
+  if (sc) { e.stopPropagation(); audioOn(); if (S.gold < SCROLL_PRICE) { $('shopMsg').textContent = '환이 부족해요'; return; } S.gold -= SCROLL_PRICE; S.scroll++; SFX.coin(); $('shopMsg').textContent = '귀환 주문서를 샀어요'; refreshHud(true); drawScroll(); drawShop(); return; }
   const b = e.target.closest('button[data-b]'); if (!b) return; e.stopPropagation(); audioOn();
   const i = +b.dataset.b, it = S.shop[i]; if (!it) return; const pr = buyPrice(it);
-  if (S.gold < pr) { $('shopMsg').textContent = '골드가 모자라요'; return; }
+  if (S.gold < pr) { $('shopMsg').textContent = '환이 부족해요'; return; }
   if (S.inv.length >= BAG_MAX) { $('shopMsg').textContent = '가방이 가득 찼어요'; return; }
   S.gold -= pr; S.shop.splice(i, 1); S.inv.push(it); SFX.coin(); $('shopMsg').textContent = itemName(it) + '을(를) 샀어요. 가방에서 착용하세요'; refreshHud(true); drawShop();
 });
-function openShop() { $('shopMsg').textContent = ''; drawShop(); show('shop'); }
+function openShop() { chooseShopTab('items'); show('shop'); }
 tap('shopB', openShop);
 tap('shopInv', openInv);
 tap('shopClose', closeMenus);
@@ -7607,7 +7900,7 @@ const DIGINI_BACKUP=(()=>{
  const need=(v,m)=>{if(!v)throw new Error(m);};
  const uint=(n,max=Number.MAX_SAFE_INTEGER,min=0)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  const finite=(n,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
- const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot'.split(' '));
+ const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes'.split(' '));
  const itemKeys=new Set(['id','s','g','lv','e','op']);
  const only=(o,keys)=>rec(o)&&Object.keys(o).every(k=>keys.has(k));
  const copy=v=>JSON.parse(JSON.stringify(v));
@@ -7634,6 +7927,7 @@ const DIGINI_BACKUP=(()=>{
    for(const [k,n] of Object.entries(v.kingAt))need(/^(0|[1-9][0-9]*)$/.test(k)&&+k<BIOMES.length&&uint(n,8640000000000000),'보스 기록이 올바르지 않아요.');}
   if(own(v,'sk'))need(Array.isArray(v.sk)&&v.sk.length===5&&v.sk.every(n=>uint(n,SK_MAX)),'스킬 레벨이 올바르지 않아요.');
   if(own(v,'skOff'))need(Array.isArray(v.skOff)&&v.skOff.length<=5&&v.skOff.every(n=>n===null||typeof n==='boolean'),'스킬 옵션이 올바르지 않아요.');
+  if(own(v,'costumes'))need(validCostumes(v.costumes),'의상 보유 또는 착용 정보가 올바르지 않아요.');
   const ids=new Set();
   for(const [k,max] of [['inv',BAG_MAX],['shop',SLOTS.length+1],['pendingLoot',10000]])if(own(v,k)){need(Array.isArray(v[k])&&v[k].length<=max,'장비 개수가 올바르지 않아요.');v[k].forEach(x=>item(x,ids));}
   if(own(v,'eq')){need(rec(v.eq)&&Object.keys(v.eq).every(k=>SLOTS.includes(k)),'장착 장비 기록이 올바르지 않아요.');for(const [k,x] of Object.entries(v.eq))item(x,ids,k);}
@@ -7715,10 +8009,10 @@ tap('saveGuardMemory',()=>{$('saveGuardStatus').textContent=DIGINI_BACKUP.export
 tap('saveGuardProtected',()=>{$('saveGuardStatus').textContent=exportProtected(CUR)?'보호 기록을 파일로 저장했어요.':'보호 기록을 저장하지 못했어요.';});
 tap('dgrBackupRecent',()=>{const ok=exportProtected(CUR,true);$('dgrBackupStatus').textContent=ok?'직전 장비 변경 전 기록을 파일로 저장했어요.':'아직 직전 보호 기록이 없어요.';});
 
-tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 골드, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
+tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 환, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
 tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
-  if(!saveCurrent())return;const keep = { snd: S.snd, auto: true }; for (const k in S) delete S[k];
+  if(!saveCurrent())return;const keep = { snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() }; for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [],pendingLoot:[] }, keep);
   saveCurrent();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
