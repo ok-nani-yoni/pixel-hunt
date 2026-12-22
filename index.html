@@ -328,6 +328,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #oBgmVolume{flex:1;min-width:70px;accent-color:#deb771;touch-action:pan-x;cursor:pointer}
 #bgmValue{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 #bgmStatus{color:#b6c8b0;flex:1 0 100%;font:700 11px/1.3 system-ui,sans-serif}
+#hotspotName{display:none;position:absolute;left:0;top:0;pointer-events:none;padding:3px 8px;font:900 11px/1.1 system-ui,sans-serif;color:#ffe1a0;border:1px solid #b49350;background:rgba(30,37,22,.87);white-space:nowrap;will-change:transform;box-shadow:0 2px #272014;z-index:1}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -377,7 +378,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.9</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.10</span></footer>
       </section>
     </div>
   </div>
@@ -1832,6 +1833,7 @@ function applyBiome(i) {
   setLandmarks(i);
   if(i===0){hemi.color.setHex(0xe7ebcb);hemi.groundColor.setHex(0x55703a);hemi.intensity=1.65;sun.color.setHex(0xffe4bd);sun.intensity=2.52;}
   colorThemedBatches(i);
+  syncHotspot(i);
 }
 
 /* 캠프: 돌 화덕 · 모닥불 · 천막 2동 */
@@ -5253,6 +5255,103 @@ const player = {
 hero.root.position.copy(player.pos);
 
 const enemies = [];
+/* DGR_FIELD_HOTSPOT_V1 — fixed site per region, five extra ordinary monsters, no reward changes. */
+const HOTSPOT_SITES=[[16,4],[-8,12],[1,-12],[13,18],[-20,0],[15,-12],[-4,16],[-6,-17],[17,4],[-20,1],[2,-12],[7,19],[-18,-8],[19,-2],[-7,14],[-2,-13],[16,17],[-21,1],[18,-2],[-1,15],[-7,-17],[17,-8],[-7,12],[0,-12],[14,18]];
+const HOTSPOT_COUNT=5,HOTSPOT_R=3.15,HOTSPOT_RESP=.55;
+const hotEnemies=[];let activeHotspot=null,hotMarkerGeo=null,hotMarkerMat=null,hotNameEl=null;
+function hotspotNear(x,z,r=HOTSPOT_R){const q=activeHotspot||HOTSPOT_SITES[bioIdx>=0?bioIdx:zoneNow()];return !!q&&wHyp(x-(q.x??q[0]),z-(q.z??q[1]))<r;}
+function hotClear(x,z,r){
+  return !obstacles.some(o=>!o.camp&&wHyp(x-o.x,z-o.z)<o.r+r)
+    && !LM_PONDS.some(q=>wHyp(x-q.x,z-q.z)<q.r+r);
+}
+function hotZone(i,j) {
+  const [x,z]=HOTSPOT_SITES[i],a=j*Math.PI*2/HOTSPOT_COUNT+.32;
+  return {x:x+Math.cos(a)*2.10,z:z+Math.sin(a)*2.10,hotspot:true,hotspotSlot:j,
+    spider:i===0&&j===4,zombie:i===0&&j===3};
+}
+function placeHotEnemy(e) {
+  const site=activeHotspot,slot=e.zone.hotspotSlot;if(!site)return false;
+  const candidates=[[e.zone.x,e.zone.z]];
+  // Five reserved primary slots, with additional tested local fallback points to avoid player and other mobs.
+  for(let k=0;k<10;k++){const a=(slot*2+k)*Math.PI/5+.32;for(const r of [2.45,1.45])candidates.push([site.x+Math.cos(a)*r,site.z+Math.sin(a)*r]);}
+  candidates.push([site.x,site.z]);
+  for(const [x,z] of candidates){
+    if(!hotClear(x,z,e.r+.15))continue;
+    const wx=nearV(x,player.pos.x),wz=nearV(z,player.pos.z);
+    if(!inTown&&!inDungeon&&!player.dead&&Math.hypot(wx-player.pos.x,wz-player.pos.z)<e.r+player.r+.28)continue;
+    if(enemies.some(o=>o!==e&&o.alive&&wHyp(o.pos.x-x,o.pos.z-z)<e.r+o.r+.18))continue;
+    e.pos.set(wx,0,wz);e.h.root.position.set(wx,GH(wx,wz),wz);return true;
+  }
+  // No forced overlap or spawning directly on top of the player. Retry shortly.
+  e.alive=false;e.state='dead';e.resp=.45;e.dying=0;e.h.root.visible=false;e.bar.el.style.display='none';return false;
+}
+function drawHotspotGround(){
+  for(const tile of tiles)if(tile.userData.hotMark){tile.remove(tile.userData.hotMark);tile.userData.hotMark=null;}
+  if(hotMarkerGeo){hotMarkerGeo.dispose();hotMarkerGeo=null;}
+  if(!activeHotspot)return;
+  const {x,z}=activeHotspot,positions=[];
+  // Dashes hug the real terrain; no physical collision and no extra lights/particles.
+  const point=(rad,a)=>{const px=x+Math.cos(a)*rad,pz=z+Math.sin(a)*rad;return [px,GHl(px,pz)+.085,pz];};
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16,b=a+Math.PI/27;
+    const tl=point(HOTSPOT_R-.075,a),tr=point(HOTSPOT_R+.075,a),br=point(HOTSPOT_R+.075,b),bl=point(HOTSPOT_R-.075,b);
+    positions.push(...tl,...tr,...br,...tl,...br,...bl);
+  }
+  hotMarkerGeo=new THREE.BufferGeometry();hotMarkerGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));hotMarkerGeo.computeBoundingSphere();
+  if(!hotMarkerMat)hotMarkerMat=new THREE.MeshBasicMaterial({color:0xecc66a,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false});
+  for(const tile of tiles){const m=new THREE.Mesh(hotMarkerGeo,hotMarkerMat);m.castShadow=m.receiveShadow=false;tile.add(m);tile.userData.hotMark=m;}
+  if(!hotNameEl){hotNameEl=document.createElement('div');hotNameEl.id='hotspotName';hotNameEl.className='o';hotNameEl.textContent='◆ 폭젠';labels.appendChild(hotNameEl);}
+}
+function syncHotspot(i){
+  if(activeHotspot?.region===i)return;
+  const q=HOTSPOT_SITES[i];if(!q)return;
+  activeHotspot={region:i,x:q[0],z:q[1]};
+  // Four tile copies share one inexpensive marker mesh. No new enemy objects after initial creation.
+  drawHotspotGround();
+  if(!hotEnemies.length){
+    for(let j=0;j<HOTSPOT_COUNT;j++)hotEnemies.push(spawnEnemy('small',hotZone(i,j)));
+  }else for(let j=0;j<hotEnemies.length;j++){
+    const e=hotEnemies[j];e.zone=hotZone(i,j);e.speciesSlot=j%3;e.hotRetreat=false;
+    e.alive=true;e.state='idle';e.dying=0;e.st=1;e.bite=-1;e.biteHit=false;e.kb.set(0,0,0);e.hopV=e.hopY=e.flash=e.hurt=e.squash=0;
+    e.wind=0;e.appear=0;setLevel(e);e.hp=e.maxHp;
+    e.h.root.visible=!inTown&&!inDungeon;
+    e.h.root.rotation.set(0,0,0);placeAtHome(e);
+  }
+  // Existing random field objects can outlive a region switch. Keep their identity and counts;
+  // only relocate an inactive portal that lands directly in the newly reserved hotspot.
+  if(typeof chests!=='undefined')for(const c of chests)if(c.state==='idle'&&hotspotNear(c.x,c.z,4.8))chestSpot(c);
+  if(typeof dungeons!=='undefined')for(const d of dungeons)if(d!==inDungeon&&hotspotNear(d.x,d.z,6.5)){
+    let placed=false;for(let r=8;r<=30&&!placed;r+=2)for(let k=0;k<24&&!placed;k++){
+      const t=k*Math.PI/12,x=wrapD(activeHotspot.x+Math.cos(t)*r),z=wrapD(activeHotspot.z+Math.sin(t)*r);
+      if(hotspotNear(x,z,6.5)||!okSpot(x,z,-1)||wHyp(x,z)<CAMP_R+6||!hotClear(x,z,1.9))continue;
+      if(dungeons.some(o=>o!==d&&wHyp(o.x-x,o.z-z)<20)||chests.some(o=>wHyp(o.x-x,o.z-z)<3))continue;
+      d.x=x;d.z=z;d.appear=0;placed=true;
+    }
+  }
+}
+function updateHotspotLabel(){
+  if(!hotNameEl)return;
+  if(!activeHotspot||!started||inTown||inDungeon){hotNameEl.style.display='none';return;}
+  const x=nearV(activeHotspot.x,player.pos.x),z=nearV(activeHotspot.z,player.pos.z);
+  const [sx,sy,on]=toScreen(x,.12,z-HOTSPOT_R-.38);
+  const show=on&&Math.hypot(x-player.pos.x,z-player.pos.z)<14;
+  hotNameEl.style.display=show?'block':'none';
+  if(show)hotNameEl.style.transform=`translate3d(${sx}px,${sy}px,0) translate(-50%,-100%)`;
+}
+function drawHotspotMini(W,s,cx,u,at){
+  if(!activeHotspot)return;
+  const [px,pz]=at(activeHotspot.x,activeHotspot.z),x=clamp(px,10*u,W-10*u),z=clamp(pz,12*u,W-12*u);
+  mctx.save();mctx.strokeStyle='#ffe091';mctx.lineWidth=Math.max(1,u);mctx.setLineDash([2*u,2*u]);
+  if(px===x&&pz===z){mctx.beginPath();mctx.arc(x,z,HOTSPOT_R*s,0,Math.PI*2);mctx.stroke();}
+  mctx.setLineDash([]);mctx.fillStyle='#111c17';mctx.strokeStyle='#efc96d';
+  mctx.beginPath();mctx.moveTo(x,z-5*u);mctx.lineTo(x+5*u,z);mctx.lineTo(x,z+5*u);mctx.lineTo(x-5*u,z);mctx.closePath();mctx.fill();mctx.stroke();
+  mctx.fillStyle='#ffdf7d';mctx.fillRect(x-1.5*u,z-1.5*u,3*u,3*u);
+  const ty=z>W-21*u?z-11*u:z+11*u,tx=clamp(x,13*u,W-13*u);
+  mctx.fillStyle='rgba(11,16,10,.88)';mctx.fillRect(tx-12*u,ty-5*u,24*u,10*u);
+  mctx.font=`900 ${8*u}px system-ui,sans-serif`;mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#ffeaa3';mctx.fillText('폭젠',tx,ty);
+  mctx.restore();
+}
+
 // 몬스터 왕: 그 사냥터 몬스터를 바탕으로, 더 크고 어둡고 눈이 빨간 모습 (첫 사냥터는 멧돼지, 다른 곳은 큰 몬스터가 바탕)
 // 왕의 바탕: 첫 사냥터는 멧돼지, 다른 곳은 큰 몬스터 (앞 사냥터와 겹치면 작은 몬스터)
 const legacyKingBase = bi => bi === 0 ? FAM[0].small : FAM.slice(1, bi).some(f => f.big.name === FAM[bi].big.name) ? FAM[bi].small : FAM[bi].big;
@@ -5282,7 +5381,7 @@ function kindFor(role, zone, speciesSlot=0) {
 }
 const rosterSpawnSlot={small:0,big:0,boss:0,king:0};
 function spawnEnemy(role, zone) {
-  const speciesSlot = rosterSpawnSlot[role]++ % 3, K = kindFor(role, zone, speciesSlot), h = MODEL_FACTORY.make(K, 0); scene.add(h.root);
+  const speciesSlot = zone.hotspot ? zone.hotspotSlot % 3 : rosterSpawnSlot[role]++ % 3, K = kindFor(role, zone, speciesSlot), h = MODEL_FACTORY.make(K, 0); scene.add(h.root);
   const e = { kind: role, role, K, zone, h, speciesSlot, stage: 0, pos: new THREE.Vector3(), face: rand(0, 6.28), hp: K.hp, r: K.r, kb: new THREE.Vector3(), state: 'idle', st: rand(1, 3), dir: new THREE.Vector3(), bite: -1, biteHit: false, biteCd: 0, chargeCd: rand(...K.ccd), wind: 0, hitDone: false, flash: 0, hurt: 0, squash: 0, alive: true, resp: 0, appear: 1, move: 0, bar: makeBar(K.boss ? 'big' : '', K.boss ? K.name : '') };
   setLevel(e); e.hp = e.maxHp; placeAtHome(e); enemies.push(e); return e;
 }
@@ -5300,8 +5399,10 @@ function setLevel(e) {
   e.lvl = king ? Math.round(rand(a, b)) : e.zone.dungeon ? clamp(Math.round(rand(a, b)) + 3, 1, MAX_LV) : clamp(Math.round(rand(a, b)), lo, Math.min(hi, MAX_LV));
   const stage = king ? 2 : easy ? 0 : clamp(Math.floor((e.lvl - lo) / 8), 0, 2);
   const K = king ? kingKind() : kindFor(e.role, e.zone, e.speciesSlot);
-  if (K.name !== e.K.name || stage !== e.stage || K.boss !== e.K.boss || K.king !== e.K.king) {
+  if (K.name !== e.K.name || stage !== e.stage || K.boss !== e.K.boss || K.king !== e.K.king || (e.zone.hotspot&&K.rosterRegion!==e.K.rosterRegion)) {
     const vis = e.h.root.visible; scene.remove(e.h.root);
+    // Studio geometry is cached/shared; only the hotspot model's exclusive materials are freed.
+    if(e.zone.hotspot&&e.h.mats)for(const m of new Set(e.h.mats))m.dispose?.();
     e.K = K; e.stage = stage; e.r = K.r; e.h = MODEL_FACTORY.make(K, stage); e.h.root.visible = vis; scene.add(e.h.root);
   }
   const sb = 1 + .25 * e.stage;
@@ -5314,13 +5415,14 @@ function setLevel(e) {
 function kingSpot(e) {
   for (let i = 0; i < 200; i++) {
     const x = rand(-40, 40), z = rand(-40, 40);
-    if (Math.hypot(x, z) < 14) continue;
+    if (Math.hypot(x, z) < 14 || hotspotNear(x,z,6.5)) continue;
     if (LM_PONDS.some(q => Math.hypot(x - q.x, z - q.z) < q.r + 3)) continue;
     if (obstacles.some(o => !o.camp && wHyp(o.x - x, o.z - z) < o.r + e.r + 1.6)) continue;
     e.zone = Object.assign({}, e.zone, { x, z }); return;
   }
 }
 function placeAtHome(e) {
+  if(e.zone.hotspot)return placeHotEnemy(e);
   for (let i = 0; i < 30; i++) {
     const a = rand(0, 6.28), r = rand(0, e.K.boss ? 1.5 : 2.4);
     const zx = nearV(e.zone.x, player.pos.x), zz = nearV(e.zone.z, player.pos.z);
@@ -5447,7 +5549,7 @@ const ctr = e => [e.pos.x + Math.sin(e.face) * .38 * e.K.scale, e.pos.z + Math.c
 function alertPop(e) { popup('!', 'alert', e.pos.x, e.h.height + .9, e.pos.z, .7, 10); }
 // 쓰러질 때: 잠깐 튕겨 날아가며 돌다가 터짐
 function killEnemy(e, dir) {
-  e.alive = false; e.state = 'dead'; e.resp = e.K.resp; e.bar.el.style.display = 'none';
+  e.alive = false; e.state = 'dead'; e.resp = e.zone.hotspot ? Math.max(2.8,e.K.resp*HOTSPOT_RESP) : e.K.resp; e.bar.el.style.display = 'none';
   e.dying = e.K.boss ? .45 : .24; e.dieDir = dir; e.dieV = e.K.boss ? 3 : 6.5; e.flash = 1;
   hitstop = Math.max(hitstop, e.K.boss ? .2 : .1); shake = Math.max(shake, e.K.boss ? .8 : .4);
   S.kills++;
@@ -6507,7 +6609,10 @@ function updateEnemy(e, dt) {
     if (e.resp <= 0) {
       // 화면 안에서는 다시 생기지 않음 (화면 밖이 될 때까지 기다림)
       if (e.kind === 'king') kingSpot(e);
-      placeAtHome(e); if (onScreen(e.pos.x, e.pos.z, e.K.scale)) { e.resp = .5; return; }
+      if(e.zone.hotspot&&(!started||inTown||inDungeon)){e.resp=.5;return;}
+      const placed=placeAtHome(e);
+      // Only a designated hotspot can respawn on-screen, after a safe-position collision check.
+      if (e.zone.hotspot?!placed:onScreen(e.pos.x, e.pos.z, e.K.scale)) { e.resp = .5; return; }
       e.alive = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.st = 1; e.appear = 0; e.h.root.visible = true; if (e.kind === 'king' && started) { message('몬스터 왕 ' + e.K.name + ' 등장!', 'dead', 2.6); shake = Math.max(shake, .4); } for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x + rand(-.5, .5), y: .2, z: e.pos.z + rand(-.5, .5), vy: rand(1, 3), g: 0, s: .1, life: .5, col: 0xffffff }); }
     return;
   }
@@ -6516,7 +6621,14 @@ function updateEnemy(e, dt) {
   { const kx = Math.round((P.pos.x - e.pos.x) / WORLD), kz = Math.round((P.pos.z - e.pos.z) / WORLD); if (kx || kz) { e.pos.x += kx * WORLD; e.pos.z += kz * WORLD; } }
   const hx = nearV(e.zone.x, e.pos.x), hz = nearV(e.zone.z, e.pos.z);
   const homeD = Math.hypot(e.pos.x - hx, e.pos.z - hz);
-  const canSee = started && !P.dead;   // 캠프는 따로 떨어진 마을이라 사냥터에 안전 지대 없음
+  const hot=e.zone.hotspot&&activeHotspot;
+  if(hot){
+    const md=wHyp(e.pos.x-hot.x,e.pos.z-hot.z),pd=wHyp(P.pos.x-hot.x,P.pos.z-hot.z);
+    if(md>10){e.hotRetreat=true;e.state='return';e.bite=-1;e.wind=0;e.hitDone=true;}
+    if(e.hotRetreat&&homeD<1.4)e.hotRetreat=false;
+    if(homeD>3.2&&(e.state==='idle'||e.state==='wander'))e.state='return';
+  }
+  const canSee = started && !P.dead && (!hot||(!e.hotRetreat&&wHyp(P.pos.x-hot.x,P.pos.z-hot.z)<11.5)); // Hotspot enemies stay near their area
   let vx = 0, vz = 0; e.move = 0;
   e.biteCd -= dt; e.chargeCd -= dt; e.st -= dt; e.webCd = (e.webCd ?? rand(.4, 1.4)) - dt;
   const reach = e.r + P.r + .3;
@@ -6661,6 +6773,7 @@ function drawMini() {
   }
   if (!inDungeon) for (const m of miniMarks) dot(m.x, m.z, m.r * u, m.c);
   for (const e of enemies) if (e.alive) dot(e.pos.x, e.pos.z, (e.K.boss ? 2.6 : 1.4) * u, e.K.boss ? '#ff3a2a' : e.K.model === 'spider' ? '#c070ff' : e.K.shape === 'zombie' ? '#8ad06a' : '#ff8a6a');
+  if(!inDungeon)drawHotspotMini(W,s,cx,u,at);
   // 나 (바라보는 방향 화살표)
   mctx.save(); mctx.translate(cx, cx); mctx.rotate(-player.face + Math.PI);
   mctx.fillStyle = '#000'; mctx.beginPath(); mctx.moveTo(0, -6 * u); mctx.lineTo(4.6 * u, 4.6 * u); mctx.lineTo(-4.6 * u, 4.6 * u); mctx.closePath(); mctx.fill();
@@ -6697,7 +6810,7 @@ function makeChest() {
 function chestSpot(c) {
   for (let i = 0; i < 200; i++) {
     const x = (Math.random() * 2 - 1) * HALF, z = (Math.random() * 2 - 1) * HALF;
-    if (!okSpot(x, z, -1.5) || wHyp(x, z) < CAMP_R + 3) continue;
+    if (!okSpot(x, z, -1.5) || wHyp(x, z) < CAMP_R + 3 || hotspotNear(x,z,4.8)) continue;
     if (obstacles.some(o => wHyp(o.x - x, o.z - z) < o.r + .9)) continue;
     if (chests.some(o => o !== c && o.state !== 'gone' && wHyp(o.x - x, o.z - z) < 14)) continue;
     const wx = nearV(x, player.pos.x), wz = nearV(z, player.pos.z);
@@ -6931,7 +7044,7 @@ function spawnDungeon(force) {
   const P = player.pos;
   for (let i = 0; i < 300; i++) {
     const x = (Math.random() * 2 - 1) * HALF, z = (Math.random() * 2 - 1) * HALF;
-    if (!okSpot(x, z, -1) || wHyp(x, z) < CAMP_R + 6) continue;
+    if (!okSpot(x, z, -1) || wHyp(x, z) < CAMP_R + 6 || hotspotNear(x,z,6.5)) continue;
     if (obstacles.some(o => wHyp(o.x - x, o.z - z) < o.r + 1.8)) continue;
     if (dungeons.some(o => wHyp(o.x - x, o.z - z) < 20) || chests.some(o => wHyp(o.x - x, o.z - z) < 3)) continue;
     if (!force && onScreen(nearV(x, P.x), nearV(z, P.z), 2.5)) continue;
@@ -7284,6 +7397,7 @@ function frame() {
   if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.maxHp) + '%';
   { const mx = stat.maxHp(), hv = Math.max(0, Math.ceil(player.hp)); if (hv !== hpLast || mx !== hpMaxLast) { hpLast = hv; hpMaxLast = mx; $('hpf').style.width = Math.min(100, 100 * hv / mx) + '%'; $('hpt').textContent = hv + ' / ' + mx; } }   // 내 체력 (위쪽)
   updatePops(real);
+  updateHotspotLabel();
   if (started && (miniT -= real) <= 0) { miniT = .066; drawMini(); }
   drawSkillBar();
   refreshHud();
@@ -7458,7 +7572,7 @@ function drawZones() {
     h += `<button type="button" class="zr${i === cur ? ' on' : ''}${lock ? ' lock' : ''}" data-z="${i}" ${lock ? 'disabled' : ''}><b>${i + 1}</b><span>${BIOMES[i].name}${i === cur ? (inTown ? ' (최근 사냥터)' : ' (지금 여기)') : ''}<small>${lock ? `Lv ${i * 20}부터 열려요` : `몬스터 Lv ${lo}~${hi} · ${zoneMobs(i)}`}</small></span></button>`;
   }
   $('zList').innerHTML = h;
-  $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : inTown ? '고른 사냥터로 바로 나가요' : '어느 사냥터로든 갈 수 있어요';
+  $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : inTown ? '고른 사냥터로 바로 나가요' : '미니맵 금색 ◆ 폭젠 자리 · 일반 몬스터 5마리, 빠른 재등장';
 }
 function goZone(i) {
   if (inDungeon || (!inTown && i === zoneNow())) { closeMenus(); return; }
