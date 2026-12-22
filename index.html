@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="디지리">
-<meta name="claude:search" content="디지리: 모바일 세로 화면용 픽셀 필터 로우폴리 3D 쿼터뷰 액션 RPG. 50레벨마다 직업별 외형이 변신하며, 100레벨마다 스킬 특화를 해금한다. 화면을 드래그하는 조이스틱으로 모험가를 움직이면 가까운 붉은 멧돼지를 자동으로 베고, 골드로 공격력·체력·회복 속도를 올린다. 모닥불과 천막이 있는 숲속 캠프, 저해상도 도트처럼 보이는 3D 그래픽, 체력바와 데미지 숫자가 뜨는 탑다운 사냥 게임.">
+<meta name="claude:search" content="디지리: 모바일 세로 화면용 픽셀 필터 로우폴리 3D 쿼터뷰 액션 RPG. 50레벨마다 직업별 외형이 변신하며, 50레벨에서 단 한 번 전직를 해금한다. 화면을 드래그하는 조이스틱으로 모험가를 움직이면 가까운 붉은 멧돼지를 자동으로 베고, 골드로 공격력·체력·회복 속도를 올린다. 모닥불과 천막이 있는 숲속 캠프, 저해상도 도트처럼 보이는 3D 그래픽, 체력바와 데미지 숫자가 뜨는 탑다운 사냥 게임.">
 <style>
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 :root{--ink:#fff;--panel:rgba(22,15,9,.82);--edge:#6d4b28;--gold:#ffd23f}
@@ -189,6 +189,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #dgrBackupConfirm[hidden],#dgrBackupFile[hidden]{display:none!important}
 #dgrBackupApply{background:#7a1a14}
 #dgrBackupStatus:empty{display:none}#dgrBackupStatus.bad{color:#ff9a8a}
+
+/* permanent class selection */ #job{overflow:auto;justify-content:safe center}#jobC .jc.jobPicked{border-color:#ffe3a0;box-shadow:inset 0 0 0 2px #efd48a,0 3px 0 #000;background:#5c4824}#jobConfirm:disabled{opacity:.5;cursor:default} #jobConfirm{min-width:0} @media(max-height:550px){#job{justify-content:flex-start}#jobC{gap:5px}#jobC .jc{padding:6px 8px}#jobConfirm{min-height:40px;font-size:13px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -217,7 +219,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="skills"><button id="auto" class="o" type="button">AUTO</button><button id="skB" class="o" type="button">스킬<i id="skBn">0</i></button></div>
   <div id="xpbar" class="o"><b>EXP</b><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
   <div id="msg" class="o"></div>
-  <div id="job"><h2 class="o" id="jobT">스킬 특화 선택</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
+  <div id="job"><h2 class="o" id="jobT">전직 선택</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
   <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
   <button id="bag" type="button" aria-label="가방"></button>
   <button id="scrollB" type="button" aria-label="귀환 주문서"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="2" width="8" height="8" fill="#f1e2b8"/><rect x="1" y="1" width="10" height="2" fill="#b8925a"/><rect x="1" y="9" width="10" height="2" fill="#b8925a"/><rect x="4" y="4" width="4" height="1" fill="#3a7bd5"/><rect x="5" y="5" width="2" height="2" fill="#5fd0ff"/><rect x="4" y="7" width="4" height="1" fill="#3a7bd5"/></svg><b id="scrollN">0</b></button>
@@ -230,7 +232,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
       <button id="bStart" class="mb go o" type="button">시작</button>
       <button id="bOpt" class="mb o" type="button">옵션</button>
     </div>
-    <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.3.0</span></footer>
+    <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.4.0</span></footer>
   </div>
   <div id="opt" class="panel">
     <h2 class="o">옵션</h2>
@@ -247,7 +249,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <button id="oHome" class="mb o" type="button">메인 화면으로</button>
     <section id="dgrBackup" class="o" aria-label="게임 기록 백업">
       <h3>게임 기록 저장</h3>
-      <p>기사·궁수·마법사의 자동 저장 기록을 파일로 보관하고 복원할 수 있어요.</p>
+      <p>기사·요정·마법사의 자동 저장 기록을 파일로 보관하고 복원할 수 있어요.</p>
       <div class="menu2"><button id="dgrBackupExport" type="button" class="mb go">백업 저장</button><button id="dgrBackupImport" type="button" class="mb">파일 복원</button></div>
       <input id="dgrBackupFile" type="file" accept=".json,application/json" hidden>
       <div id="dgrBackupConfirm" hidden><p id="dgrBackupSummary"></p><div class="menu2"><button id="dgrBackupApply" class="mb" type="button">복원하기</button><button id="dgrBackupCancel" class="mb go" type="button">취소</button></div></div>
@@ -277,7 +279,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="row o col"><span>지역 바꾸기</span><span class="bt" id="dBio"></span></div>
     <div class="row o col"><span>바로 가기</span><span class="bt" id="dGo"></span></div>
     <div class="row o"><span>던전</span><span class="bt"><button id="dDun" type="button">바로 생성</button></span></div>
-    <div class="row o"><span>스킬 특화</span><span class="bt"><button id="dJob" type="button">특화 초기화</button></span></div>
+    <div class="row o"><span>전직 확인 (Lv50)</span><span class="bt"><button id="dJob" type="button">전직 확인</button></span></div>
     <button id="dClose" class="mb o" type="button">닫기</button>
   </div>
   <div id="inv" class="panel">
@@ -1783,6 +1785,39 @@ const FORM_PROFILES = {
   ]
 };
 const formName = (cls, lk) => FORM_PROFILES[cls][lk][0];
+// CHIBI_FORMS_LADDER_V1 — authored silhouette/gear progression on the approved Lv1 rig.
+// [head motif, shoulders, lower silhouette, animated weapon body]
+// Optional outer kit for the permanent advancement; visual branch only.
+const CHIBI_BRANCH_VARIANTS = {
+  berserker:['knight',0x9e4934,0xe5a771,0x691d26], magic:['knight',0x72508c,0xd2a9e8,0x502b69],
+  paladin:['knight',0xf3debb,0xe6b85e,0x6c704d], ranger:['archer',0x596747,0xb9b071,0x2b563c],
+  spirit:['archer',0x42827b,0x8ce8ce,0x315b58], gunner:['archer',0x785b46,0xe2c074,0x344a4a],
+  archmage:['mage',0x4b5f88,0xb6d3f3,0x405280], summoner:['mage',0x526b50,0xa6cf91,0x304e42],
+  darkmage:['mage',0x483957,0xcf8de0,0x381e49]
+};
+const heroBranch = (cls,k,lk) => lk >= 1 && CHIBI_BRANCH_VARIANTS[k]?.[0] === cls ? k : null;
+
+const CHIBI_KITS = {
+  knight: [
+    ['base','base','base','base'], ['guard','single','buckle','arming'], ['crest','round','split','broad'],
+    ['visor','square','tabard','great'], ['horn','flange','edge','ember'], ['sallet','bevel','mantle','frost'],
+    ['vault','facet','splitlong','crystal'], ['crown','layer','tabardlong','king'], ['wing','ward','pillar','white'],
+    ['dragon','scale','rune','dragon'], ['constellation','astral','star','aether']
+  ],
+  archer: [
+    ['base','base','base','base'], ['kerchief','scarf','scout','recurve'], ['crest','asym','wrap','longbow'],
+    ['hood','shadow','shortcoat','reflex'], ['hawk','ruff','tail','talon'], ['snow','fleece','greatcoat','icicle'],
+    ['vine','leaf','fringe','crescent'], ['moon','mantle','split','moon'], ['eagle','wing','banner','eagle'],
+    ['antler','scale','fanfold','jade'], ['constellation','star','star','aether']
+  ],
+  mage: [
+    ['base','base','base','base'], ['scribe','stole','underrobe','prism'], ['ember','ruff','cinder','lantern'],
+    ['astronomer','grimoire','rune','grimoire'], ['alpine','crystal','taper','fork'], ['deep','mantle','tide','ring'],
+    ['volcano','scale','ash','sun'], ['eclipse','veil','eclipse','eclipse'], ['mitre','gold','royal','relic'],
+    ['orbit','orbit','comet','orbit'], ['constellation','star','star','aether']
+  ]
+};
+
 let ZG = null;   // 보내 주신 좀비 3D 모델 (불러오면 채워짐)
 // 보내 주신 모델 색을 게임 분위기에 맞게: 밝기는 낮추고 색은 조금 더 진하게
 const _tc = new THREE.Color(), _hsl = {};
@@ -2662,9 +2697,10 @@ const MODEL_FACTORY = {
   _flash(mats) { return v => { for (const m of mats) { if (v > 0) m.emissive.setScalar(v * .95); else if (m.userData.glow) m.emissive.setHex(m.userData.glow).multiplyScalar(.55); else m.emissive.setScalar(0); } }; },
 
   /* Same animation rig, class-specific geometry authored for each 50-level transformation. */
-  hero(look = 0, cls = 'knight') {
+  hero(look = 0, cls = 'knight', selectedBranch = null) {
     const L10 = clamp(Math.trunc(look), 0, 10), K = cls === 'knight', A = cls === 'archer', M = cls === 'mage';
     const [, D, G, CAPE, LUX, Helm, Coat, Arms] = FORM_PROFILES[cls][L10];
+    const branch=heroBranch(cls,selectedBranch,L10);
     const D2 = shade(D, .25), D3 = shade(D, -.42), G2 = shade(G, -.35), C2 = shade(CAPE,.23);
     const W = shade(G,.58), SKIN = 0xf0c49c, HAIR = K ? 0xad432b : A ? 0xc88f46 : 0xd4cedf;
     const mats = new Map(), OWN = new Set();
@@ -2684,13 +2720,14 @@ const MODEL_FACTORY = {
     // PREVIEW_CHIBI_BASE_GEOMETRY: entirely new Lv1 art, sharing the production animation update.
     const buildBase = () => {
       const root=group(), pose=group(root), body=group(pose), upper=group(body), head=group(upper,0,1.27,.013), wings=[];
-      const coat=K?0x624b3f:A?0x536438:0x3d4e77;
-      const coatLit=K?0x88684b:A?0x737c43:0x53658b;
-      const trim=K?0xe0bc7d:A?0xcaac69:0xcbaa72;
-      const dark=0x403127, boot=K?0x896040:A?0x694b33:0x514453, sole=0x322828;
+      const [capID,shoulderID,legID,weaponID]=CHIBI_KITS[cls][L10];
+      const coat=L10?D:K?0x624b3f:A?0x536438:0x3d4e77;
+      const coatLit=L10?shade(D,.205):K?0x88684b:A?0x737c43:0x53658b;
+      const trim=L10?G:K?0xe0bc7d:A?0xcaac69:0xcbaa72;
+      const dark=0x403127, boot=L10?shade(coat,-.22):K?0x896040:A?0x694b33:0x514453, sole=0x322828;
       const skin=A?0xeab783:M?0xe1ae80:0xe8a977, skinHi=A?0xf7cf9b:0xf6c58f, skinShade=0xbc7857;
       const hair=K?0xa33b25:A?0xa46a37:0x686273, hairHi=K?0xd7572c:A?0xc68843:0x948b9a, hairD=K?0x6d2b22:A?0x704730:0x454452;
-      const steel=0x868785, steelLit=0xb9b5a6, steelDark=0x5b5d61;
+      const steel=L10?shade(D,.24):0x868785, steelLit=L10?shade(D,.49):0xb9b5a6, steelDark=L10?shade(D,-.29):0x5b5d61;
       const C=(pa,w,h,d,col,x,y,z,r=0,rx=0)=>{ const q=mesh(BOX,mk(col),x,y,z,pa);q.scale.set(w,h,d);q.rotation.set(rx,0,r);return q;};
       const poly=(pa, xy, d, col, x=0,y=0,z=0,bevel=.018) => {
         const s=new THREE.Shape();xy.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b));s.closePath();
@@ -2700,6 +2737,177 @@ const MODEL_FACTORY = {
       const gem=(pa,x,y,z,w,h,d,col)=>{
         const g=new THREE.OctahedronGeometry(1,0);OWN.add(g);
         const m=mesh(g,mk(col,true),x,y,z,pa);m.scale.set(w,h,d);m.rotation.y=.35;return m;
+      };
+      // Readable facade, shoulder and back masses rather than a palette-only swap.
+      const higher = L10 >= 5, endgame = L10 >= 8;
+      const plate=(pa,w,h,d,col,x,y,z,a=0)=>P(pa,w,h,d,col,x,y,z,a);
+      const tile=(pa,x,y,z,sz,col=trim)=>C(pa,sz,sz,.035,col,x,y,z,.785);
+      const bar=(pa, x0,y0,x1,y1,z,width,col) => {
+        return C(pa,width,Math.hypot(x1-x0,y1-y0)+.01,.065,col,(x0+x1)/2,(y0+y1)/2,z,-Math.atan2(x1-x0,y1-y0));
+      };
+      const ring=(pa,r,x,y,z,col,delta=0)=> {
+        const n=delta?8:10;
+        const geo=new THREE.TorusGeometry(r,.023,4,n,delta?Math.PI*1.59:Math.PI*2);
+        OWN.add(geo);return mesh(geo,mk(col),x,y,z,pa);
+      };
+      const headKit=()=>{
+        if(K){
+          // All helms frame the same red fringe and eyes rather than replacing the character.
+          const steel2=shade(steel,.18), ridge=shade(trim,.19);
+          for(const s of [-1,1]) {
+            P(head,.078,.273,.318,steel2,s*.297,.284,-.053,s*.05);
+            C(head,.075,.138,.075,trim,s*.313,.332,.103);
+          }
+          const shapes={
+            guard:[.57,.089,.34,0],crest:[.61,.13,.40,.04],visor:[.642,.13,.45,.006],
+            horn:[.635,.168,.43,.024],sallet:[.64,.128,.41,-.033],vault:[.61,.18,.43,.026],
+            crown:[.638,.121,.419,.028],wing:[.66,.123,.438,.033],dragon:[.655,.15,.418,.02],
+            constellation:[.65,.133,.45,.029]};
+          const [hw,hh,dep,x]=shapes[capID];
+          P(head,hw,hh,dep,steel, x,.565,-.125);
+          C(head,hw*.93,.043,.061,trim,x,.53,.118);
+          C(head,hw*.76,.029,.069,steelLit,x,.572,.133);
+          switch(capID){
+            case 'guard': C(head,.116,.123,.086,steelDark,0,.496,.174); break;
+            case 'crest': P(head,.13,.28,.337,CAPE,0,.63,-.094,0,.18); C(head,.103,.079,.34,shade(CAPE,.27),0,.764,-.088); break;
+            case 'visor': C(head,.567,.091,.069,steelDark,0,.393,.216); C(head,.474,.028,.037,trim,0,.432,.249); break;
+            case 'horn': case 'wing': case 'dragon': case 'constellation':
+              for(const s of [-1,1]){
+                const isWing=capID==='wing',isStar=capID==='constellation',isDragon=capID==='dragon';
+                C(head,.09,isDragon?.29:isWing?.24:.221,.127,trim,s*.28,.627,-.094,-s*(isWing?1.0:.58));
+                C(head,.059,.136,.084,steelLit,s*(isWing?.423:.379),isWing?.681:.769,-.12,-s*.54);
+                if(isStar||isDragon) C(head,.067,.151,.088,trim,s*.389,.544,-.142,-s*.84);
+                if(isWing) C(head,.066,.149,.085,trim,s*.41,.573,-.144,-s*1.05);
+              }
+              if(capID==='constellation')gem(head,0,.633,.106,.071,.11,.042,shade(LUX,.1));
+              if(capID==='dragon')tile(head,0,.532,.178,.11,shade(LUX,.2));
+              break;
+            case 'sallet':
+              for(const s of [-1,1]) C(head,.08,.37,.231,steelLit,s*.291,.362,-.162,-s*.115);
+              C(head,.203,.062,.11,trim,0,.577,.166,.064);break;
+            case 'vault': tile(head,0,.595,.153,.128,trim);tile(head,0,.595,.179,.069,LUX);break;
+            case 'crown':
+              for(let j=-2;j<=2;j++) C(head,.069,.145+(.05*(2-Math.abs(j))),.088,ridge,j*.121,.625-Math.abs(j)*.015,.094,-j*.17);
+              tile(head,0,.553,.16,.094,LUX); break;
+          }
+        } else if(A) {
+          if(['kerchief','hood','snow','moon'].includes(capID)) {
+            const cloth=capID==='snow'?shade(CAPE,.38):CAPE;
+            P(head,.623,.18,.435,cloth,0,.495,-.137);
+            P(head,.573,.19,.147,cloth,0,.382,-.22);
+            for(const s of [-1,1])P(head,.084,capID==='kerchief'?.137:.298,.265,cloth,s*.301,.336,-.11,-s*.14);
+            C(head,.58,.054,.074,capID==='snow'?0xe6d9c2:shade(cloth,.19),0,.455,.121,-.02);
+            if(capID==='moon') { const cres=ring(head,.081,-.03,.487,.178,trim,1);cres.rotation.z=-.4; }
+            if(capID==='kerchief') {C(head,.138,.126,.098,trim,.232,.382,-.167,.34);C(head,.089,.196,.055,CAPE,.293,.261,-.258,-.29);}
+          } else {
+            C(head,.592,.08,.089,trim,0,.456,.124,.034);
+            C(head,.557,.059,.103,shade(CAPE,.15),0,.486,-.23,.034);
+            const fins=capID==='crest'?[1]:[-1,1], e=capID==='eagle',j=capID==='antler',a=capID==='constellation',v=capID==='vine';
+            for(const s of fins){
+              C(head,.072,e?.278:j?.255:.239,.086,trim,s*.28,.547,-.101,-s*(e?.8:.58));
+              C(head,.049,.153,.07,v?LUX:shade(trim,.25),s*.36,e?.617:.666,-.118,-s*.79);
+              if(e||j||a)C(head,.062,.162,.085,j?trim:shade(CAPE,.29),s*.375,.522,-.139,-s*1.05);
+              if(j)C(head,.049,.097,.063,trim,s*.329,.727,-.144,-s*.24);
+            }
+            if(higher)tile(head,0,.459,.188,.082,LUX);
+          }
+        } else {
+          if(capID==='scribe')C(head,.136,.184,.044,trim,.291,.552,.126,-.39);
+          if(capID==='alpine'||capID==='volcano'||capID==='mitre'||capID==='constellation') {
+            for(const s of [-1,1]){
+              C(head,.073,capID==='mitre'?.26:.18,.09,trim,s*.235,.687,-.067,-s*.45);
+              if(endgame) C(head,.056,.151,.074,LUX,s*.31,.676,-.091,-s*.69);
+            }
+          }
+          if(['astronomer','deep','eclipse','orbit','constellation'].includes(capID)) {
+            const rr=ring(head,capID==='constellation'?.204:capID==='orbit'?.196:.139,0,capID==='constellation'?.888:.807,-.105,trim,capID==='eclipse'?1:0);
+            rr.rotation.x=.78;rr.rotation.y=.18;
+            if(endgame)gem(head,.128,.916,-.125,.043,.062,.049,LUX);
+          }
+        }
+      };
+      const shouldersKit=(sh,s)=>{
+        const hw=K?.258:A?.218:.248, y=K?.024:-.029;
+        const sc=shade(steel,.17), h=shoulderID;
+        const big=['round','square','flange','bevel','facet','layer','ward','scale','astral','grimoire','crystal','veil','gold','orbit','star'].includes(h);
+        const ext=['asym','ruff','wing','astral','star','veil','crystal','facet','flange'].includes(h);
+        const sc1=K?sc:shade(coatLit,.18),sc2=K?steelDark:coat;
+        if(h==='single'&&s<0 || h==='asym'&&s<0) {
+          C(sh,hw,.06,.29,trim,0,y-.081,.027,s*.16);return;
+        }
+        P(sh,Math.max(.17,hw+(big?.062:0)),big?.176:.125,.301+(big?.047:0),sc1,s*(big?.044:.016),y,-.002,s*.202);
+        C(sh,hw*.88,.058,big?.31:.27,trim,s*.047,y+.064,.013,s*.231);
+        if(big) C(sh,hw*.9,.068,.278,sc2,s*.068,y-.088,.028,s*.25);
+        if(h==='scale'||h==='layer'||h==='ward'||h==='gold'||h==='orbit') for(let j=0;j<2;j++)
+          C(sh,hw*(.9-.13*j),.057,.303-.038*j,j?trim:sc1,s*(.078+j*.034),y-.134-j*.048,.023,s*(.30+j*.16));
+        if(ext) {
+          P(sh,.095,h==='crystal'||h==='facet'?.233:.17,.104,trim,s*.073,y+.15,-.018,-s*.45);
+          if(endgame) C(sh,.065,.121,.071,LUX,s*.145,y+.139,-.049,-s*.69);
+        }
+        if(h==='fleece'||h==='ruff') for(let j=0;j<3;j++) C(sh,.109,.073,.087,shade(trim,j*.045),s*(.045+j*.058),y-.027-j*.033,.118,s*.22);
+      };
+      const finishForm=()=>{
+        headKit();
+        // A few large panels and a legible insignia; reserve the bright pixels for separators.
+        const px=K?.227:A?.199:.194;
+        const bottom=K?.592:A?.592:.385;
+        const exact=legID;
+        if(K||A) {
+          for(const s of [-1,1]) {
+            const w=exact==='pillar'?.229:.168;
+            const hem=exact==='shortcoat'||exact==='edge'?.55:exact==='mantle'||exact==='fanfold'||exact==='star'?.43:bottom;
+            const xx=s*(endgame?.184:.124);
+            plate(upper,w, .797-hem,.097, K?steelDark:coat,xx,(.797+hem)/2,.179,s*.144);
+            C(upper,w*.89,.05,.104,trim,xx+s*.019,hem+.033,.178,s*.19);
+          }
+          if(['tabard','tabardlong','rune','star','banner','scout','tail','splitlong'].includes(exact)){
+            const zl=exact==='banner'||exact==='star'?.398:exact==='scout'?.584:.479;
+            poly(upper,[[-.096,.15],[.096,.15],[.095,-.12],[0,-.165],[-.092,-.117]],.048,CAPE,0,(.76+zl)/2,.262,.01);
+            C(upper,.055,.059,.028,LUX,0,(.762+zl)/2,.299,.785);
+          }
+        } else {
+          for(const s of [-1,1]){
+            const outr=['tide','eclipse','royal','comet','star'].includes(exact) ? .213 : .165;
+            P(upper,.142,.446,.105,CAPE,s*outr,.638,.199,s*.208);
+            C(upper,.136,.049,.079,trim,s*(outr+.032),.426,.221,s*.197);
+            if(higher)C(upper,.035,.257,.05,shade(trim,.22),s*(outr+.01),.59,.25,s*.207);
+          }
+          if(exact==='rune'||exact==='comet'||exact==='eclipse'||exact==='star') for(let j=0;j<2;j++)tile(upper,0,.707-j*.113,.282,.057+j*.012,LUX);
+        }
+        if(K){
+          if(upper.userData.cuirass) upper.userData.cuirass.visible = capID==='guard'||capID==='crest'||capID==='sallet';
+          const x=capID==='vault'?.017:0;
+          const breast=[[-.244,-.145],[-.268,.071],[-.18,.145],[.192,.145],[.268,.067],[.236,-.133],[.021,-.19]];
+          poly(upper,breast,.091,steel,x,1.11,.24,.014);
+          bar(upper,-.217,1.2,.017,1.122,.305,.043,trim);
+          bar(upper,.017,1.122,.22,1.211,.305,.043,trim);
+          if(higher){tile(upper,0,1.116,.341,.127,steelLit);tile(upper,0,1.116,.368,.08,LUX);}
+          else C(upper,.145,.073,.036,steelLit,0,1.145,.311);
+        } else {
+          const s=A?-.07:0;
+          tile(upper,s,1.151,.29,A?.106:.126,trim);
+          if(higher)tile(upper,s,1.151,.316,A?.064:.072,LUX);
+        }
+        // Unique, animated tail/short mantle lengths and winged silhouettes only at earned late stages.
+        cape.scale.x=K?(L10===3?.92:L10===8?1.33:1.10):(A?(L10===3?.84:(L10>=7?1.24:1.09)):L10>=6?1.24:1.1);
+        const trail=K?[0,.08,.15,.25,.18,.27,.28,.37,.36,.43,.46][L10]:A?[0,.09,.16,.14,.24,.24,.27,.32,.38,.35,.42][L10]:[0,.11,.18,.22,.18,.28,.31,.39,.35,.40,.45][L10];
+        tails.forEach((q,i)=>{
+          if(i===1 && [2,4,5,7,9].includes(L10))return;
+          const s=i-1,h=trail*(s===0?.85:1.05);
+          P(q,.157,h,.062,CAPE,0,-h*.5,-.018,s*.11);
+          C(q,.142,.047,.071,trim,0,-h*.91,-.017,s*.11);
+        });
+        const plumes=K&&L10>=9||A&&[8,10].includes(L10)||M&&L10>=9;
+        if(plumes)for(const s of [-1,1]){
+          const g=group(upper,s*.22,1.355,-.279), n=A?4:3;
+          for(let j=0;j<n;j++){
+            const x=s*(.18+j*.073), y=.103+j*.106, r=s*(.37+j*.11);
+            P(g,.279-j*.033,.106,.178,shade(CAPE,.28),x,y,-j*.036,r);
+            C(g,.248-j*.031,.058,.188,trim,x+s*.095,y+.028,-j*.036,r);
+            if(L10===10)C(g,.086,.034,.05,LUX,x+s*.15,y+.067,.071-j*.036,r);
+          }
+          wings.push({g,sx:s});
+        }
       };
       // Square thigh + stocky ankle, with hard seams so the two feet stay individually readable.
       const leg = (s) => {
@@ -2713,6 +2921,11 @@ const MODEL_FACTORY = {
         if(K) {P(knee,.175,.123,.053,steelDark,0,-.062,.137); C(knee,.119,.035,.024,steelLit,0,-.035,.169);}
         if(A) {C(knee,.22,.056,.24,0x9b7550,0,-.159,.005); C(knee,.06,.049,.026,trim,s*.042,-.152,.14);}
         if(M) {C(knee,.168,.055,.042,0x88777b,0,-.213,.146);}
+        if(L10){
+          C(knee,.199,.046,.059,trim,0,-.244,.159,s*.053);
+          if(L10>=4)C(knee,.143,.149,.055,K?steel:coatLit,0,-.159,.159,s*.047);
+          if(L10>=8)C(knee,.065,.057,.031,LUX,0,-.12,.194,s*.17);
+        }
         return {hip,knee};
       };
       const LL=leg(-1), LR=leg(1);
@@ -2721,10 +2934,10 @@ const MODEL_FACTORY = {
       C(upper,.567,.103,.437,dark,0,.825,.004);
       C(upper,.132,.127,.042,trim,A?.064:0,.83,.241);
       C(upper,.069,.066,.026,dark,A?.064:0,.83,.273);
-      const tail=K?0xbba37c:A?0x627043:0x535a81;
+      const tail=L10?CAPE:K?0xbba37c:A?0x627043:0x535a81;
       if(K) {
         const cuirass=[[-.255,-.16],[-.292,.1],[-.22,.2],[.22,.2],[.292,.1],[.255,-.16],[0,-.205]];
-        poly(upper,cuirass,.102,steel,0,1.115,.174,.023);
+        if(L10<3 || L10===5) upper.userData.cuirass=poly(upper,cuirass,.102,steel,0,1.115,.174,.023);
         C(upper,.365,.071,.028,steelLit,0,1.276,.242);
         C(upper,.399,.073,.039,steelDark,0,.989,.235);
         C(upper,.106,.235,.025,0x969998,0,1.118,.266);
@@ -2799,14 +3012,15 @@ const MODEL_FACTORY = {
         P(head,.234,.132,.098,hairHi,0,.119,.231);
         C(head,.109,.121,.068,hair,0,.039,.231);
         C(head,.115,.022,.02,0x655465,0,.145,.29);
-        const hat=group(head,0,.464,-.032);hat.rotation.z=-.095;
+        const hat=group(head,0,.464,-.032);hat.rotation.z=L10?[-.095,.055,-.24,.12,-.04,.16,-.21,.065,.015,.14,-.058][L10]:-.095;
+        if(L10)hat.scale.set([1,.91,1.03,.95,1.04,1.15,.93,1.2,.84,1.17,1.17][L10],[1,1.15,1.34,1.39,1.27,.84,1.1,.95,1.53,1.05,1.29][L10],1);
         // Low, broad felt hat. Its stepped crown is not a recolor of the tall old wizard cone.
         const brimG=new THREE.CylinderGeometry(.421,.439,.083,8,1);OWN.add(brimG);
-        const brim=mesh(brimG,mk(0x3b456a),0,.047,0,hat);brim.scale.z=.84; brim.rotation.y=Math.PI/8;
+        const brim=mesh(brimG,mk(L10?CAPE:0x3b456a),0,.047,0,hat);brim.scale.z=.84; brim.rotation.y=Math.PI/8;
         const capG=new THREE.CylinderGeometry(.218,.296,.185,8,1);OWN.add(capG);
-        mesh(capG,mk(0x4d587d),0,.155,0,hat).rotation.y=Math.PI/8;
+        mesh(capG,mk(L10?coat:0x4d587d),0,.155,0,hat).rotation.y=Math.PI/8;
         const tipG=new THREE.CylinderGeometry(.092,.21,.145,8,1);OWN.add(tipG);
-        const cap=mesh(tipG,mk(0x5b6687),.054,.289,-.02,hat);cap.rotation.z=-.36;
+        const cap=mesh(tipG,mk(L10?coatLit:0x5b6687),.054,.289,-.02,hat);cap.rotation.z=-.36;
         C(hat,.283,.066,.042,0x7b5940,0,.132,.255);
         C(hat,.124,.071,.038,trim,-.049,.132,.278);
         C(hat,.058,.043,.024,0x5c4a41,-.049,.132,.304);
@@ -2822,6 +3036,7 @@ const MODEL_FACTORY = {
         C(cape2,.485,.047,.068,trim,0,A?-.215:-.253,-.023);
       }
       const tails=[-1,0,1].map(s=>group(cape2,.132*s,-.22,-.018));
+      if(L10)finishForm();
       const arm=(s)=>{
         const sh=group(upper,s*.394,1.227,.006);sh.rotation.order='YXZ';
         if(K) {
@@ -2832,6 +3047,7 @@ const MODEL_FACTORY = {
           P(sh,A?.218:.246,.215,.285,coatLit,0,-.075,-.011,s*.13);
           C(sh,.206,.054,.257,A?0x9da06a:0x7e80a0,0,-.033,.014,s*.16);
         }
+        if(L10)shouldersKit(sh,s);
         P(sh,.176,.17,.197,coat,0,-.161,-.008);
         const el=group(sh,0,-.27,0);
         P(el,M?.217:.185,.169,.196,K?0x694d3e:coat,0,-.087,0);
@@ -2843,7 +3059,135 @@ const MODEL_FACTORY = {
       const AL=arm(1),AR=arm(-1);
       const sword=group((A?AL:AR).el,0,-.269,A?.078:.037);
       let core,fx0,fx1,tipY,nock,bowStr;
-      if(K){
+      const upgradeWeapon = () => {
+        if(K){
+          const bladeSpecs={
+            arming:[.71,.087,.12,.0],broad:[.78,.117,.29,.02],great:[.92,.105,.12,0],ember:[.87,.113,.32,.039],
+            frost:[.91,.102,.235,-.014],crystal:[.98,.147,.249,0],king:[1.054,.123,.235,.006],
+            white:[1.03,.158,.34,0],dragon:[1.09,.119,.248,.07],aether:[1.12,.155,.31,0]};
+          const [len,w,flange,bend]=bladeSpecs[weaponID], b0=.164;
+          const points=[[-w*.86,0],[w*.81,0],[w*1.09,len*flange],[w*.74+bend,len*.75],[bend+w*.46,len*.92],[bend,len],[-w*.55+bend,len*.89],[-w*.74+bend,len*.69],[-w*1.11,len*.25]];
+          const prim=endgame?0xe9ead8:higher?shade(steelLit,.39):steelLit;
+          poly(sword,points,.065,prim,0,b0,0,.008);
+          C(sword,.086,.244,.09,0x584232,0,-.004,0);
+          C(sword,.133,.075,.106,trim,0,-.129,0);
+          P(sword, .304+.016*L10,.079,.097,trim,0,.137,0,-.028);
+          for(const s of [-1,1]){
+            C(sword,.065,.108,.084,higher?shade(trim,.15):trim,s*(.136+L10*.011),.146,0,-s*.6);
+            if(endgame) C(sword,.062,.082,.082,LUX,s*(.156+L10*.011),.205,.008,-s*.6);
+          }
+          const shine=weaponID==='ember'?0xe3a66f:weaponID==='frost'?0x9fd6e7:weaponID==='crystal'?0xcfb6e6:weaponID==='dragon'?0xb0d399:shade(prim,.2);
+          core=bar(sword,-.018,b0+.066,bend,b0+len*.85,.051,.029,shine);
+          if(['ember','crystal','white','dragon','aether'].includes(weaponID))
+            for(let j=0;j<(endgame?3:2);j++)C(sword,.07,.095,.056,(j%2===0?shade(trim,.2):prim),(-1)**j*w*.72,.29+j*.152,.028,(-1)**j*.253);
+          if(higher) tile(sword,0,.164,.071,.073,LUX);
+          fx0=b0+.03;fx1=b0+len;tipY=b0+len;return;
+        }
+        if(A){
+          const bw=[.97,1.13,1.05,1.17,1.22,1.13,1.26,1.29,1.31,1.38][L10-1];
+          // Ratio controls the overlap of the limb tips relative to the vertical string line.
+          const bowDepth=[.22,.18,.266,.27,.245,.275,.27,.22,.28,.27][L10-1];
+          const arc=weaponID==='longbow'?.047:['talon','moon','eagle','jade'].includes(weaponID)?-.029:.024;
+          const mid=[.012,-bowDepth*.29,-bowDepth*.81,-bowDepth,-bowDepth,-bowDepth*.81,-bowDepth*.29,.012];
+          const pos=[-.5,-.434,-.268,-.097,.09,.268,.434,.5];
+          for(let j=0;j<7;j++){
+            const a=mid[j]+(j===1||j===6?arc:0),b=mid[j+1]+(j===0||j===5?arc:0);
+            const y=pos[j]*bw,yy=pos[j+1]*bw;
+            const p=bar(sword,a,y,b,yy,0,j===3?.088:.075,j===3?coat:coatLit);
+            if(higher)bar(sword,a-.022,y,b-.022,yy,.027,.041,trim);
+            if(endgame) C(sword,.06,.07,.085,trim,(a+b)/2,(y+yy)/2,.009,-.18);
+          }
+          for(const s of [-1,1]){
+            C(sword,.062,.119,.091,trim,.013,s*bw*.494,0,s*.42);
+            if(['talon','icicle','crescent','moon','aether'].includes(weaponID))
+              P(sword,.068,.138,.086,shade(trim,.22),-.024,s*bw*.487,.013,s*.62);
+            if(endgame) gem(sword,.028,s*bw*.53,.018,.051,.077,.04,LUX);
+          }
+          C(sword,.083,.181,.093,0x644a34,-bowDepth,0,0);
+          bowStr=C(sword,.014,bw,.013,0xead4aa,.015,0,0);
+          nock=group(sword);nock.visible=false;
+          C(nock,.716,.025,.025,0xf3cf9d,-.29,0,0);
+          C(nock,.091,.071,.035,shade(trim,.14),.045,0,.001,.12);
+          core=C(sword,.039,.123,.034,shade(trim,.14),-bowDepth,.136,.037);
+          fx0=-bw*.5; fx1=bw*.54; tipY=fx1; return;
+        }
+        const y=[.925,.958,.92,.95,.975,1.00,1.024,1.054,1.08,1.08][L10-1];
+        const staff=group(sword);staff.rotation.z=-.041;
+        P(staff,.095,y+.08,.10,shade(coat,-.38),-.009,y*.42,0);
+        C(staff,.038,y*.83,.026,shade(trim,-.16),-.015,y*.435,.063);
+        P(staff,.146,.119,.144,trim,0,y-.185,0);
+        if(weaponID==='grimoire') {
+          C(staff,.277,.261,.113,coat,.014,y,0,.39); C(staff,.238,.22,.113,0xdfc6a0,.014,y,.071,.39);
+          C(staff,.056,.252,.048,trim,-.034,y,.142,.39);core=gem(staff,.072,y,.143,.052,.075,.065,LUX);
+        } else if(['ring','sun','eclipse','orbit','aether'].includes(weaponID)){
+          const q=ring(staff,endgame?.203:.163,0,y+.019,0,trim,weaponID==='eclipse'?1:0);q.rotation.z=.45;
+          if(weaponID==='sun'||weaponID==='aether')for(let j=0;j<6;j++){
+            const t=j*Math.PI/3;C(staff,.045,.121,.075,trim,Math.sin(t)*.198,y+Math.cos(t)*.198,0,-t);
+          }
+          if(weaponID==='orbit'){const q2=ring(staff,.15,0,y+.016,0,shade(LUX,.08),1);q2.rotation.y=.98;}
+          core=gem(staff,0,y+.012,.019,endgame?.125:.105,.137,.105,LUX);
+        } else {
+          for(const s of [-1,1])P(staff,.091,weaponID==='fork'?.295:.236,.1,trim,s*.104,y-.022,0,-s*(weaponID==='lantern'?.3:.51));
+          if(weaponID==='lantern'||weaponID==='relic'){
+            const q=ring(staff,.134,0,y+.023,0,trim);q.rotation.y=.93;
+            const q2=ring(staff,.134,0,y+.023,0,trim);q2.rotation.y=-.93;
+          }
+          core=gem(staff,0,y+.023,.043,weaponID==='relic'?.147:.125,.156,.112,LUX);
+        }
+        fx0=y-.10;fx1=y+.13;tipY=y;
+      };
+      const addBranchBadge=()=>{
+        if(!branch)return;
+        const [,cl,hi,low]=CHIBI_BRANCH_VARIANTS[branch];
+        const sash=group(upper,0,.985,.299);
+        P(sash,.109,.375,.045,low,-.027,.093,0,.54);
+        C(sash,.101,.081,.057,hi,-.081,.185,.011,.54);
+        const insignia=(branch==='darkmage'||branch==='magic')?gem(sash,-.081,.187,.052,.053,.066,.037,hi)
+          :tile(sash,-.081,.189,.053,.077,hi);
+        void insignia;
+        if (branch==='berserker' || branch==='ranger' || branch==='darkmage') {
+          P(cape,.396,.278,.061,cl,.031,-.143,-.065);
+          C(cape,.343,.055,.055,hi,.035,-.252,-.099);
+        }
+        if (branch==='paladin') {
+          const q=group(AL.el,.092,-.087,.124);
+          poly(q,[[-.133,.128],[.128,.128],[.126,-.064],[0,-.155],[-.129,-.062]],.041,cl,0,0,0,.014);
+          C(q,.042,.183,.028,hi,0,-.008,.04); C(q,.169,.044,.028,hi,0,.013,.041);
+        } else if(branch==='berserker') {
+          for(const s of [-1,1])P(upper,.075,.169,.115,hi,s*.467,1.458,-.03,-s*.61);
+        } else if(branch==='magic') {
+          gem(sword,0,.163,.099,.056,.068,.046,hi);
+        } else if(branch==='spirit'||branch==='summoner') {
+          // Magical charm floats visually off the animated cape clasp; no game logic.
+          const px=branch==='spirit'?.427:-.406;
+          const ghost=group(upper,px,1.493,-.277);
+          gem(ghost,0,.136,0,.087,.134,.09,hi);
+          const q=ring(ghost,.113,0,.099,.018,hi,1);q.rotation.x=.83;
+          gem(ghost,px*.1,-.032,.037,.043,.079,.05,cl);
+        } else if(branch==='archmage') {
+          const h=ring(head,.103,0,.734,-.175,hi);h.rotation.x=.72;
+          C(upper,.065,.195,.063,cl,.3,1.29,.044,.235);
+        } else if(branch==='gunner') {
+          gem(upper,-.202,.949,.28,.037,.069,.045,hi);
+        }
+      };
+      const buildMagicCaster=()=>{
+        // A stylized gem projector, not a model of a real firearm.
+        const [,cl,hi,low]=CHIBI_BRANCH_VARIANTS.gunner;
+        P(sword,.463,.151,.145,cl,-.123,.068,0);
+        C(sword,.278,.071,.134,low,-.243,.103,0);
+        C(sword,.115,.194,.173,hi,-.377,.068,0);
+        C(sword,.258,.066,.146,cl,.106,.031,.006);
+        P(sword,.111,.155,.147,low,.211,.011,0);
+        C(sword,.094,.134,.147,low,-.075,-.069,0,-.22);
+        core=gem(sword,-.428,.068,.002,.076,.088,.086,hi);
+        nock=group(sword);nock.visible=false;bowStr=null;
+        fx0=-.09;fx1=.125;tipY=.068;
+      };
+
+      if(branch==='gunner') buildMagicCaster();
+      else if(L10) upgradeWeapon();
+      else if(K){
         C(sword,.083,.236,.082,0x54372c,0,.008,0);
         C(sword,.125,.095,.105,0x9e7548,0,-.132,0);
         P(sword,.338,.084,.109,0xc89450,0,.129,0,-.064);
@@ -2875,251 +3219,57 @@ const MODEL_FACTORY = {
         C(staff,.051,.077,.026,0xf5cf81,-.042,.971,.098,.19);
         fx0=.78;fx1=1.051;tipY=.938;
       }
+      addBranchBadge();
       return {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr};
     };
-    const {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr}=L10===0 ? buildBase() : (()=>{
-    const root=group(), pose=group(root), body=group(pose), upper=group(body), head=group(upper,0,1.32,0), wings=[];
-    const leg = x => {
-      const s=Math.sign(x), hip=group(body,x,.78,0), knee=group(hip,0,-.33,0);
-      P(hip,K?.21:.18,.34,.21,D3,0,-.16,0);
-      P(knee,.17,.30,.19,L10 ? D : shade(D,-.14),0,-.15,0);
-      P(knee,.2,.12,.32,D3,0,-.34,.058);
-      P(knee,.20,.04,.33,L10 ? G2 : 0x3b3026,0,-.382,.058);
-      if (L10) P(knee,.15,.082,.088,K?D2:G2,0,-.025,.11);
-      if (K && L10>1) { P(knee,.16,.19,.062,D2,0,-.18,.1); P(knee,.13,.035,.067,G,0,-.13,.128,s*.22); }
-      if (L10>=5) P(knee,.14,.04,.09,W,0,-.306,.142);
-      if (L10>=8 && !M) lozenge(knee,0,.003,.145,.083,.083,LUX,.045);
-      return {hip,knee};
-    };
-    const LL=leg(.128), LR=leg(-.128);
-    P(upper,K?.53:A?.43:.48,.49,.31,D,0,1.075,0);
-    P(upper,K?.37:.32,.105,.29,D3,0,1.324,0);
-    P(upper,.48,.082,.35,G2,0,.821,0);
-    P(upper,.12,.088,.044,G,A?.09:0,.825,.191);
-    if (K) {
-      const shapes={leather:[.52,.21,.26,0,1],buckler:[.57,.24,.28,.28,2],plated:[.72,.30,.34,.31,2],tower:[.61,.38,.43,.34,3],spiked:[.87,.24,.43,.36,2],layered:[.79,.34,.37,.34,3],crystal:[.62,.32,.42,.35,3],royal:[.85,.38,.49,.39,3],bulwark:[.95,.32,.53,.42,4],dragon:[.77,.3,.46,.41,3],sentinel:[.88,.36,.49,.39,4]};
-      const [bw,hw,bl,t,steps] = shapes[Coat];
-      P(upper,.42,hw,.085,D2,0,1.16,.157);
-      if (L10) {
-        P(upper,.43,.043,.065,G,0,1.17+hw*.46,.181);
-        lozenge(upper,0,1.115,.221,L10>3?.127:.093,L10>3?.127:.093,G);
-        if(L10>3) F(upper,.061,.061,.027,0,1.115,.26,.785);
-      } else P(upper,.066,.46,.035,0x4c362a,.04,1.065,.205,-.48);
-      [-1,1].forEach(s=>{
-        const pad=group(upper,s*bw*.41,1.298,-.02), w=bw*.35;
-        P(pad,w,L10>1?.15:.10,bl,D2,0,.028,0,s*t);
-        P(pad,w*.96,.044,bl+.013,G,0,-.015,0,s*t);
-        for(let j=1;j<steps;j++) P(pad,w*(.96-j*.13),.071,bl-j*.035,j%2?D:D3,s*j*.029,-j*.071,.008,s*(t+j*.045));
-        if(['spiked','crystal','royal','dragon','sentinel'].includes(Coat)) {
-          P(pad,.092,Coat==='spiked'?.31:.205,.14,Coat==='crystal'?LUX:G,s*.06,.135,-.036,-s*.55);
-          if(L10>=7) P(pad,.059,.15,.082,W,s*.12,.115,.055,-s*.79);
+    const {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr}=buildBase();
+    // Same material + same moving bone can share a draw call; never batch animated
+    // weapon components or change the topology of the approved starting model.
+    if (L10 > 0) {
+      const bones=[];
+      root.traverse(o=>{if(!o.isMesh)bones.push(o);});
+      const v=new THREE.Vector3(), n=new THREE.Vector3(), normalMatrix=new THREE.Matrix3();
+      for(const bone of bones){
+        const groups=new Map();
+        for(const o of bone.children) {
+          if(!o.isMesh||o===core||o===bowStr||!o.visible||o.children.length||
+             !o.geometry.attributes.normal||!o.material.isMeshLambertMaterial) continue;
+          const key=o.material.id+'/'+o.castShadow+'/'+o.receiveShadow;
+          if(!groups.has(key)) groups.set(key,[]);
+          groups.get(key).push(o);
         }
-        P(upper,.15,.26+L10*.01,.067,L10?D2:CAPE,s*.12,.665,.148,s*.18);
-        if (L10) P(upper,.135,.042,.071,G,s*.136,.546-L10*.005,.158,s*.18);
-      });
-      if (['buckler','tower','bulwark','sentinel'].includes(Coat)) {
-        const shield=group(upper,.345,.956,.14); shield.rotation.y=.3;
-        const w=Coat==='buckler'?.225:Coat==='tower'?.235:.306,h=Coat==='buckler'?.265:Coat==='tower'?.4:.476;
-        P(shield,w,h,.057,G,0,0,0); P(shield,w*.79,h*.84,.065,D3,0,0,.034);
-        if(Coat==='buckler'){lozenge(shield,0,0,.083,.099,.099,W);}
-        else {P(shield,w*.47,h*.22,.05,G,0,-h*.42,.04,.78); P(shield,.049,h*.66,.025,G,0,.02,.083); P(shield,w*.65,.044,.026,G,0,.055,.085);}
-      }
-    } else if (A) {
-      const scarf=['shawl','scout','winter','longcoat','wind'].includes(Coat), plume=['mantle','hawk','eagle','star'].includes(Coat);
-      P(upper,.45,.19,.32,CAPE,0,.733,0);
-      P(upper,.5,.051,.34,L10?G2:D2,0,.625,0);
-      P(upper,.057,.48,.033,G2,0,1.07,.169,-.58);
-      P(upper,.105,.116,.079,G,.118,1.184,.19,.74);
-      for (let s of [-1,1]){
-        P(upper,.18+(plume?.08:0),.105,.31,D2,s*.285,1.307,-.018,s*.32);
-        if(plume) for(let j=0;j<(L10>=8?3:2);j++) P(upper,.172,.058,.13,j?G2:G,s*(.32+j*.037),1.33-j*.047,.012,-s*(.46+j*.12));
-        if(['longcoat','leaf','wind','star'].includes(Coat)) P(upper,.146,.39,.114,CAPE,s*.222,.618,-.035,s*.29,.08);
-      }
-      if (scarf) {P(upper,Coat==='winter'?.409:.345,.10,.348,C2,0,1.346,.012); P(upper,.12,.27,.05,CAPE,-.162,1.174,.212,-.22);}
-      if (Coat==='leaf'||Coat==='wind'||Coat==='star') for (let i=0;i<3;i++) lozenge(upper,.03+i*.055,1.17-i*.065,.205,.079,.109,i===0?LUX:G,.046);
-      const qv=group(upper,-.164,1.095,-.207); qv.rotation.z=.38;
-      P(qv,.169,.55,.139,D3,0,-.012,0); P(qv,.182,.052,.153,G,0,.23,0); P(qv,.17,.043,.153,G,0,-.187,0);
-      for(let j=0;j<(L10>4?4:3);j++){P(qv,.019,.195,.019,W,-.055+j*.034,.319+j*.018,0);P(qv,.034,.082,.018,j%2?G:C2,-.056+j*.034,.405+j*.018,0,.13);}
-    } else {
-      const ho=({robe:.46,stole:.54,flame:.60,long:.7,taper:.59,tide:.68,ash:.63,veil:.72,gold:.65,orbit:.72,astral:.75})[Coat];
-      P(upper,.49,ho,.36,CAPE,0,.82-ho/2,0);
-      P(upper,.59,.17,.39,D,0,.88-ho,0);
-      P(upper,.61,.052,.405,G,0,.794-ho,0);
-      const split=['flame','veil','gold','astral'].includes(Coat);
-      for(const s of [-1,1]){
-        P(upper,split?.122:.09,.69,.062,L10>0?G2:D2,s*.156,.672,.211,s*.105);
-        P(upper,split?.095:.065,.36,.065,L10>1?G:D2,s*.142,1.145,.198,-s*.18);
-        const wide=['tide','ash','veil','gold','orbit','astral'].includes(Coat);
-        P(upper,wide?.264:.2,.105,.315,C2,s*.298,1.315,-.014,s*.255);
-        if(wide) P(upper,.198,.105,.278,G,s*.349,1.268,-.016,s*.41);
-      }
-      if (L10>=2) lozenge(upper,0,1.196,.205,.125,.125,G);
-      if (L10>=4) F(upper,.064,.064,.027,0,1.195,.25,.785);
-      if (L10===3||L10>=7) for(let j=0;j<3;j++) {lozenge(upper,0,.75-j*.13,.229,.059,.059,G); }
-    }
-    // Eyes/skin kept readable; helmets, hoods and hats have different profile silhouettes.
-    const closed=K && !['hair','open','crest'].includes(Helm);
-    P(head,.358,.35,.344,closed?D:SKIN,0,.216,0);
-    if(!closed){
-      for(const s of [-1,1]) { P(head,A?.065:.053,.065,.031,0xf8ead5,s*.081,.236,.17); P(head,.028,.047,.017,0x251b24,s*.085,.236,.190); }
-      P(head,.074,.022,.024,A?0xd48076:0xb16f61,0,.126,.177);
-      if(M && L10>0) {P(head,.14,.122,.057,HAIR,0,.081,.167); P(head,.083,.08,.08,HAIR,0,.023,.153);}
-    }
-    if(K){
-      if(Helm==='hair') {P(head,.397,.147,.39,HAIR,0,.392,-.021); P(head,.185,.085,.054,HAIR,.073,.335,.177,-.12);}
-      else if(!closed){
-        P(head,.425,.13,.4,D2,0,.389,0); P(head,.434,.045,.409,G,0,.343,0);
-        [-1,1].forEach(s=>P(head,.061,.236,.263,D2,s*.187,.221,-.027,-s*.1));
-        if(Helm==='crest'){P(head,.085,.178,.344,CAPE,0,.503,-.04,0,.21);P(head,.094,.079,.214,C2,0,.59,-.081);}
-      } else {
-        P(head,.429,.373,.398,D2,0,.265,-.015);
-        P(head,.328,.068,.037,D3,0,.254,.184);
-        [-1,1].forEach(s=>{F(head,.101,.028,.024,s*.084,.255,.207,-s*.14);P(head,.132,.137,.056,D,s*.091,.128,.185,s*.09);});
-        P(head,.056,.177,.041,G2,0,.201,.224);
-        P(head,.443,.052,.412,G,0,.407,-.006);
-        if(['horn','wing','dragon','star'].includes(Helm)) for(const s of [-1,1]){
-          const ang=Helm==='wing'?.99:Helm==='dragon'?.69:Helm==='star'?.44:.66;
-          P(head,.087,Helm==='dragon'?.292:.235,.121,G,s*.235,.468,-.04,-s*ang);
-          P(head,.062,.154,.079,W,s*.315,.565,-.067,-s*ang*.74);
-          if(Helm==='dragon')P(head,.075,.186,.067,D2,s*.294,.366,-.08,s*.8);
+        for(const parts of groups.values()) if(parts.length>=2){
+          let total=0;
+          for(const p of parts) total+=(p.geometry.index||p.geometry.attributes.position).count;
+          const pp=new Float32Array(total*3), nn=new Float32Array(total*3); let offset=0;
+          for(const p of parts){
+            const geo=p.geometry, a=geo.attributes.position, b=geo.attributes.normal, idx=geo.index;
+            p.updateMatrix(); normalMatrix.getNormalMatrix(p.matrix);
+            const count=(idx||a).count;
+            for(let j=0;j<count;j++){
+              const k=idx?idx.getX(j):j;
+              v.fromBufferAttribute(a,k).applyMatrix4(p.matrix).toArray(pp,offset);
+              n.fromBufferAttribute(b,k).applyNormalMatrix(normalMatrix).toArray(nn,offset);
+              offset+=3;
+            }
+          }
+          const batched=new THREE.BufferGeometry();
+          batched.setAttribute('position',new THREE.BufferAttribute(pp,3));
+          batched.setAttribute('normal',new THREE.BufferAttribute(nn,3));
+          batched.computeBoundingSphere();OWN.add(batched);
+          const p=parts[0], joined=mesh(batched,p.material,0,0,0,bone,p.castShadow);
+          joined.receiveShadow=p.receiveShadow;
+          for(const o of parts)bone.remove(o);
         }
-        if(Helm==='split')for(const s of [-1,1]) P(head,.085,.27,.08,W,s*.125,.512,.009,-s*.28);
-        if(Helm==='mask') {P(head,.129,.238,.143,D,0,.511,-.026);lozenge(head,0,.475,.198,.105,.105,LUX);}
-        if(Helm==='crown'||Helm==='star')[-2,-1,0,1,2].forEach(j=>P(head,.052,.247-Math.abs(j)*.038,.067,G,j*.099,.48-Math.abs(j)*.015,.066,-j*.181));
-        if(Helm==='visor') P(head,.315,.09,.058,G2,0,.105,.19);
       }
-    } else if(A) {
-      P(head,.403,.133,.386,HAIR,0,.394,-.012); P(head,.198,.101,.061,HAIR,.079,.347,.172,-.24);
-      for(const s of [-1,1]) P(head,.076,.294,.146,HAIR,s*.178,.233,-.068,s*.08);
-      const hood=['hood','mask','winter','moon'].includes(Helm);
-      P(head,hood?.444:.412,hood?.138:.049,hood?.421:.393,hood?CAPE:G,0,.432,-.024);
-      if(hood){for(const s of [-1,1])P(head,.087,.326,.3,Helm==='winter'?W:CAPE,s*.201,.255,-.042,-s*.12);P(head,.38,.30,.087,CAPE,0,.255,-.191);}
-      if(Helm==='mask')P(head,.343,.104,.062,C2,0,.137,.183);
-      if(Helm==='moon') {const h=R(head,.074,0,.429,.21,G,7,true);h.rotation.z=-.7;}
-      if(['feather','hawk','eagle','antler','star','laurel'].includes(Helm)){
-        for(const s of (Helm==='feather'?[1]:[-1,1])) {
-          P(head,.072,Helm==='eagle'?.298:.23,.076,G,s*.212,.479,-.044,-s*.78);
-          P(head,.055,.164,.056,Helm==='antler'?W:C2,s*.277,.562,-.06,-s*.71);
-          if(L10>=8)P(head,.056,.133,.05,G,s*.315,.55,-.081,-s*1.07);
-        }
-        if(Helm!=='feather')lozenge(head,0,.415,.193,.093,.093,L10>=6?LUX:G);
-      }
-    } else {
-      const dims=({witch:[.58,.47,.1,.2],hood:[.421,.31,0,.08],bent:[.604,.47,.22,.31],high:[.48,.6,.025,.12],ice:[.56,.43,0,.1],wrap:[.454,.28,.09,.0],horn:[.51,.36,.047,.105],eclipse:[.649,.343,.015,.085],mitre:[.453,.59,.017,-.07],orbit:[.58,.39,.15,.11],star:[.626,.52,.03,.1]})[Helm];
-      const [br,h,curve,tilt]=dims;
-      P(head,br,.055,br*.84,G2,0,.405,-.009,0,tilt*.22);
-      P(head,br*.99,.051,br*.83,CAPE,0,.446,-.008,0,tilt*.22);
-      if(Helm==='hood'||Helm==='wrap')for(const s of [-1,1])P(head,.072,.355,.33,CAPE,s*.185,.259,-.048,-s*.07);
-      for(let j=0;j<4;j++) {
-        const w=br*(.69-j*.138), yy=.477+(j+.5)*h/4;
-        P(head,w,h*.30,w*.84,j===3 && L10>2 ? G : CAPE,curve*j*.25,yy,-j*.042,-tilt*j*.66,-.17*j);
-      }
-      P(head,br*.72,.043,br*.626,G,0,.514,-.016,-tilt*.1);
-      if(['ice','horn','mitre','star'].includes(Helm)) for(const s of [-1,1])
-        P(head,.066,h*.52,.077,Helm==='ice'?LUX:G,s*br*.34,.524+h*.28,-.007,-s*.45);
-      if(['eclipse','orbit','star'].includes(Helm)){const q=R(head,Helm==='star'?.226:.164,0,.63+h*.68,-.117,G,8,Helm==='eclipse');q.rotation.x=.91;q.rotation.z=.27;}
-      if(L10>0)lozenge(head,0,.515,br*.348,.089,.102,LUX);
     }
-    const hairT=group(head,0,.355,-.192);
-    if(!closed) {P(hairT,A?.167:.112,A?.27:.173,.113,HAIR,0,-.09,-.02); if(A)P(hairT,.104,.288,.105,HAIR,0,-.325,-.046);}
-    // Cape length, split and width vary separately from armor. Wing/fan silhouettes only on selected late forms.
-    const cape=group(upper,0,1.357,-.173), cape2=group(cape,0,-.34,-.01);
-    const cw=K?[.45,.54,.57,.52,.68,.63,.57,.70,.73,.69,.77][L10]:A?[.29,.36,.53,.28,.46,.54,.61,.48,.73,.67,.71][L10]:[.42,.46,.59,.59,.52,.61,.57,.73,.65,.71,.74][L10];
-    P(cape,cw,.35,.064,CAPE,0,-.166,-.012);
-    P(cape,cw+.008,.038,.071,G2,0,-.083,-.012);
-    if(L10>=2) {P(cape2,cw,.33,.062,CAPE,0,-.151,-.015); for(const s of [-1,1]) P(cape2,.036,.324,.071,G2,s*(cw*.5-.022),-.147,-.014);}
-    const tails=[-1,0,1].map((s,i)=>{
-      const g=group(cape2,s*cw*.343,-.298,-.008);
-      if(L10>=3 && (i!==1||L10%2===0||M)){
-        const h=(i===1?.2:.265)+(L10>=7?.12:0)+((A&&i===1)?-.08:0);
-        P(g,cw*.32,h,.053,CAPE,0,-h*.49,0,-s*.1);
-        P(g,cw*.29,.043,.061,G,0,-h*.96,0,-s*.1);
-      }
-      return g;
-    });
-    const wingsHere=(K&&[9,10].includes(L10))||(A&&[8,10].includes(L10))||(M&&[9,10].includes(L10));
-    if(wingsHere) for (const sx of [-1,1]){
-      const g=group(upper,sx*.223,1.29,-.225), N=K?3:A?4:3;
-      for(let i=0;i<N;i++){
-        const yy=(M?.112:.062)+i*.079, xx=sx*(.175+i*(A?.10:.086)), r=sx*(.28+i*.12);
-        P(g,.315-i*.031,.091,.118,i===N-1?D2:C2,xx,yy,-i*.026,r);
-        P(g,.302-i*.039,.047,.122,i%2?G2:G,xx+sx*.092,yy+.027,-i*.026,r);
-        if(L10===10) F(g,.086,.036,.038,xx+sx*.15,yy+.065,.041-i*.021,r);
-      }
-      wings.push({g,sx});
-    }
-    const arm=x=>{
-      const sh=group(upper,x,1.22,0);sh.rotation.order='YXZ';
-      P(sh,.152,.271,.178,L10?D2:D,0,-.134,0);
-      const el=group(sh,0,-.27,0);
-      P(el,M&&L10>3?.205:.145,.209,.178,D,0,-.104,0);
-      P(el,.171,.059,.194,L10?G:G2,0,-.173,0);
-      P(el,.144,.107,.153,K&&L10>1?D3:SKIN,0,-.251,0);
-      if(L10>=4)P(el,.125,.083,.053,D2,0,-.109,.1);
-      return {sh,el};
-    };
-    const AL=arm(.352), AR=arm(-.352);
-    const sword=group((A?AL:AR).el,0,-.27,A?.07:.027);
-    let core,fx0,fx1,tipY,nock,bowStr;
-    if(A){
-      const bw=[.76,.93,1.12,1.09,1.16,1.26,1.19,1.37,1.32,1.32,1.48][L10], d=.125+L10*.005;
-      const curve=['recurve','moon','eagle','wind','star'].includes(Arms), sweep=curve?.19:.10;
-      const nodes=[[-.008,-1],[-d*.32,-.77],[-d*.83,-.39],[-d,0],[-d*.83,.39],[-d*.32,.77],[-.008,1]].map(([x,t])=>[x+(curve&&Math.abs(t)>.75 ? sweep*(Math.abs(t)-.6):0),t*bw*.5]);
-      for(let i=1;i<nodes.length;i++){
-        const [x0,y0]=nodes[i-1], [x1,y1]=nodes[i], len=Math.hypot(x1-x0,y1-y0);
-        P(sword,L10>6?.068:.056,len+.029,.065,L10>2?D2:0x6a442b,(x0+x1)/2,(y0+y1)/2,0,-Math.atan2(x1-x0,y1-y0));
-        if(L10>=2) P(sword,.028,len*.77,.076,G,(x0+x1)/2-.023,(y0+y1)/2,.012,-Math.atan2(x1-x0,y1-y0));
-      }
-      P(sword,.084,.164,.083,G2,-d,0,0);
-      const stringMat = new THREE.MeshBasicMaterial({color:0xf2eee0});
-      OWN.add(stringMat);
-      bowStr=mesh(BOX,stringMat,.015,0,0,sword,false);bowStr.scale.set(.014,bw,.013);
-      for (const s of [-1,1]) {
-        P(sword,Arms==='talon'?.145:.083,Arms==='hunting'?.105:.145,.084,G,nodes[0][0],s*bw*.472,0,s*.47);
-        if(L10>=5){lozenge(sword,nodes[0][0]-.021,s*bw*.531,0,.077,.105,LUX,.081); if(L10>=7) P(sword,.045,.18,.057,G,-.055,s*bw*.455,.015,s*.58);}
-      }
-      core=F(sword,.036,.105,.061,-d-.011,.12,.005);
-      fx0=-bw/2;fx1=bw/2;tipY=bw/2;
-      nock=group(sword);nock.visible=false;
-      P(nock,.748,.024,.023,W,-.29,0,0);P(nock,.10,.058,.035,G,.054,0,0,.14);F(nock,.072,.058,.052,-.67,0,0);
-    } else if(M){
-      const yy=[.70,.76,.79,.86,.84,.88,.84,.91,.89,.94,.96][L10];
-      P(sword,.076,yy+.3,.077,L10>=3?D3:0x6b4934,0,yy*.47-.124,0);
-      P(sword,.102,.075,.092,G,0,-.094,0);
-      P(sword,.098,.089,.091,G,0,yy-.148,0);
-      if(['orb','prism','fork','star'].includes(Arms)) {
-        for(const s of [-1,1]) {P(sword,.066,Arms==='fork'?.28:.233,.085,G,s*.095,yy-.035,0,-s*.51); if(L10>=4)P(sword,.06,.153,.068,W,s*.143,yy+.075,0,s*.21);}
-      } else if(['ring','sun','eclipse','orbit'].includes(Arms)){
-        const ring=R(sword,Arms==='sun'?.201:.172,0,yy+.015,0,G,Arms==='eclipse'?7:8,Arms==='eclipse');ring.rotation.z=.47;
-        if(L10>=6) for(let j=0;j<(Arms==='sun'?8:4);j++) {const t=j*(Arms==='sun'?Math.PI/4:Math.PI/2);P(sword,.045,.093,.05,G,Math.sin(t)*.211,yy+.016+Math.cos(t)*.211,0,-t);}
-      } else if(Arms==='book'){
-        P(sword,.258,.225,.083,D2,0,yy,0,.78);P(sword,.237,.2,.083,W,0,yy,.055,.78);
-        P(sword,.044,.23,.091,G2,0,yy,.083,.78);
-      } else {P(sword,.26,.26,.15,G,0,yy,0,.785);P(sword,.174,.174,.171,D3,0,yy,0,.785);}
-      core=F(sword,Arms==='book'?.096:L10>=8?.188:.146,L10>=6?.166:.128,.127,0,yy+(Arms==='star'?.05:0),Arms==='book'?.109:.021,.785);
-      fx0=yy-.10;fx1=yy+.13;tipY=yy;
-    } else {
-      const bl=[.64,.84,.86,1.06,1.05,1.18,1.25,1.27,1.36,1.36,1.49][L10], w=[.087,.092,.157,.103,.146,.121,.181,.145,.168,.154,.178][L10], grip=[.20,.23,.28,.30,.33,.34,.38,.37,.4,.42,.435][L10];
-      P(sword,.067,.218,.068,0x4a352d,0,0,0); P(sword,.079,.065,.085,G,0,-.133,0);
-      P(sword,grip,.059,.086,G,0,.123,0);
-      if(L10>1) for(const s of [-1,1])P(sword,.073,.139,.08,G,s*grip*.445,.158,0,-s*(Arms==='dragon'?.97:.54));
-      P(sword,w,bl,.062,L10>3?G2:W,0,.17+bl/2,0);
-      P(sword,w*.83,bl*.92,.052,W,-w*.093,.168+bl/2,.025,Arms==='cleaver'?-.055:0);
-      if(['flame','great','dragon','star'].includes(Arms))
-        for(let i=0;i<(L10===10?3:2);i++) P(sword,.073,.118,.056,i%2?W:G,(-1)**i*w*.48,.18+bl*(.19+i*.21),.014,(-1)**i*.34);
-      P(sword,w*.74,.12,.059,W,0,.163+bl,0,.04).rotation.y=.785;
-      core=F(sword,L10>=4?.031:.019,bl*.82,.023,0,.18+bl/2,.055);
-      fx0=.21;fx1=.19+bl;tipY=fx1;
-    }
-    return {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr};
-    })();
     core.userData.bx=core.scale.x;
     sword.rotation.x=Math.PI/2;
     let wT=0,bowZ=0,zL=0,zR=0,nockK=0;
     const JOINTS=[upper,head,AL.sh,AL.el,AR.sh,AR.el,LL.hip,LL.knee,LR.hip,LR.knee], jPrev=JOINTS.map(()=>({}));
     let mvS=0,ph=0,swRot=Math.PI/2,capeLag=0,capeLag2=0,prevFace=0,lookY=0,idleT=0,flour=-1,spinY=0;
     return {
-      root, height:M?2.46:K?2.10:2.05, sword, tipY, look:L10, cls, fx0, fx1,
+      root, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, fx0, fx1,
       flash(v) { for(const [key,m] of mats) m.emissive.setHex(v > 0 ? 0xffffff : key >= 0x1000000 ? key - 0x1000000 : 0).multiplyScalar(v > 0 ? v*.76 : 1); },
       dispose() { for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
@@ -3231,8 +3381,8 @@ const MODEL_FACTORY = {
           if (flour >= 1) { flour = -1; sword.rotation.z = 0; spinY = 0; }
         } else sword.rotation.z = 0;
         if (cls === 'archer') {   // 활은 늘 세워 듦, 겨눌 때는 활 등이 적을 향함
-          sword.rotation.x = -(AL.sh.rotation.x + AL.el.rotation.x); sword.rotation.z = bowZ;
-          nock.visible = nockK > .05; nock.position.x = .2 * nockK; if (bowStr) bowStr.position.x = .015 + .2 * nockK;
+          sword.rotation.x = -(AL.sh.rotation.x + AL.el.rotation.x); sword.rotation.z = branch==='gunner' ? bowZ*.12 : bowZ;
+          nock.visible = branch!=='gunner' && nockK > .05; nock.position.x = .2 * nockK; if (bowStr) bowStr.position.x = .015 + .2 * nockK;
           if (s.headY) head.rotation.y = s.headY;
         } else if (cls === 'mage') sword.rotation.x = wT - (AR.sh.rotation.x + AR.el.rotation.x);   // 지팡이: 걸을 때는 세우고, 쏠 때는 앞으로 기울임
         else sword.rotation.x = swRot;
@@ -3870,7 +4020,7 @@ const dmgHtml = (n) => ICON.sword + n;
    기사: 튼튼한 근접형 / 궁수: 멀리서 빠르게 쏘는 원거리형(몸이 약함) / 마법사: 넓게 터지는 강한 마법(몸이 가장 약함) */
 const CLS = {
   knight: { n: '기사', gr: { atk: 3, hp: 11, rg: .025 }, hp: 1.25, atk: 1, taken: .85, move: 1, aspd: 1, range: 1.15, crit: .15, cdr: 1, pro: '체력이 높고 받는 피해가 적어요', con: '가까이 붙어야 때릴 수 있어요' },
-  archer: { n: '궁수', gr: { atk: 3, hp: 7, rg: .015 }, hp: .85, atk: .8, taken: 1.05, move: 1.12, aspd: 1.2, range: 7.5, crit: .2, cdr: 1, pro: '멀리서 빠르게 쏘고, 발이 빠르고, 치명타가 잘 터져요', con: '체력이 낮아요' },
+  archer: { n: '요정', gr: { atk: 3, hp: 7, rg: .015 }, hp: .85, atk: .8, taken: 1.05, move: 1.12, aspd: 1.2, range: 7.5, crit: .2, cdr: 1, pro: '멀리서 빠르게 쏘고, 발이 빠르고, 치명타가 잘 터져요', con: '체력이 낮아요' },
   mage: { n: '마법사', gr: { atk: 3.4, hp: 6, rg: .02 }, hp: .75, atk: 1.3, taken: 1.15, move: .95, aspd: .8, range: 6.5, crit: .12, cdr: .8, pro: '마법탄이 주변까지 터지고, 한 방이 세고, 스킬을 자주 써요', con: '체력이 가장 낮고 기본 공격이 느려요' }
 };
 // 떠돌이 상인 두루: 큰 배낭을 멘 수염 난 상인 (주인공과 같은 둥근 상자 모양)
@@ -3912,7 +4062,7 @@ const MER = (() => {
   return { body, head, armL, armR, coin };
 })();
 const MAX_LV = 500;
-const tierFor = l => Math.min(5, Math.floor(l / 100));   // 스킬 특화: 100레벨마다 1단계
+const tierFor = l => l < 50 ? 0 : Math.max(1, Math.min(5, Math.floor(l / 100))); // automatic earned power, never another job choice
 let CUR = 'knight'; try { const c = localStorage.getItem('dgr-cls'); if (CLS[c]) CUR = c; } catch (e) {}
 const saveKey = c => c === 'knight' ? 'pixelhunt-v1' : 'pixelhunt-v1-' + c;
 const C = () => CLS[CUR];
@@ -3921,19 +4071,36 @@ try { Object.assign(S, JSON.parse(localStorage.getItem(saveKey(CUR)) || '{}')); 
 const hot = window.claude && window.claude.hot;
 if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
 hot && hot.snapshot && hot.snapshot(() => ({ S }));
-/* ───────── 스킬 특화: 100레벨마다, 기존 JOBS 저장 ID 유지 ───────── */
+/* DIGINI PERMANENT SPECIALIZATION V1 — one class choice, automatic progression. */
 const JOBS = {
-  sword: { cls: 'knight', b: { atk: .25, hp: .1, spd: .08 }, names: ['검사', '검성', '검황', '검신', '천검제'], skills: ['whirl', 'dash', 'blades', 'wave', 'judge'], desc: '빠르고 강한 칼질로 주변을 휩쓸어요.', pal: { cape: 0xb3202a, glow: 0xff5a1a } },
-  magic: { cls: 'knight', b: { atk: .2, hp: .1, cdr: .1 }, names: ['마검사', '마검성', '대마검사', '마검왕', '마검신'], skills: ['flame', 'thunder', 'meteor', 'inferno', 'starfall'], desc: '불과 번개로 멀리 있는 적도 맞혀요.', pal: { cape: 0x3c1c5e, glow: 0xb46aff } },
-  guard: { cls: 'knight', b: { atk: .1, hp: .3, regen: .5, taken: .12 }, names: ['수호기사', '성기사', '성황', '수호신', '천상의 기사'], skills: ['slam', 'holy', 'aegis', 'fortress', 'heaven'], desc: '튼튼한 몸과 회복으로 잘 쓰러지지 않아요.', pal: { cape: 0xe6e0cc, glow: 0xffd040 } },
-  sniper: { cls: 'archer', b: { atk: .17, crit: .03 }, names: ['저격수', '명사수', '신궁', '궁신', '천궁'], skills: ['pierce', 'volley', 'rain', 'snipe', 'arrowstorm'], desc: '한 발 한 발이 아프고 치명타가 잘 터져요.', pal: { cape: 0x2e5a2a, glow: 0x9dff6a } },
-  ranger: { cls: 'archer', b: { atk: .12, spd: .06, hp: .1 }, names: ['사냥꾼', '레인저', '바람의 사냥꾼', '폭풍 사냥꾼', '바람의 왕'], skills: ['fan', 'boom', 'storm', 'trap', 'tempest'], desc: '여러 발을 흩뿌리고 더 빨리 쏴요.', pal: { cape: 0x6a4a22, glow: 0x6ad8ff } },
-  fire: { cls: 'mage', b: { atk: .3 }, names: ['화염술사', '불꽃 현자', '대마법사', '화염의 군주', '불사조의 현자'], skills: ['fireball', 'blaze', 'meteor', 'firewall', 'phoenix'], desc: '불로 넓은 곳을 한꺼번에 태워요.', pal: { cape: 0x8a1a14, glow: 0xff6a1a } },
-  frost: { cls: 'mage', b: { atk: .2, cdr: .12, hp: .15 }, names: ['빙결술사', '서리 현자', '얼음 군주', '겨울의 왕', '절대 영도'], skills: ['icebolt', 'nova', 'blizzard', 'prison', 'absolute'], desc: '얼려서 적을 멈추고 오래 버텨요.', pal: { cape: 0x1a4a8a, glow: 0x8adcff } }
+ berserker:{cls:'knight',b:{atk:.25,hp:.1,spd:.08},names:['광전사'],skills:['whirl','dash','blades','wave','judge'],desc:'공격력과 속도에 특화된 근접 전사. 연속 공격으로 적을 압도해요.',pal:{cape:0xb3202a,glow:0xff5a1a}},
+ magic:{cls:'knight',b:{atk:.2,hp:.1,cdr:.1},names:['마검사'],skills:['flame','thunder','meteor','inferno','starfall'],desc:'검에 마력을 담아 원거리와 광역 공격까지 펼쳐요.',pal:{cape:0x3c1c5e,glow:0xb46aff}},
+ paladin:{cls:'knight',b:{atk:.1,hp:.3,regen:.5,taken:.12},names:['성기사'],skills:['slam','holy','aegis','fortress','heaven'],desc:'높은 체력과 보호막, 회복을 함께 다루는 수호자.',pal:{cape:0xe6e0cc,glow:0xffd040}},
+ ranger:{cls:'archer',b:{atk:.12,spd:.06,hp:.1},names:['레인저'],skills:['fan','boom','storm','trap','tempest'],desc:'넓은 사격과 덫으로 적을 제어하고 빠르게 움직여요.',pal:{cape:0x547128,glow:0x6ad8ff}},
+ spirit:{cls:'archer',b:{atk:.12,hp:.15,cdr:.09},names:['정령사'],skills:['spiritSeed','spiritGale','spiritHeal','spiritFrost','spiritBloom'],desc:'바람·숲·물의 정령을 불러 치유와 속박을 펼쳐요.',pal:{cape:0x277c70,glow:0x91f4b7}},
+ gunner:{cls:'archer',b:{atk:.17,crit:.03},names:['총사'],skills:['gunPierce','gunBurst','gunBomb','gunSnipe','gunBarrage'],desc:'빠른 사격과 정확한 단일 공격, 폭발탄이 강점이에요.',pal:{cape:0x765340,glow:0xffc870}},
+ archmage:{cls:'mage',b:{atk:.3},names:['대마법사'],skills:['fireball','blaze','archComet','firewall','phoenix'],desc:'강력한 원소 마법과 대규모 범위 공격을 다루는 마법사.',pal:{cape:0x9c392a,glow:0xff6a1a}},
+ summoner:{cls:'mage',b:{atk:.15,hp:.17,cdr:.09},names:['소환사'],skills:['summonWisp','summonGuardian','summonPack','summonCircle','summonTitan'],desc:'작은 정령부터 수호자와 거대한 소환수까지 불러 함께 싸워요.',pal:{cape:0x386e8b,glow:0x8deaff}},
+ darkmage:{cls:'mage',b:{atk:.2,cdr:.12,hp:.15},names:['흑마법사'],skills:['darkBolt','darkDrain','darkBind','darkMiasma','darkEclipse'],desc:'저주와 생명력 흡수로 적을 약화하고 어둠의 장판을 펼쳐요.',pal:{cape:0x35253f,glow:0xb16aff}}
 };
-const hasJob = () => !!(S.job && JOBS[S.job] && JOBS[S.job].cls === CUR);
-function fixJob() { if (!Array.isArray(S.sk) || S.sk.length !== 5) S.sk = [0, 0, 0, 0, 0]; if (!Array.isArray(S.skOff)) S.skOff = []; if (!Array.isArray(S.inv)) S.inv = []; if (!S.eq || typeof S.eq !== 'object') S.eq = {}; if (!Array.isArray(S.shop)) S.shop = []; if (S.tier > 0 && !hasJob()) { S.tier = 0; S.job = null; } const mt = tierFor(Math.max(S.level, S.maxLv || 0)); if (S.tier > mt) { S.tier = mt; if (!S.tier) S.job = null; } if (S.level > MAX_LV) S.level = MAX_LV; }
+const LEGACY_JOBS=Object.freeze({sword:'berserker',guard:'paladin',sniper:'gunner',fire:'archmage',frost:'darkmage'});
+function normalizedJob(id,c){const map=Object.prototype.hasOwnProperty.call(LEGACY_JOBS,id)?LEGACY_JOBS[id]:id;return typeof map==='string'&&Object.prototype.hasOwnProperty.call(JOBS,map)&&JOBS[map].cls===c?map:null;}
+const hasJob=()=>!!normalizedJob(S.job,CUR);
+function fixJob(){
+ if(!Array.isArray(S.sk)||S.sk.length!==5)S.sk=[0,0,0,0,0];
+ if(!Array.isArray(S.skOff))S.skOff=[];
+ if(!Array.isArray(S.inv))S.inv=[];
+ if(!S.eq||typeof S.eq!=='object')S.eq={};
+ if(!Array.isArray(S.shop))S.shop=[];
+ if(S.level>MAX_LV)S.level=MAX_LV;
+ const reached=Math.max(S.level,S.maxLv||0);
+ S.job=normalizedJob(S.job,CUR);
+ if(reached<50)S.job=null;
+ S.tier=S.job?tierFor(reached):0;
+ // Legacy chosen classes retain equipment, point allocation and toggles; migration is deterministic.
+}
 fixJob();
+
 
 /* ───────── 장비 아이템 ───────── */
 const SLOTS = ['weapon', 'helm', 'armor', 'glove', 'boots', 'ring'];
@@ -4053,9 +4220,10 @@ const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 
 // 주인공 외형은 50레벨마다 바뀜
 const lookFor = l => Math.min(10, Math.floor(l / 50));   // 변신: 50레벨마다, 10번 (Lv500이 마지막)
 let hero = null;
-function setHeroLook(lk) {
-  if (hero && hero.look === lk && hero.cls === CUR) return;
-  const sc = CUR === 'archer' ? 1.12 : 1.18; const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR); hero.root.scale.setScalar(sc); hero.height *= sc; scene.add(hero.root);
+function setHeroLook(lk, force=false) {
+  const branch=heroBranch(CUR,S.job,lk);
+  if (!force && hero && hero.look === lk && hero.cls === CUR && hero.branch === branch) return;
+  const sc = CUR === 'archer' ? 1.12 : 1.18; const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR, branch); hero.root.scale.setScalar(sc); hero.height *= sc; scene.add(hero.root);
   if (prev) { hero.root.position.copy(prev.root.position); hero.root.rotation.y = prev.root.rotation.y; scene.remove(prev.root); prev.dispose(); }
 }
 setHeroLook(lookNow());
@@ -4152,7 +4320,7 @@ const joy = $('joy'), knob = $('knob'), JR = 48;
 const input = { x: 0, z: 0, pid: null, ox: 0, oy: 0 };
 const keys = {};
 let started = false;
-function startGame() { if (started) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (S.tier < tierFor(topLv())) setTimeout(openJob, 500); }
+function startGame() { if (started) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
@@ -4204,7 +4372,7 @@ function refreshHud(force) {
   const need = stat.need();
   const key = [CUR, hero.look, S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto].join();
   if (key === hudKey && !force) return; hudKey = key;
-  $('lvN').textContent = S.level; $('jobN').textContent = hero.look ? formName(CUR, hero.look) : C().n; $('kN').textContent = S.kills; $('gN').textContent = S.gold;
+  $('lvN').textContent = S.level; $('jobN').textContent = hasJob() ? JOBS[S.job].names[0] : C().n; $('kN').textContent = S.kills; $('gN').textContent = S.gold;
   const mx = S.level >= MAX_LV; $('xpf').style.width = (mx ? 100 : 100 * S.exp / need) + '%'; $('xpt').textContent = mx ? 'MAX' : `${S.exp} / ${need} (${(100 * S.exp / need).toFixed(1)}%)`;
   UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c; u.el.classList.toggle('ok', S.gold >= c); });
   try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
@@ -4366,7 +4534,8 @@ function gainExp(v) {
   while (S.level < MAX_LV && S.exp >= stat.need()) {
     S.exp -= stat.need(); S.level++; S.maxLv = Math.max(S.maxLv || 0, S.level);
     bumpBest(); if (lookNow() !== hero.look) { setHeroLook(lookNow()); column(player.pos.x, player.pos.z, glowCol(), .5); message(`변신: ${formName(CUR, hero.look)}`, 'lv', 1.8); }
-    if (S.level % 100 === 0 && S.tier < tierFor(S.level)) setTimeout(openJob, 900);
+    if (!hasJob() && S.level === 50) setTimeout(openJob, 900);
+    if (hasJob()) {const prior=S.tier;fixJob();if (S.tier!==prior || [100,200,300,400].includes(S.level)) buildSkillBar();}
     if (S.level >= MAX_LV) { S.exp = 0; setTimeout(() => message('최고 레벨 500 달성!', 'lv', 3), 600); }
     if (S.level % 20 === 0 && S.level <= 480) setTimeout(() => { S.zone = biomeFor(S.level); applyBiome(zoneNow()); message('새 사냥터: ' + BIO.name, 'lv', 2.4); flashG(.8);
       enemies.forEach(e => { if (!e.alive || e.state === 'dead') return; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); }); }, 400);
@@ -4546,24 +4715,29 @@ const DEV = { god: false, nocd: false, ok: false, allSk: false };
 // 스킬 포인트: 10레벨마다 1점, 칸마다 최대 10. 특화 선택 시 슬롯 레벨은 유지.
 const BASE_SK = { knight: ['kSpin', 'kRush', 'kBash', 'kCry', 'kCleave'], archer: ['aPow', 'aTri', 'aGlue', 'aFocus', 'aRain'], mage: ['mEmber', 'mFrost', 'mSpark', 'mShield', 'mRock'] };
 const SK_MAX = 10;
-const slotIds = () => hasJob() && S.tier > 0 ? JOBS[S.job].skills : BASE_SK[CUR];
+const slotIds = () => hasJob() ? JOBS[S.job].skills : BASE_SK[CUR];
 const topLv = () => Math.max(S.level, S.maxLv || 0);   // 렙다운돼도 포인트·특화는 가장 높았던 레벨 기준
 const skPts = () => Math.floor(topLv() / 10);
 const skUsed = () => S.sk.reduce((a, b) => a + b, 0);
 const skFree = () => Math.max(0, skPts() - skUsed());
-const skReq = i => (i + 1) * 10;
-function fixSk() {
-  if (!Array.isArray(S.sk) || S.sk.length !== 5) S.sk = [0, 0, 0, 0, 0];
-  S.sk = S.sk.map(v => Math.max(0, Math.min(SK_MAX, v | 0)));
-  if (!Array.isArray(S.skOff)) S.skOff = [];
-  for (let i = 4; i >= 0; i--) if (topLv() < skReq(i)) S.sk[i] = 0;
-  for (let i = 4; i >= 0 && skUsed() > skPts(); i--) while (S.sk[i] > 0 && skUsed() > skPts()) S.sk[i]--;
+const skReq = i => hasJob() ? [50,100,200,300,400][i] : (i+1)*10;
+function fixSk(){
+  fixJob();
+  S.sk=S.sk.map(v=>Math.max(0,Math.min(SK_MAX,v|0)));
+  // Move any previous investments whose new branch slot is not unlocked into unlocked slots.
+  // Unspent points remain earned through topLv/10. Never mint duplicate points or wipe legal investments.
+  let moved=0;
+  for(let i=0;i<5;i++)if(topLv()<skReq(i)){moved+=S.sk[i];S.sk[i]=0;}
+  for(let i=0;i<5&&moved>0;i++)if(topLv()>=skReq(i)){
+    const n=Math.min(moved,SK_MAX-S.sk[i]);if(n){if(!S.sk[i])S.skOff[i]=false;S.sk[i]+=n;moved-=n;}
+  }
+  for(let i=4;i>=0&&skUsed()>skPts();i--)while(S.sk[i]>0&&skUsed()>skPts())S.sk[i]--;
 }
 function skLv(id) { const i = slotIds().indexOf(id), v = i >= 0 ? S.sk[i] : 0; return DEV.allSk ? Math.max(1, v) : v; }
 const skOffId = id => { const i = slotIds().indexOf(id); return i >= 0 && !!S.skOff[i]; };
 const skPow = id => (1 + .12 * (Math.max(1, skLv(id)) - 1)) * (1 + .15 * Math.max(0, S.tier - 1));
 const skCdMul = id => 1 - .03 * (Math.max(1, skLv(id)) - 1);
-const skillList = () => DEV.allSk ? [...new Set([...slotIds(), ...(hasJob() ? [] : Object.values(JOBS).filter(j => j.cls === CUR).flatMap(j => j.skills))])] : slotIds().filter((id, i) => S.sk[i] > 0);
+const skillList = () => DEV.allSk ? [...new Set([...slotIds(), ...(hasJob() ? [] : Object.values(JOBS).filter(j => j.cls === CUR).flatMap(j => j.skills))])] : slotIds().filter((id, i) => S.sk[i] > 0 && topLv() >= skReq(i));
 let curSkMul = 1;   // 지금 쓰는 스킬의 위력 배수 (스킬 레벨 · 특화 단계)
 const glowCol = () => hasJob() ? JOBS[S.job].pal.glow : { knight: 0xff3a1a, archer: 0x9dff6a, mage: 0xb07aff }[CUR];
 function nearest(maxD, from = player.pos) {
@@ -4756,11 +4930,80 @@ const CAST = {
       addFx(ringGeo, 0xfff1a0, P.pos.x, .08, P.pos.z, 0, .5, .5, 4.5, .9); column(P.pos.x, P.pos.z, 0xfff1a0, .45);
       for (let i = 0; i < 30; i++) glow.spawn({ x: P.pos.x, y: .5, z: P.pos.z, vx: rand(-6, 6), vy: rand(2, 7), vz: rand(-6, 6), g: 10, s: rand(.07, .13), life: rand(.4, .8), col: 0xfff1a0 }); }); }
 };
+/* New branch-specific combat skills: independent effects on existing shared combat engine. */
+const SPEC_EXTRA={
+ archComet:['원소 혜성','불꽃과 얼음 혜성으로 적 주변을 연달아 강타해요.',15,9,'meteor','raise'],
+ spiritSeed:['잎새 정령탄','숲 정령의 씨앗을 적에게 쏴 주변을 묶어요.',6,8,'aGlue','cast'],
+ spiritGale:['바람 정령','바람 정령이 세 방향으로 관통 기류를 날려요.',9,7,'tempest','aim'],
+ spiritHeal:['정령의 축복','체력을 회복하고 짧은 보호막을 얻어요.',14,5,'holy','raise'],
+ spiritFrost:['물의 결계','지정한 지역에 냉기를 퍼뜨려 적을 느리게 멈춰요.',16,8,'blizzard','cast'],
+ spiritBloom:['숲의 심판','피어나는 정령의 빛으로 적을 다섯 번 공격해요.',24,8,'nova','raise'],
+ gunPierce:['관통탄','빠른 탄환 한 발이 일직선의 적을 꿰뚫어요.',5,9,'pierce','aim'],
+ gunBurst:['점사','짧은 간격으로 다섯 발을 연속 사격해요.',8,8,'volley','aim'],
+ gunBomb:['폭발탄','폭발 범위 안의 적을 공격하고 잠시 기절시켜요.',11,8,'boom','aim'],
+ gunSnipe:['정밀 사격','가장 강한 적에게 집중한 강력한 사격을 해요.',14,11,'snipe','aim'],
+ gunBarrage:['집중 포화','대상 지역에 빠른 포화를 여덟 번 퍼부어요.',23,9,'arrowstorm','aim'],
+ summonWisp:['빛의 정령 소환','빛의 정령이 3회 적에게 마력탄을 날려요.',7,8,'mSpark','cast'],
+ summonGuardian:['수호 골렘','수호 골렘이 땅을 두 번 내려치고 보호막을 줘요.',12,6,'slam','raise'],
+ summonPack:['별빛 무리 소환','세 정령이 각각 가까운 적을 공격해요.',15,8,'fireball','raise'],
+ summonCircle:['소환 결계','소환된 수호석이 다섯 차례 광역 피해를 입혀요.',19,8,'trap','cast'],
+ summonTitan:['거대 정령 강림','거대 정령이 세 번 큰 광역 충격을 가해요.',27,8,'heaven','raise'],
+ darkBolt:['암흑탄','어둠의 마력탄이 적과 그 주변을 공격해요.',5,8,'mEmber','cast'],
+ darkDrain:['생명력 흡수','암흑의 기운으로 적을 공격하고 내 체력을 회복해요.',10,6,'holy','cast'],
+ darkBind:['그림자 속박','그림자 고리로 주변 적을 묶고 피해를 줘요.',13,6,'prison','raise'],
+ darkMiasma:['저주 지대','대상 지역에 저주를 깔아 7번 반복 피해를 줘요.',17,8,'inferno','cast'],
+ darkEclipse:['흑월 강림','어둠의 충격파가 한 곳을 세 번 강타해요.',25,9,'absolute','raise']
+};
+for(const [id,[n,d,cd,r,icon]] of Object.entries(SPEC_EXTRA)){SK[id]={n,d,cd,r};SKI[id]=SKI[icon];}
+const specPose=id=>SPEC_EXTRA[id]?.[5];
+const SPEC_CAST_COL={spirit:0x89f4b7,gunner:0xffcc68,summoner:0x89e6ff,darkmage:0xb36aff};
+function specPulse(x,z,r,m,col,opt={}){hitArea(x,z,r,m,opt);addFx(ringGeo,col,x,.1,z,0,.35,.45,r*1.15,.86);for(let i=0;i<14;i++)glow.spawn({x:x+rand(-r*.7,r*.7),y:.3,z:z+rand(-r*.7,r*.7),vx:rand(-2,2),vy:rand(1,3),vz:rand(-2,2),g:6,s:rand(.07,.12),life:.55,col:i%3?col:0xffffff});}
+function specHeal(ratio){const P=player,h=Math.min(Math.round(stat.maxHp()*ratio),Math.max(0,Math.round(stat.maxHp()-P.hp)));P.hp=Math.min(stat.maxHp(),P.hp+h);if(h)popup(ICON.heartG+'+'+h,'heal',P.pos.x,2.3,P.pos.z,1,30);}
+function specOrb(o){shot({kind:'orb',col:glowCol(),trail:glowCol(),size:1.5,speed:20,range:9,...o});}
+function specLater(t,fn){const c=CUR,j=S.job;later(t,()=>{if(started&&!player.dead&&CUR===c&&S.job===j)fn();});}
+function specZone(col,r,cycles,interval,m,stun=0){const [x,z]=aimAt(8);addFx(ringGeo,col,x,.08,z,0,cycles*interval,r,r+.2,.6);for(let i=0;i<cycles;i++)specLater(i*interval,()=>specPulse(x,z,r,m,col,{stun}));}
+const specUnits=new Set();
+function releaseSpecUnit(o){if(!specUnits.delete(o))return;scene.remove(o);o.traverse(n=>{if(n.isMesh){n.material.dispose();if(n.geometry!==orbGeoS)n.geometry.dispose();}});}
+function clearSpecUnits(){for(const o of [...specUnits])releaseSpecUnit(o);}
+function specSummon(kind,x,z,cycles,interval,m,rad,size=1){
+ const col=SPEC_CAST_COL.summoner,unit=new THREE.Group(),orb=kind==='wisp';
+ const body=new THREE.Mesh(orb?orbGeoS:new THREE.DodecahedronGeometry(.47,0),new THREE.MeshLambertMaterial({color:orb?0xb7f7ff:0x467d99,emissive:col,emissiveIntensity:.35}));body.position.y=orb?1.05:.65;unit.add(body);
+ const crown=new THREE.Mesh(new THREE.OctahedronGeometry(.24),new THREE.MeshBasicMaterial({color:0xf1ffff}));crown.position.y=orb?1.36:1.24;unit.add(crown);
+ if(!orb){for(const sx of [-1,1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.32,.55,.32),new THREE.MeshLambertMaterial({color:0x7aadbf,emissive:0x448aa0,emissiveIntensity:.2}));arm.position.set(sx*.52,.56,0);unit.add(arm);}}
+ unit.position.set(x,GH(x,z),z);unit.scale.setScalar(size);scene.add(unit);specUnits.add(unit);column(x,z,col,.4);
+ for(let i=0;i<cycles;i++)specLater(i*interval,()=>{if(!specUnits.has(unit))return;const near=nearest(8,unit.position),[tx,tz]=near?ctr(near):[x,z];if(orb){column(tx,tz,col,.23);specPulse(tx,tz,rad,m,col);}else specPulse(x,z,rad,m,col,{heavy:true,stun:.3});unit.rotation.y+=.6;});
+ later(cycles*interval+.5,()=>releaseSpecUnit(unit));
+}
+const SPEC_CAST={
+ archComet(){const [x,z]=aimAt(9);column(x,z,0xff9b45,.5);specPulse(x,z,3.1,3.1,0xffa45f,{heavy:true});specLater(.35,()=>{column(x,z,0x98ddff,.5);specPulse(x,z,3.1,3,0x98ddff,{stun:.6});});},
+ spiritSeed(){specOrb({target:nearest(8),size:1.5,mul:2.3,splash:1.5,stun:.8,col:0x89f4b7});},
+ spiritGale(){const P=player,t=faceNear(8),a=P.face;for(const d of [-.32,0,.32])specOrb({a:a+d,home:false,pierce:true,col:0xb2fff1,size:1.9,mul:1.6,speed:15});},
+ spiritHeal(){specHeal(.22);player.shieldT=Math.max(player.shieldT,2.5);specPulse(player.pos.x,player.pos.z,2.6,1.1,0x8df4a8);},
+ spiritFrost(){specZone(0x8ef0d9,3.2,5,.6,1.15,.45);},
+ spiritBloom(){specZone(0xb4ff95,4.2,5,.45,2.6,.25);},
+ gunPierce(){shot({target:nearest(10),home:false,pierce:true,size:.75,speed:42,range:12,mul:3,col:0xffe1a1,trail:0xffd040,heavy:true});tone(220,.075,'square',.045,-160);},
+ gunBurst(){for(let i=0;i<5;i++)specLater(i*.105,()=>{shot({target:nearest(9),size:.65,speed:40,range:11,mul:1.25,col:0xffdfaf});tone(260,.05,'square',.032,-130);});},
+ gunBomb(){specOrb({target:nearest(9),speed:19,size:1.6,mul:3.5,splash:2.6,stun:1.1,col:0xffae4a,heavy:true});},
+ gunSnipe(){let t=null,h=-1;for(const e of enemies)if(e.alive&&Math.hypot(ctr(e)[0]-player.pos.x,ctr(e)[1]-player.pos.z)<11&&e.maxHp>h){t=e;h=e.maxHp;}shot({target:t||nearest(11),range:13,speed:48,size:.85,mul:8,col:0xfff3cd,heavy:true});},
+ gunBarrage(){const [x,z]=aimAt(9);for(let i=0;i<8;i++)specLater(i*.19,()=>{for(let j=0;j<3;j++)fall(x+rand(-3,3),z+rand(-3,3),0xffd79a);specPulse(x,z,3.8,1.7,0xffb85a);tone(200,.04,'square',.025,-100);});},
+ summonWisp(){const P=player;specSummon('wisp',P.pos.x+.9,P.pos.z+.6,3,.55,1.75,1.2,.85);},
+ summonGuardian(){const P=player,[x,z]=aimAt(6,2);P.shieldT=Math.max(P.shieldT,3);specSummon('golem',x,z,2,.8,3.2,2.5,1.1);},
+ summonPack(){const P=player;for(let i=0;i<3;i++){const a=i*2.094;specSummon('wisp',P.pos.x+Math.sin(a)*1.5,P.pos.z+Math.cos(a)*1.5,2,.8,1.7,1.3,.8);}},
+ summonCircle(){const [x,z]=aimAt(8);specSummon('golem',x,z,5,.55,1.65,3.2,1.25);},
+ summonTitan(){const [x,z]=aimAt(8);specSummon('golem',x,z,3,.9,4.6,4.3,2.1);},
+ darkBolt(){specOrb({target:nearest(9),size:1.85,mul:2.7,splash:1.9,col:0xb56aff,heavy:true});},
+ darkDrain(){const t=nearest(7),[x,z]=t?ctr(t):[player.pos.x,player.pos.z];const n=hitArea(x,z,2.2,2.2);if(n)specHeal(.16);column(x,z,0xa05bff,.35);addFx(ringGeo,0xb36aff,x,.08,z,0,.4,.4,2.6,.8);},
+ darkBind(){const P=player;specPulse(P.pos.x,P.pos.z,4.6,2.4,0x9a58db,{stun:2.5});},
+ darkMiasma(){specZone(0x9c47cb,3.3,7,.43,1.3,.15);},
+ darkEclipse(){const [x,z]=aimAt(9);for(let i=0;i<3;i++)specLater(i*.45,()=>{column(x,z,0x9c48ec,.55);specPulse(x,z,4.6,4.1,0xb56aff,{heavy:true,stun:.55});});}
+};
+Object.assign(CAST,SPEC_CAST);
+
 function castSkill(id) {
   const P = player;
-  if (!started || paused || P.dead || (skCd[id] || 0) > 0) return false;
+  if (!started || paused || P.dead || (skCd[id] || 0) > 0 || !skillList().includes(id)) return false;
   skCd[id] = DEV.nocd ? .3 : SK[id].cd * stat.cdr() * skCdMul(id); curSkMul = skPow(id); try { CAST[id](); } finally { curSkMul = 1; }
-  const pz = { wave: 'thrust', judge: 'lunge', inferno: 'raise', starfall: 'raise', fortress: 'guard', heaven: 'raise', snipe: 'aim', arrowstorm: 'raise', trap: 'aim', tempest: 'aim', firewall: 'cast', phoenix: 'cast', prison: 'cast', absolute: 'raise', flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge', pierce: 'aim', volley: 'aim', fan: 'aim', boom: 'aim', storm: 'aim', rain: 'raise', fireball: 'cast', icebolt: 'cast', blaze: 'raise', blizzard: 'raise', nova: 'cast', kRush: 'lunge', kCleave: 'thrust', kCry: 'raise', aPow: 'aim', aTri: 'aim', aGlue: 'aim', aFocus: 'raise', aRain: 'raise', mEmber: 'cast', mFrost: 'cast', mSpark: 'raise', mShield: 'raise', mRock: 'raise' }[id]; if (pz) { P.pose = pz; P.poseT = 0; }
+  const pz = { wave: 'thrust', judge: 'lunge', inferno: 'raise', starfall: 'raise', fortress: 'guard', heaven: 'raise', snipe: 'aim', arrowstorm: 'raise', trap: 'aim', tempest: 'aim', firewall: 'cast', phoenix: 'cast', prison: 'cast', absolute: 'raise', flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge', pierce: 'aim', volley: 'aim', fan: 'aim', boom: 'aim', storm: 'aim', rain: 'raise', fireball: 'cast', icebolt: 'cast', blaze: 'raise', blizzard: 'raise', nova: 'cast', kRush: 'lunge', kCleave: 'thrust', kCry: 'raise', aPow: 'aim', aTri: 'aim', aGlue: 'aim', aFocus: 'raise', aRain: 'raise', mEmber: 'cast', mFrost: 'cast', mSpark: 'raise', mShield: 'raise', mRock: 'raise' }[id] || specPose(id); if (pz) { P.pose = pz; P.poseT = 0; }
   popup(SK[id].n, 'info', P.pos.x, 2.5, P.pos.z, .8, 22);
   return true;
 }
@@ -4845,7 +5088,7 @@ function heroFx(dt) {
   hero.sword.updateWorldMatrix(true, false);
   flameT -= dt;
   if (flameT <= 0) {
-    flameT = [.09, .05, .035, .025][tier];
+    flameT = [.09, .05, .035, .025][Math.min(3,tier)];
     const q = hero.sword.localToWorld(v3.set(rand(-.04, .04), rand(hero.fx0, hero.fx1), 0));
     glow.spawn({ x: q.x, y: q.y, z: q.z, vx: rand(-.2, .2), vy: rand(.6, 1.4), vz: rand(-.2, .2), g: 0, s: rand(.04, .08) * (1 + tier * .25), life: rand(.2, .4), col: Math.random() < .5 ? col : 0xffd27a });
   }
@@ -4896,7 +5139,7 @@ function drawSkillBar() {
 function drawSkBadge() { const f = skFree(); const b = $('skB'); b.classList.toggle('has', f > 0); $('skBn').textContent = f; }
 function drawSkw() {
   fixSk(); const ids = slotIds(), f = skFree();
-  $('skwP').innerHTML = `남은 포인트 <b style="color:#ffd27a">${f}</b> · 10레벨마다 1점 · 스킬마다 최대 ${SK_MAX}레벨`;
+  $('skwP').innerHTML = `${hasJob()?JOBS[S.job].names[0]+' 전용 스킬':'기본 스킬 · Lv50에 전직'}<br>남은 포인트 <b style="color:#ffd27a">${f}</b> · 10레벨마다 1점 · 최대 ${SK_MAX}레벨`;
   $('skwL').innerHTML = ids.map((id, i) => { const lv = S.sk[i], lock = topLv() < skReq(i);
     const nx = lv < SK_MAX ? `다음 레벨: 위력 +12%, 대기시간 -3%` : '최고 레벨';
     return `<div class="shr"><div class="ihd">${SKI[id]}<div><h3 style="color:${lv ? '#ffe3a0' : '#a89a80'}">${SK[id].n} <small>Lv ${lv}/${SK_MAX}</small></h3><p>${SK[id].d}<br>${lock ? `<span style="color:#ff8a7a">Lv ${skReq(i)}부터 배울 수 있어요</span>` : lv ? nx : '포인트 1점으로 배워요'}</p></div></div>
@@ -4909,41 +5152,38 @@ $('skw').addEventListener('click', e => {
   if (u) { e.stopPropagation(); const i = +u.dataset.up; if (skFree() > 0 && topLv() >= skReq(i) && S.sk[i] < SK_MAX) { S.sk[i]++; SFX.up(); if (S.sk[i] === 1) S.skOff[i] = false; buildSkillBar(); drawSkw(); refreshHud(true); } }
   else if (o) { e.stopPropagation(); const i = +o.dataset.off; S.skOff[i] = !S.skOff[i]; buildSkillBar(); drawSkw(); refreshHud(true); }
 });
-/* 스킬 특화 선택 / 강화 */
+/* Lv50: one permanent class choice. */
 let paused = false;
-function openJob() {
-  const nextTier = tierFor(topLv());
-  fixJob();   // 이 캐릭터의 직업이 아니면 처음부터 고르게
-  if (S.tier >= nextTier || player.dead || !started) return;
-  paused = true; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
-  const box = $('jobC'); box.innerHTML = '';
-  const lines = S.tier === 0 ? Object.keys(JOBS).filter(k => JOBS[k].cls === CUR) : [S.job];
-  const gateLv = (S.tier + 1) * 100;
-  $('jobT').textContent = S.tier === 0 ? '스킬 특화 선택' : `스킬 특화 ${S.tier + 1}단계`;
-  $('jobP').textContent = S.tier === 0
-    ? `Lv ${gateLv} 해금. 특화 계열을 골라 주세요. 스킬 슬롯의 레벨은 유지되고 외형은 바뀌지 않아요.`
-    : `Lv ${gateLv} 해금. 현재 특화 스킬을 강화해요. 외형은 50레벨마다 따로 성장해요.`;
-  lines.forEach(k => {
-    const J = JOBS[k], sk = J.skills[0];
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'jc o';
-    b.innerHTML = `<span class="ji">${SKI[sk]}</span><b>${S.tier === 0 ? J.names[0] : J.names[0] + ' 강화'}</b><span>${J.desc}</span><i>스킬: ${J.skills.map(x => SK[x].n).join(' · ')}</i>`;
-    b.addEventListener('click', e => { e.stopPropagation(); doJob(k); });
-    b.addEventListener('pointerdown', e => e.stopPropagation());
-    box.appendChild(b);
-  });
-  $('job').style.display = 'flex';
+let pickedJob=null;
+function openJob(){
+ fixJob();
+ if(hasJob()||topLv()<50||player.dead||!started||$('job').style.display==='flex')return;
+ closeMenus();paused=true;input.pid=null;input.x=input.z=0;joy.style.display='none';pickedJob=null;
+ const box=$('jobC');box.innerHTML='';
+ $('jobT').textContent='Lv 50 · 전직 선택';
+ $('jobP').textContent='평생 한 번만 선택할 수 있어요. 전직 스킬은 50·100·200·300·400레벨에 해금되며 기존 스킬 포인트는 유지돼요.';
+ const names=Object.keys(JOBS).filter(k=>JOBS[k].cls===CUR);
+ names.forEach(k=>{
+  const J=JOBS[k],b=document.createElement('button');b.type='button';b.className='jc o';b.dataset.job=k;
+  b.innerHTML=`<span class="ji">${SKI[J.skills[0]]}</span><b>${J.names[0]}</b><span>${J.desc}</span><i>${J.skills.map(x=>SK[x].n).join(' · ')}</i>`;
+  b.addEventListener('click',e=>{e.stopPropagation();pickedJob=k;box.querySelectorAll('[data-job]').forEach(x=>x.classList.toggle('jobPicked',x.dataset.job===k));confirm.disabled=false;confirm.textContent=J.names[0]+'로 전직 확정';});
+  b.addEventListener('pointerdown',e=>e.stopPropagation());box.appendChild(b);
+ });
+ const row=document.createElement('div');row.className='menu2';
+ const confirm=document.createElement('button');confirm.type='button';confirm.id='jobConfirm';confirm.className='mb go o';confirm.textContent='계열을 선택해 주세요';confirm.disabled=true;
+ confirm.addEventListener('click',e=>{e.stopPropagation();if(pickedJob)doJob(pickedJob);});
+ confirm.addEventListener('pointerdown',e=>e.stopPropagation());row.appendChild(confirm);box.appendChild(row);
+ $('job').style.display='flex';
 }
-function doJob(k) {
-  if (!JOBS[k] || JOBS[k].cls !== CUR || S.tier >= tierFor(topLv()) ||
-      (S.tier > 0 && S.job !== k) || player.dead || !started) return;
-  S.job = k; S.tier++; $('job').style.display = 'none'; paused = false;
-  buildSkillBar();
-  player.hp = stat.maxHp(); flashG(1); SFX.lvl();
-  message(`${JOBS[k].names[0]} 특화 · ${S.tier}단계`, 'lv', 2);
-  column(player.pos.x, player.pos.z, glowCol(), .6); addFx(ringGeo, glowCol(), player.pos.x, .1, player.pos.z, 0, .8, .3, 4, .95);
-  for (let i = 0; i < 40; i++) glow.spawn({ x: player.pos.x + rand(-.6, .6), y: rand(0, 2), z: player.pos.z + rand(-.6, .6), vy: rand(2, 5), g: 0, s: rand(.06, .14), life: rand(.6, 1.2), col: i % 2 ? glowCol() : 0xffffff });
-  refreshHud(true);
-  if (S.tier < tierFor(topLv())) setTimeout(openJob, 900);
+function doJob(k){
+ if(!Object.prototype.hasOwnProperty.call(JOBS,k)||JOBS[k].cls!==CUR||hasJob()||topLv()<50||player.dead||!started)return;
+ S.job=k;S.tier=tierFor(topLv());pickedJob=null;$('job').style.display='none';paused=false;
+ for(const key in skCd)delete skCd[key];
+ setHeroLook(lookNow(),true);buildSkillBar();player.hp=stat.maxHp();flashG(1);SFX.lvl();
+ message(JOBS[k].names[0]+'로 전직했어요!', 'lv', 2.5);
+ column(player.pos.x,player.pos.z,glowCol(),.6);addFx(ringGeo,glowCol(),player.pos.x,.1,player.pos.z,0,.8,.3,4,.95);
+ for(let i=0;i<32;i++)glow.spawn({x:player.pos.x+rand(-.6,.6),y:rand(0,2),z:player.pos.z+rand(-.6,.6),vy:rand(0,3),life:rand(.6,1.2),col:i%2?glowCol():0xffffff});
+ refreshHud(true);
 }
 $('job').addEventListener('pointerdown', e => e.stopPropagation());
 
@@ -5708,11 +5948,12 @@ const CLS_ICON = {
   archer: pix(['..bw....', '.b.w....', 'b..w....', 'b..waaaA', 'b..w....', '.b.w....', '..bw....', '........'], { b: '#a0703a', w: '#f2eee0', a: '#d8c8a8', A: '#9dff6a' }),
   mage: pix(['.....pp.', '....pWWp', '.....pp.', '....b...', '...b....', '..b.....', '.b......', 'b.......'], { p: '#b07aff', W: '#ffffff', b: '#a0703a' })
 };
+function savedBranch(c){try{const v=c===CUR?S:JSON.parse(localStorage.getItem(saveKey(c))||'{}');const j=normalizedJob(v.job,c);return j?JOBS[j].names[0]:null;}catch(_){return null;}}
 function savedLv(c) { if (c === CUR) return S.level; try { return (JSON.parse(localStorage.getItem(saveKey(c)) || '{}').level) || 1; } catch (e) { return 1; } }
 function drawCls() {
   const box = $('cls');
   if (!box.children.length) Object.keys(CLS).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cb o'; b.dataset.c = c; b.addEventListener('click', e => { e.stopPropagation(); audioOn(); switchClass(c); }); box.appendChild(b); });
-  [...box.children].forEach(b => { const c = b.dataset.c; b.classList.toggle('on', c === CUR); b.innerHTML = `${CLS_ICON[c]}<span>${CLS[c].n}</span><small>Lv ${savedLv(c)}</small>`; });
+  [...box.children].forEach(b => { const c = b.dataset.c; b.classList.toggle('on', c === CUR); b.innerHTML = `${CLS_ICON[c]}<span>${CLS[c].n}</span><small>Lv ${savedLv(c)}${savedBranch(c)?' · '+savedBranch(c):''}</small>`; });
   $('clsP').innerHTML = `<b>장점</b> ${C().pro}<br><i>단점</i> ${C().con}`;
 }
 function switchClass(c) {
@@ -5723,7 +5964,7 @@ function switchClass(c) {
   const snd = S.snd; for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [] }, saved);
   if (saved.snd === undefined && snd !== undefined) S.snd = snd;
-  fixJob(); migrateItems();
+  clearSpecUnits(); fixJob(); migrateItems();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
   setHeroLook(lookNow()); buildSkillBar(); applyBiome(zoneNow());
   player.hp = stat.maxHp(); enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } }); holdKing();
@@ -5892,7 +6133,7 @@ const DIGINI_BACKUP=(()=>{
   for(const k of ['exp','gold','kills','ua','uh','ur','scroll','shopLv'])if(own(v,k))need(uint(v[k]),'숫자 기록이 올바르지 않아요: '+k);
   for(const k of ['snd','auto'])if(own(v,k))need(typeof v[k]==='boolean','옵션 기록이 올바르지 않아요.');
   if(own(v,'tier'))need(uint(v.tier,5),'전직 단계가 올바르지 않아요.');
-  if(own(v,'job'))need(v.job===null||(typeof v.job==='string'&&own(JOBS,v.job)&&JOBS[v.job].cls===c),'전직 정보가 올바르지 않아요.');
+  if(own(v,'job'))need(v.job===null||(typeof v.job==='string'&&!!normalizedJob(v.job,c)),'전직 정보가 올바르지 않아요.');
   if(own(v,'maxLv'))need(uint(v.maxLv,MAX_LV,1),'최고 레벨이 올바르지 않아요.');
   if(own(v,'bestLook'))need(uint(v.bestLook,10),'외형 기록이 올바르지 않아요.');
   for(const k of ['bestZone','zone'])if(own(v,k))need(uint(v[k],BIOMES.length-1),'사냥터 기록이 올바르지 않아요.');
@@ -6003,16 +6244,16 @@ tap('dDun', () => { const d = spawnDungeon(true); if (d) { player.pos.set(nearV(
 tap('dGold', () => { S.gold += 10000; refreshHud(true); });
 function devLevel(L) {
   const before = biomeFor(S.level);
-  bumpBest(); S.level = clamp(L, 1, MAX_LV); S.exp = 0; bumpBest();   // 레벨을 낮춰도 스킬 특화와 변신은 그대로
+  S.maxLv=Math.max(S.maxLv||0,S.level);bumpBest(); S.level = clamp(L, 1, MAX_LV); S.maxLv=Math.max(S.maxLv,S.level);S.exp = 0; bumpBest();fixJob();   // 레벨을 낮춰도 스킬 특화와 변신은 그대로
   S.zone = biomeFor(S.level); applyBiome(zoneNow());
   setHeroLook(lookNow());
   enemies.forEach(e => { if (!e.alive) return; setLevel(e); e.hp = e.maxHp; });
-  player.hp = stat.maxHp(); buildSkillBar(); drawDev(); refreshHud(true);
+  player.hp = stat.maxHp(); buildSkillBar(); drawDev(); refreshHud(true);if(started&&!hasJob()&&topLv()>=50){closeMenus();setTimeout(openJob,200);}
 }
 $('dev').querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); devLevel(S.level + +b.dataset.lv); }));
 BIOMES.forEach((B, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = B.name; b.addEventListener('click', e => { e.stopPropagation(); devLevel(i * 20 + (i ? 0 : 1)); }); $('dBio').appendChild(b); });
 [['캠프', 0, 3.2], ['우두머리', 3, -18.5], ['거미굴', -20, 26.5], ['좀비', 21, 29.5], ['동쪽', 9, -3.5], ['서쪽', -15, 10.5]].forEach(([n, x, z]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.addEventListener('click', e => { e.stopPropagation(); player.pos.set(nearV(x, player.pos.x), 0, nearV(z, player.pos.z)); camT.copy(player.pos); closeMenus(); }); $('dGo').appendChild(b); });
-tap('dJob', () => { S.job = null; S.tier = 0; buildSkillBar(); refreshHud(true); drawDev(); if (topLv() >= 100) { closeMenus(); setTimeout(openJob, 200); } });
+tap('dJob', () => { if (!hasJob()&&topLv()>=50) {closeMenus();setTimeout(openJob,200);} else message(hasJob()?'이미 '+JOBS[S.job].names[0]+'로 전직했어요':'Lv50부터 전직할 수 있어요','info',2); });
 
 // 미리보기 체험용: 주소 끝에 #test 를 붙이면 Lv49, #test100 은 Lv99에서 시작
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
