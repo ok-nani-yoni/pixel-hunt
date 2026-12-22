@@ -283,6 +283,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
  #start .heroArt{height:clamp(94px,30vw,128px)}
 }
 
+
+/* inventory safety */ #saveGuardOverlay{position:absolute;inset:0;background:#151009eb;z-index:100000;display:flex;align-items:center;justify-content:center;padding:15px;box-sizing:border-box;overflow:auto}#saveGuardOverlay[hidden],#saveGuardOverlay button[hidden]{display:none!important}#saveGuardOverlay section{width:min(94vw,390px);max-height:95vh;overflow:auto;border:2px solid #947047;background:#26190c;padding:18px;box-sizing:border-box;text-align:center}#saveGuardOverlay h2{color:#ffcf68;margin:0 0 8px}#saveGuardOverlay p{color:#f0e2be;font-size:14px;line-height:1.5;word-break:keep-all}#saveGuardOverlay .mb{display:block;width:100%;margin:8px 0;font-size:14px;min-height:42px}#invReserve{color:#f2d37c;font-weight:700;font-size:12px;text-align:center}#invReserve:empty{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -332,9 +334,16 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.0</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.1</span></footer>
       </section>
     </div>
+  </div>
+  <div id="saveGuardOverlay" role="alertdialog" aria-modal="true" aria-label="장비 저장 보호" hidden>
+    <section><h2>장비 저장 보호</h2><p id="saveGuardText"></p><p>다른 게임 탭을 먼저 닫아 주세요. 백업 파일은 옵션의 파일 복원에서 확인 후 사용할 수 있어요.</p>
+      <button id="saveGuardMemory" class="mb go" type="button">현재 플레이 기록 백업</button>
+      <button id="saveGuardProtected" class="mb" type="button">보호 기록 백업</button>
+      <button id="saveGuardContinue" class="mb" type="button" hidden>현재 브라우저 기록으로 계속</button>
+      <button id="saveGuardReload" class="mb" type="button">새로고침</button><p id="saveGuardStatus" role="status"></p></section>
   </div>
   <div id="opt" class="panel">
     <h2 class="o">옵션</h2>
@@ -353,6 +362,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
       <h3>게임 기록 저장</h3>
       <p>기사·요정·마법사의 자동 저장 기록을 파일로 보관하고 복원할 수 있어요.</p>
       <div class="menu2"><button id="dgrBackupExport" type="button" class="mb go">백업 저장</button><button id="dgrBackupImport" type="button" class="mb">파일 복원</button></div>
+      <button id="dgrBackupRecent" type="button" class="mb o">직전 장비 기록 백업</button>
       <input id="dgrBackupFile" type="file" accept=".json,application/json" hidden>
       <div id="dgrBackupConfirm" hidden><p id="dgrBackupSummary"></p><div class="menu2"><button id="dgrBackupApply" class="mb" type="button">복원하기</button><button id="dgrBackupCancel" class="mb go" type="button">취소</button></div></div>
       <p id="dgrBackupStatus" aria-live="polite" role="status"></p>
@@ -392,6 +402,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <p id="invMsg" class="o"></p>
     <div class="ist o" id="invN"></div>
     <div id="invG" class="ivg"></div>
+    <p id="invReserve" aria-live="polite"></p>
     <div class="menu2"><button id="invSell" class="mb o" type="button">일반·고급 모두 팔기</button><button id="invClose" class="mb go o" type="button">닫기</button></div>
   </div>
   <div id="invPop"><div id="invD" class="o"></div></div>
@@ -4474,8 +4485,110 @@ const tierFor = l => l < 50 ? 0 : Math.max(1, Math.min(5, Math.floor(l / 100)));
 let CUR = 'knight'; try { const c = localStorage.getItem('dgr-cls'); if (CLS[c]) CUR = c; } catch (e) {}
 const saveKey = c => c === 'knight' ? 'pixelhunt-v1' : 'pixelhunt-v1-' + c;
 const C = () => CLS[CUR];
-const S = { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [] };
-try { Object.assign(S, JSON.parse(localStorage.getItem(saveKey(CUR)) || '{}')); } catch (e) {}
+/* DIGIRI ITEM SAVE GUARD V1 — exact raw conflict detection and isolated recoverable checkpoints.
+   Legacy canonical keys retained. Protected snapshots are never silently merged or restored. */
+const SAVE_CLASSES=['knight','archer','mage'];
+const savedDefault=()=>({level:1,exp:0,gold:0,kills:0,ua:0,uh:0,ur:0,job:null,tier:0,auto:true,inv:[],eq:{},shop:[],shopLv:0,scroll:3,sk:[0,0,0,0,0],skOff:[],pendingLoot:[]});
+const checkpointKey=c=>'dgr-save-safe-v1-'+c,journalKey=c=>'dgr-save-history-v1-'+c;
+let saveBaseline=null,saveBlocked=false,saveBlockKind='',saveBootCandidate=null;
+const plainSave=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype;
+function parseSaveRaw(raw){
+ if(raw===null)return {};
+ const s=JSON.parse(raw);
+ if(!plainSave(s))throw new Error('저장 기록 형식 오류');
+ for(const k of ['inv','shop','pendingLoot'])if(Object.hasOwn(s,k)&&(!Array.isArray(s[k])||s[k].some(x=>!plainSave(x))))throw new Error('장비 목록 형식 오류');
+ if(Object.hasOwn(s,'eq')&&(!plainSave(s.eq)||Object.values(s.eq).some(x=>!plainSave(x))))throw new Error('착용 장비 형식 오류');
+ return s;
+}
+function readCheckpoint(c){
+ try{const raw=localStorage.getItem(checkpointKey(c));if(!raw)return null;const v=JSON.parse(raw);if(!plainSave(v)||typeof v.raw!=='string'||!Number.isFinite(Date.parse(v.at)))return null;parseSaveRaw(v.raw);return v;}catch(_){return null;}
+}
+function inventorySignature(s){return JSON.stringify([s.inv||[],s.eq||{},s.pendingLoot||[]]);}
+function ownedIds(s){return new Set([...(s.inv||[]),...Object.values(s.eq||{}),...(s.pendingLoot||[])].map(x=>x.id).filter(x=>typeof x==='string'));}
+function missingProtected(c,raw){
+ const prior=readCheckpoint(c);if(!prior||prior.raw===raw)return false;
+ try{const current=ownedIds(parseSaveRaw(raw));return [...ownedIds(parseSaveRaw(prior.raw))].some(id=>!current.has(id));}catch(_){return false;}
+}
+function saveGuardShow(text,kind='conflict'){
+ saveBlocked=true;saveBlockKind=kind;const box=$('saveGuardOverlay');if(!box)return;
+ $('saveGuardText').textContent=text;$('saveGuardContinue').hidden=kind!=='protected';
+ $('saveGuardProtected').hidden=!readCheckpoint(CUR);box.hidden=false;
+}
+function saveGuardHide(){saveBlocked=false;saveBlockKind='';const box=$('saveGuardOverlay');if(box)box.hidden=true;}
+function rememberSave(c,raw){
+ if(typeof raw!=='string'||raw.length>350000)return;
+ try{
+  parseSaveRaw(raw);
+  const key=journalKey(c),data=JSON.parse(localStorage.getItem(key)||'[]');
+  const list=Array.isArray(data)?data.filter(x=>plainSave(x)&&typeof x.raw==='string'&&x.raw!==raw).slice(0,2):[];
+  const cp={at:new Date().toISOString(),raw};localStorage.setItem(key,JSON.stringify([cp,...list]));
+ }catch(_){/* canonical remains authoritative even when recovery storage is full */}
+}
+function protectSave(c,raw,force=false){
+ if(typeof raw!=='string')return;
+ try{
+  const previous=readCheckpoint(c),current=parseSaveRaw(raw);
+  if(previous&&inventorySignature(parseSaveRaw(previous.raw))===inventorySignature(current)&&!force)return;
+  if(previous&&previous.raw!==raw)rememberSave(c,previous.raw);
+  localStorage.setItem(checkpointKey(c),JSON.stringify({at:new Date().toISOString(),raw}));
+ }catch(_){/* don't prevent the primary write */}
+}
+function loadActiveSave(c){
+ try{
+  const raw=localStorage.getItem(saveKey(c)),v=parseSaveRaw(raw);
+  if(missingProtected(c,raw)){
+   saveBaseline=raw;saveBootCandidate=v;
+   saveGuardShow('보호 기록에 있는 장비가 현재 브라우저 저장에서 누락됐어요. 다른 탭이나 이전 버전에서 저장이 변경됐을 수 있어요. 보호 기록을 먼저 파일로 보관한 뒤 비교·복원하세요.','protected');
+   return v;
+  }
+  saveBaseline=raw;saveBootCandidate=null;return v;
+ }catch(_){
+  saveGuardShow('저장 기록을 정상적으로 읽지 못했어요. 기존 기록을 덮어쓰지 않았으니 보호 기록 또는 기존 백업 파일을 확인해 주세요.','read');
+  return {};
+ }
+}
+const S=savedDefault();
+Object.assign(S,loadActiveSave(CUR));
+function saveCurrent(){
+ if(saveBlocked)return false;
+ try{
+  const key=saveKey(CUR),current=localStorage.getItem(key),next=JSON.stringify(S);
+  if(current!==saveBaseline){saveGuardShow('다른 게임 탭이나 이전 버전에서 이 캐릭터 저장이 바뀌었어요. 현재 화면의 기록을 덮어쓰지 않았습니다. 필요한 백업을 저장하고 다른 탭을 닫은 뒤 새로고침해 주세요.');return false;}
+  if(current!==next){
+   if(current!==null&&inventorySignature(parseSaveRaw(current))!==inventorySignature(S))rememberSave(CUR,current);
+   localStorage.setItem(key,next);saveBaseline=next;
+  }
+  protectSave(CUR,next);
+  return true;
+ }catch(_){saveGuardShow('저장 공간에 문제가 생겨 게임을 일시 정지했어요. 현재 플레이 기록을 백업한 뒤 새로고침해 주세요.','storage');return false;}
+}
+function canChangeSave(){if(saveBlocked)return false;try{return localStorage.getItem(saveKey(CUR))===saveBaseline||saveCurrent();}catch(_){return saveCurrent();}}
+function exportProtected(c,prior=false){
+ try{
+  let record=readCheckpoint(c);
+  if(prior){const list=JSON.parse(localStorage.getItem(journalKey(c))||'[]');record=Array.isArray(list)?list.find(x=>plainSave(x)&&typeof x.raw==='string'):null;}
+  if(!record)throw new Error('아직 보호 기록이 없어요.');
+  const characters=Object.fromEntries(SAVE_CLASSES.map(k=>[k,k===c?parseSaveRaw(record.raw):null]));
+  const data=DIGINI_BACKUP.validate({format:'digiri-save',version:1,createdAt:record.at,selectedClass:c,characters,preferences:{}});
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='digiri-'+(prior?'previous':'protected')+'-'+c+'-'+record.at.replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return true;
+ }catch(e){return false;}
+}
+function acceptCurrentSave(){
+ if(saveBlockKind!=='protected')return;
+ try{if(localStorage.getItem(saveKey(CUR))!==saveBaseline){saveGuardShow('브라우저 저장이 다시 변경됐어요. 다른 탭을 닫은 뒤 새로고침해 주세요.');return;}
+  // User explicitly accepts the current record. Archive the prior checkpoint before any new update.
+  const cp=readCheckpoint(CUR);if(cp)rememberSave(CUR,cp.raw);
+  saveGuardHide();protectSave(CUR,saveBaseline,true);saveCurrent();
+ }catch(_){saveGuardShow('저장 기록을 확인할 수 없어요. 새로고침해 주세요.','storage');}
+}
+window.addEventListener('storage',e=>{
+ if((e.key===saveKey(CUR)||e.key===null)&&!saveBlocked){
+  try{if(localStorage.getItem(saveKey(CUR))!==saveBaseline)saveGuardShow('다른 게임 탭이나 이전 버전에서 저장이 바뀌었어요. 현재 화면의 기록을 덮어쓰지 않았습니다. 백업을 저장하고 다른 탭을 닫은 뒤 새로고침해 주세요.');}catch(_){}
+ }
+});
+window.addEventListener('pagehide',()=>{if(!saveBlocked)saveCurrent();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!saveBlocked)saveCurrent();});
+
 const hot = window.claude && window.claude.hot;
 if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
 hot && hot.snapshot && hot.snapshot(() => ({ S }));
@@ -4498,6 +4611,7 @@ function fixJob(){
  if(!Array.isArray(S.sk)||S.sk.length!==5)S.sk=[0,0,0,0,0];
  if(!Array.isArray(S.skOff))S.skOff=[];
  if(!Array.isArray(S.inv))S.inv=[];
+ if(!Array.isArray(S.pendingLoot))S.pendingLoot=[];
  if(!S.eq||typeof S.eq!=='object')S.eq={};
  if(!Array.isArray(S.shop))S.shop=[];
  if(S.level>MAX_LV)S.level=MAX_LV;
@@ -4609,8 +4723,9 @@ function rollOps(it) {
 }
 function eqOp(k) { let t = 0; if (S.eq) for (const sl of SLOTS) { const it = S.eq[sl]; if (it && it.op) for (const [a, v] of it.op) if (a === k) t += v; } return t; }
 const opFmt = ([k, v]) => `${OP_N[k]} +${v}${k === 'spd' || k === 'crit' || k === 'mv' || k === 'exp' ? '%' : k === 'rg' ? '/s' : ''}`;
-function migrateItems() { for (const it of [...(S.inv || []), ...Object.values(S.eq || {}), ...(S.shop || [])]) if (it && !it.op) it.op = rollOps(it); }
-function makeItem(lv, g, s) { const it = { id: Date.now().toString(36) + (itemSeq++), s: s || SLOTS[(Math.random() * SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = rollOps(it); return it; }
+function migrateItems() { const ids=new Set();for (const it of [...(S.inv || []), ...Object.values(S.eq || {}), ...(S.pendingLoot || []), ...(S.shop || [])]) if(it){if(!it.op)it.op=rollOps(it);if(typeof it.id!=='string'||!it.id||ids.has(it.id))it.id=freshItemId();ids.add(it.id);}}
+function freshItemId(){try{return crypto.randomUUID();}catch(_){return Date.now().toString(36)+'-'+(itemSeq++)+'-'+Math.random().toString(36).slice(2);}}
+function makeItem(lv, g, s) { const it = { id: freshItemId(), s: s || SLOTS[(Math.random() * SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = rollOps(it); return it; }
 migrateItems();
 function rollGrade(luck) { const r = Math.random() * luck; return r < .004 ? 4 : r < .03 ? 3 : r < .11 ? 2 : r < .33 ? 1 : 0; }
 const JB = k => 1 + (hasJob() ? JOBS[S.job].b[k] || 0 : 0) * S.tier * .6;   // 스킬 특화 5단계 기준
@@ -4734,7 +4849,7 @@ const joy = $('joy'), knob = $('knob'), JR = 48;
 const input = { x: 0, z: 0, pid: null, ox: 0, oy: 0 };
 const keys = {};
 let started = false;
-function startGame() { if (started) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
+function startGame() { if (started||saveBlocked) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
@@ -4784,12 +4899,12 @@ UP.forEach(u => {
 let hudKey = '';
 function refreshHud(force) {
   const need = stat.need();
-  const key = [CUR, hero.look, S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto].join();
+  const key = [CUR, hero.look, S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto,S.inv.length,S.pendingLoot.length,Object.keys(S.eq).length].join();
   if (key === hudKey && !force) return; hudKey = key;
   $('lvN').textContent = S.level; $('jobN').textContent = hasJob() ? JOBS[S.job].names[0] : C().n; $('kN').textContent = S.kills; $('gN').textContent = S.gold;
   const mx = S.level >= MAX_LV; $('xpf').style.width = (mx ? 100 : 100 * S.exp / need) + '%'; $('xpt').textContent = mx ? 'MAX' : `${S.exp} / ${need} (${(100 * S.exp / need).toFixed(1)}%)`;
   UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c; u.el.classList.toggle('ok', S.gold >= c); });
-  try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
+  saveCurrent();
 }
 refreshHud(true);
 
@@ -4860,7 +4975,7 @@ function spawnOrb(type, at, val, i) {
 }
 let goldAcc = 0, goldAccT = 0;
 function updateOrbs(dt) {
-  for (let i = orbs.length - 1; i >= 0; i--) {
+  if(!started||saveBlocked)return;for (let i = orbs.length - 1; i >= 0; i--) {
     const o = orbs[i]; o.t += dt;
     if (o.t < 0 || player.dead) {
       o.v.y -= 20 * dt; o.p.addScaledVector(o.v, dt);
@@ -4894,32 +5009,43 @@ function dropItem(it, at, i = 0) {
   const a = rand(0, 6.28), sp = rand(1.2, 2.4);
   loot.push({ it, g, m, x: at.x, z: at.z, y: .7, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: rand(4, 6), t: -.5 - i * .1, life: 120 });
 }
-function takeItem(it) {
-  if (S.inv.length >= BAG_MAX) return false;
-  S.inv.push(it); return true;
+// A full bag never destroys an awarded item. Record extra items in this character's own saved reserve.
+const RESERVE_SOFT_MAX=200;
+function claimReserve(){
+ let moved=0;while(S.inv.length<BAG_MAX&&S.pendingLoot.length){S.inv.push(S.pendingLoot.shift());moved++;}
+ return moved;
 }
+function takeItem(it,forceReserve=false){
+ if(!canChangeSave())return false;
+ claimReserve();
+ if(S.inv.length<BAG_MAX){S.inv.push(it);return 'bag';}
+ if(forceReserve||S.pendingLoot.length<RESERVE_SOFT_MAX){S.pendingLoot.push(it);return 'reserve';}
+ return false;
+}
+
 function updateLoot(dt) {
-  const P = player; if (bagFullT > 0) bagFullT -= dt;
+  if(!started||saveBlocked)return;const P = player; if (bagFullT > 0) bagFullT -= dt;
   for (let i = loot.length - 1; i >= 0; i--) {
     const L = loot[i]; L.t += dt; L.life -= dt;
     if (L.vy || L.y > .35) { L.vy -= 18 * dt; L.y += L.vy * dt; L.x += L.vx * dt; L.z += L.vz * dt; if (L.y <= .35) { L.y = .35; L.vy = 0; L.vx = L.vz = 0; } }
     const dx = wrapD(L.x - P.pos.x), dz = wrapD(L.z - P.pos.z), d = Math.hypot(dx, dz);
     if (L.t > 0 && !P.dead && d < 1.1) {
-      if (takeItem(L.it)) {
+      const result=takeItem(L.it);if (result) {
         scene.remove(L.g); loot.splice(i, 1); SFX.up();
         popup(`<span class="pic">${itemIcon(L.it)}</span><span style="color:${GCOL[L.it.g]}">${itemName(L.it)}</span>`, 'info', P.pos.x, 2.6, P.pos.z, 1.3, 30);
-        if (L.it.g >= 3) { message(GRADE[L.it.g] + ' 장비를 얻었어요!', 'lv', 1.8); flashG(.6); }
+        if(result==='reserve')message('가방이 가득 차 장비를 임시 보관했어요.','info',2);else if (L.it.g >= 3) { message(GRADE[L.it.g] + ' 장비를 얻었어요!', 'lv', 1.8); flashG(.6); }
         for (let k = 0; k < 12; k++) glow.spawn({ x: P.pos.x + rand(-.4, .4), y: rand(.3, 1.4), z: P.pos.z + rand(-.4, .4), vy: rand(1.5, 3), g: 0, s: rand(.06, .1), life: rand(.4, .7), col: GHEX[L.it.g] });
         refreshHud(true); continue;
-      } else if (bagFullT <= 0) { bagFullT = 4; popup('가방이 가득 찼어요', 'hurt', P.pos.x, 2.4, P.pos.z, 1, 20); }
+      } else if (bagFullT <= 0) { bagFullT = 4; popup('가방과 임시 보관함이 가득 찼어요', 'hurt', P.pos.x, 2.4, P.pos.z, 1, 20); }
     }
     if (L.life <= 0) { scene.remove(L.g); loot.splice(i, 1); continue; }
     L.g.position.set(P.pos.x + dx, GH(P.pos.x + dx, P.pos.z + dz), P.pos.z + dz); L.m.position.y = L.y + .25 + (L.vy ? 0 : Math.sin(L.t * 3 + i) * .06); L.g.visible = L.life > 8 || Math.sin(L.life * 12) > 0;
   }
 }
 function clearLoot(collect) {
-  for (const L of loot) { scene.remove(L.g); if (collect) takeItem(L.it); }
-  loot.length = 0;
+  if(collect&&!canChangeSave())return;
+  let changed=false;for(let i=loot.length-1;i>=0;i--){const L=loot[i];if(collect&&!takeItem(L.it,true))continue;scene.remove(L.g);loot.splice(i,1);changed=true;}
+  if(changed&&collect)saveCurrent();
 }
 // 몬스터가 죽을 때 장비를 떨굼
 function dropLoot(e) {
@@ -6429,7 +6555,7 @@ function frame() {
   const real = Math.min(clock.getDelta(), .05);
   let dt = real;
   if (hitstop > 0) { hitstop -= real; dt = 0; }
-  if (paused) dt = 0;
+  if (paused||saveBlocked) dt = 0;
   time += dt;
 
   if (dt > 0) {
@@ -6523,12 +6649,12 @@ function drawCls() {
   $('clsP').innerHTML = `<span class="titleTrait"><b>장점</b><span>${C().pro}</span></span><span class="titleTrait"><i>단점</i><span>${C().con}</span></span>`;
 }
 function switchClass(c) {
-  if (c === CUR || started || !CLS[c]) return;
-  try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
-  CUR = c; try { localStorage.setItem('dgr-cls', c); } catch (e) {}
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem(saveKey(c)) || '{}'); } catch (e) {}
+  if (c === CUR || started || !CLS[c] || saveBlocked) return;
+  collectOrbs();clearLoot(true);if(!saveCurrent())return;
+  CUR=c;try{localStorage.setItem('dgr-cls',c);}catch(_){}
+  const saved=loadActiveSave(c);
   const snd = S.snd; for (const k in S) delete S[k];
-  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [] }, saved);
+  Object.assign(S,savedDefault(),saved);
   if (saved.snd === undefined && snd !== undefined) S.snd = snd;
   clearSpecUnits();clearJobVfx(); fixJob(); migrateItems();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
@@ -6549,6 +6675,7 @@ function drawInv() {
   $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 <b>${crit}%</b> · 공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b>`;
   $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
+  $('invReserve').textContent=S.pendingLoot.length?'임시 보관 장비 '+S.pendingLoot.length+'개 · 가방에 빈 칸이 생기면 자동 이동':'';
   $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><b>${it.e ? '+' + it.e : ''}</b>${itemIcon(it)}<small>${NOUN[it.s][CUR]}</small></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
   $('invSell').style.display = shopNear ? '' : 'none';
   const f = selIt && findIt(selIt), D = $('invD');
@@ -6567,10 +6694,12 @@ function drawInv() {
 }
 function invAct(a) {
   const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
+  if(a!=='close'&&!canChangeSave())return;
+  if((a==='on'&&f.eq)||(a==='off'&&!f.eq)||(a==='sell'&&(f.eq||!shopNear))||(a==='enc'&&it.e>=MAX_ENC))return;
   if (a === 'close') { selIt = null; drawInv(); return; }
   if (a === 'on') { const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); selIt = null; }
   if (a === 'off') { if (S.inv.length >= BAG_MAX) { invMsg('가방이 가득 찼어요'); return; } delete S.eq[f.eq]; S.inv.push(it); invMsg(itemName(it) + ' 벗음'); selIt = null; }
-  if (a === 'sell') { const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr} 골드에 팔았어요`); }
+  if (a === 'sell') { if(!confirm(itemName(it)+' 장비를 판매할까요? 판매한 장비는 가방에서 사라져요.'))return;const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr} 골드에 팔았어요`); }
   if (a === 'enc') {
     const c = encCost(it); if (S.gold < c) { invMsg('골드가 모자라요'); return; }
     S.gold -= c;
@@ -6578,7 +6707,7 @@ function invAct(a) {
     else if (it.e >= 6) { it.e--; SFX.hurt(); invMsg(`강화 실패… +${it.e}로 내려갔어요`); flashR(.3); }
     else { SFX.hurt(); invMsg('강화 실패… 그대로예요'); }
   }
-  player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
+  claimReserve();player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
 }
 $('inv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audioOn();
@@ -6591,12 +6720,13 @@ $('invPop').addEventListener('click', e => {
   if (e.target.id === 'invPop') { selIt = null; drawInv(); return; }   // 바깥을 누르면 닫힘
   const b = e.target.closest('button'); if (b && b.dataset.a) invAct(b.dataset.a);
 });
-function openInv() { invMsg(''); selIt = null; drawInv(); show('inv'); }
+function openInv() { if(!canChangeSave())return;const n=claimReserve();if(n)saveCurrent();invMsg(n?n+'개 장비를 임시 보관함에서 꺼냈어요.':'');selIt=null;drawInv();show('inv'); }
 tap('bag', openInv);
 tap('invClose', closeMenus);
 tap('invSell', () => {   // 일반·고급 장비를 한 번에 팔기
+  if(!shopNear||!canChangeSave())return;const total=S.inv.filter(it=>it.g<=1&&it.e===0).length;if(!total){invMsg('팔 일반·고급 장비가 없어요.');return;}if(!confirm('강화하지 않은 일반·고급 장비 '+total+'개를 모두 판매할까요?'))return;
   let n = 0, g = 0; S.inv = S.inv.filter(it => { if (it.g <= 1 && it.e === 0) { n++; g += sellPrice(it); return false; } return true; });
-  S.gold += g; if (n) SFX.coin(); selIt = null; invMsg(n ? `${n}개를 ${g} 골드에 팔았어요` : '팔 일반·고급 장비가 없어요 (강화한 건 빼고)'); refreshHud(true); drawInv();
+  S.gold += g;claimReserve();if (n) SFX.coin(); selIt = null; invMsg(n ? `${n}개를 ${g} 골드에 팔았어요` : '팔 일반·고급 장비가 없어요 (강화한 건 빼고)'); refreshHud(true); drawInv();
 });
 // 상점: 지금 레벨에 맞는 장비 (10레벨마다 새 물건)
 const buyPrice = it => sellPrice(it) * 5;
@@ -6612,7 +6742,7 @@ function drawShop() {
   $('shopL').innerHTML = `<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < SCROLL_PRICE ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE}</button></div>` + S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)}</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
-  const sc = e.target.closest('button[data-sc]');
+  if(!canChangeSave())return;const sc = e.target.closest('button[data-sc]');
   if (sc) { e.stopPropagation(); audioOn(); if (S.gold < SCROLL_PRICE) { $('shopMsg').textContent = '골드가 모자라요'; return; } S.gold -= SCROLL_PRICE; S.scroll++; SFX.coin(); $('shopMsg').textContent = '귀환 주문서를 샀어요'; refreshHud(true); drawScroll(); drawShop(); return; }
   const b = e.target.closest('button[data-b]'); if (!b) return; e.stopPropagation(); audioOn();
   const i = +b.dataset.b, it = S.shop[i]; if (!it) return; const pr = buyPrice(it);
@@ -6674,13 +6804,13 @@ tap('oAuto', () => { S.auto = !S.auto; autoB.classList.toggle('on', S.auto); dra
 tap('oClose', closeMenus);
 /* DIGINI SAVE BACKUP V1 — only the three character saves and selected class. */
 const DIGINI_BACKUP=(()=>{
- const classes=['knight','archer','mage'], format='digiri-save', schema=1, cap=1024*1024;
+ const classes=['knight','archer','mage'], format='digiri-save', schema=1, cap=4*1024*1024;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const rec=o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype;
  const need=(v,m)=>{if(!v)throw new Error(m);};
  const uint=(n,max=Number.MAX_SAFE_INTEGER,min=0)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  const finite=(n,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
- const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt'.split(' '));
+ const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot'.split(' '));
  const itemKeys=new Set(['id','s','g','lv','e','op']);
  const only=(o,keys)=>rec(o)&&Object.keys(o).every(k=>keys.has(k));
  const copy=v=>JSON.parse(JSON.stringify(v));
@@ -6708,7 +6838,7 @@ const DIGINI_BACKUP=(()=>{
   if(own(v,'sk'))need(Array.isArray(v.sk)&&v.sk.length===5&&v.sk.every(n=>uint(n,SK_MAX)),'스킬 레벨이 올바르지 않아요.');
   if(own(v,'skOff'))need(Array.isArray(v.skOff)&&v.skOff.length<=5&&v.skOff.every(n=>n===null||typeof n==='boolean'),'스킬 옵션이 올바르지 않아요.');
   const ids=new Set();
-  for(const [k,max] of [['inv',BAG_MAX],['shop',SLOTS.length+1]])if(own(v,k)){need(Array.isArray(v[k])&&v[k].length<=max,'장비 개수가 올바르지 않아요.');v[k].forEach(x=>item(x,ids));}
+  for(const [k,max] of [['inv',BAG_MAX],['shop',SLOTS.length+1],['pendingLoot',10000]])if(own(v,k)){need(Array.isArray(v[k])&&v[k].length<=max,'장비 개수가 올바르지 않아요.');v[k].forEach(x=>item(x,ids));}
   if(own(v,'eq')){need(rec(v.eq)&&Object.keys(v.eq).every(k=>SLOTS.includes(k)),'장착 장비 기록이 올바르지 않아요.');for(const [k,x] of Object.entries(v.eq))item(x,ids,k);}
   return copy(v);
  }
@@ -6728,22 +6858,22 @@ const DIGINI_BACKUP=(()=>{
   }
   return validate({format,version:schema,createdAt:new Date().toISOString(),selectedClass:CUR,characters,preferences:{graphics:localStorage.getItem('dgr-graphics-v1')}});
  }
- let pending=null, generation=0;
+ let pending=null, generation=0, restoreBaseline=null;
  function status(t,bad=false){const el=$('dgrBackupStatus');el.textContent=t;el.classList.toggle('bad',bad);}
- function clear(){generation++;pending=null;$('dgrBackupConfirm').hidden=true;$('dgrBackupFile').value='';}
+ function clear(){generation++;pending=null;restoreBaseline=null;$('dgrBackupConfirm').hidden=true;$('dgrBackupFile').value='';}
  function exportData(){
   try{
    const data=snapshot(), blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
    a.href=url;a.download='digiri-save-'+data.createdAt.replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   status('백업 파일을 다운로드했어요. 안전한 곳에 보관해 주세요.');
-  }catch(e){status('백업하지 못했어요. 게임 기록을 확인해 주세요. '+e.message,true);}
+   status('백업 파일을 다운로드했어요. 안전한 곳에 보관해 주세요.');return true;
+  }catch(e){status('백업하지 못했어요. 게임 기록을 확인해 주세요. '+e.message,true);return false;}
  }
  async function inspect(file){
   clear();const token=generation;if(!file)return;
   try{
-   need(file.size>0&&file.size<=cap,'백업 파일은 1MB 이하여야 해요.');
+   need(file.size>0&&file.size<=cap,'백업 파일은 4MB 이하여야 해요.');
    const text=await file.text();if(token!==generation)return;
-   pending=validate(JSON.parse(text));
+   pending=validate(JSON.parse(text));restoreBaseline=new Map(SAVE_CLASSES.map(c=>[saveKey(c),localStorage.getItem(saveKey(c))]));
    const summary=classes.filter(c=>pending.characters[c]!==null).map(c=>CLS[c].n+' Lv '+pending.characters[c].level).join(' · ');
    $('dgrBackupSummary').textContent=summary+' — 목록에 있는 캐릭터 기록이 덮어써져요.';
    $('dgrBackupConfirm').hidden=false;
@@ -6751,7 +6881,9 @@ const DIGINI_BACKUP=(()=>{
   }catch(e){if(token===generation)status('복원할 수 없어요. '+(e instanceof SyntaxError?'JSON 파일 형식을 확인해 주세요.':e.message),true);}
  }
  function restore(){
-  if(!pending)return;
+  if(!pending||saveBlocked)return;
+  if(!restoreBaseline||[...restoreBaseline].some(([k,v])=>localStorage.getItem(k)!==v)){clear();status('복원 확인 중 저장이 바뀌었어요. 다른 탭을 닫고 파일을 다시 선택해 주세요.',true);return;}
+  if(!saveCurrent())return;
   const changes=new Map(), previous=new Map(), data=pending;
   try{
    for(const c of classes)if(data.characters[c]!==null)changes.set(saveKey(c),JSON.stringify(data.characters[c]));
@@ -6760,11 +6892,13 @@ const DIGINI_BACKUP=(()=>{
    changes.set('dgr-cls',data.selectedClass);
    if(data.preferences.graphics)changes.set('dgr-graphics-v1',data.preferences.graphics);
    for(const key of changes.keys())previous.set(key,localStorage.getItem(key));
+   for(const c of SAVE_CLASSES){const k=saveKey(c),raw=previous.get(k);if(changes.has(k)&&raw!==null&&raw!==undefined)rememberSave(c,raw);}
    let committed=false;
    try{for(const [key,val] of changes)localStorage.setItem(key,val);committed=true;}
    finally{if(!committed){for(const key of previous.keys())localStorage.removeItem(key);for(const [key,val] of previous)if(val!==null)localStorage.setItem(key,val);}}
    // Keep the currently running class consistent until navigation so autosave cannot reintroduce old data.
-   if(data.characters[CUR]!==null){for(const k of Object.keys(S))delete S[k];Object.assign(S,{level:1,exp:0,gold:0,kills:0,ua:0,uh:0,ur:0,job:null,tier:0,auto:true,inv:[],eq:{},shop:[],shopLv:0,scroll:3,sk:[0,0,0,0,0],skOff:[]},data.characters[CUR]);}
+   if(data.characters[CUR]!==null){for(const k of Object.keys(S))delete S[k];Object.assign(S,savedDefault(),data.characters[CUR]);}
+   for(const c of SAVE_CLASSES){const k=saveKey(c);if(changes.has(k))protectSave(c,changes.get(k),true);}saveBaseline=localStorage.getItem(saveKey(CUR));
    clear();status('복원했어요. 게임을 다시 불러옵니다.');
    location.reload();
   }catch(e){status('복원에 실패했어요. 기존 저장 정보를 유지합니다. '+e.message,true);}
@@ -6776,15 +6910,20 @@ const DIGINI_BACKUP=(()=>{
  tap('dgrBackupApply',restore);
  // Closing options invalidates an asynchronous file read and any old confirmation.
  new MutationObserver(()=>{if($('opt').style.display!=='flex')clear();}).observe($('opt'),{attributes:true,attributeFilter:['style']});
- return {validate};
+ return {validate,exportData};
 })();
+tap('saveGuardReload',()=>location.reload());
+tap('saveGuardContinue',acceptCurrentSave);
+tap('saveGuardMemory',()=>{$('saveGuardStatus').textContent=DIGINI_BACKUP.exportData()?'현재 플레이 기록을 파일로 저장했어요.':'현재 기록을 파일로 저장하지 못했어요.';});
+tap('saveGuardProtected',()=>{$('saveGuardStatus').textContent=exportProtected(CUR)?'보호 기록을 파일로 저장했어요.':'보호 기록을 저장하지 못했어요.';});
+tap('dgrBackupRecent',()=>{const ok=exportProtected(CUR,true);$('dgrBackupStatus').textContent=ok?'직전 장비 변경 전 기록을 파일로 저장했어요.':'아직 직전 보호 기록이 없어요.';});
 
 tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 골드, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
 tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
-  const keep = { snd: S.snd, auto: true }; for (const k in S) delete S[k];
-  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [] }, keep);
-  try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
+  if(!saveCurrent())return;const keep = { snd: S.snd, auto: true }; for (const k in S) delete S[k];
+  Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [],pendingLoot:[] }, keep);
+  saveCurrent();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
   setHeroLook(lookNow()); buildSkillBar(); applyBiome(zoneNow());
   player.hp = stat.maxHp(); if (inDungeon) leaveDungeon(true); enterTown(true);
@@ -6792,7 +6931,7 @@ tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
   closeMenus(); drawCls(); refreshHud(true); message(C().n + ' 캐릭터를 처음부터 시작해요', 'lv', 2);
 });
 tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
-  try { localStorage.setItem(saveKey(CUR), JSON.stringify(S)); } catch (e) {}
+  if(!canChangeSave())return;collectOrbs();clearLoot(true);if(!saveCurrent())return;
   closeMenus(); started = false; input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   for (const k in keys) keys[k] = false;
   $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('bag').style.display = 'none'; $('scrollB').style.display = 'none'; $('skB').style.display = 'none'; $('shopB').style.display = 'none'; $('mini').style.display = 'none';
