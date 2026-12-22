@@ -22,6 +22,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #game{position:fixed;inset:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#merchantName{position:absolute;left:0;top:0;padding:3px 7px 4px;border:1px solid #d0a65c;box-shadow:0 0 0 1px #20180f,inset 0 0 0 1px #634823,0 2px 0 #120e0b;background:#292016f5;color:#ffe5ab;font:850 clamp(11px,1.6vw,13px)/1.13 system-ui,sans-serif;white-space:nowrap;user-select:none;pointer-events:none}
 .o{text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px 1px #000,1px -1px #000,-1px -1px #000}
 .hp{position:absolute;left:0;top:0;display:flex;align-items:center;gap:2px;font:800 10px/1 system-ui,sans-serif;white-space:nowrap;will-change:transform}
 .hp .bar{width:30px;height:5px;background:#2a0b0b;border:1px solid #000;box-shadow:0 1px 0 rgba(0,0,0,.5)}
@@ -328,7 +329,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 <body>
 <div id="game">
   <canvas id="cv"></canvas>
-  <div id="labels"><div id="tname"></div></div>
+  <div id="labels"><div id="tname"></div><div id="merchantName" hidden>잡상인 이요한</div></div>
   <div id="vigR" class="vig"></div>
   <div id="vigG" class="vig"></div>
   <div id="fade"></div>
@@ -371,7 +372,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.4</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.5</span></footer>
       </section>
     </div>
   </div>
@@ -4455,6 +4456,7 @@ const SFX = {
 
 /* ───────── HTML 오버레이 : HP 바 · 팝업 ───────── */
 const labels = $('labels');
+const merchantName = $('merchantName');
 const v3 = new THREE.Vector3();
 function toScreen(x, y, z) {
   v3.set(x, y + GH(x, z), z).project(cam);
@@ -4498,43 +4500,155 @@ const CLS = {
   archer: { n: '요정', gr: { atk: 3, hp: 7, rg: .015 }, hp: .85, atk: .8, taken: 1.05, move: 1.12, aspd: 1.2, range: 7.5, crit: .2, cdr: 1, pro: '멀리서 빠르게 쏘고, 발이 빠르고, 치명타가 잘 터져요', con: '체력이 낮아요' },
   mage: { n: '마법사', gr: { atk: 3.4, hp: 6, rg: .02 }, hp: .75, atk: 1.3, taken: 1.15, move: .95, aspd: .8, range: 6.5, crit: .12, cdr: .8, pro: '마법탄이 주변까지 터지고, 한 방이 세고, 스킬을 자주 써요', con: '체력이 가장 낮고 기본 공격이 느려요' }
 };
-// 떠돌이 상인 두루: 큰 배낭을 멘 수염 난 상인 (주인공과 같은 둥근 상자 모양)
+// DIGIRI_IYOHAN_NPC — scenic mesh only; SHOP_P and the shop interaction radius are unchanged.
 const MER = (() => {
-  const ms = [], P = (pa, w, h, d, col, x, y, z) => MODEL_FACTORY._part(pa, w, h, d, col, x, y, z, ms, true);
-  const COAT = 0x8a5a2e, COAT2 = 0x6e4422, PANT = 0x4a3a2a, BOOT = 0x3a2414, SKIN = 0xf0c49c, GOLD = 0xe0b050, HAT = 0x5a3a7a, SCARF = 0x2e8a62, BEARD = 0xc8c4bc;
-  const body = new THREE.Group(); merchant.add(body); body.scale.setScalar(1.15);
-  for (const x of [.11, -.11]) { P(body, .18, .4, .2, PANT, x, .24, 0); P(body, .21, .12, .3, BOOT, x, .06, .04); }
-  P(body, .62, .42, .46, COAT2, 0, .56, 0);                     // 외투 자락
-  P(body, .64, .5, .46, COAT, 0, .95, 0);                       // 몸통
-  P(body, .5, .34, .16, 0x9a6a36, 0, .86, .2);                  // 불룩한 배
-  P(body, .66, .08, .48, BOOT, 0, .74, 0); P(body, .13, .11, .05, GOLD, 0, .74, .25);
-  P(body, .1, .14, .06, GOLD, .2, .62, .24);                    // 허리춤 동전 주머니
-  P(body, .54, .13, .5, SCARF, 0, 1.22, 0); P(body, .12, .26, .06, SCARF, .14, 1.08, .25);
-  // 배낭과 짐
-  P(body, .52, .64, .32, 0x6a4a2a, 0, 1.0, -.38); P(body, .44, .06, .34, 0x4a3018, 0, .86, -.38);
-  P(body, .6, .17, .17, 0x8a2a2a, 0, 1.4, -.38);                // 둘둘 만 담요
-  P(body, .15, .17, .15, 0x5ab4ff, .32, .78, -.4); P(body, .13, .15, .13, 0xff6a5a, -.32, .82, -.4);
-  P(body, .05, .55, .05, 0xc8c8d4, -.17, 1.5, -.42); P(body, .16, .05, .06, GOLD, -.17, 1.27, -.42);   // 배낭에 꽂은 검
-  P(body, .07, .45, .07, 0x7a4a22, .2, 1.5, -.42); P(body, .2, .12, .05, 0xf2e6c8, .2, 1.68, -.42);   // 지도 두루마리
-  const head = new THREE.Group(); head.position.set(0, 1.47, 0); body.add(head);
-  P(head, .38, .36, .36, SKIN, 0, 0, 0);
-  P(head, .36, .2, .15, BEARD, 0, -.13, .14); P(head, .28, .07, .07, BEARD, 0, -.04, .19);
-  P(head, .08, .08, .07, 0xe8a080, 0, .01, .2);
-  for (const x of [.09, -.09]) P(head, .05, .05, .02, 0x1a1210, x, .06, .185);
-  P(head, .64, .05, .64, HAT, 0, .2, 0); P(head, .36, .24, .36, HAT, 0, .33, 0); P(head, .38, .06, .38, GOLD, 0, .24, 0);
-  const fe = P(head, .05, .3, .1, 0xd83a2a, .17, .42, -.05); fe.rotation.z = -.45;
-  const arm = sx => {
-    const g = new THREE.Group(); g.position.set(sx * .38, 1.16, 0); body.add(g);
-    P(g, .17, .4, .19, COAT, 0, -.18, 0); P(g, .19, .08, .21, COAT2, 0, -.36, 0); P(g, .14, .14, .14, SKIN, 0, -.45, 0);
-    return g;
+  const body = new THREE.Group(), head = new THREE.Group(), mats = new Map();
+  merchant.add(body); body.add(head); head.position.set(0,1.24,.04); body.scale.setScalar(1.137);
+  const baseMat = col => {
+    if(!mats.has(col))mats.set(col,new THREE.MeshLambertMaterial({color:col,flatShading:true}));
+    return mats.get(col);
   };
-  const armL = arm(1), armR = arm(-1);
-  P(armL, .18, .22, .05, 0x3a2a5a, 0, -.48, .12); P(armL, .16, .02, .06, GOLD, 0, -.4, .14);   // 왼손: 장부
-  armL.rotation.x = -.5;
-  const coin = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .05, 12), new THREE.MeshLambertMaterial({ color: 0xffcf33, emissive: 0x8a5a00 }));
-  coin.rotation.x = Math.PI / 2; coin.position.y = 2.55; merchant.add(coin);
-  body.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  return { body, head, armL, armR, coin };
+  const part = (parent,w,h,d,col,x,y,z,rz=0,rx=0,round=true) => {
+    const q=mesh(round&&Math.min(w,h,d)>.10?RBOX:BOX,baseMat(col),x,y,z,parent);
+    q.scale.set(w,h,d);q.rotation.set(rx,0,rz);return q;
+  };
+  const cut = (parent, outline, depth, col, x,y,z,b=.018) => {
+    const shape=new THREE.Shape();
+    outline.forEach(([u,v],i)=>i===0?shape.moveTo(u,v):shape.lineTo(u,v));
+    shape.closePath();
+    const geometry=new THREE.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:b>0,bevelSegments:1,bevelSize:b,bevelThickness:b,curveSegments:1});
+    geometry.translate(0,0,-depth/2);
+    return mesh(geometry,baseMat(col),x,y,z,parent);
+  };
+  const group = (parent,x,y,z)=>{const g=new THREE.Group();parent.add(g);g.position.set(x,y,z);return g;};
+  const P=part;
+  const coat=0x8b5033, coatShadow=0x63382c, cuffs=0xb97f4d, leather=0x785033, dark=0x3e3232;
+  const linen=0xd6a85f, linenHi=0xf2cb7e, brass=0xdca951, brassHi=0xf8d786, steel=0x466e69;
+  const teal=0x2b796c, tealHi=0x5b9d87, tealSh=0x2a5650;
+  const skin=0xeab181, skinHi=0xf5c697,skinSh=0xc28260, pink=0xeaa180;
+  const hair=0x453737, hairHi=0x6d5143, gray=0xa29484;
+  // Broad soles, cuffed tradesman's boots and deep cinnamon coat.
+  for(const s of [-1,1]){
+    P(body,.23,.40,.245,dark,s*.15,.32,0);
+    const boot=P(body,.27,.177,.39,leather,s*.151,.108,.061,s*.06);
+    P(body,.258,.045,.345,dark,s*.151,.033,.081);
+    P(body,.225,.046,.077,cuffs,s*.151,.139,.207);
+    P(body,.204,.062,.261,coatShadow,s*.15,.22,.015);
+    P(body,.084,.057,.034,brassHi,s*.15,.215,.165);
+  }
+  P(body,.644,.464,.453,coat,0,1.012,-.03);
+  P(body,.638,.387,.434,coatShadow,0,.665,-.014);
+  const apron = [[-.214,.332],[.213,.332],[.251,.04],[.29,-.289],[.192,-.358],[-.204,-.355],[-.282,-.278],[-.255,.002]];
+  cut(body,apron,.048,linen,0,.784,.232);
+  P(body,.432,.057,.053,linenHi,0,.476,.261);
+  for(const s of [-1,1]){
+    P(body,.055,.389,.039,leather,s*.155,1.054,.248,s*.115);
+    P(body,.107,.07,.040,brass,s*.155,1.034,.267,s*.135);
+    P(body,.045,.033,.036,coatShadow,s*.155,1.034,.291,s*.135);
+  }
+  P(body,.526,.085,.079,leather,0,.744,.269);
+  P(body,.112,.111,.043,brass,-.02,.743,.328);
+  P(body,.061,.057,.037,dark,-.02,.745,.35);
+  // Two distressed pockets, a tied purse and a visible folded receipt.
+  for(const s of [-1,1]){
+    const x=s*.154;
+    const pocket=cut(body,[[-.086,.073],[.089,.071],[.087,-.035],[.05,-.063],[-.055,-.068],[-.088,-.042]],.036,s<0?0xb8864c:0xc69456,x,.572,.266,.011);
+    pocket.rotation.z=s*.075;
+    P(body,.146,.030,.036,linenHi,x,.632,.293,s*.075);
+    P(body,.035,.026,.028,brassHi,x,.598,.3);
+  }
+  P(body,.09,.117,.029,0xf0d8a8,.164,.633,.263,-.24);
+  P(body,.153,.158,.141,leather,-.267,.686,.229,-.095);
+  P(body,.108,.038,.138,brass,-.266,.755,.238);
+  P(body,.042,.041,.029,brassHi,-.274,.695,.311,.78);
+  // Teal scarf and stitched cloth end.
+  P(body,.507,.108,.428,tealSh,0,1.245,.017);
+  P(body,.462,.104,.24,teal,0,1.23,.150);
+  P(body,.197,.082,.075,tealHi,-.062,1.251,.272,.113);
+  P(body,.103,.233,.077,teal,-.177,1.132,.27,-.22);
+  P(body,.108,.054,.079,tealHi,-.154,1.032,.275,-.24);
+  P(body,.074,.082,.064,brassHi,.074,1.203,.289,.785);
+  // Shop stock: tall hiking pack, rolled teal blanket, tied delivery bundle and little bottle.
+  const pack=group(body,0,.9,-.30);
+  P(pack,.591,.583,.30,coatShadow,0,.001,-.038);
+  P(pack,.556,.499,.34,leather,0,.016,-.067);
+  P(pack,.545,.151,.327,cuffs,0,.227,-.041,.035);
+  P(pack,.356,.214,.06,0x9c6645,0,.008,-.241);
+  P(pack,.108,.085,.074,brassHi,0,.06,-.272);
+  for(const s of [-1,1]){
+    P(pack,.08,.482,.049,coatShadow,s*.173,.005,-.237);
+    P(pack,.097,.063,.045,brass,s*.173,.101,-.266);
+  }
+  const rollGeo=new THREE.CylinderGeometry(.108,.108,.686,8);
+  const roll = mesh(rollGeo,baseMat(teal),0,.339,-.099,pack); roll.rotation.z=Math.PI/2;
+  for(const s of [-1,1]) {
+    const end=mesh(new THREE.CylinderGeometry(.084,.084,.024,7),baseMat(tealHi),s*.345,.339,-.099,pack);end.rotation.z=Math.PI/2;
+    P(pack,.058,.213,.181,coatShadow,s*.186,.341,-.1);
+    P(pack,.044,.038,.055,brassHi,s*.186,.446,-.128);
+  }
+  const parcel=group(pack,-.151,-.235,-.16);parcel.rotation.z=.13;
+  P(parcel,.257,.159,.183,0xb9a078,0,0,0);P(parcel,.038,.164,.194,0x775b39,0,0,0);
+  P(parcel,.268,.035,.190,0x775b39,0,0,0);
+  P(pack,.131,.17,.135,0x427e79,.316,-.09,-.108);
+  P(pack,.098,.075,.103,0x499b90,.316,.019,-.108);
+  P(pack,.093,.04,.093,0xb48755,.316,.062,-.108);
+  P(pack,.087,.086,.023,0xe1bb77,.316,-.109,-.18);
+
+  // Face: full cheek silhouette, friendly eyebrows, warm cheeks, tidy moustache and chin.
+  cut(head,[[-.223,-.19],[-.286,-.122],[-.285,.151],[-.215,.218],[.211,.218],[.289,.144],[.284,-.12],[.21,-.186]],.346,skin,0,.258,.041,.024);
+  P(head,.454,.093,.139,skinHi,0,.125,.163);
+  for(const s of [-1,1]){
+    P(head,.1,.131,.145,skin,s*.272,.248,.031);
+    P(head,.046,.076,.049,skinSh,s*.3,.246,.091);
+    P(head,.102,.042,.035,pink,s*.184,.248,.229);
+    P(head,.119,.041,.034,hairHi,s*.112,.352,.24,-s*.15);
+    P(head,.099,.066,.024,0xf4dfbc,s*.113,.303,.243);
+    P(head,.051,.068,.027,0x423039,s*.107,.302,.264);
+    P(head,.025,.022,.018,0xffedd0,s*.105-.012,.32,.283);
+    P(head,.114,.05,.056,hair,s*.06,.180,.249,s*.17);
+  }
+  P(head,.076,.071,.079,skinHi,0,.25,.25);
+  P(head,.087,.028,.059,skinSh,0,.213,.267);
+  P(head,.087,.018,.027,0x7a4b3b,.006,.141,.239,.06);
+  P(head,.137,.056,.061,hair,.006,.105,.205);
+  P(head,.078,.024,.037,gray,.030,.101,.239,.096);
+  P(head,.409,.137,.403,hair,0,.426,-.017);
+  for(const s of [-1,1]) {
+    P(head,.091,.227,.218,hair,s*.241,.315,-.083,-s*.1);
+    P(head,.05,.117,.091,gray,s*.265,.295,-.006,s*.052);
+  }
+  // Low, rakish traveling hat: angular brim, raised crown, brass rosette and one teal plume.
+  const hat=group(head,0,.468,-.016);hat.rotation.z=-.13;hat.rotation.x=-.06;
+  const brimG=new THREE.CylinderGeometry(.434,.451,.083,8,1);
+  const brim=mesh(brimG,baseMat(0x654135),0,.012,0,hat);brim.scale.z=.78;brim.rotation.y=Math.PI/8;
+  const crownG=new THREE.CylinderGeometry(.235,.304,.228,8,1);
+  const crown=mesh(crownG,baseMat(0x9b6b46),0,.142,-.024,hat);crown.scale.z=.82;crown.rotation.y=Math.PI/8;
+  const bandG=new THREE.CylinderGeometry(.296,.309,.063,8,1);
+  const band=mesh(bandG,baseMat(tealSh),0,.064,-.024,hat);band.scale.z=.84;band.rotation.y=Math.PI/8;
+  P(hat,.137,.1,.041,brass,-.091,.073,.22,-.13);
+  P(hat,.073,.067,.033,linenHi,-.091,.076,.247,.72);
+  const feather=cut(hat,[[0,-.173],[.068,-.06],[.112,.031],[.091,.122],[.051,.157],[.031,.086],[-.022,.046],[-.028,-.064]],.028,tealHi,.263,.17,-.075,.009);
+  feather.rotation.z=-.41;
+  P(hat,.025,.247,.032,tealSh,.279,.171,-.04,-.39);
+
+  const arm=(s)=>{
+    const q=group(body,s*.393,1.16,0);
+    P(q,.218,.236,.237,coat,0,-.104,0,s*.071);
+    P(q,.182,.182,.201,coatShadow,0,-.264,.004);
+    P(q,.222,.079,.217,cuffs,0,-.315,.008);
+    P(q,.172,.167,.17,skin,0,-.419,.016);
+    P(q,.072,.088,.137,skinHi,-s*.072,-.404,.046,-s*.12);
+    return q;
+  };
+  const armL=arm(1), armR=arm(-1);
+  const book=group(armL,.049,-.405,.129);book.rotation.z=-.18;
+  P(book,.208,.291,.080,tealSh,0,0,0);
+  P(book,.174,.243,.060,0xe0c39b,0,-.009,.007);
+  P(book,.202,.269,.032,teal,0,0,.049);
+  P(book,.174,.035,.031,brassHi,0,.081,.078);
+  P(book,.07,.069,.025,linenHi,.01,-.01,.072,.785);
+  armL.rotation.x=-.47;armL.rotation.z=.07;
+  return {body,head,armL,armR,headTop:2.64};
 })();
 const MAX_LV = 500;
 const tierFor = l => l < 50 ? 0 : Math.max(1, Math.min(5, Math.floor(l / 100))); // automatic earned power, never another job choice
@@ -6389,18 +6503,72 @@ let dunBoss = false;
 let inDungeon = null, owStash = [], dunCleared = false, exitT = 0, fadeBusy = false, dunT = 60;   // 첫 던전은 1분쯤 뒤, 그다음은 깬 뒤 약 20분마다
 const DUN_GAP = () => rand(18, 22) * 60;
 const dungeons = [];
-const portalMat = new THREE.MeshBasicMaterial({ color: 0x5a24c8, side: THREE.DoubleSide });
-const portalGlow = new THREE.MeshBasicMaterial({ color: 0xc8a0ff, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-function makePortal(exit) {
-  const g = new THREE.Group(), stone = LM(exit ? 0x8a84a0 : 0x4e4660), dark = LM(0x2a2434);
-  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, q = new THREE.Mesh(inst.rock.geo, i % 2 ? stone : dark); q.position.set(Math.cos(a) * 1.25, .12, Math.sin(a) * 1.25); q.scale.set(.32, .2, .28); q.rotation.y = a; q.castShadow = q.receiveShadow = true; g.add(q); }
-  for (const sx of [-1, 1]) { mesh(BOX, stone, sx * 1.02, 1.15, -.2, g).scale.set(.42, 2.3, .42); mesh(BOX, dark, sx * 1.02, 2.38, -.2, g).scale.set(.54, .2, .54); mesh(BOX, dark, sx * 1.02, .1, -.2, g).scale.set(.56, .2, .56); }
-  mesh(BOX, stone, 0, 2.6, -.2, g).scale.set(2.7, .34, .52);
-  mesh(BOX, LM(0xb07aff, { emissive: 0x5a20b0 }), 0, 2.6, .07, g).scale.set(.32, .22, .05);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(.86, 20), portalMat); disc.position.set(0, 1.18, -.2); disc.scale.y = 1.3; g.add(disc);
-  const swirl = new THREE.Mesh(new THREE.RingGeometry(.3, .66, 20, 1, 0, 4.4), portalGlow); swirl.position.set(0, 1.18, -.18); swirl.scale.y = 1.3; g.add(swirl);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.05, 20), portalGlow); floor.rotation.x = -Math.PI / 2; floor.position.y = .04; g.add(floor);
-  scene.add(g); return { g, disc, swirl, floor };
+/* PORTAL_ART_V2 — five native 3D gate designs; no gameplay changes */
+const PORTAL_ART={
+ hunt:{stone:0x91a392,light:0xd4dfbb,dark:0x4a6558,trim:0xa98b50,gem:0x52cba6,high:0xc0ffe5,void:0x123e33,leaf:0x438b63,shape:0,mark:'hunt'},
+ dungeon:{stone:0x56516e,light:0x9384b4,dark:0x2c293e,trim:0x8b6b9d,gem:0xa875ff,high:0xe7d0ff,void:0x24134f,leaf:0x5b4070,shape:1,mark:'dungeon'},
+ retreat:{stone:0x6c879a,light:0xc3d5d8,dark:0x394958,trim:0x83b4bd,gem:0x58b9dc,high:0xcdfaff,void:0x102d49,leaf:0x5d7d88,shape:2,mark:'retreat'},
+ clear:{stone:0xb9b39c,light:0xece2c7,dark:0x6b685d,trim:0xd2a963,gem:0xffcc73,high:0xfff2ba,void:0x5d3c24,leaf:0xa38a55,shape:3,mark:'clear'},
+ home:{stone:0xab8966,light:0xe8d5aa,dark:0x675540,trim:0xcaa664,gem:0xf4b966,high:0xffe5b5,void:0x583d25,leaf:0x7a9555,shape:0,mark:'home'}
+};
+const PORTAL_GEO={box:RBOX,rock:new THREE.IcosahedronGeometry(.5,0),gem:new THREE.OctahedronGeometry(.5,0),leaf:new THREE.SphereGeometry(.5,7,4),cyl:new THREE.CylinderGeometry(.5,.5,1,10),cone:new THREE.ConeGeometry(.5,1,6)};
+const PORTAL_SOLID=new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true});
+const PORTAL_CACHE=new Map();
+function portalRes(kind){
+ if(PORTAL_CACHE.has(kind))return PORTAL_CACHE.get(kind);const A=PORTAL_ART[kind];
+ const archY=t=>1.10+1.06*Math.sin(t)+(A.shape===1?.20*Math.pow(Math.sin(t),6):A.shape===3?.10*Math.pow(Math.sin(t),4):0);
+ const sh=new THREE.Shape();sh.moveTo(-.83,.13);sh.lineTo(-.83,1.10);for(let j=0;j<=22;j++){const t=Math.PI-j*Math.PI/22;sh.lineTo(.83*Math.cos(t),archY(t)-.055);}sh.lineTo(.83,.13);sh.closePath();
+ const aperture=new THREE.ShapeGeometry(sh);const ap=aperture.attributes.position,uv=aperture.attributes.uv;for(let i=0;i<ap.count;i++)uv.setXY(i,ap.getX(i)/1.66+.5,(ap.getY(i)-.13)/2.28);uv.needsUpdate=true;
+ const shader=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uTime:{value:0},uLow:{value:new THREE.Color(A.void)},uMid:{value:new THREE.Color(A.gem)},uHigh:{value:new THREE.Color(A.high)}},vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:`varying vec2 vUv; uniform float uTime; uniform vec3 uLow,uMid,uHigh;
+ void main(){vec2 p=vec2((vUv.x-.5)*1.60,(vUv.y-.45)*1.9);float r=length(p),a=atan(p.y,p.x),t=uTime*.75;
+ float swirl=.5+.5*sin(a*3.0-r*13.0+t*1.7+sin(r*6.0-t)*.7);float satin=.5+.5*sin(a*7.0+r*16.0-t*1.1);
+ float thread=pow(swirl,5.0)*(.35+.65*satin);float edge=smoothstep(.70,1.11,r);float heart=1.0-smoothstep(.07,.40,r);
+ vec3 c=mix(uLow,uMid,.31+.29*swirl+.20*edge);c=mix(c,uHigh,clamp(thread*.34+heart*.55+edge*.22,0.,.78));
+ float stars=step(.975,fract(sin(dot(floor(vUv*vec2(24.,32.)),vec2(12.9898,78.233)))*43758.5453));c=mix(c,uHigh,stars*.45*(.45+.55*sin(t*2.+a*8.)));
+ gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
+ const glow=new THREE.MeshBasicMaterial({color:A.high,transparent:true,opacity:.60,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+ const seal=new THREE.MeshBasicMaterial({color:A.gem,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide});
+ const bright=new THREE.MeshBasicMaterial({color:A.high,side:THREE.DoubleSide});
+ const res={archY,aperture,shader,glow,seal,bright,ringA:new THREE.RingGeometry(.37,.49,24,1,0,2.30),ringB:new THREE.RingGeometry(.57,.63,24,1,0,1.76),floorA:new THREE.RingGeometry(1.06,1.13,36),floorB:new THREE.RingGeometry(.77,.82,36),floorDot:new THREE.CircleGeometry(.045,6),floorFill:new THREE.CircleGeometry(1.0,24)};PORTAL_CACHE.set(kind,res);return res;
+}
+function makePortal(kind){
+ const A=PORTAL_ART[kind];if(!A)throw new Error('Unknown portal art '+kind);const R=portalRes(kind),g=new THREE.Group();g.userData.portalKind=kind;
+ const sets=new Map(),batches=[];function put(k,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){if(!sets.has(k))sets.set(k,[]);sets.get(k).push([c,x,y,z,w,h,d,rx,ry,rz]);}
+ put('cyl',A.dark,0,.055,0,2.87,.11,2.66,0,Math.PI/10);put('cyl',A.stone,0,.135,0,2.55,.12,2.35,0,Math.PI/10);
+ for(let j=0;j<12;j++){const th=j*Math.PI/6;put('box',j%2?A.light:A.stone,Math.cos(th)*1.21,.18,Math.sin(th)*1.10,.35,.15,.20,0,-th+Math.PI/2);}
+ for(const sd of [-1,1]){
+  put('box',A.dark,sd*1.01,.24,-.18,.61,.32,.69);put('box',A.light,sd*1.01,.39,-.18,.49,.13,.57);
+  for(let j=0;j<3;j++){put('box',j===1?A.light:A.stone,sd*1.01,.52+j*.29,-.19,.35,.33,.45,0,0,sd*(j===1?.045:0));put('box',A.trim,sd*.84,.52+j*.29,.05,.072,.27,.055);}
+  put('box',A.dark,sd*1.01,1.27,-.19,.47,.22,.52);put('gem',A.gem,sd*1.01,.87,.10,.18,.29,.17,0,0,sd*.07);
+ }
+ for(let j=0;j<11;j++){const t=j*Math.PI/10,x=1.01*Math.cos(t),y=R.archY(t),q=.001,dy=(R.archY(t+q)-R.archY(t-q))/(2*q),rz=Math.atan2(dy,-1.01*Math.sin(t));
+  put('box',j===5?A.light:j%2?A.stone:A.light,x,y,-.19,.39,.36,.49,0,0,rz);put('box',A.dark,x,y,-.43,.40,.37,.17,0,0,rz);put('box',A.trim,.865*Math.cos(t),y-.105*Math.sin(t),.07,.28,.072,.055,0,0,rz);
+ }
+ if(kind==='hunt'||kind==='home'){
+  for(const sd of [-1,1])for(let j=0;j<5;j++){const y=.52+j*.29,x=sd*(1.12+.10*Math.sin(j*1.4));put('leaf',j%2?A.leaf:0x6ea96a,x,y,.16,.27,.13,.12,0,0,sd*(.65+j*.13));}
+  for(const sd of [-1,1]){put('box',0x78593c,sd*1.16,.50,.02,.22,.22,.34);put('gem',A.gem,sd*1.22,.70,.03,.18,.30,.17);}
+ }else if(kind==='dungeon'){
+  for(const sd of [-1,1]){put('rock',A.dark,sd*1.32,.32,.14,.44,.48,.47,0,sd*.29);put('gem',A.gem,sd*1.28,.68,.15,.35,.94,.34,0,0,-sd*.23);put('gem',A.light,sd*1.54,.40,.07,.22,.53,.22,0,0,-sd*.39);put('cone',A.dark,sd*.71,2.18,-.22,.29,.59,.28,0,0,-sd*.31);}
+ }else if(kind==='retreat'){
+  for(const sd of [-1,1]){put('box',A.dark,sd*1.23,.61,-.13,.24,1.12,.32,0,0,sd*.13);put('gem',A.gem,sd*1.27,1.13,.06,.22,.52,.21,0,0,sd*.13);}
+ }else{
+  for(const sd of [-1,1])for(let j=0;j<3;j++){put('gem',j===0?A.trim:A.light,sd*(1.12+j*.13),1.50+j*.23,-.12,.20,.48,.22,0,0,-sd*(.67+j*.12));}
+  for(const sd of [-1,1])put('gem',A.gem,sd*1.23,.64,.07,.26,.46,.24);
+ }
+ const cy=R.archY(Math.PI/2)+.13;put('box',A.dark,0,cy,-.04,.67,.49,.43);put('box',A.trim,0,cy,.16,.56,.42,.10);
+ const glyph=new THREE.Group();glyph.position.set(0,cy,.228);g.add(glyph);
+ function line(x1,y1,x2,y2,w=.065){const o=new THREE.Mesh(RBOX,R.bright);o.position.set((x1+x2)/2,(y1+y2)/2,0);o.scale.set(Math.hypot(x2-x1,y2-y1),w,.055);o.rotation.z=Math.atan2(y2-y1,x2-x1);glyph.add(o);}
+ if(kind==='hunt'){line(0,-.15,0,.18,.075);line(-.13,.00,.13,.00);line(-.07,.10,0,.20);line(.07,.10,0,.20);}
+ if(kind==='dungeon'){const q=new THREE.Mesh(PORTAL_GEO.gem,R.bright);q.scale.set(.31,.37,.14);glyph.add(q);}
+ if(kind==='retreat'){line(-.18,0,.18,0);line(-.18,0,-.035,.15);line(-.18,0,-.035,-.15);}
+ if(kind==='clear'){const q=new THREE.Mesh(PORTAL_GEO.gem,R.bright);q.scale.set(.23,.25,.12);glyph.add(q);for(let j=0;j<6;j++){const t=j*Math.PI/3;line(Math.cos(t)*.14,Math.sin(t)*.14,Math.cos(t)*.21,Math.sin(t)*.21,.042);}}
+ if(kind==='home'){line(-.18,.01,0,.15);line(0,.15,.18,.01);line(-.13,0,-.13,-.14);line(.13,0,.13,-.14);line(-.13,-.14,.13,-.14);line(0,-.14,0,-.04,.055);}
+ for(const [k,L] of sets){const batch=new THREE.InstancedMesh(PORTAL_GEO[k],PORTAL_SOLID,L.length),dummy=new THREE.Object3D(),c=new THREE.Color();for(let i=0;i<L.length;i++){const [cc,x,y,z,w,h,d,rx,ry,rz]=L[i];dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();batch.setMatrixAt(i,dummy.matrix);batch.setColorAt(i,c.setHex(cc));}batch.instanceMatrix.needsUpdate=true;batch.instanceColor.needsUpdate=true;batch.castShadow=batch.receiveShadow=true;g.add(batch);batches.push(batch);}
+ const disc=new THREE.Mesh(R.aperture,R.shader);disc.position.z=-.17;disc.onBeforeRender=()=>{R.shader.uniforms.uTime.value=time;};g.add(disc);
+ const swirl=new THREE.Group();swirl.position.set(0,1.17,-.13);swirl.scale.y=1.16;g.add(swirl);for(let i=0;i<3;i++){const v=new THREE.Mesh(i===1?R.ringB:R.ringA,R.glow);v.rotation.z=i*Math.PI*2/3+.18;swirl.add(v);}
+ const floor=new THREE.Group();floor.position.y=.205;g.add(floor);function flat(geo,mat,y=0,x=0,z=0){const f=new THREE.Mesh(geo,mat);f.rotation.x=-Math.PI/2;f.position.set(x,y,z);floor.add(f);return f;}
+ flat(R.floorA,R.glow,.012);flat(R.floorB,R.seal,.011);const fill=flat(R.floorFill,R.seal,.004);fill.scale.setScalar(.74);for(let j=0;j<8;j++){const t=j*Math.PI/4;flat(R.floorDot,R.bright,.017,Math.sin(t)*.94,Math.cos(t)*.94);}
+ scene.add(g);return {g,disc,swirl,floor,dispose(){for(const b of batches)b.dispose();}};
 }
 // 던전 안: 입구 방 → 통로 → 방 → 통로 → 방 → 통로 → 보스 방 (한 줄로 이어진 단순한 길)
 //   [x1, z1, x2, z2] 던전 기준 좌표 (z 가 작을수록 화면 위쪽, 안쪽). 통로(c)는 양쪽 방 안까지 넉넉히 겹쳐야 지나갈 수 있음
@@ -6470,10 +6638,10 @@ const torches = [];
   });
   [[0, 3, -2], [0, 2, -17], [21.5, 3, -17], [21.5, 3, -42]].forEach(([x, y, z], i) => { const l = new THREE.PointLight(i % 2 ? 0xa070ff : 0xffa04a, 18, 16, 1.3); l.position.set(DX + x, y, DZ + z); arena.add(l); });
 }
-const exitP = makePortal(true); exitP.g.visible = false; exitP.g.position.set(BOSS_C[0], 0, BOSS_C[1]);
+const exitP = makePortal('clear'); exitP.g.visible = false; exitP.g.position.set(BOSS_C[0], 0, BOSS_C[1]);
 // 입구 방 왼쪽의 돌아가는 문: 언제든 던전을 포기하고 밖으로 나감
 const BACK_C = [DX - 3.5, DZ + .3];
-const backP = makePortal(true); backP.g.visible = false; backP.g.position.set(BACK_C[0], 0, BACK_C[1]); backP.g.rotation.y = Math.PI / 2;
+const backP = makePortal('retreat'); backP.g.visible = false; backP.g.position.set(BACK_C[0], 0, BACK_C[1]); backP.g.rotation.y = Math.PI / 5;
 let dunInT = 0;
 
 function fade(cb) {
@@ -6497,7 +6665,7 @@ function spawnDungeon(force) {
     if (obstacles.some(o => wHyp(o.x - x, o.z - z) < o.r + 1.8)) continue;
     if (dungeons.some(o => wHyp(o.x - x, o.z - z) < 20) || chests.some(o => wHyp(o.x - x, o.z - z) < 3)) continue;
     if (!force && onScreen(nearV(x, P.x), nearV(z, P.z), 2.5)) continue;
-    const d = { x, z, r: 2.6, c: '#b070ff', m: makePortal(false), appear: 0 };
+    const d = { x, z, r: 2.6, c: '#b070ff', m: makePortal('dungeon'), appear: 0 };
     dungeons.push(d); miniMarks.push(d);
     message('어딘가에 던전이 나타났어요!', 'lv', 2.2); SFX.wind();
     return d;
@@ -6552,7 +6720,7 @@ function leaveDungeon(byDeath) {
     arena.visible = false; exitP.g.visible = false; backP.g.visible = false; restoreLights();
     {   // 깨든 포기하든(입구로 나옴·귀환·죽음) 나오면 그 던전은 바로 사라짐
       const won = dunCleared;
-      dunT = DUN_GAP(); { const k = dungeons.indexOf(d); if (k >= 0) dungeons.splice(k, 1); } scene.remove(d.m.g);
+      dunT = DUN_GAP(); { const k = dungeons.indexOf(d); if (k >= 0) dungeons.splice(k, 1); } scene.remove(d.m.g); d.m.dispose?.();
       const i = miniMarks.indexOf(d); if (i >= 0) miniMarks.splice(i, 1);
       setTimeout(() => message(won ? '던전이 사라졌어요' : '던전을 포기해서 입구가 사라졌어요', won ? 'lv' : 'info', 1.8), 300);
       for (let j = 0; j < 26; j++) glow.spawn({ x: d.wx + rand(-1, 1), y: rand(.2, 2.4), z: d.wz + rand(-.6, .3), vx: rand(-1, 1), vy: rand(1, 3), vz: rand(-1, 1), g: 0, s: rand(.06, .12), life: rand(.6, 1.1), col: j % 2 ? 0xc8a0ff : 0xffffff });
@@ -6579,10 +6747,8 @@ const townG = new THREE.Group(); townG.position.set(TC, 0, TC); townG.visible = 
     const c = mesh(new THREE.ConeGeometry(1.1, 2.2, 7), LM(i % 2 ? 0x2f6b2a : 0x3a7d2f), x, 2.1, z, townG); c.castShadow = true; }
   [[-3.6, 5.4], [3.6, 5.4]].forEach(([x, z]) => { mesh(BOX, woodD, x, 1, z, townG).scale.set(.14, 2, .14); const l = mesh(BOX, LM(0xffd27a, { emissive: 0xffb040 }), x, 2.05, z, townG); l.scale.set(.3, .3, .3); });   // 길가 등불
 }
-const townP = makePortal(true); townP.g.visible = false; townP.g.position.set(TC, 0, TC + 8.2);
-const retP = makePortal(true); retP.g.visible = false;   // 사냥터 가운데: 베이스캠프로 돌아가는 포탈
-{ const gm = new THREE.MeshBasicMaterial({ color: 0x2a9a5a, side: THREE.DoubleSide }), gg = new THREE.MeshBasicMaterial({ color: 0x9dffb8, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  for (const q of [townP, retP]) { q.disc.material = gm; q.swirl.material = gg; q.floor.material = gg; } }
+const townP = makePortal('hunt'); townP.g.visible = false; townP.g.position.set(TC, 0, TC + 8.2);
+const retP = makePortal('home'); retP.g.visible = false;   // 사냥터 가운데: 베이스캠프로 돌아가는 포탈
 let retArm = false, townArm = false;
 function enterTown(instant) {
   const go = () => {
@@ -6824,6 +6990,13 @@ function frame() {
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 
+  // Town-only merchant name follows the same pixel-aligned world projection as HP bars.
+  if (started && inTown && camp.visible && merchant.visible) {
+    const wx=camp.position.x+merchant.position.x,wz=camp.position.z+merchant.position.z;
+    const [mx,my,on]=toScreen(wx,MER.headTop-GH(wx,wz),wz);
+    merchantName.hidden=!(on && mx>44 && mx<cssW-44 && my>20 && my<cssH-8);
+    if (!merchantName.hidden) merchantName.style.transform=`translate3d(${mx}px,${my}px,0) translate(-50%,-100%)`;
+  } else merchantName.hidden=true;
   // HP 바
   placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);
   for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, false);   // 몬스터 체력은 완전히 비공개 (게이지·숫자 모두 숨김)
@@ -6982,15 +7155,20 @@ tap('shopB', openShop);
 tap('shopInv', openInv);
 tap('shopClose', closeMenus);
 tap('skwClose', closeMenus);
+let merchantWaveAt=-100;
 function updateShopNear() {
   const P = player, near = started && inTown && !P.dead && wHyp(P.pos.x - SHOP_P[0], P.pos.z - SHOP_P[1]) < 2.4;
-  if (near !== shopNear) { shopNear = near; $('shopB').style.display = near ? 'block' : 'none'; }
-  const t = performance.now() / 1000, dx = wrapD(P.pos.x - SHOP_P[0]), dz = wrapD(P.pos.z - SHOP_P[1]), d = Math.hypot(dx, dz);
+  const t = performance.now() / 1000;
+  if (near !== shopNear) { if(near)merchantWaveAt=t; shopNear = near; $('shopB').style.display = near ? 'block' : 'none'; }
+  const  dx = wrapD(P.pos.x - SHOP_P[0]), dz = wrapD(P.pos.z - SHOP_P[1]), d = Math.hypot(dx, dz);
   const want = d < 7 ? Math.atan2(dx, dz) : Math.sin(t * .4) * .5, da = Math.atan2(Math.sin(want - MER.body.rotation.y), Math.cos(want - MER.body.rotation.y));
-  MER.body.rotation.y += da * .08; MER.body.position.y = Math.abs(Math.sin(t * 1.6)) * .02;
-  MER.head.rotation.z = Math.sin(t * 1.3) * .05;
-  MER.armR.rotation.z = near ? -2.5 + Math.sin(t * 9) * .35 : MER.armR.rotation.z * .9 - .01;   // 가까이 오면 손을 흔듦
-  MER.coin.rotation.z = t * 2.5; MER.coin.position.y = 2.55 + Math.sin(t * 2.4) * .07;
+  MER.body.rotation.y += da * .08; MER.body.position.y = Math.sin(t * 1.6) * .013 + .014;
+  const age=t-merchantWaveAt;
+  const wave = near ? clamp(age/.18,0,1)*clamp((1.65-age)/.26,0,1) : 0;
+  MER.head.rotation.z = Math.sin(t * 1.3) * .026 + .065*wave;
+  MER.head.rotation.x = -.028 + Math.sin(age*8)*.032*wave;
+  MER.armR.rotation.x = -.08 - .30*wave;
+  MER.armR.rotation.z = -.10 + wave * (-1.95 + Math.sin(age*11)*.22);
 }
 // 몬스터 왕이 아직 30분이 안 됐으면 숨겨 둠
 function holdKing() { for (const e of enemies) if (e.kind === 'king' && Date.now() < kingAt()) { e.alive = false; e.state = 'dead'; e.dying = 0; e.resp = 5; e.h.root.visible = false; e.bar.el.style.display = 'none'; } }
