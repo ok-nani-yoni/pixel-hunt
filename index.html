@@ -377,7 +377,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.8</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.9</span></footer>
       </section>
     </div>
   </div>
@@ -2926,7 +2926,115 @@ const STUDIO = (() => {
   }
   /* MONSTER_ART_V2 — distinct chunky low-poly monster rigs, combat interface unchanged. */
   const ART_GEO={ball:new THREE.SphereGeometry(.5,10,6),stone:new THREE.IcosahedronGeometry(.5,0),gem:new THREE.OctahedronGeometry(.5,0),cone:new THREE.ConeGeometry(.5,1,6),tube:new THREE.CylinderGeometry(.46,.5,1,7),cap:new THREE.SphereGeometry(.5,12,5,0,Math.PI*2,0,Math.PI/2)};
+  /* DGR_EXTRA_MONSTERS_V1: 18 original low-poly fantasy archetypes. */
+  const ART_EXTRA_NAMES=new Set(['bison','bee','stag','bat','beetle','serpent','wraith','spirit','scorpion','bandit','crab','fox','skeleton','knight','demon','mage','eagle','harpy']);
+  ART_GEO.box=RBOX;
+  ART_GEO.kingRing=new THREE.TorusGeometry(.96,.026,5,32);
+  function artExtra(m,zone){
+    const root=new THREE.Group(),R={root,body:null,head:null,eyes:null,legs:[],arms:[],tail:null,extras:[],wings:[],arch:m.arch,isBoss:m.tier==='boss'};
+    const a=m.arch,king=!!m.king,boss=R.isBoss,shadeA=(c,x)=>col(c).lerp(col(x>0?'#fff3dc':'#282033'),Math.abs(x));
+    const p=mkMat(m.primary),s=mkMat(m.secondary),d=mkMat(shadeA(m.primary,-.32)),l=mkMat(shadeA(m.primary,.25)),f=mkMat(m.accent||zone.accent),gl=mkGlowMat(m.accent||zone.accent,.45),ink=mkMat('#2a2531'),iv=mkMat('#f4e2bc'),gold=mkMat('#cfa45c'),steel=mkMat('#8f9da6'),skin=mkMat('#c59c79');
+    const group=(P,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);P.add(g);return g;};
+    function part(P,k,M,x,y,z,w,h,d,rx=0,ry=0,rz=0){const o=new THREE.Mesh(ART_GEO[k],M);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;P.add(o);return o;}
+    const ball=(P,M,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>part(P,'ball',M,x,y,z,w,h,d,rx,ry,rz), box=(P,M,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>part(P,'box',M,x,y,z,w,h,d,rx,ry,rz), gem=(P,M,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>part(P,'gem',M,x,y,z,w,h,d,rx,ry,rz), rock=(P,M,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>part(P,'stone',M,x,y,z,w,h,d,rx,ry,rz);
+    function seg(P,M,A,B,w,k='tube',dep=w){const u=new THREE.Vector3(...A),v=new THREE.Vector3(...B),q=v.clone().sub(u),o=part(P,k,M,(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2,w,q.length(),dep);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),q.normalize());return o;}
+    function eyes(H,x,y,z,w=.16,h=.18,sl=.18){const E=mkGlowMat(m.eye||'#fbe399',.30),white=mkMat('#fff3d9');const L=group(H,-x,y,z),Q=group(H,x,y,z);for(const [i,g]of [L,Q].entries()){let sd=i?1:-1;ball(g,ink,0,0,0,w*1.15,h*1.10,.075);ball(g,E,0,0,.041,w*.84,h*.82,.052);ball(g,ink,sd*.01,-.012,.073,w*.49,h*.57,.025);ball(g,white,-.024,h*.22,.092,w*.20,h*.21,.012);if(sl)box(H,d,sd*x,y+h*.58,z+.02,w*1.09,.04,.075,0,0,sd*sl);}R.eyes={leftEye:L,rightEye:Q};}
+    const B=group(root);R.body=B;const head=(x,y,z)=>R.head=group(B,x,y,z);
+    function foot(P,M,x,y,z,w=.25){ball(P,M,x,y,z,w,.16,w*1.18);}
+    function tail(P,x,y,z,A,C,w,M=p){const T=group(P,x,y,z);R.tail=T;seg(T,M,[0,0,0],A,w);seg(T,l,A,C,w*.74,'cone');return T;}
+    function feather(W,sd,j,M,len=.62){const x=sd*(.32+j*.15),z=.16-j*.04;part(W,'gem',M,x,-.10-j*.035,z,len,.18,.11,0,sd*.18,sd*(-.36-j*.07));}
+    function claw(P,sd,x,y,z,w=.30){const C=group(P,x,y,z);ball(C,p,0,0,.06,w,.20,w*.92);seg(C,p,[sd*.09,0,.12],[sd*.17,.02,.32],w*.54,'cone');seg(C,l,[-sd*.07,0,.12],[-sd*.09,.02,.34],w*.51,'cone');return C;}
+    if(a==='bison'||a==='stag'||a==='fox'){
+      const fox=a==='fox',stag=a==='stag',bi=a==='bison';B.position.y=bi?.68:stag?.78:.55;
+      ball(B,p,0,.08,-.04,bi?1.02:stag?.68:.56,bi?.79:stag?.61:.47,bi?1.18:1.01);ball(B,s,0,-.12,.04,bi?.76:.46,.23,.81);
+      if(bi){ball(B,d,0,.29,.27,.98,.83,.68);ball(B,l,0,.52,.12,.74,.38,.57);}
+      const H=head(0,bi?.28:stag?.31:.20,.49);ball(H,p,0,.14,.10,bi?.84:stag?.56:.65,bi?.67:stag?.59:.53,.58);ball(H,s,0,-.055,.36,bi?.61:.39,.25,.36);ball(H,ink,0,.02,.50,bi?.37:.18,.15,.11);eyes(H,bi?.25:stag?.18:.19,.23,.36,.15,.16,.23);
+      for(const sd of [-1,1]){
+        if(bi){seg(H,iv,[sd*.29,.32,.03],[sd*.49,.37,.015],.22);seg(H,iv,[sd*.49,.37,.015],[sd*.60,.61,-.04],.19,'cone');ball(H,d,sd*.40,.20,-.02,.26,.19,.27);}
+        else if(stag){ball(H,s,sd*.28,.35,-.01,.31,.14,.30,0,0,sd*.42);let A=[sd*.20,.34,-.02],C=[sd*.28,.72,-.03],D=[sd*.40,1.01,-.08];seg(H,iv,A,C,.11);seg(H,iv,C,D,.087,'cone');seg(H,iv,[sd*.25,.59,-.03],[sd*.44,.72,.15],.075,'cone');seg(H,iv,[sd*.31,.77,-.04],[sd*.18,.95,.11],.06,'cone');}
+        else{part(H,'cone',d,sd*.21,.39,-.06,.30,.44,.26,.08,0,-sd*.25);part(H,'cone',s,sd*.22,.39,.055,.15,.28,.12,0,0,-sd*.23);ball(H,s,sd*.23,.00,.23,.31,.25,.30);}
+      }
+      const ly=bi?.43:stag?.65:.34;for(const [x,z]of [[-.25,.31],[.25,.31],[-.25,-.34],[.25,-.34]]){const L=group(root,x,ly,z);R.legs.push(L);seg(L,p,[0,.05,0],[0,-ly+.095,.025],bi?.27:stag?.17:.19);foot(L,d,0,-ly+.06,.045,bi?.28:.22);}
+      if(fox){const T=tail(B,0,.10,-.48,[0,.16,-.46],[.03,.08,-.80],.33,p);ball(T,s,.01,.12,-.65,.35,.29,.47,-.08);}
+      else tail(B,0,.10,-.61,[0,-.17,-.13],[0,-.25,-.22],.12,d);
+    }else if(['bee','bat','eagle','harpy'].includes(a)){
+      const bee=a==='bee',bat=a==='bat',bird=a==='eagle',harpy=a==='harpy';B.position.y=harpy?1.03:.77;R.hover=true;
+      if(bee){ball(B,p,0,.02,-.24,.66,.57,.87);for(const z of [-.18,.07,-.42])ball(B,s,0,.02,z,.64,.55,.16);part(B,'cone',d,0,0,-.72,.17,.25,.17,-Math.PI/2);}
+      else if(bat){ball(B,p,0,.04,-.09,.53,.58,.64);ball(B,s,0,-.03,.20,.38,.34,.20);}
+      else{ball(B,p,0,.05,-.02,harpy?.60:.65,.65,.72);ball(B,s,0,-.025,.27,.47,.43,.28);if(bird)for(let j=0;j<3;j++)part(B,'gem',d,(j-1)*.13,-.03,-.53,.20,.16,.57,-.16);}
+      const H=head(0,harpy?.42:.23,.30);ball(H,harpy?skin:p,0,.10,.04,harpy?.58:.63,harpy?.57:.52,.54);eyes(H,.16,.20,.29,.16,.18,bat?.16:.12);
+      if(bee){for(const sd of [-1,1]){seg(H,d,[sd*.14,.27,0],[sd*.26,.53,.08],.075);ball(H,f,sd*.26,.53,.08,.13,.13,.13);}ball(H,ink,0,-.06,.30,.19,.05,.04);}
+      else if(bat){for(const sd of [-1,1]){part(H,'cone',d,sd*.23,.42,-.01,.28,.46,.26,0,0,-sd*.26);part(H,'cone',s,sd*.23,.39,.09,.12,.27,.11,0,0,-sd*.24);seg(H,iv,[sd*.11,-.06,.26],[sd*.12,-.17,.30],.075,'cone');}ball(H,ink,0,-.07,.31,.29,.09,.04);}
+      else if(bird){part(H,'cone',iv,0,-.01,.39,.28,.36,.27,Math.PI/2);ball(H,d,0,.36,-.06,.45,.22,.42);}
+      else{for(const sd of [-1,1]){part(H,'gem',d,sd*.25,.27,-.06,.20,.56,.25,0,0,-sd*.09);ball(H,p,sd*.22,.38,-.08,.28,.30,.36);}ball(H,d,0,.40,-.04,.63,.26,.45);gem(H,f,0,.40,.25,.15,.24,.09);}
+      for(const sd of [-1,1]){const W=group(B,sd*.29,.16,.03);R.wings.push({g:W,sd});
+        if(bee){const wm=mkMat(shadeA(m.secondary,.60),{transparent:true,opacity:.75,depthWrite:false});ball(W,wm,sd*.34,.07,-.14,.76,.13,.42,0,-sd*.18,sd*.17);ball(W,wm,sd*.33,.04,.14,.70,.12,.34,0,sd*.17,sd*.09);}
+        else if(bat){const wm=mkMat(shadeA(m.primary,-.14),{side:THREE.DoubleSide});for(let j=0;j<3;j++){const end=[sd*(.43+j*.19),-.13-j*.045,-.18+j*.13];gem(W,wm,sd*(.30+j*.17),-.11-j*.025,-.09+j*.12,.65,.40,.105,0,0,-sd*.30);seg(W,d,[0,0,0],end,.055);}seg(W,iv,[sd*.22,.05,.06],[sd*.34,.14,.08],.06,'cone');}
+        else{seg(W,p,[0,0,0],[sd*.52,-.07,0],.25);for(let j=0;j<5;j++)feather(W,sd,j,j%2?p:s,harpy?.67:.64);}
+      }
+      if(bee){for(const sd of [-1,1])for(let j=0;j<3;j++){const L=group(B,sd*.23,-.21,-.38+j*.20);seg(L,d,[0,0,0],[sd*.10,-.13,.02],.055);R.legs.push(L);}}
+      else if(bat){for(const sd of [-1,1]){const L=group(B,sd*.12,-.24,-.04);seg(L,d,[0,0,0],[0,-.16,.06],.075);R.legs.push(L);}}
+      else for(const sd of [-1,1]){const L=group(B,sd*.16,-.35,.01);R.legs.push(L);seg(L,harpy?skin:iv,[0,0,0],[0,-.21,.04],.12);for(let j=-1;j<=1;j++)seg(L,d,[j*.065,-.20,.04],[j*.08,-.23,.19],.067,'cone');}
+    }else if(['beetle','scorpion','crab'].includes(a)){
+      const crab=a==='crab',sc=a==='scorpion';B.position.y=crab?.37:.40;
+      ball(B,p,0,.09,-.08,crab?1.05:sc?.69:.91,crab?.49:sc?.43:.61,crab?.73:1.13);ball(B,l,0,.27,-.15,crab?.88:.74,.24,.72);
+      if(a==='beetle'){for(const sd of [-1,1])ball(B,p,sd*.21,.14,-.16,.43,.48,1.02,0,sd*.04);box(B,d,0,.35,-.10,.055,.065,.88);for(let j=0;j<3;j++)gem(B,f,0,.40-j*.03,.26-j*.26,.16,.13,.17);}
+      if(sc)for(let j=0;j<4;j++)box(B,d,0,.26,.16-j*.20,.53,.09,.065);
+      const H=head(0,.08,.33);ball(H,d,0,.07,.11,crab?.73:.61,.38,.53);eyes(H,crab?.24:.19,crab?.24:.17,.36,.15,.16,.18);
+      if(crab){for(const sd of [-1,1])seg(H,p,[sd*.24,.10,.16],[sd*.24,.24,.32],.13);}
+      if(!crab&&!sc)for(const sd of [-1,1]){seg(H,d,[sd*.17,.24,.17],[sd*.25,.40,.30],.09);seg(H,f,[sd*.25,.40,.30],[sd*.43,.49,.42],.065,'cone');}
+      for(const sd of [-1,1]){const n=crab||sc?4:3;for(let j=0;j<n;j++){const z=.20-j*.22,L=group(root,sd*(crab?.36:.30),.32,z);R.legs.push(L);const A=[sd*.21,.12,j*.03-.06],C=[sd*(crab?.46:.38),-.27,j*.14-.21];seg(L,d,[0,0,0],A,.11);seg(L,p,A,C,.095);ball(L,s,...A,.13,.13,.13);}
+        if(crab||sc){const arm=group(B,sd*.31,0,.28);R.arms.push(arm);seg(arm,p,[0,0,0],[sd*.26,-.02,.24],.20);claw(arm,sd,sd*.31,-.035,.27,crab?.41:.33);}
+      }
+      if(sc){const T=group(B,0,.06,-.49);R.tail=T;let A=[0,0,0];for(const C of [[0,.20,-.30],[0,.48,-.42],[0,.79,-.32],[0,.96,-.08],[0,.93,.17]]){seg(T,p,A,C,.24);ball(T,d,...C,.24,.22,.24);A=C;}seg(T,f,A,[0,.72,.31],.16,'cone');}
+      else if(!crab){for(const sd of [-1,1])seg(H,iv,[sd*.14,-.05,.34],[sd*.25,-.09,.49],.12,'cone');}
+    }else if(a==='serpent'){
+      B.position.y=.22;const pts=[[-.48,-.05,-.18],[-.39,0,-.47],[.02,.02,-.56],[.41,.04,-.40],[.46,.07,-.10],[.16,.11,.11],[-.10,.28,.17],[-.05,.56,.18],[.03,.81,.12]];
+      for(let j=0;j<pts.length-1;j++){const w=.26+j*.013;seg(B,p,pts[j],pts[j+1],w);ball(B,l,...pts[j+1],w,w,w);if(j<6)ball(B,s,pts[j][0],pts[j][1]-.05,pts[j][2]+.06,w*.75,.14,w);}
+      const H=head(.03,.79,.15);ball(H,p,0,.18,.05,.51,.44,.55);ball(H,s,0,.05,.28,.39,.18,.33);eyes(H,.145,.25,.27,.15,.16,.20);for(const sd of [-1,1]){seg(H,iv,[sd*.12,.04,.31],[sd*.12,-.08,.34],.075,'cone');if(/독사|바실리스크|심연/.test(m.name)){ball(H,d,sd*.25,.12,-.07,.39,.53,.16,0,0,sd*.20);ball(H,f,sd*.26,.17,.015,.19,.26,.035);}}
+      const T=group(B,pts[0][0],pts[0][1],pts[0][2]);R.tail=T;seg(T,p,[0,0,0],[-.04,.10,.30],.23,'cone');
+    }else if(a==='spirit'||a==='wraith'){
+      const wrath=a==='wraith';B.position.y=.70;R.hover=true;
+      if(wrath){ball(B,d,0,.10,.03,.78,.70,.55);for(let j=-1;j<=1;j++)part(B,'cone',p,j*.19,-.31,-.04,.34,.70,.28,Math.PI-.16,0,j*.25);ball(B,p,0,.26,-.08,.87,.70,.66);}
+      else{rock(B,p,0,.07,0,.83,.87,.65);gem(B,gl,0,.08,.33,.31,.43,.19);for(let j=0;j<4;j++){const t=j*Math.PI/2;gem(B,j%2?l:f,Math.cos(t)*.36,-.17,Math.sin(t)*.28,.30,.49,.24,0,t,.24);}}
+      const H=head(0,.33,.20);if(wrath){ball(H,d,0,.20,-.01,.76,.74,.60);ball(H,ink,0,.16,.27,.50,.52,.19);ball(H,p,0,.46,.02,.56,.26,.46);}else{ball(H,l,0,.13,0,.63,.56,.54);if(/화염|용암/.test(m.name))part(H,'cone',f,0,.57,0,.30,.64,.30,-.30);else if(/서리|수정/.test(m.name))gem(H,f,0,.47,0,.23,.49,.24);else if(/구름/.test(m.name))for(const sd of [-1,1])ball(H,s,sd*.25,.30,-.02,.39,.31,.40);}
+      eyes(H,.16,.20,wrath?.385:.297,.16,.20,.20);box(H,ink,0,.04,wrath?.382:.29,.19,.06,.035);
+      for(const sd of [-1,1]){const A=group(B,sd*.39,.18,.03);R.arms.push(A);if(wrath){seg(A,d,[0,0,0],[sd*.25,-.25,.12],.23);ball(A,s,sd*.27,-.27,.16,.20,.18,.20);for(let j=0;j<3;j++)seg(A,l,[sd*.24+j*.05,-.26,.20],[sd*.24+j*.05,-.39,.28],.05,'cone');}else{gem(A,gl,sd*.19,-.07,.08,.31,.38,.30);gem(A,l,sd*.29,-.25,.09,.18,.24,.16);}}
+      if(boss){for(const sd of [-1,1])gem(H,f,sd*.30,.44,.04,.22,.48,.23,0,0,-sd*.27);gem(H,gl,0,.65,.06,.25,.40,.25);}
+    }else{
+      const sk=a==='skeleton',band=a==='bandit',kn=a==='knight',mage=a==='mage',dem=a==='demon';B.position.y=.79;
+      if(sk){seg(B,iv,[0,-.22,0],[0,.45,0],.15);box(B,d,0,-.18,.02,.46,.17,.31);for(let j=0;j<4;j++)for(const sd of [-1,1])seg(B,iv,[sd*.03,.02+j*.12,.03],[sd*.27,.04+j*.12,.20],.10);box(B,iv,0,.28,.22,.12,.47,.08);}
+      else if(mage){part(B,'cone',d,0,-.17,.02,.83,.78,.74);ball(B,p,0,.20,-.01,.74,.54,.58);box(B,f,0,-.03,.34,.09,.66,.065);gem(B,gl,0,.24,.34,.22,.28,.14);}
+      else if(kn){box(B,p,0,.10,0,.88,.74,.58);box(B,s,0,.13,.30,.65,.55,.14);box(B,d,0,-.21,.04,.78,.17,.59);gem(B,f,0,.17,.40,.18,.25,.09);}
+      else{ball(B,p,0,.11,0,dem?.88:.66,.72,.50);ball(B,s,0,-.04,.21,dem?.60:.48,.42,.24);box(B,d,0,-.19,.01,.72,.16,.47);box(B,gold,0,-.18,.28,.17,.15,.07);if(dem)for(const sd of [-1,1])gem(B,d,sd*.28,.36,.08,.32,.36,.29);else{box(B,f,.13,.18,.28,.12,.55,.09,0,0,.34);box(B,s,-.28,-.14,.18,.21,.23,.16);}}
+      const H=head(0,.57,.03);
+      if(sk){ball(H,iv,0,.23,.04,.68,.60,.61);ball(H,iv,0,-.03,.18,.47,.28,.39);ball(H,ink,0,.06,.383,.15,.12,.035);for(let j=-2;j<=2;j++)box(H,ink,j*.07,-.10,.36,.025,.08,.03);eyes(H,.17,.24,.35,.20,.21,.25);}
+      else if(kn){box(H,d,0,.27,.03,.72,.71,.64);box(H,s,0,.25,.29,.60,.43,.17);box(H,ink,0,.27,.40,.56,.17,.08);for(let j=-2;j<=2;j++)box(H,steel,j*.085,.10,.402,.04,.18,.035);eyes(H,.16,.30,.45,.14,.13,.22);gem(H,f,0,.63,-.04,.18,.41,.39);}
+      else if(mage){ball(H,d,0,.24,-.01,.75,.70,.61);ball(H,ink,0,.19,.27,.48,.48,.18);ball(H,p,0,.44,.01,.76,.29,.61);part(H,'cone',p,0,.67,-.03,.55,.58,.51,-.28);eyes(H,.16,.23,.37,.16,.18,.10);gem(H,f,0,.49,.28,.16,.23,.10);}
+      else if(dem){ball(H,p,0,.26,.05,.71,.65,.63);ball(H,d,0,.05,.26,.55,.29,.32);eyes(H,.18,.29,.36,.19,.18,.25);for(const sd of [-1,1]){const A=[sd*.29,.43,-.03],C=[sd*.43,.64,-.04],D=[sd*.48,king?.99:.85,.05];seg(H,iv,A,C,.19);seg(H,iv,C,D,.16,'cone');seg(H,iv,[sd*.12,.04,.36],[sd*.15,.19,.40],.085,'cone');}if(king)gem(H,gl,0,.56,.33,.20,.35,.12);}
+      else{ball(H,skin,0,.22,.06,.66,.62,.60);ball(H,d,0,.39,-.06,.71,.55,.64);box(H,p,0,.36,.32,.68,.16,.12);box(H,d,0,.06,.29,.64,.30,.21);eyes(H,.17,.24,.36,.17,.18,.17);seg(H,f,[.25,.29,-.05],[.43,.18,-.09],.18,'cone');}
+      for(const sd of [-1,1]){
+        const L=group(root,sd*.22,.50,0);R.legs.push(L);
+        if(sk){seg(L,iv,[0,.04,0],[0,-.21,.02],.12);ball(L,iv,0,-.22,.02,.16,.16,.16);seg(L,iv,[0,-.22,.02],[0,-.43,.04],.10);foot(L,iv,0,-.43,.11,.23);}
+        else{box(L,kn?s:d,0,-.16,0,kn?.35:.30,.45,.34);foot(L,kn?p:d,0,-.43,.10,.31);}
+        const A=group(B,sd*(dem?.58:kn?.56:.44),.33,.02);R.arms.push(A);
+        if(sk){seg(A,iv,[0,0,0],[0,-.27,.04],.13);ball(A,iv,0,-.27,.04,.15,.15,.15);seg(A,iv,[0,-.27,.04],[0,-.49,.10],.10);ball(A,iv,0,-.49,.10,.18,.17,.19);}
+        else{(kn?box:ball)(A,kn?s:dem?p:d,0,-.19,.01,kn?.39:.31,.48,.33);(kn?box:ball)(A,dem?d:kn?p:skin,0,-.45,.08,dem?.40:.28,.28,.30);if(kn||dem)gem(A,kn?gold:f,0,.08,.01,.41,.35,.40);}
+        if(sd===1&&(sk||band||kn)){const W=group(A,0,-.44,.14);box(W,d,0,.01,0,.13,.24,.12);box(W,gold,0,.13,0,.30,.075,.08);if(band){part(W,'cone',steel,0,.34,0,.15,.38,.075);}else{box(W,steel,0,.43,0,.16,.59,.08);part(W,'cone',iv,0,.78,0,.16,.17,.07);}}
+        if(sd===-1&&(sk||kn)){const sh=group(A,-.04,-.28,.22);gem(sh,d,0,0,0,kn?.55:.45,.68,.18);gem(sh,s,0,0,.10,kn?.43:.34,.55,.09);gem(sh,f,0,.03,.17,.16,.21,.05);}
+        if(sd===1&&mage){seg(A,d,[0,-.59,.12],[0,.68,.10],.11);for(let j=0;j<3;j++)gem(A,gold,Math.sin(j*2.094)*.17,.62,.11+Math.cos(j*2.094)*.12,.12,.34,.12);gem(A,gl,0,.86,.11,.31,.39,.30);}
+        if(dem){for(let j=-1;j<=1;j++)seg(A,iv,[j*.10,-.54,.11],[j*.10,-.65,.24],.08,'cone');const W=group(B,sd*.41,.34,-.22);R.wings.push({g:W,sd});seg(W,d,[0,0,0],[sd*.50,.30,-.01],.16);for(let j=0;j<3;j++){gem(W,d,sd*(.30+j*.16),.13-j*.15,-.03,king?.80:.65,.55,.13,0,0,sd*.27);seg(W,p,[0,0,0],[sd*(.43+j*.18),-.22-j*.12,.02],.075);}}
+      }
+      if(dem){tail(B,0,-.12,-.32,[0,-.23,-.39],[.14,-.09,-.70],.19,d);gem(R.tail,f,.14,-.09,-.70,.24,.29,.19);}
+      if(mage){const robe=group(B,0,-.24,0);part(robe,'cone',p,0,-.05,0,.77,.69,.60);box(robe,f,0,-.33,.16,.57,.065,.37);}
+    }
+    if(boss){const H=R.head||B;if(a==='stag'||a==='bison'){for(const sd of [-1,1])gem(H,gl,sd*.28,.60,.10,.14,.28,.13);}else if(a==='demon'){gem(B,gold,0,.22,.40,.36,.45,.13);gem(B,gl,0,.24,.48,.20,.27,.09);}else if(a==='wraith'||a==='spirit'){for(const sd of [-1,1])gem(B,f,sd*.36,.28,.06,.27,.59,.23,0,0,-sd*.35);}else if(a==='knight'||a==='mage'){box(B,gold,0,.31,.33,.44,.18,.08);gem(H,gl,0,.82,.02,.20,.31,.18);}}
+    if(king){const A=group(root);R.aura=A;const ring=new THREE.Mesh(ART_GEO.kingRing,gl);ring.rotation.x=Math.PI/2;ring.position.y=.045;A.add(ring);for(let j=0;j<4;j++){const t=j*Math.PI/2;gem(A,gold,Math.sin(t)*.93,.11,Math.cos(t)*.93,.09,.15,.09);}}
+    return R;
+  }
+
   function artRig(m,zone){
+    if(ART_EXTRA_NAMES.has(m.arch))return artExtra(m,zone);
     const root=new THREE.Group(),R={root,body:null,head:null,eyes:null,legs:[],arms:[],tail:null,extras:[],arch:m.arch,isBoss:m.tier==='boss'};
     const a=m.arch,name=m.name||'',king=!!m.king,boss=R.isBoss;
     const tint=(c,amt)=>col(c).lerp(col(amt>0?'#fff3d9':'#241c34'),Math.abs(amt));
@@ -3099,6 +3207,9 @@ const STUDIO = (() => {
     }
     if (rig.bubbles) rig.bubbles.forEach(b => { const o = b.userData.o, f = (t * .45 + o.p) % 1; b.position.set(o.x, -.3 + f * .65, o.z); b.scale.setScalar(Math.sin(f * Math.PI)); });   // 슬라임 안에서 올라가는 방울
     // 상태가 바뀔 때 몸 위치가 튀지 않게 부드럽게 이어 줌
+    if(rig.hover)rig.root.position.y+=.055*Math.sin(t*3.4);
+    if(rig.wings)rig.wings.forEach(({g,sd})=>{g.rotation.z=sd*(.15+Math.sin(t*(mv>.1?12:7))*.29);});
+    if(['beetle','scorpion','crab'].includes(rig.arch))rig.legs.forEach((L,i)=>{L.rotation.y=Math.sin(t*7+i*1.4)*.10*mv;});
     const k = 1 - Math.exp(-dt * 16); rig._p.lerp(rig.root.position, k); rig.root.position.copy(rig._p);
   }
   return { build, animate };
@@ -3108,6 +3219,7 @@ const MON_STUDIO = true;
 const STUDIO_ZONES = [{"id": 1, "name": "푸른 초원", "accent": "#a3e635", "monsters": [{"name": "멧돼지", "arch": "boar", "tier": "normal", "primary": "#8d5b3c", "secondary": "#c99a74", "eye": "#fef08a", "accent": "#f8fafc"}, {"name": "좀비", "arch": "zombie", "tier": "normal", "primary": "#6ea86d", "secondary": "#4d7c4c", "eye": "#fef08a", "accent": "#64748b"}, {"name": "새끼 거미", "arch": "spider", "tier": "normal", "primary": "#43384a", "secondary": "#6d597a", "eye": "#fb7185", "accent": "#c084fc"}, {"name": "멧돼지 왕", "arch": "boar", "tier": "boss", "primary": "#6d3b22", "secondary": "#b47b52", "eye": "#fde047", "accent": "#f59e0b"}]}, {"id": 2, "name": "꽃 들판", "accent": "#f472b6", "monsters": [{"name": "꽃 슬라임", "arch": "slime", "tier": "normal", "primary": "#f472b6", "secondary": "#fbcfe8", "eye": "#1e293b", "accent": "#fde047"}, {"name": "들판 들개", "arch": "dog", "tier": "large", "primary": "#d99b52", "secondary": "#f3d5a5", "eye": "#fde047", "accent": "#f472b6"}, {"name": "들판 들개 왕", "arch": "dog", "tier": "boss", "primary": "#b8742a", "secondary": "#fde68a", "eye": "#fbbf24", "accent": "#ec4899"}]}, {"id": 3, "name": "깊은 숲", "accent": "#34d399", "monsters": [{"name": "숲 늑대", "arch": "wolf", "tier": "normal", "primary": "#556b5d", "secondary": "#9ab0a2", "eye": "#6ee7b7", "accent": "#34d399"}, {"name": "갈색 곰", "arch": "bear", "tier": "large", "primary": "#7c4a2b", "secondary": "#b8845d", "eye": "#fde68a", "accent": "#4ade80"}, {"name": "갈색 곰 왕", "arch": "bear", "tier": "boss", "primary": "#5c3319", "secondary": "#c79263", "eye": "#fbbf24", "accent": "#f59e0b"}]}, {"id": 4, "name": "버섯 숲", "accent": "#e879f9", "monsters": [{"name": "독버섯 꼬마", "arch": "mushroom", "tier": "normal", "primary": "#c026d3", "secondary": "#f5d0fe", "eye": "#fef08a", "accent": "#a855f7"}, {"name": "버섯 두꺼비", "arch": "toad", "tier": "large", "primary": "#7c3aed", "secondary": "#ddd6fe", "eye": "#f472b6", "accent": "#e879f9"}, {"name": "버섯 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#581c87", "secondary": "#f0abfc", "eye": "#fde047", "accent": "#e879f9"}]}, {"id": 5, "name": "안개 늪", "accent": "#5eead4", "monsters": [{"name": "늪 슬라임", "arch": "slime", "tier": "normal", "primary": "#38a391", "secondary": "#99f6e4", "eye": "#0f172a", "accent": "#5eead4"}, {"name": "늪 두꺼비", "arch": "toad", "tier": "large", "primary": "#3f6a58", "secondary": "#86b8a0", "eye": "#a7f3d0", "accent": "#2dd4bf"}, {"name": "늪 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#22453a", "secondary": "#5eead4", "eye": "#fde047", "accent": "#14b8a6"}]}, {"id": 6, "name": "황혼의 단풍숲", "accent": "#fb923c", "monsters": [{"name": "단풍 들개", "arch": "dog", "tier": "normal", "primary": "#dc5a2b", "secondary": "#fed7aa", "eye": "#fef08a", "accent": "#fb923c"}, {"name": "갈색 곰", "arch": "bear", "tier": "large", "primary": "#854d27", "secondary": "#c9905c", "eye": "#fde68a", "accent": "#f97316"}, {"name": "단풍 들개 왕", "arch": "dog", "tier": "boss", "primary": "#b91c1c", "secondary": "#fdba74", "eye": "#fde047", "accent": "#fb923c"}]}, {"id": 7, "name": "바위 협곡", "accent": "#f59e0b", "monsters": [{"name": "바위 도마뱀", "arch": "lizard", "tier": "normal", "primary": "#7c7063", "secondary": "#c4b6a6", "eye": "#fbbf24", "accent": "#f59e0b"}, {"name": "협곡 멧돼지", "arch": "boar", "tier": "large", "primary": "#6e5544", "secondary": "#b89b84", "eye": "#fb923c", "accent": "#e2e8f0"}, {"name": "협곡 멧돼지 왕", "arch": "boar", "tier": "boss", "primary": "#523c2f", "secondary": "#d6c3b3", "eye": "#fde047", "accent": "#f59e0b"}]}, {"id": 8, "name": "모래 사막", "accent": "#facc15", "monsters": [{"name": "모래 슬라임", "arch": "slime", "tier": "normal", "primary": "#e5b85c", "secondary": "#fef08a", "eye": "#451a03", "accent": "#fbbf24"}, {"name": "사막 도마뱀", "arch": "lizard", "tier": "large", "primary": "#c99242", "secondary": "#f5dca3", "eye": "#fef08a", "accent": "#f59e0b"}, {"name": "사막 도마뱀 왕", "arch": "lizard", "tier": "boss", "primary": "#a16207", "secondary": "#fde68a", "eye": "#facc15", "accent": "#f97316"}]}, {"id": 9, "name": "오아시스", "accent": "#67e8f9", "monsters": [{"name": "물방울 슬라임", "arch": "slime", "tier": "normal", "primary": "#38bdf8", "secondary": "#bae6fd", "eye": "#0f172a", "accent": "#67e8f9"}, {"name": "오아시스 두꺼비", "arch": "toad", "tier": "large", "primary": "#0d9488", "secondary": "#99f6e4", "eye": "#fef08a", "accent": "#22d3ee"}, {"name": "오아시스 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#0f766e", "secondary": "#67e8f9", "eye": "#fde047", "accent": "#38bdf8"}]}, {"id": 10, "name": "해변 모래톱", "accent": "#38bdf8", "monsters": [{"name": "바닷물 슬라임", "arch": "slime", "tier": "normal", "primary": "#0ea5e9", "secondary": "#e0f2fe", "eye": "#0c4a6e", "accent": "#7dd3fc"}, {"name": "갯벌 두꺼비", "arch": "toad", "tier": "large", "primary": "#4c7a82", "secondary": "#a8dadc", "eye": "#fef08a", "accent": "#38bdf8"}, {"name": "갯벌 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#1e5566", "secondary": "#7dd3fc", "eye": "#fde047", "accent": "#0ea5e9"}]}, {"id": 11, "name": "대나무 숲", "accent": "#86efac", "monsters": [{"name": "죽순 버섯", "arch": "mushroom", "tier": "normal", "primary": "#4d9e5f", "secondary": "#d8f3dc", "eye": "#1b4332", "accent": "#86efac"}, {"name": "대나무 곰", "arch": "bear", "tier": "large", "primary": "#f1f5f9", "secondary": "#1f2937", "eye": "#86efac", "accent": "#4ade80"}, {"name": "대나무 곰 왕", "arch": "bear", "tier": "boss", "primary": "#e2e8f0", "secondary": "#0f172a", "eye": "#fde047", "accent": "#22c55e"}]}, {"id": 12, "name": "얼어붙은 설원", "accent": "#67e8f9", "monsters": [{"name": "얼음 슬라임", "arch": "slime", "tier": "normal", "primary": "#7dd3fc", "secondary": "#f0f9ff", "eye": "#0369a1", "accent": "#bae6fd"}, {"name": "설원 늑대", "arch": "wolf", "tier": "large", "primary": "#e2e8f0", "secondary": "#94a3b8", "eye": "#38bdf8", "accent": "#67e8f9"}, {"name": "설원 늑대 왕", "arch": "wolf", "tier": "boss", "primary": "#f8fafc", "secondary": "#60a5fa", "eye": "#fde047", "accent": "#38bdf8"}]}, {"id": 13, "name": "빙하 계곡", "accent": "#22d3ee", "monsters": [{"name": "얼음 늑대", "arch": "wolf", "tier": "normal", "primary": "#38bdf8", "secondary": "#e0f2fe", "eye": "#fef08a", "accent": "#67e8f9"}, {"name": "빙하 골렘", "arch": "golem", "tier": "large", "primary": "#60a5fa", "secondary": "#dbeafe", "eye": "#22d3ee", "accent": "#e0f2fe"}, {"name": "빙하 골렘 왕", "arch": "golem", "tier": "boss", "primary": "#0284c7", "secondary": "#bae6fd", "eye": "#fde047", "accent": "#22d3ee"}]}, {"id": 14, "name": "고원 초원", "accent": "#bef264", "monsters": [{"name": "고원 멧돼지", "arch": "boar", "tier": "normal", "primary": "#7c6248", "secondary": "#c7b299", "eye": "#bef264", "accent": "#f8fafc"}, {"name": "고원 늑대", "arch": "wolf", "tier": "large", "primary": "#7c8b85", "secondary": "#cbd5d1", "eye": "#fde047", "accent": "#bef264"}, {"name": "고원 늑대 왕", "arch": "wolf", "tier": "boss", "primary": "#475569", "secondary": "#d9f99d", "eye": "#fde047", "accent": "#a3e635"}]}, {"id": 15, "name": "독 늪", "accent": "#a3e635", "monsters": [{"name": "독 슬라임", "arch": "slime", "tier": "normal", "primary": "#84cc16", "secondary": "#d9f99d", "eye": "#3b0764", "accent": "#c084fc"}, {"name": "독 두꺼비", "arch": "toad", "tier": "large", "primary": "#65a30d", "secondary": "#d8b4fe", "eye": "#e879f9", "accent": "#a3e635"}, {"name": "독 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#3f6212", "secondary": "#e879f9", "eye": "#fde047", "accent": "#a3e635"}]}, {"id": 16, "name": "잿빛 황무지", "accent": "#d4d4d8", "monsters": [{"name": "잿빛 들개", "arch": "dog", "tier": "normal", "primary": "#71717a", "secondary": "#d4d4d8", "eye": "#fb7185", "accent": "#e4e4e7"}, {"name": "잿빛 좀비", "arch": "zombie", "tier": "large", "primary": "#64748b", "secondary": "#94a3b8", "eye": "#fda4af", "accent": "#fb7185"}, {"name": "잿빛 좀비 왕", "arch": "zombie", "tier": "boss", "primary": "#3f3f46", "secondary": "#a1a1aa", "eye": "#fde047", "accent": "#fb7185"}]}, {"id": 17, "name": "붉은 사막", "accent": "#fb923c", "monsters": [{"name": "붉은 도마뱀", "arch": "lizard", "tier": "normal", "primary": "#dc2626", "secondary": "#fca5a5", "eye": "#fde047", "accent": "#fb923c"}, {"name": "붉은 멧돼지", "arch": "boar", "tier": "large", "primary": "#b91c1c", "secondary": "#f87171", "eye": "#fde047", "accent": "#fef08a"}, {"name": "붉은 멧돼지 왕", "arch": "boar", "tier": "boss", "primary": "#7f1d1d", "secondary": "#fdba74", "eye": "#fde047", "accent": "#f97316"}]}, {"id": 18, "name": "불타는 화산지대", "accent": "#f97316", "monsters": [{"name": "용암 슬라임", "arch": "slime", "tier": "normal", "primary": "#f97316", "secondary": "#fef08a", "eye": "#450a0a", "accent": "#ef4444"}, {"name": "화염 도마뱀", "arch": "lizard", "tier": "large", "primary": "#ea580c", "secondary": "#fde047", "eye": "#fef08a", "accent": "#ef4444"}, {"name": "화염 도마뱀 왕", "arch": "lizard", "tier": "boss", "primary": "#9a3412", "secondary": "#fb923c", "eye": "#fde047", "accent": "#facc15"}]}, {"id": 19, "name": "용암 동굴 지대", "accent": "#fb923c", "monsters": [{"name": "용암 슬라임", "arch": "slime", "tier": "normal", "primary": "#ef4444", "secondary": "#fdba74", "eye": "#fef08a", "accent": "#f97316"}, {"name": "용암 두꺼비", "arch": "toad", "tier": "large", "primary": "#b91c1c", "secondary": "#fb923c", "eye": "#fef08a", "accent": "#f97316"}, {"name": "용암 두꺼비 왕", "arch": "toad", "tier": "boss", "primary": "#7f1d1d", "secondary": "#facc15", "eye": "#fde047", "accent": "#ef4444"}]}, {"id": 20, "name": "수정 동굴", "accent": "#a78bfa", "monsters": [{"name": "수정 슬라임", "arch": "slime", "tier": "normal", "primary": "#a78bfa", "secondary": "#e0e7ff", "eye": "#312e81", "accent": "#38bdf8"}, {"name": "수정 도마뱀", "arch": "lizard", "tier": "large", "primary": "#8b5cf6", "secondary": "#7dd3fc", "eye": "#fef08a", "accent": "#c4b5fd"}, {"name": "수정 도마뱀 왕", "arch": "lizard", "tier": "boss", "primary": "#5b21b6", "secondary": "#67e8f9", "eye": "#fde047", "accent": "#e879f9"}]}, {"id": 21, "name": "보랏빛 요정늪", "accent": "#f0abfc", "monsters": [{"name": "독버섯 꼬마", "arch": "mushroom", "tier": "normal", "primary": "#d946ef", "secondary": "#fae8ff", "eye": "#fef08a", "accent": "#67e8f9"}, {"name": "늪 두꺼비", "arch": "toad", "tier": "large", "primary": "#7e22ce", "secondary": "#e9d5ff", "eye": "#f0abfc", "accent": "#c084fc"}, {"name": "독버섯 꼬마 왕", "arch": "mushroom", "tier": "boss", "primary": "#a21caf", "secondary": "#fde68a", "eye": "#fde047", "accent": "#f0abfc"}]}, {"id": 22, "name": "어둠의 숲", "accent": "#818cf8", "monsters": [{"name": "어둠 늑대", "arch": "wolf", "tier": "normal", "primary": "#334155", "secondary": "#64748b", "eye": "#f43f5e", "accent": "#818cf8"}, {"name": "어둠 곰", "arch": "bear", "tier": "large", "primary": "#1e293b", "secondary": "#475569", "eye": "#a78bfa", "accent": "#6366f1"}, {"name": "어둠 곰 왕", "arch": "bear", "tier": "boss", "primary": "#0f172a", "secondary": "#6366f1", "eye": "#fde047", "accent": "#a855f7"}]}, {"id": 23, "name": "고대 유적", "accent": "#fbbf24", "monsters": [{"name": "유적 슬라임", "arch": "slime", "tier": "normal", "primary": "#d6b87c", "secondary": "#fef3c7", "eye": "#451a03", "accent": "#fbbf24"}, {"name": "유적 좀비", "arch": "zombie", "tier": "large", "primary": "#a8a29e", "secondary": "#78716c", "eye": "#fbbf24", "accent": "#fde047"}, {"name": "유적 좀비 왕", "arch": "zombie", "tier": "boss", "primary": "#78716c", "secondary": "#d4a353", "eye": "#fde047", "accent": "#f59e0b"}]}, {"id": 24, "name": "하늘 섬", "accent": "#fde047", "monsters": [{"name": "구름 슬라임", "arch": "slime", "tier": "normal", "primary": "#e0f2fe", "secondary": "#ffffff", "eye": "#0284c7", "accent": "#fde047"}, {"name": "하늘 늑대", "arch": "wolf", "tier": "large", "primary": "#f8fafc", "secondary": "#7dd3fc", "eye": "#38bdf8", "accent": "#fde047"}, {"name": "하늘 늑대 왕", "arch": "wolf", "tier": "boss", "primary": "#bae6fd", "secondary": "#fef08a", "eye": "#fde047", "accent": "#38bdf8"}]}, {"id": 25, "name": "혼돈의 땅", "accent": "#f43f5e", "monsters": [{"name": "혼돈 슬라임", "arch": "slime", "tier": "normal", "primary": "#9333ea", "secondary": "#f472b6", "eye": "#fde047", "accent": "#22d3ee"}, {"name": "혼돈 도마뱀", "arch": "lizard", "tier": "large", "primary": "#6b21a8", "secondary": "#f43f5e", "eye": "#22d3ee", "accent": "#fbbf24"}, {"name": "혼돈 도마뱀 왕", "arch": "lizard", "tier": "boss", "primary": "#4c1d95", "secondary": "#ec4899", "eye": "#fde047", "accent": "#22d3ee"}]}];
 const STUDIO_BY_NAME = {}; STUDIO_ZONES.forEach(z => z.monsters.forEach(m => { if (!STUDIO_BY_NAME[m.name]) STUDIO_BY_NAME[m.name] = { m, zone: z }; }));
 function studioArch(K) {
+  if(K.roster) return K.arch;
   if (K.model === 'boar') return 'boar'; if (K.model === 'spider') return 'spider'; if (K.model === 'slime') return 'slime';
   const sh = K.shape; if (sh === 'zombie') return 'zombie'; if (sh === 'golem') return 'golem'; if (sh === 'shroom') return 'mushroom';
   if (sh === 'wolf') return /들개/.test(K.name) ? 'dog' : 'wolf'; if (sh === 'bear' || sh === 'lizard' || sh === 'toad') return sh;
@@ -3117,11 +3229,11 @@ function studioArch(K) {
 const hexS = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
 function studioFor(K) {
   if (!MON_STUDIO) return null;
-  const hit = STUDIO_BY_NAME[K.name], arch = hit ? hit.m.arch : studioArch(K);
+  const hit = K.roster ? null : STUDIO_BY_NAME[K.name], arch = hit ? hit.m.arch : studioArch(K);
   if (!arch) return null;
   const tier = K.king || K.boss ? 'boss' : K.role === 'big' ? 'large' : 'normal';
   const base = hit ? hit.m : { name: K.name, primary: hexS(K.col), secondary: hexS(K.belly ?? K.col), eye: hexS(K.eye ?? 0xfde047), accent: hexS(K.ridge ?? K.col) };
-  const zone = hit ? hit.zone : STUDIO_ZONES[clamp(bioIdx >= 0 ? bioIdx : 0, 0, 24)];
+  const zone = hit ? hit.zone : STUDIO_ZONES[clamp(K.rosterRegion ?? (bioIdx >= 0 ? bioIdx : 0), 0, 24)];
   const tone = c => hexS(gameTone(parseInt(c.slice(1), 16), .88, .9));   // 게임 화면에 맞게 조금 어둡게
   return { m: Object.assign({}, base, { arch, tier, primary: tone(base.primary), secondary: tone(base.secondary) }), zone };
 }
@@ -4285,7 +4397,7 @@ const MODEL_FACTORY = {
   studio(K, sm, stage) {
     const m = stage ? Object.assign({}, sm.m, { primary: hexS(shade(parseInt(sm.m.primary.slice(1), 16), -.1 * stage)), secondary: hexS(shade(parseInt(sm.m.secondary.slice(1), 16), -.08 * stage)) }) : sm.m;
     const rig = STUDIO.build(Object.assign({},m,{king:!!K.king}), sm.zone), root = new THREE.Group(); root.add(rig.root);
-    const sc = K.scale * (1 + .06 * stage); root.scale.setScalar(sc);
+    const sc = (K.artScale ?? K.scale) * (1 + .06 * stage); root.scale.setScalar(sc);
     if (rig.aura) rig.aura.scale.setScalar(.6);   // 왕의 바닥 빛 고리는 작게
     const bb = new THREE.Box3().setFromObject(rig.root);
     return { root, height: (bb.max.y - bb.min.y) * sc + .1, flash: this._flash(rig.mats), mats: rig.mats, aura: K.king ? 0xffc83a : undefined, studio: rig,
@@ -4455,6 +4567,38 @@ const ZOMBIES = {
   big: { name: '거대 좀비', glb: 'zombie', model: 'biped', shape: 'zombie', col: 0x6a8a4a, belly: 0x7a4a3a, ridge: 0x5a1a14, leg: 0x2e2e3a, scaleMul: 1.05 },
   boss: { name: '좀비 대장', glb: 'zombie', model: 'biped', shape: 'zombie', col: 0x5a7a44, belly: 0x2a2a34, ridge: 0xc8a040, leg: 0x1e1e26, scaleMul: .95 }
 };
+/* DGR_REGION_ROSTER_V1: 25 areas × three regular species, one elite and one king. Art only. */
+const RREG=(name,arch,col,belly,ridge,eye=0xfde29a)=>({
+ name,arch,roster:true,model:arch==='boar'?'boar':arch==='slime'?'slime':arch==='spider'?'spider':['zombie','mushroom','golem','treant','yeti','wraith','spirit','bandit','skeleton','knight','demon','mage','harpy'].includes(arch)?'biped':'beast',
+ shape:arch==='mushroom'?'shroom':arch==='dog'?'wolf':arch,col,belly,ridge,leg:shade(col,-.24),eye});
+const REGION_ROSTER=`
+멧돼지,boar,98634a,d7aa87,6b4536|초원 들개,dog,b98c58,f3d2a3,836239|풀숲 거미,spider,423747,886b67,d68b54|큰뿔 들소,bison,674832,c09b70,e5cc96|엄니 군주,boar,663d32,bd8c61,e9ba61
+꽃잎 슬라임,slime,f092b3,ffd5d8,f5b849|꽃등 꿀벌,bee,e1ae43,503a2d,f9e5a1|꽃밭 버섯,mushroom,ce709d,ffe4d2,9bca75|가시 멧돼지,boar,98715d,e2bc8f,d35b65|꽃무덤 정령,treant,806448,e6a4bf,ffdda2
+숲 늑대,wolf,53695b,b2c6a6,719665|이끼 버섯,mushroom,688b48,cfe2a7,a2b65e|어린 나무 정령,treant,85613e,79a05a,c2d88d|회갈색 곰,bear,66564b,b1a38a,7a8b5d|녹음의 뿔사슴,stag,644c36,c5b785,90ca81
+독버섯 꼬마,mushroom,ad56bd,edd7e7,bce486|포자 박쥐,bat,694e83,d4a6cc,f0c4e3|동굴 딱정벌레,beetle,4f4273,a693bc,d39bd7|포자 두꺼비,toad,7351a4,e6c8ef,c889d8|포자 여왕,mushroom,8e315c,e9c5f0,e9b66f
+진흙 두꺼비,toad,557667,b7d5ab,76c7a9|늪 뱀,serpent,435e4d,b0c58b,7aab70|안개 망령,wraith,4b8190,c7e7e2,8dd7d7|늪거미,spider,355e4f,8cae82,c3e5a2|수렁의 수호자,treant,455343,6c9279,9de1ce
+단풍 들개,dog,c96a3d,ffd0a3,ba4523|단풍 수액정령,spirit,e19c42,ffd9a4,dc603b|뿔딱정벌레,beetle,9e4c30,e9ab5d,f7ca76|갈색 곰,bear,855032,c69d71,e09a4b|황혼 수호수,treant,704c35,d87c3e,ffc66e
+암석 도마뱀,lizard,7c7367,c8be9c,b9976a|협곡 전갈,scorpion,756351,c9ac80,e0b66f|돌딱정벌레,beetle,807973,b4b0a1,c4a075|협곡 들소,bison,655647,b4a18b,e1ca98|암벽 거인,golem,6e6c69,b2a28a,e0ac64
+사막 전갈,scorpion,9d753e,e5c28a,c48c4d|모래 도적,bandit,c29762,695643,ecd0a5|모래독사,serpent,c5a76c,ffdf9b,a4753c|갑옷 모래괴수,beetle,ac8141,e5c78a,ffdc78|모래폭풍 거신,golem,a68a62,e3c892,f4b94b
+물 정령,spirit,53b4b6,c5efe3,8cded8|오아시스 뱀,serpent,57916d,e0cf92,72c3aa|야자 딱정벌레,beetle,5c8454,b3c98e,8bd5b0|청록 두꺼비,toad,368d87,d1ebc9,6ec7bd|오아시스 수호목,treant,8b674b,7cb77d,7ae2cf
+모래게,crab,d58a5f,ecccb0,f3b07a|갯벌 도마뱀,lizard,6d8c88,c3d9c3,75b4bc|물결 슬라임,slime,47a9d4,c7e9f2,78e1e4|해안 바실리스크,serpent,3c8c92,9ed9c8,8beaeb|파도 정령,spirit,257ab6,c0edf4,89eafd
+죽순 버섯,mushroom,799a59,f0efcf,acd58b|대나무 뱀,serpent,5d9a53,cae5a9,9bca62|죽림 여우,fox,cea062,ffe4ba,85a861|대나무 곰,bear,e3e7d9,34433f,8fcc80|청죽 수호령,treant,71864d,b0d57d,86deb6
+설원 늑대,wolf,d6e3e7,9db8c9,a4dbea|서리 정령,spirit,6bb7de,e2f1f8,a5edff|눈박쥐,bat,90b1cc,e4f1f8,b7edff|흰털 예티,yeti,e6eceb,8eabc4,b6ddf2|서리 거인,golem,708fba,c8e7f5,92defa
+얼음 박쥐,bat,5689b8,c8eaf7,7de4ff|수정 벌레,beetle,4b95ad,a5e9e3,a7e9fa|빙하 늑대,wolf,89becd,e6f3f0,70d5e5|얼음 골렘,golem,5d9cc8,b7dcf0,9eeaff|빙하 예티,yeti,a9d1e8,5b88b5,aff5ff
+고원 멧돼지,boar,88755d,bea986,9baf6e|바람 여우,fox,c1a46b,f1e1b2,aac88e|고원 들소,bison,8c7552,d9bc88,d7cd95|협곡 뿔사슴,stag,9f825c,d7c39d,c3d78b|고원 회색곰,bear,665d54,b7a995,dacb90
+독 전갈,scorpion,5c7136,c7d777,aad55c|맹독사,serpent,6e8a3b,d7e594,b2dd54|독 버섯,mushroom,78993e,e0e4a2,ab74cc|맹독 거미,spider,4d4e62,a0c75c,c3e56b|독안개 망령,wraith,507343,c6e67e,b3ea70
+잿빛 사냥개,dog,77777b,b5ada8,b4a1a0|재 좀비,zombie,8a9087,646b70,b7a18b|뼈 전사,skeleton,c8c2ae,7e6a52,d6a563|잿빛 기사,knight,555b66,92918a,b58b62|잿더미 망령,wraith,5d5d70,a3a4b2,d18f8b
+붉은 전갈,scorpion,a74a35,e2a06a,f0b66d|붉은 도적,bandit,a65c46,6d4637,f0c384|사암 도마뱀,lizard,c36c45,eec293,d89754|심연 독사,serpent,8c3a38,d99865,ffb86c|홍사 거인,golem,9d5037,cda07c,ffbf6f
+화염 정령,spirit,d76a38,f9ca79,ffa43e|용암 도롱뇽,lizard,98412d,f6b65e,ff8d3b|화산 박쥐,bat,70403c,c97b55,feb369|흑요석 골렘,golem,45414a,8a6e5c,fc984b|화염 악마,demon,963b32,e6a366,ffb24e
+용암 전갈,scorpion,7b3a2c,c78a5c,ff8b3e|화염 박쥐,bat,963c2d,e6854a,ffc15c|마그마 슬라임,slime,cf5d36,f9bb6f,ffb13b|용암 도마뱀,lizard,7d3b35,e7945b,ff963a|마그마 수호자,golem,423335,96704d,ffa03c
+수정 딱정벌레,beetle,766ba8,bfdff0,9ae4f9|수정 박쥐,bat,6a5aab,d3c8f3,c5c6ff|수정 정령,spirit,8686c8,e3e5f9,97e3f4|수정 뱀,serpent,635fa4,b8caf0,bce6ff|자수정 거신,golem,66508e,b99edb,f1c5ff
+달빛 버섯,mushroom,c68ebc,efd8ea,a9cafa|요정 독벌,bee,a867bc,513968,e9cfed|보랏빛 망령,wraith,8463ac,d4c3ef,e4b5f4|환영 늑대,wolf,715b9e,d9c9e8,c4a3ef|꿈의 고목,treant,725b80,c18ebc,eac9f6
+어둠 늑대,wolf,434855,778b99,9090bd|암흑 박쥐,bat,3e374d,776887,cf8db8|그림자 망령,wraith,414359,8680b1,b8a4f2|흑철 사냥꾼,knight,363e4b,6f7584,a4a2bf|밤의 뿔사슴,stag,3e3b46,727987,b7a6db
+해골 전사,skeleton,d2c5a6,7e6a52,cea963|저주 마법사,mage,70654d,b7a177,bace94|석상 병사,golem,8b8271,b9ae94,d0b775|고대 기사,knight,746954,b5a483,d7bd77|봉인의 수호상,golem,8a795c,d2ba83,8ed8d0
+구름 정령,spirit,d1e8e6,f7f4dc,b4e0f2|천공 독수리,eagle,99b7ca,eef0df,e7c88a|하늘 늑대,wolf,c6e0e7,f3f6e8,a2cfea|번개 하피,harpy,8cabc6,dde6ef,ffdc82|천공 거신,golem,a7bbc4,e9e7cc,ffd87f
+혼돈 악마,demon,82466e,b77a8d,e7a2d0|심연 망령,wraith,594367,a786ba,ef97c7|흑기사,knight,423848,93747e,de8fa7|혼돈 전갈,scorpion,743b61,c97b99,f0a1b9|심연 군주,demon,532948,9e597a,ffadcd
+`.trim().split('\n').map(line=>line.split('|').map(row=>{const [n,a,...c]=row.split(',');return RREG(n,a,...c.map(x=>parseInt(x,16)));}));
+
 const STAGE_NAME = ['', '단단한 ', '광폭한 '];
 const monName = e => (e.K.king ? '' : STAGE_NAME[e.stage]) + e.K.name;
 
@@ -5111,30 +5255,35 @@ hero.root.position.copy(player.pos);
 const enemies = [];
 // 몬스터 왕: 그 사냥터 몬스터를 바탕으로, 더 크고 어둡고 눈이 빨간 모습 (첫 사냥터는 멧돼지, 다른 곳은 큰 몬스터가 바탕)
 // 왕의 바탕: 첫 사냥터는 멧돼지, 다른 곳은 큰 몬스터 (앞 사냥터와 겹치면 작은 몬스터)
-const kingBase = bi => bi === 0 ? FAM[0].small : FAM.slice(1, bi).some(f => f.big.name === FAM[bi].big.name) ? FAM[bi].small : FAM[bi].big;
+const legacyKingBase = bi => bi === 0 ? FAM[0].small : FAM.slice(1, bi).some(f => f.big.name === FAM[bi].big.name) ? FAM[bi].small : FAM[bi].big;
+const kingBase = bi => REGION_ROSTER[bi][4];
 function kingKind() {
-  const bi = bioIdx >= 0 ? bioIdx : biomeFor(S.level), base = kingBase(bi);
+  const bi = bioIdx >= 0 ? bioIdx : biomeFor(S.level), base = kingBase(bi), legacy = legacyKingBase(bi);
   const dk = c => c === undefined ? c : shade(c, -.28);
-  const K = Object.assign({ role: 'boss' }, ROLES.boss, base, { name: base.name + ' 왕', king: true, boss: true,
+  const K = Object.assign({ role: 'boss' }, ROLES.boss, base, { name: base.name, rosterRegion:bi, king: true, boss: true, canWeb:legacy.model==='spider',
     col: dk(base.col), belly: dk(base.belly), leg: dk(base.leg), ridge: base.ridge !== undefined ? shade(base.ridge, -.1) : base.ridge,
-    scale: 2.5 * (base.scaleMul || 1), r: 1.7, hp: ROLES.boss.hp * 1.6, atk: ROLES.boss.atk * 1.25, exp: ROLES.boss.exp * 2, gold: [150, 220], resp: 5 });
+    scale: 2.5 * (legacy.scaleMul || 1), artScale:2.5*(base.scaleMul || legacy.scaleMul || 1), r: 1.7, hp: ROLES.boss.hp * 1.6, atk: ROLES.boss.atk * 1.25, exp: ROLES.boss.exp * 2, gold: [150, 220], resp: 5 });
   delete K.scaleMul;
   return K;
 }
 const KING_WAIT = 30 * 60 * 1000;   // 30분
 const kingAt = () => (S.kingAt && S.kingAt[zoneNow()]) || 0;
-function kindFor(role, zone) {
+// Original combat behavior is independent of the new visuals (important for spider-web logic).
+function kindFor(role, zone, speciesSlot=0) {
   if (role === 'king') return kingKind();
-  // 사냥터마다 그곳 몬스터만: 거미·좀비 구역은 첫 사냥터에만 있고, 다른 사냥터에서는 그 자리도 그 사냥터 몬스터가 나옴
   const bi = bioIdx >= 0 ? bioIdx : biomeFor(S.level), first = bi === 0 && !zone.dungeon;
-  const look = zone.spider && first ? SPIDERS[role] : zone.zombie && first ? ZOMBIES[role] : FAM[bi][role];
-  const K = Object.assign({ role }, ROLES[role], look);
-  if (look.scaleMul) K.scale *= look.scaleMul;
+  const old = first && zone.spider ? SPIDERS[role] : first && zone.zombie ? ZOMBIES[role] : FAM[bi][role];
+  const i = first ? (zone.spider ? 2 : zone.zombie ? 1 : 0) : speciesSlot % 3;
+  const look = REGION_ROSTER[bi][role === 'small' ? i : role === 'big' ? 3 : 4];
+  const K = Object.assign({role},ROLES[role],look,{rosterRegion:bi,canWeb:old.model==='spider'});
+  K.scale=ROLES[role].scale*(old.scaleMul||1);
+  K.artScale=ROLES[role].scale*(look.scaleMul||old.scaleMul||1);
   return K;
 }
+const rosterSpawnSlot={small:0,big:0,boss:0,king:0};
 function spawnEnemy(role, zone) {
-  const K = kindFor(role, zone), h = MODEL_FACTORY.make(K, 0); scene.add(h.root);
-  const e = { kind: role, role, K, zone, h, stage: 0, pos: new THREE.Vector3(), face: rand(0, 6.28), hp: K.hp, r: K.r, kb: new THREE.Vector3(), state: 'idle', st: rand(1, 3), dir: new THREE.Vector3(), bite: -1, biteHit: false, biteCd: 0, chargeCd: rand(...K.ccd), wind: 0, hitDone: false, flash: 0, hurt: 0, squash: 0, alive: true, resp: 0, appear: 1, move: 0, bar: makeBar(K.boss ? 'big' : '', K.boss ? K.name : '') };
+  const speciesSlot = rosterSpawnSlot[role]++ % 3, K = kindFor(role, zone, speciesSlot), h = MODEL_FACTORY.make(K, 0); scene.add(h.root);
+  const e = { kind: role, role, K, zone, h, speciesSlot, stage: 0, pos: new THREE.Vector3(), face: rand(0, 6.28), hp: K.hp, r: K.r, kb: new THREE.Vector3(), state: 'idle', st: rand(1, 3), dir: new THREE.Vector3(), bite: -1, biteHit: false, biteCd: 0, chargeCd: rand(...K.ccd), wind: 0, hitDone: false, flash: 0, hurt: 0, squash: 0, alive: true, resp: 0, appear: 1, move: 0, bar: makeBar(K.boss ? 'big' : '', K.boss ? K.name : '') };
   setLevel(e); e.hp = e.maxHp; placeAtHome(e); enemies.push(e); return e;
 }
 // 몬스터 레벨은 내 레벨을 따라 올라가요 (태어날 때 정해짐)
@@ -5150,7 +5299,7 @@ function setLevel(e) {
   const [a, b] = king ? [hi + 2, hi + 5] : e.role === 'boss' ? [lo + 15, hi] : e.role === 'big' ? [lo + 7, lo + 15] : [lo, lo + 12];
   e.lvl = king ? Math.round(rand(a, b)) : e.zone.dungeon ? clamp(Math.round(rand(a, b)) + 3, 1, MAX_LV) : clamp(Math.round(rand(a, b)), lo, Math.min(hi, MAX_LV));
   const stage = king ? 2 : easy ? 0 : clamp(Math.floor((e.lvl - lo) / 8), 0, 2);
-  const K = king ? kingKind() : kindFor(e.role, e.zone);
+  const K = king ? kingKind() : kindFor(e.role, e.zone, e.speciesSlot);
   if (K.name !== e.K.name || stage !== e.stage || K.boss !== e.K.boss || K.king !== e.K.king) {
     const vis = e.h.root.visible; scene.remove(e.h.root);
     e.K = K; e.stage = stage; e.r = K.r; e.h = MODEL_FACTORY.make(K, stage); e.h.root.visible = vis; scene.add(e.h.root);
@@ -6391,8 +6540,8 @@ function updateEnemy(e, dt) {
       e.face = angLerp(e.face, Math.atan2(dx, dz), 1 - Math.exp(-dt * 10));
       if (e.bite >= 0) break;
       if (d < reach && e.biteCd <= 0) { e.bite = 0; e.biteHit = false; e.biteCd = K.bcd; break; }
-      if (K.model === 'spider' && e.webCd <= 0 && d > 2.4 && d < (K.boss ? 8.5 : 7.5)) { e.state = 'spit'; e.wind = 0; tone(300, .25, 'sawtooth', .03, 200); break; }   // 거미: 멀리서 거미줄 쏘기
-      if (K.model === 'spider' && e.webCd < 1.4 && d < 5.5 && d > 2.4) break;   // 거미줄 쏠 때가 되면 거리를 두고 기다림
+      if (K.canWeb && e.webCd <= 0 && d > 2.4 && d < (K.boss ? 8.5 : 7.5)) { e.state = 'spit'; e.wind = 0; tone(300, .25, 'sawtooth', .03, 200); break; }   // 거미: 멀리서 거미줄 쏘기
+      if (K.canWeb && e.webCd < 1.4 && d < 5.5 && d > 2.4) break;   // 거미줄 쏠 때가 되면 거리를 두고 기다림
       if (d > 2.2 && d < 6.5 && e.chargeCd <= 0 && !(dun && nav && (nav[0] !== P.pos.x || nav[1] !== P.pos.z))) { e.state = 'wind'; e.wind = 0; SFX.wind(); break; }
       if (d > reach * .9) { vx = dx / d * K.chase; vz = dz / d * K.chase; e.move = 1; }
       break;
@@ -7297,7 +7446,10 @@ function updateShopNear() {
 // 몬스터 왕이 아직 30분이 안 됐으면 숨겨 둠
 function holdKing() { for (const e of enemies) if (e.kind === 'king' && Date.now() < kingAt()) { e.alive = false; e.state = 'dead'; e.dying = 0; e.resp = 5; e.h.root.visible = false; e.bar.el.style.display = 'none'; } }
 /* 미니맵을 누르면: 지나온 사냥터 목록 → 골라서 이동 */
-function zoneMobs(i) { return (i === 0 ? '멧돼지 · 좀비 · 새끼 거미' : [FAM[i].small.name, FAM[i].big.name].join(' · ')) + ` · 왕: ${kingBase(i).name} 왕`; }
+function zoneMobs(i) {
+  const r=REGION_ROSTER[i];
+  return r.slice(0,3).map(x=>x.name).join(' · ')+(i===0?' · 던전 정예: ':' · 정예: ')+r[3].name+' · 보스: '+r[4].name;
+}
 function drawZones() {
   const top = maxZone(), cur = zoneNow();
   let h = '';
