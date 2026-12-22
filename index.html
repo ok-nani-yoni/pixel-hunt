@@ -32,7 +32,12 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .hp .nm{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);font-size:10px;color:#ffcf6a}
 .pop{position:absolute;left:0;top:0;display:flex;align-items:center;gap:3px;font:900 13px/1 system-ui,sans-serif;white-space:nowrap;will-change:transform,opacity}
 .pop svg{width:12px;height:12px}
-.pop.crit{font-size:18px;color:#ffd84a}
+.pop.crit{font-size:20px;color:#ffdc66;line-height:1;flex-direction:column;gap:1px;z-index:2;text-shadow:0 2px #4c290c,-1px 0 #180e05,1px 0 #180e05,0 -1px #180e05}
+.pop.crit .critTag{font:900 9px/1 system-ui,sans-serif;letter-spacing:.07em;color:#ffebae;text-shadow:0 1px #4c290c,-1px 0 #180e05,1px 0 #180e05,0 -1px #180e05}
+.pop.crit .critNum{font:1000 21px/1 system-ui,sans-serif;color:#ffe07a}
+#invD .critPreview{margin:7px 0;padding:5px 7px;border:1px solid #725d34;background:#211b10;color:#e8cc86;font:700 11px/1.35 system-ui,sans-serif}
+#invD .critPreview b{color:#ffdc69}
+@media(max-width:360px){.pop.crit .critNum{font-size:18px}.pop.crit .critTag{font-size:8px}}
 .pop.heal{color:#7dff7a;font-size:11px}
 .pop.hurt{color:#ff6b5e}
 .pop.gold{color:var(--gold);font-size:11px}
@@ -372,7 +377,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.7</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.8</span></footer>
       </section>
     </div>
   </div>
@@ -4532,6 +4537,7 @@ function noise(dur, vol, cut, delay = 0) {
 const SFX = {
   swing: () => noise(.07, .07, 6000),
   hit: c => { noise(.09, c ? .4 : .28, c ? 3200 : 2200); tone(c ? 180 : 130, .09, 'square', .09, -70); },
+  critical: () => { noise(.085,.29,3400); tone(230,.10,'triangle',.095,-95); tone(740,.075,'triangle',.038,-230,.012); tone(1110,.105,'sine',.028,-330,.028); },
   kill: () => { noise(.25, .35, 900); tone(95, .22, 'sawtooth', .1, -50); },
   coin: () => { const n = performance.now(); if (n - lastCoin < 60) return; lastCoin = n; tone(1250, .05, 'square', .03); tone(1660, .07, 'square', .03, 0, .04); },
   hurt: () => { tone(240, .16, 'sawtooth', .09, -140); noise(.1, .18, 1200); },
@@ -4906,9 +4912,9 @@ function itemStats(it) {   // 아이템 하나가 주는 능력치
   if (it.s === 'ring') { o.atk = Math.round(p * .25); o.rg = +(p * .02).toFixed(1); }
   return o;
 }
-const ST_N = { atk: '공격력', hp: '체력', crit: '치명타', mv: '이동 속도', rg: '회복' };
+const ST_N = { atk: '공격력', hp: '체력', crit: '치명타 확률', mv: '이동 속도', rg: '회복' };
 const stFmt = (k, v) => k === 'crit' || k === 'mv' ? `${ST_N[k]} +${Math.round(v * 1000) / 10}%` : k === 'rg' ? `${ST_N[k]} +${v}/s` : `${ST_N[k]} +${v}`;
-function eqStat(k) { let t = 0; if (S.eq) for (const sl of SLOTS) { const it = S.eq[sl]; if (it) t += itemStats(it)[k] || 0; } return t; }
+function eqStat(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it) t += itemStats(it)[k] || 0; } return t; }
 const sellPrice = it => Math.round((6 + it.lv * 1.6) * GMUL[it.g] ** 1.6 * (1 + .35 * it.e));
 const encCost = it => Math.round((20 + it.lv * 3) * (1 + it.e * .7) * GMUL[it.g]);
 /* DGR_PIXEL_ICON_ITEM_V1 — 18-cell class-specific grid. One source for all gear surfaces. */
@@ -5024,34 +5030,51 @@ function itemTex(it) {
 let itemSeq = 0;
 /* 장비 추가 옵션 (리니지M처럼 등급이 높을수록 옵션이 더 붙음): 고급 1 · 희귀 1 · 영웅 2 · 전설 3
    힘·민첩·지능·체력은 직업에 맞는 것만 크게 도움이 됨: 힘=기사 공격, 민첩=궁수 공격·치명타, 지능=마법사 공격·스킬 대기, 체력=체력·회복 */
-const OP_N = { spd: '공격 속도', dmg: '추가 대미지', red: '대미지 감소', hp: '최대 체력', rg: '회복', crit: '치명타', mv: '이동 속도', exp: '경험치', STR: '힘', DEX: '민첩', INT: '지능', CON: '체력' };
+const OP_N = { spd: '공격 속도', dmg: '추가 대미지', red: '대미지 감소', hp: '최대 체력', rg: '회복', crit: '치명타 확률', critD: '치명타 피해량', mv: '이동 속도', exp: '경험치', STR: '힘', DEX: '민첩', INT: '지능', CON: '체력' };
 const OP_POOL = {
-  weapon: ['dmg', 'dmg', 'spd', 'crit', 'MAIN'], helm: ['hp', 'red', 'CON', 'rg'], armor: ['hp', 'red', 'red', 'CON'],
-  glove: ['spd', 'crit', 'dmg', 'MAIN'], boots: ['mv', 'hp', 'red', 'DEX'], ring: ['spd', 'exp', 'dmg', 'MAIN', 'CON']
+  weapon: ['dmg', 'dmg', 'spd', 'crit', 'MAIN', 'critD'], helm: ['hp', 'red', 'CON', 'rg'], armor: ['hp', 'red', 'red', 'CON'],
+  glove: ['spd', 'crit', 'dmg', 'MAIN', 'critD'], boots: ['mv', 'hp', 'red', 'DEX'], ring: ['spd', 'exp', 'dmg', 'MAIN', 'CON', 'critD']
 };
 const MAIN_STAT = { knight: 'STR', archer: 'DEX', mage: 'INT' };
 function rollOp(k, it) {
   const r = rand(.6, 1), g = it.g, lv = it.lv;
   if (k === 'MAIN') k = MAIN_STAT[CUR];
-  const v = k === 'spd' ? 1 + Math.round(Math.random() * (g >= 3 ? 3 : 2)) : k === 'crit' ? +(rand(.5, 1.5)).toFixed(1) : k === 'mv' ? 1 + Math.round(Math.random()) : k === 'exp' ? 1 + Math.round(Math.random() * 2)
+  const v = k === 'spd' ? 1 + Math.round(Math.random() * (g >= 3 ? 3 : 2)) : k === 'crit' ? +(rand(.5, 1.5)).toFixed(1) : k === 'critD' ? (g>=4?3+Math.floor(Math.random()*3):g>=3?2+Math.floor(Math.random()*2):1+Math.floor(Math.random()*2)) : k === 'mv' ? 1 + Math.round(Math.random()) : k === 'exp' ? 1 + Math.round(Math.random() * 2)
     : k === 'dmg' ? Math.max(1, Math.round((2 + lv * .25) * r)) : k === 'hp' ? Math.round((10 + lv * 2) * r) : k === 'red' ? Math.max(1, Math.round((1 + lv * .1) * r)) : k === 'rg' ? +((.2 + lv * .01) * r).toFixed(1)
     : g >= 4 ? 3 : g >= 3 ? 2 : 1;   // 힘·민첩·지능·체력
   return [k, v];
 }
-function rollOps(it) {
-  const n = [0, 1, 1, 2, 3][it.g], pool = OP_POOL[it.s].slice(), ops = [];
+function rollOps(it,allowCritDamage=true) {
+  const n = [0, 1, 1, 2, 3][it.g], pool = OP_POOL[it.s].filter(k=>allowCritDamage||k!=='critD'), ops = [];
   for (let i = 0; i < n && pool.length; i++) { const k = pool.splice((Math.random() * pool.length) | 0, 1)[0]; const o = rollOp(k, it); const same = ops.find(x => x[0] === o[0]); if (same) same[1] = +(same[1] + o[1]).toFixed(1); else ops.push(o); }
   return ops;
 }
-function eqOp(k) { let t = 0; if (S.eq) for (const sl of SLOTS) { const it = S.eq[sl]; if (it && it.op) for (const [a, v] of it.op) if (a === k) t += v; } return t; }
-const opFmt = ([k, v]) => `${OP_N[k]} +${v}${k === 'spd' || k === 'crit' || k === 'mv' || k === 'exp' ? '%' : k === 'rg' ? '/s' : ''}`;
-function migrateItems() { const ids=new Set();for (const it of [...(S.inv || []), ...Object.values(S.eq || {}), ...(S.pendingLoot || []), ...(S.shop || [])]) if(it){if(!it.op)it.op=rollOps(it);if(typeof it.id!=='string'||!it.id||ids.has(it.id))it.id=freshItemId();ids.add(it.id);}}
+function eqOp(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it && it.op) for (const [a, v] of it.op) if (a === k) t += v; } return t; }
+const opFmt = ([k, v]) => `${OP_N[k]} +${v}${k === 'crit' || k === 'critD' ? '%p' : k === 'spd' || k === 'mv' || k === 'exp' ? '%' : k === 'rg' ? '/s' : ''}`;
+function migrateItems() { const ids=new Set();for (const it of [...(S.inv || []), ...Object.values(S.eq || {}), ...(S.pendingLoot || []), ...(S.shop || [])]) if(it){if(!it.op)it.op=rollOps(it,false);if(typeof it.id!=='string'||!it.id||ids.has(it.id))it.id=freshItemId();ids.add(it.id);}}
 function freshItemId(){try{return crypto.randomUUID();}catch(_){return Date.now().toString(36)+'-'+(itemSeq++)+'-'+Math.random().toString(36).slice(2);}}
 function makeItem(lv, g, s) { const it = { id: freshItemId(), s: s || SLOTS[(Math.random() * SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = rollOps(it); return it; }
 migrateItems();
 function rollGrade(luck) { const r = Math.random() * luck; return r < .004 ? 4 : r < .03 ? 3 : r < .11 ? 2 : r < .33 ? 1 : 0; }
 const JB = k => 1 + (hasJob() ? JOBS[S.job].b[k] || 0 : 0) * S.tier * .6;   // 스킬 특화 5단계 기준
 let SKB = { cry: 0, foc: 0 };   // 전투 함성 · 집중 남은 시간
+/* DGR_CRITICAL_V1 — probability and damage use the same character stats on every damage hit/tick.
+   Existing class chance, advancement bonuses, glove intrinsic chance and elf DEX remain.
+   Every actually applied damage instance rolls independently, including AoE targets, splash, summons and DoT.
+   Healing, status-only effects and incoming damage are deliberately excluded. */
+const CRIT_CAP=.55, CRIT_MULT_BASE=2, CRIT_MULT_CAP=2.5;
+const saneCrit=(v,fallback)=>Number.isFinite(v)?v:fallback;
+function critChanceFor(eq=S.eq){
+  const v=C().crit+(hasJob()?JOBS[S.job].b.crit||0:0)*S.tier*.6+eqStat('crit',eq)+eqOp('crit',eq)/100+(CUR==='archer'?eqOp('DEX',eq)*.003:0);
+  return clamp(saneCrit(v,C().crit),0,CRIT_CAP);
+}
+function critDamageFor(eq=S.eq){return clamp(saneCrit(CRIT_MULT_BASE+eqOp('critD',eq)/100,CRIT_MULT_BASE),CRIT_MULT_BASE,CRIT_MULT_CAP);}
+const critPct=v=>Math.round(v*1000)/10;
+function playerDamageRoll(base,rng=Math.random){
+  // Exactly one independent crit roll and one damage variance roll per actual hit.
+  const critical=rng()<stat.crit(),variance=.9+.2*rng();
+  return {critical,damage:Math.round(base*variance*(critical?stat.critD():1))};
+}
 const stat = {
   // 레벨업마다 직업에 맞게 자동으로 오름 (예전에 산 강화도 그대로 반영)
   atkB: () => Math.round((20 + (S.level - 1) * C().gr.atk + S.ua * 5 + eqStat('atk') + eqOp('dmg')) * JB('atk') * C().atk * (1 + eqOp(MAIN_STAT[CUR]) * .02)),
@@ -5063,7 +5086,7 @@ const stat = {
   spd: () => JB('spd') * C().aspd * (1 + Math.min(.2, eqOp('spd') / 100)) * (SKB.foc > 0 ? 1.4 : 1),      // 공격 속도 (장비 옵션 최대 +20%)
   cdr: () => C().cdr / JB('cdr') / (CUR === 'mage' ? 1 + eqOp('INT') * .01 : 1),       // 스킬 대기시간
   taken: () => C().taken / JB('taken'), // 받는 피해
-  crit: () => C().crit + (hasJob() ? JOBS[S.job].b.crit || 0 : 0) * S.tier * .6 + eqStat('crit') + eqOp('crit') / 100 + (CUR === 'archer' ? eqOp('DEX') * .003 : 0),
+  crit: () => critChanceFor(), critD: () => critDamageFor(),
   move: () => C().move * (1 + Math.min(.2, eqStat('mv') + eqOp('mv') / 100))
 };
 const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 1.45 ** S.uh), r: () => Math.round(20 * 1.5 ** S.ur) };
@@ -5239,6 +5262,13 @@ function message(t, cls, dur = 1.4) { const m = $('msg'); m.textContent = t; m.c
 /* ───────── 전투 ───────── */
 const tmp = new THREE.Vector3();
 let tgtE = null, tgtUntil = 0;   // 지금 치고 있는 몬스터 (이름 표시)
+// Raw hit application never rerolls or multiplies damage; use playerHit for all player sources.
+function playerHit(e,base,from,heavy=false){
+  if(!e.alive)return null;
+  const roll=playerDamageRoll(base);hitEnemy(e,roll.damage,roll.critical,from,heavy);return roll;
+}
+let critTextAt=-Infinity,critSoundAt=-Infinity;
+const lastCritEnemy=new WeakMap();
 function hitEnemy(e, dmg, crit, from, heavy) {
   tgtE = e; tgtUntil = performance.now() + 3000;
   e.hp -= dmg; e.flash = 1; e.hurt = 1; e.squash = 1; e.hitAt = performance.now();
@@ -5250,11 +5280,17 @@ function hitEnemy(e, dmg, crit, from, heavy) {
   hitstop = Math.max(hitstop, crit ? .085 : .055);
   shake = Math.max(shake, crit ? .55 : .3);
   const top = e.h.height + .2;
-  popup(dmgHtml(dmg), crit ? 'crit' : '', e.pos.x, top, e.pos.z, crit ? 1 : .8, crit ? 42 : 32);
+  if(crit){
+    const n=performance.now(),prev=lastCritEnemy.get(e)??-Infinity;lastCritEnemy.set(e,n);
+    const tag=n-critTextAt>=100&&n-prev>=260;if(tag)critTextAt=n;
+    // Every real crit still displays its true gold damage. Repeated CRITICAL text is throttled.
+    popup((tag?'<span class="critTag">CRITICAL</span>':'')+'<strong class="critNum">'+dmg+'</strong>','crit',
+      e.pos.x,top+1.65+(n-prev<180?.12:0),e.pos.z,.87,tag?40:34);
+  }else popup(dmgHtml(dmg),'',e.pos.x,top,e.pos.z,.8,32);
   const hx = e.pos.x - tmp.x * e.r * .6, hz = e.pos.z - tmp.z * e.r * .6;
   for (let i = 0; i < (crit ? 12 : 7); i++) glow.spawn({ x: hx, y: .7 * e.K.scale, z: hz, vx: tmp.x * rand(2, 6) + rand(-3, 3), vy: rand(1.5, 5), vz: tmp.z * rand(2, 6) + rand(-3, 3), g: 14, s: rand(.05, .11), life: rand(.18, .35), col: i % 3 ? 0xfff2b0 : 0xffffff });
   for (let i = 0; i < 4; i++) debris.spawn({ x: hx, y: .6 * e.K.scale, z: hz, vx: tmp.x * rand(1, 4) + rand(-1.5, 1.5), vy: rand(2, 4.5), vz: tmp.z * rand(1, 4) + rand(-1.5, 1.5), s: rand(.07, .13), life: rand(.8, 1.4), col: [0xd0302a, 0x9e1f1a, 0xe24a3a][i % 3] });
-  SFX.hit(crit);
+  if(crit){const now=performance.now();if(now-critSoundAt>=120){critSoundAt=now;SFX.critical();}}else SFX.hit(false);
   if (e.hp <= 0) killEnemy(e, tmp.clone());
 }
 // 몸이 길어서 충돌 중심을 머리 쪽으로 조금 옮김
@@ -5565,8 +5601,7 @@ function hitArea(x, z, r, mul, o = {}) {
     if (!e.alive || (o.skip && o.skip.has(e))) continue;
     const [cx, cz] = ctr(e); if (Math.hypot(cx - x, cz - z) - e.r > r) continue;
     o.skip && o.skip.add(e);
-    const crit = Math.random() < .2;
-    hitEnemy(e, Math.round(stat.atk() * mul * (crit ? 1.8 : 1) * rand(.9, 1.1)), crit, o.from || from, o.heavy);
+    playerHit(e, stat.atk() * mul, o.from || from, o.heavy);
     if (o.stun && e.alive) e.stun = Math.max(e.stun || 0, o.stun);
     n++;
   }
@@ -5595,8 +5630,8 @@ function shot(o) {
   projs.push({ kind: 'shot', sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy, noRing: o.noRing });
 }
 function shotHit(q, e) {
-  const P = player, crit = Math.random() < stat.crit(), x = q.m.position.x, z = q.m.position.z;
-  hitEnemy(e, Math.round(stat.atk() * q.mul * curSkMul * (crit ? 1.9 : 1) * rand(.9, 1.1)), crit, P.pos, q.heavy);
+  const P = player, x = q.m.position.x, z = q.m.position.z;
+  playerHit(e, stat.atk() * q.mul * curSkMul, P.pos, q.heavy);
   if (q.stun && e.alive) e.stun = Math.max(e.stun || 0, q.stun);
   if (q.splash) {
     hitArea(x, z, q.splash, q.mul * .6, { skip: q.hit, stun: q.stun });
@@ -5721,7 +5756,7 @@ const CAST = {
     const list = enemies.filter(e => e.alive).map(e => [e, Math.hypot(ctr(e)[0] - P.pos.x, ctr(e)[1] - P.pos.z)]).filter(q => q[1] < 7.5).sort((a, b) => a[1] - b[1]).slice(0, CAST._n || 5);
     P.swing = 0; P.swingHit = true; P.combo = 2;
     list.forEach(([e], i) => later(i * .09, () => { if (!e.alive) return; column(e.pos.x, e.pos.z, 0xbfe8ff); tone(1800, .08, 'sawtooth', .05, -1500); noise(.15, .3, 4000);
-      hitEnemy(e, Math.round(stat.atk() * 3 * curSkMul * rand(.9, 1.1)), Math.random() < .3, P.pos); if (e.alive) e.stun = Math.max(e.stun || 0, .7);
+      playerHit(e, stat.atk() * 3 * curSkMul, P.pos); if (e.alive) e.stun = Math.max(e.stun || 0, .7);
       for (let k = 0; k < 8; k++) glow.spawn({ x: e.pos.x, y: .3, z: e.pos.z, vx: rand(-4, 4), vy: rand(2, 5), vz: rand(-4, 4), g: 12, s: .08, life: .3, col: 0xdff4ff }); shake = Math.max(shake, .35); })); },
   meteor() { const P = player, t = nearest(9);
     const tx = t ? ctr(t)[0] : P.pos.x + Math.sin(P.face) * 4, tz = t ? ctr(t)[1] : P.pos.z + Math.cos(P.face) * 4;
@@ -6258,9 +6293,8 @@ function updatePlayer(dt) {
           const [cx, cz] = ctr(e), dx = cx - P.pos.x, dz = cz - P.pos.z, d = Math.hypot(dx, dz);
           if (d - e.r > RANGE + (P.combo === 2 ? .9 : P.combo === 3 ? .6 : .35)) continue;
           if (P.combo !== 3 && e !== P.target && (dx * fx + dz * fz) / (d || 1) < (P.combo === 2 ? .7 : .2)) continue;   // 회전베기는 사방, 찌르기는 앞쪽 좁게
-          const crit = Math.random() < .15, base = stat.atk();
           const mul = [1, 1, 1.25, 1.2, 1.5][P.combo];
-          hitEnemy(e, Math.round((crit ? base * 2 : base) * mul * rand(.9, 1.1)), crit || P.combo === 4 && Math.random() < .3, P.pos, P.combo >= 3);
+          playerHit(e, stat.atk() * mul, P.pos, P.combo >= 3);
         }
       }
       if (P.swing >= 1) P.swing = -1;
@@ -7158,9 +7192,9 @@ const findIt = id => { for (const sl of SLOTS) if (S.eq[sl] && S.eq[sl].id === i
 const stLine = o => Object.keys(o).map(k => stFmt(k, o[k])).join(' · ');
 function invMsg(t) { $('invMsg').textContent = t; }
 function drawInv() {
-  const crit = Math.round(stat.crit() * 1000) / 10, mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
+  const crit = critPct(stat.crit()), critD=critPct(stat.critD()), mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 100), mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
-  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 <b>${crit}%</b> · 공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b>`;
+  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b>`;
   $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
   $('invReserve').textContent=S.pendingLoot.length?'임시 보관 장비 '+S.pendingLoot.length+'개 · 가방에 빈 칸이 생기면 자동 이동':'';
@@ -7172,8 +7206,10 @@ function drawInv() {
   const it = f.it, st = itemStats(it), cur = f.eq ? null : S.eq[it.s];
   let cmp = '';
   if (cur) { const cs = itemStats(cur); cmp = '<br>' + Object.keys({ ...st, ...cs }).map(k => { const d = (st[k] || 0) - (cs[k] || 0); if (!d) return ''; const v = k === 'crit' || k === 'mv' ? Math.round(d * 1000) / 10 + '%' : k === 'rg' ? (+d.toFixed(1)) + '/s' : d; return `<span class="${d > 0 ? 'up2' : 'dn2'}">${ST_N[k]} ${d > 0 ? '▲' : '▼'}${String(v).replace('-', '')}</span>`; }).filter(Boolean).join(' · ') + ' <small>(지금 착용한 것과 비교)</small>'; }
+  const nextEq=f.eq?S.eq:{...S.eq,[it.s]:it}, cf=critPct(critChanceFor(nextEq)), cd=critPct(critDamageFor(nextEq));
+  const critPreview=`<div class="critPreview">${f.eq?'현재 적용':'착용 시'} 치명타 확률 <b>${cf}%</b> · 피해량 <b>${cd}%</b><br><small>최대 확률 55% · 최대 피해량 250%</small></div>`;
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
-  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</div></div>${cmp}
+  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</div></div>${cmp}${critPreview}
   ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}</div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
