@@ -230,7 +230,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
       <button id="bStart" class="mb go o" type="button">시작</button>
       <button id="bOpt" class="mb o" type="button">옵션</button>
     </div>
-    <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.2.1</span></footer>
+    <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.3.0</span></footer>
   </div>
   <div id="opt" class="panel">
     <h2 class="o">옵션</h2>
@@ -629,8 +629,77 @@ function applyMeadowGround() {
   if(groundMat.map)groundMat.map.dispose();
   groundMat.map=t;groundMat.emissiveMap=null;groundMat.emissive.setHex(0);groundMat.needsUpdate=true;
 }
+/* ALL_FIELDS_ART_V1: themed cosmetic extensions */
+// Each index corresponds exactly to the existing BIOMES table. No gameplay properties here.
+const FIELD_ART = [
+ null,
+ // kind, base, light clearing, track, lower foliage, mid foliage, tip, herbs, blooms, stone, trunk, growth, blossoms, width
+ {k:'broad',g:0x4d8036,hi:0x85b94f,path:0xab8550,leaf:[0x39732d,0x70ad43,0xabc85e],herb:0x9dcc58,bloom:[0xf9b3d7,0xfde698,0xb99be3],stone:0xa69b87,trunk:0x8b5b32,d:1.15,f:1.0,w:1.0},
+ {k:'pine',g:0x234b32,hi:0x547c3e,path:0x69553a,leaf:[0x1e4d38,0x397346,0x76aa56],herb:0x6c9c51,bloom:[0xadc88a,0xe3d6a4,0x9cb891],stone:0x777d73,trunk:0x594533,d:0.95,f:.6,w:.88},
+ {k:'mush',g:0x384b37,hi:0x6c5f83,path:0x755949,leaf:[0x653d73,0x9b608d,0xdb90b8],herb:0x92a56e,bloom:[0xffa4b8,0xf3d3c0,0xcb96ed],stone:0x90848d,trunk:0xb28b78,d:.75,f:.7,w:.8},
+ {k:'broad',g:0x315545,hi:0x608b59,path:0x766852,leaf:[0x245a45,0x4b8561,0x8ca770],herb:0x72a882,bloom:[0xd4e8a6,0xd6e2cb,0x95ced5],stone:0x7d9487,trunk:0x665c43,d:.8,f:.65,w:.84},
+ {k:'broad',g:0x785029,hi:0xba8a3c,path:0xa36e43,leaf:[0x9b3524,0xc95b26,0xf0a443],herb:0xc7a246,bloom:[0xf3b24d,0xf4d98c,0xe4915d],stone:0xa29480,trunk:0x7e4f2f,d:.75,f:.5,w:.95},
+ {k:'spire',g:0x80715b,hi:0xa59780,path:0xb99870,leaf:[0x74685d,0x9c8c74,0xc3aa87],herb:0xa4a369,bloom:[0xdfbc72,0xd9c6a6,0xc49b7c],stone:0xb19e82,trunk:0x86715a,d:.35,f:.24,w:1.08},
+ {k:'cactus',g:0xcda46a,hi:0xe9cf90,path:0xbfa06c,leaf:[0x5b873d,0x80a64d,0xa6c26c],herb:0xc5b777,bloom:[0xffb65c,0xffe3a4,0xeeb978],stone:0xc6ab86,trunk:0x8e6c45,d:.2,f:.22,w:1.18},
+ {k:'palm',g:0x78a468,hi:0x9ec27f,path:0xcfb174,leaf:[0x307342,0x5da355,0x92c76b],herb:0x9ec97b,bloom:[0x93e6db,0xffed9d,0xe8c6a5],stone:0xb9b096,trunk:0xaa7a4a,d:.65,f:.8,w:1.04},
+ {k:'palm',g:0xd9c395,hi:0xf4dfb1,path:0xc9b18a,leaf:[0x4d7a40,0x82a853,0xb6cc73],herb:0xd0ca8d,bloom:[0xffb4a0,0xf2e8c8,0xb8d8e8],stone:0xc7c0a9,trunk:0x997748,d:.27,f:.35,w:1.14},
+ {k:'bamboo',g:0x52733c,hi:0x8fab57,path:0x99875a,leaf:[0x386b35,0x75a642,0xb4d16f],herb:0xa7c65f,bloom:[0xe2e6a3,0xb6d9a0,0xe8c48c],stone:0x9ca287,trunk:0x9ba34e,d:.86,f:.5,w:.86},
+ {k:'pine',g:0xb3c9d4,hi:0xf1edf4,path:0xa1b4c8,leaf:[0x335a60,0x699d9d,0xe2edf4],herb:0xb9d6e0,bloom:[0xe7f7ff,0xa9ccea,0xd2e4ee],stone:0xa6b3c7,trunk:0x756e70,d:.4,f:.35,w:.9},
+ {k:'crystal',g:0x9ab9d1,hi:0xc6e4ec,path:0x87accc,leaf:[0x487c98,0x84b9d1,0xcce9ee],herb:0xa5ccde,bloom:[0xc3eaf9,0xa4d0e8,0xe3eef3],stone:0x87a9c6,trunk:0x6f8ea7,d:.25,f:.2,w:1.05},
+ {k:'pine',g:0x789945,hi:0xabb85e,path:0xa18f58,leaf:[0x58752e,0x80a94c,0xd1d47c],herb:0xbbc966,bloom:[0xe9e7bc,0xf5cf61,0xc9a6db],stone:0x9c9b81,trunk:0x8e774a,d:.9,f:.8,w:1.1},
+ {k:'mush',g:0x3b5931,hi:0x789a3c,path:0x796741,leaf:[0x57793b,0x869c48,0xb9d36b],herb:0xa7c658,bloom:[0xd6ed75,0xb9a0d6,0xe5e0a6],stone:0x798271,trunk:0x716c4d,d:.7,f:.64,w:.72},
+ {k:'spire',g:0x696461,hi:0x97918a,path:0x8c7769,leaf:[0x55504b,0x82756b,0xb4a18c],herb:0x9c9787,bloom:[0xd7b38c,0xc8c7ba,0xb09d8d],stone:0x99938a,trunk:0x67574d,d:.22,f:.22,w:1.05},
+ {k:'cactus',g:0xb76b46,hi:0xda9b68,path:0xa85e41,leaf:[0x7e793f,0xa7a55a,0xd2bb74],herb:0xc1ab63,bloom:[0xf1a950,0xf5dba3,0xe9a582],stone:0xc18a6b,trunk:0x8d5c42,d:.2,f:.27,w:1.13},
+ {k:'spire',g:0x42312d,hi:0x705148,path:0x5d453b,leaf:[0x4a3730,0x866052,0xc07751],herb:0x9b6c50,bloom:[0xff9a4f,0xf8cb7e,0xd47756],stone:0x897169,trunk:0x644637,d:.15,f:.17,w:.88},
+ {k:'spire',g:0x352827,hi:0x67403b,path:0x51352c,leaf:[0x42332f,0x725142,0xb87348],herb:0xa67050,bloom:[0xf4a155,0xffbd6e,0xcd7851],stone:0x736060,trunk:0x57392c,d:.12,f:.17,w:.82},
+ {k:'crystal',g:0x41405c,hi:0x71689a,path:0x605c78,leaf:[0x50608b,0x8176c1,0xd9b4eb],herb:0x98a7d9,bloom:[0x8be4df,0xe5a7da,0xc7c6f2],stone:0x84829d,trunk:0x6d6689,d:.36,f:.48,w:.88},
+ {k:'mush',g:0x4d3e65,hi:0x8274ab,path:0x725b84,leaf:[0x684689,0xa075c4,0xe7b1d7],herb:0xb19ed9,bloom:[0x91e9e2,0xffbce1,0xd9c5f4],stone:0x9087aa,trunk:0x94799b,d:.86,f:1.0,w:.82},
+ {k:'pine',g:0x293438,hi:0x506064,path:0x4c4c47,leaf:[0x203b3a,0x416056,0x719389],herb:0x719d95,bloom:[0x91c5dd,0xc5cbec,0xaac1ba],stone:0x73808b,trunk:0x544d47,d:.75,f:.4,w:.84},
+ {k:'ruin',g:0x74765c,hi:0x9ba078,path:0xa7997c,leaf:[0x77766a,0xa69e8d,0xd2c2a4],herb:0xa7b477,bloom:[0xe6cc83,0xe5dcc0,0xd9b99a],stone:0xa8a591,trunk:0x938574,d:.5,f:.5,w:1.18},
+ {k:'broad',g:0x85bd9c,hi:0xc1deb4,path:0xd8d8da,leaf:[0x619b84,0x8cc8a4,0xdae7b2],herb:0xc3df8b,bloom:[0xfcf0c9,0xbeebf8,0xffced5],stone:0xc5d0d6,trunk:0x9e9983,d:.77,f:.86,w:1.05},
+ {k:'crystal',g:0x512b43,hi:0x8b4266,path:0x6f415c,leaf:[0x653354,0xb35b93,0xfea6bd],herb:0xc981ac,bloom:[0xf49cb7,0xf2c7dd,0xda94ef],stone:0x976b91,trunk:0x713e54,d:.25,f:.3,w:.65}
+];
+const themeArt=i=>FIELD_ART[i]||null;
+function themeTrailD(x,z,i){
+ // Deliberately varies with biome; regular periods ensure boundary continuity.
+ const a=z*Math.PI/24, b=x*Math.PI/24;
+ const cx=(i%4+2)*Math.sin(a+(i*.57))+2*Math.sin(a*2+i*.36);
+ const cz=(i%3+2.8)*Math.sin(b*2+i*.3)+1.6*Math.sin(b*4+.8)-7;
+ const dx=Math.abs((x-cx)-Math.round((x-cx)/24)*24);
+ const dz=Math.abs((z-cz)-Math.round((z-cz)/32)*32);
+ return Math.min(dx*.94,dz*.89+.22);
+}
+function makeThemedCanvas(B,i){
+ const A=FIELD_ART[i],TEX=10,N=WORLD*TEX,cv=document.createElement('canvas');cv.width=cv.height=N;
+ const g=cv.getContext('2d'),im=g.createImageData(N,N),d=im.data;
+ const base=hex(A.g),hi=hex(A.hi),track=hex(A.path),lava=B.red.map(hex);
+ const lerp=(x,y,t)=>x+(y-x)*t;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+  const x=-HALF+(c+.5)/TEX,z=-HALF+(r+.5)/TEX;
+  const n=fbmP(x+i*13,z-i*19,12),m=fbmP(x+400+i*3,z+180-i*7,17),w=vnP(x*.875+7,z*.875+11,84)-.5,h=H(c,r);
+  const patch=clamp((m-.53)*6.2,0,.93),light=clamp((n-.3)*1.18,0,.52);
+  let q0=lerp(base[0],hi[0],light),q1=lerp(base[1],hi[1],light),q2=lerp(base[2],hi[2],light);
+  q0=lerp(q0,hi[0],patch*.67);q1=lerp(q1,hi[1],patch*.67);q2=lerp(q2,hi[2],patch*.67);
+  const D=themeTrailD(x,z,i),width=A.w*(.55+.3*vnP(x*.25+27,z*.25+3,24)+.24*w);
+  const tt=clamp((width+.18-D)/.32,0,1);
+  if(tt>0){q0=lerp(q0,track[0]*(.91+n*.15),tt);q1=lerp(q1,track[1]*(.91+n*.15),tt);q2=lerp(q2,track[2]*(.91+n*.15),tt);}
+  // Preserve unique hot terrain's flowing warm lava, now in broad organic pockets rather than speckle.
+  if(B.lava && m>.735 && D>width){const lv=clamp(((m-.735)*23)|0,0,2);[q0,q1,q2]=lava[lv];}
+  const noise=(h-.5)*4.2+w*3+(h>.986?3.2:h<.014?-3.2:0),k=(r*N+c)*4;
+  d[k]=clamp(q0+noise,0,255);d[k+1]=clamp(q1+noise,0,255);d[k+2]=clamp(q2+noise*.75,0,255);d[k+3]=255;
+ }
+ g.putImageData(im,0,0);return cv;
+}
+function applyThemedGround(B,i){
+ const cv=makeThemedCanvas(B,i);makeMiniBase(cv);const t=new THREE.CanvasTexture(cv);
+ t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;
+ if(groundMat.map)groundMat.map.dispose();groundMat.map=t;groundMat.emissiveMap=B.lava?t:null;
+ groundMat.emissive.setHex(B.lava?0x3a1a0a:0);groundMat.needsUpdate=true;
+}
+
 function makeGround(B) {
   if (B === BIOMES[0]) { applyMeadowGround(); return; }
+  const i=BIOMES.indexOf(B);if(i>0){applyThemedGround(B,i);return;}
   const GRASS = B.grass.map(hex), MOSS = B.moss.map(hex), DIRT = B.dirt.map(hex), RED = B.red.map(hex), SP = hex(B.speck), PB = hex(B.pebble), FL = B.flowers.map(hex);
   const TEX = 10, N = WORLD * TEX;
   const cv = document.createElement('canvas'); cv.width = cv.height = N;
@@ -836,6 +905,116 @@ for(let iz=0;iz<44;iz++)for(let ix=0;ix<44;ix++){
   pushI('meadowFlower',xx,h+.042,zz,.066,.039,.066,0xd6b452,a);
  }
 }
+
+// Distinct silhouette families on the same original tree centers; no new obstacles.
+function fieldBatch(name,geo,style,noShadow=false){
+ inst[name]={geo,list:[],themeStyle:style,noShadow};
+}
+fieldBatch('themeBroadTrunk',inst.trunk.geo,'broad');
+fieldBatch('themeBroadLeaf',new THREE.DodecahedronGeometry(1,0),'broad');
+fieldBatch('themeMushStem',new THREE.CylinderGeometry(.19,.28,1,7),'mush');
+fieldBatch('themeMushCap',new THREE.CylinderGeometry(.58,1,.7,8),'mush');
+fieldBatch('themeCactus',new THREE.CylinderGeometry(.85,1,1,6),'cactus');
+fieldBatch('themePalmTrunk',new THREE.CylinderGeometry(.16,.21,1,6),'palm');
+fieldBatch('themePalmLeaf',new THREE.ConeGeometry(1,1.4,4),'palm');
+fieldBatch('themeBambooStem',new THREE.CylinderGeometry(.1,.14,1,5),'bamboo');
+fieldBatch('themeBambooLeaf',new THREE.ConeGeometry(1,1.4,5),'bamboo');
+fieldBatch('themeSpire',new THREE.DodecahedronGeometry(1,0),'spire');
+fieldBatch('themeCrystal',new THREE.ConeGeometry(1,1.5,5),'crystal');
+fieldBatch('themeRuin',new THREE.CylinderGeometry(.78,1,1,6),'ruin');
+// The approved first-field grass geometry is unmodified. Neutral vertex shades tint other climates.
+const tcg=inst.meadowClump.geo.clone(),tca=tcg.attributes.color;
+for(let j=0;j<tca.count;j++){let l=.299*tca.getX(j)+.587*tca.getY(j)+.114*tca.getZ(j);l=clamp(l*1.25+.33,0,1);tca.setXYZ(j,l,l,l);}
+inst.themeClump={geo:tcg,list:inst.meadowClump.list.map(q=>({...q})),themeHerb:true,noShadow:true};
+for(let j=0;j<meadowTrees.length;j++){
+ const {x,z,s}=meadowTrees[j],a=mRand(j,19)*6.283;
+ const put=(k,xx,y,zz,sx,sy,sz,tier,ry=0,rx=0)=>{
+  pushI(k,xx,y,zz,sx,sy,sz,0xffffff,ry,rx);inst[k].list[inst[k].list.length-1].tier=tier;
+ };
+ // Rounded forest/lush broadleaf: multi-layer silhouetted canopy.
+ put('themeBroadTrunk',x,.82*s,z,s,1.64*s,s,0,a);
+ put('themeBroadLeaf',x,1.55*s,z,.96*s,.69*s,.96*s,0,a);
+ put('themeBroadLeaf',x-.36*s,1.99*s,z+.12*s,.73*s,.68*s,.73*s,1,a+.7);
+ put('themeBroadLeaf',x+.36*s,2.07*s,z-.14*s,.68*s,.65*s,.68*s,1,a+1.4);
+ put('themeBroadLeaf',x,2.46*s,z,.68*s,.61*s,.68*s,2,a+2.0);
+ // Mushroom woodland and fairy/toxic wetlands.
+ put('themeMushStem',x,.82*s,z,s,1.64*s,s,0,a);
+ put('themeMushCap',x,1.61*s,z,.91*s,.7*s,.91*s,0,a);
+ put('themeMushCap',x,1.9*s,z,.77*s,.7*s,.77*s,1,a+.28);
+ put('themeMushCap',x,2.12*s,z,.47*s,.60*s,.47*s,2,a-.14);
+ // Faceted column cactus with characteristic side branches.
+ put('themeCactus',x,.91*s,z,.27*s,1.82*s,.27*s,1,a);
+ put('themeCactus',x-.34*s,1.15*s,z,.17*s,1.0*s,.17*s,0,a);
+ put('themeCactus',x+.34*s,.91*s,z,.17*s,.85*s,.17*s,2,a);
+ put('themeCactus',x-.17*s,.79*s,z,.15*s,.38*s,.15*s,0,Math.PI/2,Math.PI/2);
+ put('themeCactus',x+.16*s,.64*s,z,.15*s,.38*s,.15*s,1,Math.PI/2,Math.PI/2);
+ // Palm and bamboo: tall slender stems plus radial leaves.
+ put('themePalmTrunk',x,1.21*s,z,s,2.42*s,s,0,a);
+ for(let n=0;n<5;n++){const fa=a+n*6.283/5;put('themePalmLeaf',x+Math.sin(fa)*.56*s,2.43*s,z+Math.cos(fa)*.56*s,.31*s,1.08*s,.37*s,n%3,fa,1.19);}
+ for(let n=0;n<3;n++){const xx=x+Math.sin(a+n*2.1)*.20*s,zz=z+Math.cos(a+n*2.1)*.20*s,h=(2.02+n*.32)*s;
+  put('themeBambooStem',xx,h/2,zz,s,h,s,n%3,a+.6*n);
+  put('themeBambooLeaf',xx+Math.sin(a+n)*.20*s,h-.12*s,zz+Math.cos(a+n)*.20*s,.33*s,.62*s,.33*s,n%3,a+n,1.08);
+ }
+ // Weathered barren mineral outcrops, ice/crystal, and stone ruin pillars.
+ put('themeSpire',x,.63*s,z,.58*s,1.16*s,.57*s,0,a);
+ put('themeSpire',x-.19*s,1.34*s,z,.38*s,.69*s,.40*s,1,a+.8);
+ put('themeSpire',x+.29*s,.56*s,z,.34*s,.67*s,.31*s,2,a+.5);
+ put('themeCrystal',x,1.05*s,z,.48*s,1.4*s,.48*s,1,a);
+ put('themeCrystal',x-.28*s,.66*s,z,.28*s,.88*s,.28*s,0,a+.5,.18);
+ put('themeCrystal',x+.27*s,.81*s,z,.28*s,1.05*s,.28*s,2,a-1,.16);
+ put('themeRuin',x,.83*s,z,.36*s,1.66*s,.36*s,0,a);
+ put('themeRuin',x,1.71*s,z,.44*s,.25*s,.44*s,2,a);
+}
+function fieldInstVisible(I,i){
+ if(i===0)return I.fieldOnly===true || (!I.themeStyle && !I.themeHerb && !I.hideInMeadow);
+ const A=FIELD_ART[i],k=I===inst.meadowPine||I===inst.meadowTrunk;
+ if(I.themeHerb)return A.d>0;
+ if(I.themeStyle)return I.themeStyle===A.k;
+ if(k)return A.k==='pine';
+ if(I===inst.meadowTuft||I===inst.meadowFlower)return A.f>.15;
+ if(I.fieldOnly)return false;
+ if(I.hideInMeadow)return false;
+ return true;
+}
+function themedScale(q,k,i){
+ if(i===0)return 1;
+ const A=FIELD_ART[i],n=H(Math.round(q.x*31),Math.round(q.z*29));
+ if(k==='themeClump'){
+  if(n>A.d || themeTrailD(q.x,q.z,i)<A.w*.98)return 0;
+  return .55+.45*Math.min(1,A.d);
+ }
+ if(k==='meadowTuft'||k==='meadowFlower'){
+  if(n>A.f || themeTrailD(q.x,q.z,i)<A.w*.92)return 0;
+  return .65+.35*Math.min(1,A.f);
+ }
+ return 1;
+}
+function colorThemedBatches(i){
+ if(!FIELD_ART[i]){
+  // Restore the approved meadow's original per-instance palette when returning from other biomes.
+  for(const k of ['meadowPine','meadowTrunk','meadowClump','meadowTuft','meadowFlower','cap','stem']){
+   const I=inst[k];if(!I.mesh)continue;I.list.forEach((q,j)=>I.mesh.setColorAt(j,tmpC.setHex(q.col)));I.mesh.instanceColor.needsUpdate=true;
+  }return;
+ }
+ const A=FIELD_ART[i];
+ for(const [k,I] of Object.entries(inst)){
+  if(!I.mesh || !fieldInstVisible(I,i))continue;
+  if(!(I.themeStyle||I.themeHerb||I.fieldOnly||k==='rock'||k==='cap'||k==='stem'))continue;
+  I.list.forEach((q,j)=>{
+   let c=q.col;
+   if(k==='themeClump'||k==='meadowTuft')c=A.herb;
+   else if(k==='meadowFlower')c=A.bloom[(H(Math.round(q.x*7),Math.round(q.z*7))*A.bloom.length)|0];
+   else if(k==='meadowTrunk'||k==='themeBroadTrunk'||k==='themePalmTrunk'||k==='themeBambooStem'||k==='themeMushStem')c=A.trunk;
+   else if(k==='meadowPine')c=A.leaf[j%3];
+   else if(k==='rock')c=A.stone;
+   else if(k==='cap')c=A.bloom[(H(j,71)*A.bloom.length)|0];
+   else if(k==='stem')c=A.trunk;
+   else if(I.themeStyle)c=A.leaf[q.tier??(j%3)];
+   I.mesh.setColorAt(j,tmpC.setHex(c));
+  });I.mesh.instanceColor.needsUpdate=true;
+ }
+}
+
 const dummy = new THREE.Object3D(), tmpC = new THREE.Color(); dummy.rotation.order = 'YXZ';
 const U_TIME = { value: 0 };
 // 바람에 흔들리는 나뭇잎·풀 (정점 셰이더에서 살짝 밀기)
@@ -858,7 +1037,7 @@ function swayMat(amp, tipOnly) {
 }
 for (const k in inst) {
   const I = inst[k]; if (!I.list.length) continue;
-  const mat = k === 'crown' ? swayMat(.045) : (k === 'pine' || k === 'meadowPine') ? swayMat(.035) : k === 'tuft' ? swayMat(.12, true) : k === 'meadowTuft' ? swayMat(.095, true) : k==='meadowClump' ? new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}) : k==='meadowFlower' ? new THREE.MeshBasicMaterial() : new THREE.MeshLambertMaterial({ flatShading: true });
+  const mat = k === 'crown' ? swayMat(.045) : (k === 'pine' || k === 'meadowPine') ? swayMat(.035) : k === 'tuft' ? swayMat(.12, true) : k === 'meadowTuft' ? swayMat(.095, true) : (k==='meadowClump'||k==='themeClump') ? new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}) : k==='meadowFlower' ? new THREE.MeshBasicMaterial() : new THREE.MeshLambertMaterial({ flatShading: true });
   const m = new THREE.InstancedMesh(I.geo, mat, I.list.length);
   I.list.forEach((p, i) => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(p.rx, p.ry, 0); dummy.scale.set(p.sx, p.sy, p.sz); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, tmpC.setHex(p.col)); });
   m.castShadow = !I.noShadow; m.receiveShadow = true; m.userData.instKey=k; scene.add(m); I.mesh = m;
@@ -1431,9 +1610,9 @@ function setLandmarks(i) {
   // 연못 안에 있던 나무·바위·풀은 숨기고 부딪힘도 뺌
   const inPond = (x, z) => L.ponds.some(p => Math.hypot(x - p.x, z - p.z) < p.r);
   for (const k in inst) { const I = inst[k]; if (!I.mesh) continue;
-    I.list.forEach((q, j) => { dummy.position.set(q.x, q.y + GHl(q.x, q.z), q.z); dummy.rotation.set(q.rx, q.ry, 0); if (inPond(q.x, q.z) || (i===0 && q.meadowHide)) dummy.scale.setScalar(0); else dummy.scale.set(q.sx, q.sy, q.sz); dummy.updateMatrix(); I.mesh.setMatrixAt(j, dummy.matrix); });
+    I.list.forEach((q, j) => { dummy.position.set(q.x, q.y + GHl(q.x, q.z), q.z); dummy.rotation.set(q.rx, q.ry, 0); const ts=themedScale(q,k,i); if (inPond(q.x, q.z) || (i===0 && q.meadowHide) || !ts) dummy.scale.setScalar(0); else dummy.scale.set(q.sx*ts,q.sy*ts,q.sz*ts); dummy.updateMatrix(); I.mesh.setMatrixAt(j, dummy.matrix); });
     I.mesh.instanceMatrix.needsUpdate = true; }
-  for(const tile of tiles) for(const child of tile.children) {const I=inst[child.userData.instKey]; if(I?.fieldOnly)child.visible=i===0; else if(I?.hideInMeadow)child.visible=i!==0;}
+  for(const tile of tiles) for(const child of tile.children) {const I=inst[child.userData.instKey]; if(I)child.visible=fieldInstVisible(I,i);}
   if (!setLandmarks.hid) setLandmarks.hid = [];
   obstacles.push(...setLandmarks.hid); setLandmarks.hid = obstacles.filter(o => !LM_OBS.includes(o) && Math.hypot(o.x, o.z) > 8 && inPond(o.x, o.z));
   for (const o of setLandmarks.hid) obstacles.splice(obstacles.indexOf(o), 1);
@@ -1474,6 +1653,7 @@ function applyBiome(i) {
   butterflies.forEach(b => b.g.visible = BIO.fly);
   setLandmarks(i);
   if(i===0){hemi.color.setHex(0xe7ebcb);hemi.groundColor.setHex(0x55703a);hemi.intensity=1.65;sun.color.setHex(0xffe4bd);sun.intensity=2.52;}
+  colorThemedBatches(i);
 }
 
 /* 캠프: 돌 화덕 · 모닥불 · 천막 2동 */
@@ -2501,6 +2681,203 @@ const MODEL_FACTORY = {
       return mesh(g,mk(col,col===LUX),x,y,z,pa,false);
     };
     const lozenge = (pa,x,y,z,w,h,col=G,d=.06) => P(pa,w,h,d,col,x,y,z,Math.PI/4);
+    // PREVIEW_CHIBI_BASE_GEOMETRY: entirely new Lv1 art, sharing the production animation update.
+    const buildBase = () => {
+      const root=group(), pose=group(root), body=group(pose), upper=group(body), head=group(upper,0,1.27,.013), wings=[];
+      const coat=K?0x624b3f:A?0x536438:0x3d4e77;
+      const coatLit=K?0x88684b:A?0x737c43:0x53658b;
+      const trim=K?0xe0bc7d:A?0xcaac69:0xcbaa72;
+      const dark=0x403127, boot=K?0x896040:A?0x694b33:0x514453, sole=0x322828;
+      const skin=A?0xeab783:M?0xe1ae80:0xe8a977, skinHi=A?0xf7cf9b:0xf6c58f, skinShade=0xbc7857;
+      const hair=K?0xa33b25:A?0xa46a37:0x686273, hairHi=K?0xd7572c:A?0xc68843:0x948b9a, hairD=K?0x6d2b22:A?0x704730:0x454452;
+      const steel=0x868785, steelLit=0xb9b5a6, steelDark=0x5b5d61;
+      const C=(pa,w,h,d,col,x,y,z,r=0,rx=0)=>{ const q=mesh(BOX,mk(col),x,y,z,pa);q.scale.set(w,h,d);q.rotation.set(rx,0,r);return q;};
+      const poly=(pa, xy, d, col, x=0,y=0,z=0,bevel=.018) => {
+        const s=new THREE.Shape();xy.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b));s.closePath();
+        const g=new THREE.ExtrudeGeometry(s,{depth:d,steps:1,bevelEnabled:bevel>0,bevelSegments:1,bevelSize:bevel,bevelThickness:bevel,curveSegments:1});g.translate(0,0,-d/2);OWN.add(g);
+        return mesh(g,mk(col),x,y,z,pa);
+      };
+      const gem=(pa,x,y,z,w,h,d,col)=>{
+        const g=new THREE.OctahedronGeometry(1,0);OWN.add(g);
+        const m=mesh(g,mk(col,true),x,y,z,pa);m.scale.set(w,h,d);m.rotation.y=.35;return m;
+      };
+      // Square thigh + stocky ankle, with hard seams so the two feet stay individually readable.
+      const leg = (s) => {
+        const hip=group(body,s*.153,.758,0), knee=group(hip,0,-.315,0);
+        P(hip,.243,.282,.244,coat,0,-.126,-.006);
+        P(knee,.224,.239,.25,boot,0,-.139,.008);
+        P(knee,.256,.12,.40,boot,0,-.317,.077);
+        C(knee,.236,.043,.34,sole,0,-.382,.074);
+        C(knee,.196,.042,.097,K?0xa9774e:trim,0,-.284,.235);
+        C(knee,.193,.048,.045,K?0x9c7757:0x927052,0,-.132,.127);
+        if(K) {P(knee,.175,.123,.053,steelDark,0,-.062,.137); C(knee,.119,.035,.024,steelLit,0,-.035,.169);}
+        if(A) {C(knee,.22,.056,.24,0x9b7550,0,-.159,.005); C(knee,.06,.049,.026,trim,s*.042,-.152,.14);}
+        if(M) {C(knee,.168,.055,.042,0x88777b,0,-.213,.146);}
+        return {hip,knee};
+      };
+      const LL=leg(-1), LR=leg(1);
+      P(upper,.603,.516,.438,coat,0,1.022,-.016);
+      P(upper,.552,.236,.391,coatLit,0,.761,.006);
+      C(upper,.567,.103,.437,dark,0,.825,.004);
+      C(upper,.132,.127,.042,trim,A?.064:0,.83,.241);
+      C(upper,.069,.066,.026,dark,A?.064:0,.83,.273);
+      const tail=K?0xbba37c:A?0x627043:0x535a81;
+      if(K) {
+        const cuirass=[[-.255,-.16],[-.292,.1],[-.22,.2],[.22,.2],[.292,.1],[.255,-.16],[0,-.205]];
+        poly(upper,cuirass,.102,steel,0,1.115,.174,.023);
+        C(upper,.365,.071,.028,steelLit,0,1.276,.242);
+        C(upper,.399,.073,.039,steelDark,0,.989,.235);
+        C(upper,.106,.235,.025,0x969998,0,1.118,.266);
+        C(upper,.143,.051,.048,steelLit,0,1.177,.27);
+        poly(upper,[[-.28,.118],[.28,.118],[.254,-.10],[.075,-.16],[-.267,-.12]],.085,0xc0a889,0,.704,.168,.014);
+        C(upper,.385,.051,.037,0xe0c7a2,0,.621,.235);
+        C(upper,.07,.206,.048,0xa78a74,.055,.695,.218,-.1);
+      } else if(A) {
+        C(upper,.493,.315,.077,coatLit,0,1.125,.2);
+        C(upper,.453,.102,.106,0x586738,0,1.276,.201);
+        C(upper,.069,.475,.044,0x61462e,.02,1.077,.247,-.74);
+        C(upper,.101,.129,.04,trim,-.085,1.155,.265,-.74);
+        C(upper,.083,.064,.041,0x724d32,-.219,.798,.245);
+        poly(upper,[[-.28,.12],[.28,.12],[.255,-.05],[-.10,-.13],[-.289,-.066]],.087,coatLit,0,.68,.154,.016);
+        C(upper,.42,.041,.031,0xa1a465,-.025,.62,.233,.06);
+        const quiver=group(upper,-.206,1.065,-.269);quiver.rotation.z=.43;
+        P(quiver,.183,.463,.217,0x795235,0,-.024,0);C(quiver,.193,.073,.222,trim,0,.211,0);
+        for(let j=0;j<3;j++){C(quiver,.023,.212,.023,0xe9d4ac,-.058+j*.054,.317+j*.018,.016);C(quiver,.056,.105,.023,j===1?0xb76042:0xe0bc86,-.061+j*.056,.396+j*.018,.019,.15);}
+      } else {
+        const tab=[[-.21,.17],[.22,.17],[.296,-.15],[.22,-.33],[-.23,-.332],[-.28,-.10]];
+        poly(upper,tab,.149,coatLit,0,.69,.09,.026);
+        C(upper,.45,.05,.078,trim,0,.39,.162);
+        C(upper,.068,.506,.064,0xbaa074,-.129,.626,.203,.145);
+        C(upper,.068,.506,.064,0xbaa074,.122,.626,.203,-.145);
+        C(upper,.371,.102,.126,0x364162,0,1.295,.095);
+        C(upper,.085,.353,.028,trim,-.136,1.094,.243,-.19);
+        C(upper,.085,.353,.028,trim,.136,1.094,.243,.19);
+        gem(upper,0,1.19,.283,.068,.092,.048,0xdba26a);
+      }
+      // Actual facial geometry: deep voxel eye sockets, separate brows, bridge, jaw and ears.
+      const face=[[-.228,-.201],[-.294,-.125],[-.294,.138],[-.248,.202],[.233,.202],[.288,.142],[.288,-.124],[.217,-.201]];
+      poly(head,face,.364,skin,0,.259,.03,.029);
+      P(head,.509,.177,.19,skin,0,.107,.116);
+      C(head,.391,.061,.055,skinHi,.008,.127,.225);
+      for(const s of [-1,1]){
+        P(head,.092,.137,.139,skin,s*.278,.225,.039);
+        C(head,.052,.092,.039,skinShade,s*.302,.235,.105);
+        C(head,.142,.088,.044,s===1?skinHi:skinShade,s*.176,.203,.23);
+        C(head,.126,.097,.017,A?0x564536:0x694430,s*.126,.292,.241);
+        C(head,.101,.073,.024,0xf5deb9,s*.125,.289,.256);
+        C(head,.055,.071,.027,K?0x362c31:A?0x304637:0x453753,s*.119+.005,.289,.272);
+        C(head,.028,.024,.019,0xf7eccf,s*.116-.012,.307,.29);
+        C(head,.133,.043,.032,hairD,s*.125,.359,.243,s*(K?.11:-.075));
+      }
+      C(head,.073,.066,.031,skinHi,0,.27,.267);
+      C(head,.075,.046,.044,skinShade,0,.227,.271);
+      C(head,M?.09:.094,.025,.018,K?0x734531:0x905047,.017,.154,.254,K?.06:0);
+      if(A)for(const s of [-1,1])for(let k=0;k<3;k++)C(head,.021,.018,.014,0xa66f53,s*(.132+k*.032),.205+(k%2)*.017,.254);
+      const hairT=group(head,0,.37,-.218);
+      if(!M){
+        const cut=K
+          ?[[-.31,-.06],[-.31,.18],[-.228,.18],[-.202,.234],[-.113,.234],[-.045,.267],[.165,.24],[.244,.184],[.286,.184],[.31,.031],[.256,-.038],[.136,.018],[.082,-.051],[-.013,.013],[-.087,-.093],[-.207,-.067]]
+          :[[-.307,-.123],[-.307,.15],[-.216,.242],[.13,.238],[.271,.17],[.307,.075],[.277,-.081],[.182,-.027],[.11,-.06],[.014,.031],[-.064,-.081],[-.164,-.015],[-.238,-.1]];
+        poly(head,cut,.448,hair,0,.419,-.021,.018);
+        P(head,.424,.095,.279,hairHi,K?-.039:.032,.623,-.036);
+        C(head,.2,.107,.066,hairHi,K?-.174:.107,.498,.222,K?.19:-.23);
+        C(head,.129,.139,.048,hair,K?.19:-.2,.414,.226,K?-.22:.18);
+        C(head,.104,.177,.124,hairD,-.245,.31,-.073,-.08);
+        C(head,.123,.194,.11,hairD,.228,.304,-.102,.12);
+        C(head,.427,.089,.038,hairHi,.019,.526,-.251,.09);
+        if(A){
+          const bun=group(hairT,.094,-.08,-.068);
+          P(bun,.239,.186,.195,hair,0,0,0);
+          C(bun,.165,.068,.196,trim,0,-.066,0);
+          P(bun,.165,.186,.129,hairHi,0,-.152,-.033);
+          C(head,.482,.038,.457,0x5b6b42,0,.438,-.015,.043);
+          C(head,.13,.035,.089,trim,-.189,.455,.198,-.07);
+        } else P(hairT,.314,.123,.11,hair,0,-.04,-.028);
+      } else {
+        P(head,.551,.133,.42,hair,0,.413,-.009); C(head,.101,.283,.157,hair,.242,.253,-.09,.12); C(head,.097,.256,.167,hair,-.246,.265,-.09,-.09);
+        P(hairT,.533,.239,.089,hair,-.008,-.12,0);
+        P(head,.234,.132,.098,hairHi,0,.119,.231);
+        C(head,.109,.121,.068,hair,0,.039,.231);
+        C(head,.115,.022,.02,0x655465,0,.145,.29);
+        const hat=group(head,0,.464,-.032);hat.rotation.z=-.095;
+        // Low, broad felt hat. Its stepped crown is not a recolor of the tall old wizard cone.
+        const brimG=new THREE.CylinderGeometry(.421,.439,.083,8,1);OWN.add(brimG);
+        const brim=mesh(brimG,mk(0x3b456a),0,.047,0,hat);brim.scale.z=.84; brim.rotation.y=Math.PI/8;
+        const capG=new THREE.CylinderGeometry(.218,.296,.185,8,1);OWN.add(capG);
+        mesh(capG,mk(0x4d587d),0,.155,0,hat).rotation.y=Math.PI/8;
+        const tipG=new THREE.CylinderGeometry(.092,.21,.145,8,1);OWN.add(tipG);
+        const cap=mesh(tipG,mk(0x5b6687),.054,.289,-.02,hat);cap.rotation.z=-.36;
+        C(hat,.283,.066,.042,0x7b5940,0,.132,.255);
+        C(hat,.124,.071,.038,trim,-.049,.132,.278);
+        C(hat,.058,.043,.024,0x5c4a41,-.049,.132,.304);
+      }
+      const cape=group(upper,0,1.289,-.239), cape2=group(cape,0,-.299,-.018);
+      if(K){
+        P(cape,.52,.264,.122,steelDark,0,-.173,-.002); C(cape,.287,.071,.033,steel,0,-.186,-.078);
+        C(cape2,.456,.216,.058,tail,0,-.165,-.019);
+      } else {
+        C(cape,A?.496:.52,.286,.066,A?0x445736:0x343d61,0,-.146,0);
+        C(cape,A?.491:.529,.06,.092,coatLit,0,-.047,-.009);
+        P(cape2,.506,A?.217:.29,.061,A?0x516845:0x444971,0,-.126,-.019);
+        C(cape2,.485,.047,.068,trim,0,A?-.215:-.253,-.023);
+      }
+      const tails=[-1,0,1].map(s=>group(cape2,.132*s,-.22,-.018));
+      const arm=(s)=>{
+        const sh=group(upper,s*.394,1.227,.006);sh.rotation.order='YXZ';
+        if(K) {
+          P(sh,.268,.233,.35,steel,0,-.049,-.012,s*.13);
+          C(sh,.202,.064,.272,steelLit,.007*s,.069,.006,s*.13);
+          C(sh,.231,.06,.281,steelDark,.009*s,-.133,.029,s*.13);
+        } else {
+          P(sh,A?.218:.246,.215,.285,coatLit,0,-.075,-.011,s*.13);
+          C(sh,.206,.054,.257,A?0x9da06a:0x7e80a0,0,-.033,.014,s*.16);
+        }
+        P(sh,.176,.17,.197,coat,0,-.161,-.008);
+        const el=group(sh,0,-.27,0);
+        P(el,M?.217:.185,.169,.196,K?0x694d3e:coat,0,-.087,0);
+        C(el,.219,.071,.219,K?steelDark:trim,0,-.143,.014);
+        P(el,.182,.149,.176,skin,0,-.232,.02);
+        C(el,.073,.087,.141,skinHi,-s*.079,-.231,.036,0,-.15);
+        return {sh,el};
+      };
+      const AL=arm(1),AR=arm(-1);
+      const sword=group((A?AL:AR).el,0,-.269,A?.078:.037);
+      let core,fx0,fx1,tipY,nock,bowStr;
+      if(K){
+        C(sword,.083,.236,.082,0x54372c,0,.008,0);
+        C(sword,.125,.095,.105,0x9e7548,0,-.132,0);
+        P(sword,.338,.084,.109,0xc89450,0,.129,0,-.064);
+        const blade=[[-.088,.0],[.092,.005],[.096,.508],[.053,.623],[-.035,.684],[-.073,.561]];
+        poly(sword,blade,.053,0xd6d5bd,0,.171,0,.013);
+        C(sword,.029,.461,.026,0xffebce,-.012,.405,.038);
+        C(sword,.04,.392,.02,0x888b8a,.057,.395,.033,.014);
+        core=C(sword,.016,.273,.011,0xf2e8cd,-.027,.421,.051);
+        fx0=.21;fx1=.831;tipY=.846;
+      } else if(A){
+        const pts=[[.015,-.482],[-.079,-.421],[-.173,-.259],[-.212,-.1],[-.212,.095],[-.169,.267],[-.076,.418],[.02,.488]];
+        for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,d]=pts[i],len=Math.hypot(c-a,d-b);
+          P(sword,.076,len+.035,.086,i===1||i===7?0xc49c65:0x9d633b,(a+c)/2,(b+d)/2,0,-Math.atan2(c-a,d-b));}
+        C(sword,.083,.187,.095,0x5c4331,-.212,0,.006);
+        C(sword,.103,.055,.098,trim,-.207,.083,.006);
+        bowStr=C(sword,.015,.928,.016,0xe4cfa2,.015,0,0);
+        nock=group(sword);nock.visible=false;
+        C(nock,.716,.025,.028,0xe7cf9d,-.29,0,0);
+        C(nock,.099,.054,.033,0xc17f52,.041,0,.001,.15);
+        core=C(sword,.041,.112,.028,0xb78559,-.222,.154,.049);
+        fx0=-.480;fx1=.480;tipY=.488;
+      } else {
+        const staff=group(sword);staff.rotation.z=-.038;
+        P(staff,.103,1.034,.104,0x6b4836,-.006,.365,0);
+        C(staff,.04,.848,.019,0xa77b4d,-.024,.365,.062);
+        P(staff,.144,.122,.134,trim,0,.709,0);
+        for (const s of [-1,1]) P(staff,.089,.279,.09,0xa57544,s*.109,.881,0,-s*.54);
+        core=gem(staff,0,.936,0,.147,.171,.113,0xe4a251);
+        C(staff,.051,.077,.026,0xf5cf81,-.042,.971,.098,.19);
+        fx0=.78;fx1=1.051;tipY=.938;
+      }
+      return {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr};
+    };
+    const {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr}=L10===0 ? buildBase() : (()=>{
     const root=group(), pose=group(root), body=group(pose), upper=group(body), head=group(upper,0,1.32,0), wings=[];
     const leg = x => {
       const s=Math.sign(x), hip=group(body,x,.78,0), knee=group(hip,0,-.33,0);
@@ -2734,6 +3111,8 @@ const MODEL_FACTORY = {
       core=F(sword,L10>=4?.031:.019,bl*.82,.023,0,.18+bl/2,.055);
       fx0=.21;fx1=.19+bl;tipY=fx1;
     }
+    return {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr};
+    })();
     core.userData.bx=core.scale.x;
     sword.rotation.x=Math.PI/2;
     let wT=0,bowZ=0,zL=0,zR=0,nockK=0;
