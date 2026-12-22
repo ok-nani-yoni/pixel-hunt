@@ -550,7 +550,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.23</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.24</span></footer>
       </section>
     </div>
   </div>
@@ -5086,7 +5086,7 @@ const MODEL_FACTORY = {
     const sm=(a,b,x)=>{const p=clamp((x-a)/Math.max(.0001,b-a),0,1);return p*p*(3-2*p);};
     const damp=(rate,dt)=>1-Math.exp(-rate*Math.max(0,dt));
     const TAU=Math.PI*2;
-    let footMove=0,groundBlend=0,prevMotionFace=null;
+    let footMove=0,groundBlend=0,prevMotionFace=null,runBlend=0;
     const footPose={left:[0,0],right:[0,0]};
     // Analytic sagittal two-link solver, including existing hip nonuniform adult scaling.
     const legSolve=(L,y,z,out)=>{
@@ -5098,12 +5098,13 @@ const MODEL_FACTORY = {
       let h=Math.atan2(z,y)-Math.atan2(vZ,vY);h=((h+Math.PI)%TAU+TAU)%TAU-Math.PI;
       out[0]=clamp(h,-1.35,1.1);out[1]=k;
     };
-    const gait=(L,p,w,out)=>{
+    const gait=(L,p,w,out,run=0)=>{
       // Forward foot is stationary relative to ground while the body travels over it.
-      const stance=.58,A=.38*w,phase=((p%1)+1)%1,q=(phase-stance)/(1-stance),swing=phase>=stance;
+      // DGR_REAL_RUN_V1: interpolate the actual contact-to-flight gait, preserving planted feet at low input.
+      const stance=lerp(.59,.38,run),A=lerp(.34,.52,run)*w,phase=((p%1)+1)%1,q=(phase-stance)/(1-stance),swing=phase>=stance;
       const z=.074+A*(swing?2*sm(0,1,q)-1:1-2*phase/stance);
-      const lift=swing?Math.pow(Math.max(0,Math.sin(Math.PI*q)),1.35)*.17*w:0;
-      const y=-(.315+.382)*L.hip.scale.y+.10*w+lift;
+      const lift=swing?Math.pow(Math.max(0,Math.sin(Math.PI*q)),1.25)*lerp(.17,.31,run)*w:0;
+      const y=-(.315+.382)*L.hip.scale.y+lerp(.085,.145,run)*w+lift;
       legSolve(L,y,z,out);return !swing;
     };
     const soleV=new THREE.Vector3(), soleWorld=new THREE.Vector3();
@@ -5201,17 +5202,23 @@ const MODEL_FACTORY = {
         const actual=moving*Math.min(1,speed/Math.max(.6,moving*4.3));
         const want=s.dead?0:actual;
         mvS=lerp(mvS,want,damp(want>mvS?15:21,dt)); const mv=mvS;
-        const stepDistance=Math.max(.38,1.31*root.scale.z*(.55+.45*mv));
+        // Full stick/keyboard = run; partial stick or movement slowed by collision/web = walk.
+        const free=!s.dead&&s.atk<0&&!s.pose&&!s.motionSkill;
+        const runGoal=free?sm(1.75,3.65,speed)*sm(.30,.76,moving):0;
+        runBlend=lerp(runBlend,runGoal,damp(runGoal>runBlend?13:19,dt));
+        const run=runBlend,stepDistance=Math.max(.38,lerp(1.22,1.74,run)*root.scale.z*(.55+.45*mv));
         if(moving>.015&&!s.dead)ph+=Math.min(travel,dt*8)*TAU/stepDistance;
-        const sw=Math.sin(ph)*.72*mv;
+        const sw=Math.sin(ph)*lerp(.55,.88,run)*mv;
         const walking=!s.dead&&s.atk<0&&!s.pose&&!s.motionSkill;
-        const leftStance=gait(LL,ph/TAU,mv,footPose.left),rightStance=gait(LR,ph/TAU+.5,mv,footPose.right);
+        const leftStance=gait(LL,ph/TAU,mv,footPose.left,run),rightStance=gait(LR,ph/TAU+.5,mv,footPose.right,run);
         LL.hip.rotation.x=walking?lerp(0,footPose.left[0],mv):sw-.06*mv;
         LR.hip.rotation.x=walking?lerp(0,footPose.right[0],mv):-sw-.06*mv;
         LL.knee.rotation.x=walking?lerp(0,footPose.left[1],mv):(Math.max(0,Math.sin(ph+1.7))*1.1+.1)*mv;
         LR.knee.rotation.x=walking?lerp(0,footPose.right[1],mv):(Math.max(0,Math.sin(ph+1.7+Math.PI))*1.1+.1)*mv;
         const breathe = Math.sin(s.t * 2.4);
-        body.position.y = -.048*mv + .025*Math.cos(ph*2)*mv + breathe*.009*(1-mv);   // 발이 땅에 닿을 때 살짝 내려앉음
+        const airborne=walking&&!leftStance&&!rightStance;
+        const cyc=((ph/TAU)% .5+.5)%.5,flight=airborne?Math.sin(Math.PI*clamp((cyc-lerp(.59,.38,run))/Math.max(.001,.5-lerp(.59,.38,run)),0,1)):0;
+        body.position.y = -.048*mv + .028*Math.cos(ph*2)*mv + .125*run*flight*mv + breathe*.009*(1-mv);   // 발이 땅에 닿을 때 살짝 내려앉음
         body.rotation.z = Math.sin(ph) * .045 * mv; body.rotation.y = -Math.sin(ph) * .1 * mv;
         upper.scale.y = 1 + breathe * .012 * (1 - mv);
         let dF = prevMotionFace===null?0:s.face-prevMotionFace;prevMotionFace=s.face; dF = ((dF + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; prevFace = s.face;
@@ -5224,7 +5231,7 @@ const MODEL_FACTORY = {
         tails.forEach((t, i) => { t.rotation.x = capeLag2 + Math.sin(s.t * 7 + i * 1.7) * .12 * (.4 + mv); });
         hairT.rotation.x = .2 + mv * .5 + Math.sin(s.t * 5 + ph) * .1;
         lookY=lerp(lookY,Math.sin(s.t*.7)*.19*(1-mv),damp(4,dt));
-        head.rotation.y = lookY; head.rotation.x = -Math.cos(ph * 2) * .05 * mv - .08 * mv;   // 머리는 흔들림을 받아내 앞을 봄
+        head.rotation.y = lookY; head.rotation.x = -Math.cos(ph * 2) * .05 * mv - lerp(.08,.19,run)*mv;   // 머리는 흔들림을 받아내 앞을 봄
         core.scale.x = core.userData.bx * (1 + Math.sin(s.t * 5) * .085);
         wings.forEach(w => { w.g.rotation.y = w.sx * (.35 + Math.sin(s.t * 3) * .18 + mv * .3); w.g.rotation.x = Math.sin(s.t * 3 + 1) * .1; });
         if (s.atk >= 0) {
@@ -5287,7 +5294,15 @@ const MODEL_FACTORY = {
           AR.sh.rotation.x=-sw*.85-.12-.10*mv;AR.sh.rotation.y=0;
           AR.el.rotation.x=-.25-(.59+Math.max(0,Math.sin(ph))*.30)*mv;   // 달릴 때 팔꿈치를 굽혀 앞뒤로 흔듦
           AL.sh.rotation.x=sw*.85-.10*mv;AL.sh.rotation.y=0;AL.el.rotation.x=-.30-(.59+Math.max(0,-Math.sin(ph))*.30)*mv;
-          upper.rotation.y=0;upper.rotation.x=.15*mv;   // 달릴 때 몸을 앞으로 숙임
+          if (run>.001&&!s.pose&&!s.motionSkill&&!s.dead) {
+            // Weapon stays attached to hand; carried weapons do not swing violently.
+            // Left/right elbow and shoulder counterphase, controlled with the existing hand rig.
+            const k=run*mv;
+            if(K){AR.sh.rotation.x=lerp(AR.sh.rotation.x,.26-sw*.34,k);AR.el.rotation.x=lerp(AR.el.rotation.x,-.68,k);}
+            else if(A){AL.sh.rotation.x=lerp(AL.sh.rotation.x,-.20+sw*.27,k);AL.el.rotation.x=lerp(AL.el.rotation.x,-.68,k);}
+            else if(M){AR.sh.rotation.x=lerp(AR.sh.rotation.x,-.18-sw*.28,k);AR.el.rotation.x=lerp(AR.el.rotation.x,-.59,k);}
+          }
+          upper.rotation.y=0;upper.rotation.x=lerp(.15,.31,run)*mv;   // 달릴 때 몸을 앞으로 숙임
           swRot=lerp(swRot,Math.PI/2,damp(14,dt));
           wT=lerp(wT,0,damp(14,dt));bowZ=lerp(bowZ,0,damp(18,dt));zL=lerp(zL,0,damp(20,dt));zR=lerp(zR,0,damp(20,dt));nockK=0;
           if(!s.dead)pose.position.y=lerp(pose.position.y,0,damp(20,dt));
@@ -5367,13 +5382,14 @@ const MODEL_FACTORY = {
         // 걸을 때 상체를 살짝 비틀고, 모든 관절은 부드럽게 이어서 움직임 (딱딱 끊기지 않게)
         upper.rotation.y += Math.sin(ph) * .14 * mv * (s.atk >= 0 ? 0 : 1); head.rotation.y -= Math.sin(ph) * .1 * mv;
         // 관절마다 따라오는 속도를 달리해 겹침 동작을 만듦: 팔·다리는 빠르게, 상체는 조금, 머리는 더 늦게 따라옴
-        const atkOn = s.atk >= 0 || s.pose || motionKeys, base = atkOn ? 30 : 20;
+        const atkOn = s.atk >= 0 || s.pose || motionKeys, base = atkOn ? 30 : lerp(20,36,run);
         for (let i = 0; i < JOINTS.length; i++) { const j = JOINTS[i], q = jPrev[i]; if (!q.init) { q.x = j.rotation.x; q.y = j.rotation.y; q.z = j.rotation.z; q.init = 1; continue; }
           const kS = 1 - Math.exp(-dt * (i === 1 ? base * .45 : i === 0 ? base * .7 : base));
           q.x += (j.rotation.x - q.x) * kS; q.y += (j.rotation.y - q.y) * kS; q.z += (j.rotation.z - q.z) * kS; j.rotation.set(q.x, q.y, q.z); }
         const footOn=walking&&s.hurt<.25,footFloor=.035;
         const low=leftStance&&rightStance?Math.min(solveSoleY(LL),solveSoleY(LR)):leftStance?solveSoleY(LL):rightStance?solveSoleY(LR):Math.min(solveSoleY(LL),solveSoleY(LR));
-        const groundTarget=footOn?clamp(footFloor-low-body.position.y,-.10,.08)*Math.min(1,mv*3):0;
+        // Correct planted soles only. During a true flight interval both boots leave the ground.
+        const groundTarget=footOn&&(leftStance||rightStance||run<.3)?clamp(footFloor-low-body.position.y,-.13,.10)*Math.min(1,mv*3):0;
         groundBlend=lerp(groundBlend,groundTarget,damp(22,dt));body.position.y+=groundBlend;
         rigWeightForBow=rigWeight;bowAim(dt,s,skillKeys,basicKeys);
         if (branch==='gunner') {
