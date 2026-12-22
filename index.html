@@ -546,7 +546,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.20</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.21</span></footer>
       </section>
     </div>
   </div>
@@ -6801,7 +6801,7 @@ function syncHotspot(i){
   if(!hotEnemies.length){
     for(let j=0;j<HOTSPOT_COUNT;j++)hotEnemies.push(spawnEnemy('small',hotZone(i,j)));
   }else for(let j=0;j<hotEnemies.length;j++){
-    const e=hotEnemies[j];e.zone=hotZone(i,j);e.speciesSlot=j%3;e.hotRetreat=false;
+    const e=hotEnemies[j];e.zone=hotZone(i,j);e.speciesSlot=j%3;disengageEnemy(e);
     e.alive=true;e.state='idle';e.dying=0;e.st=1;e.bite=-1;e.biteHit=false;e.kb.set(0,0,0);e.hopV=e.hopY=e.flash=e.hurt=e.squash=0;
     e.wind=0;e.appear=0;setLevel(e);e.hp=e.maxHp;
     e.h.root.visible=!inTown&&!inDungeon;
@@ -7236,7 +7236,7 @@ function gainExp(v, settled = false) {
     if (!hasJob() && S.level === 50) setTimeout(openJob, 900);
     if (hasJob()) {const prior=S.tier;fixJob();if (S.tier!==prior || [100,200,300,400].includes(S.level)) buildSkillBar();}
     if (S.level >= MAX_LV) { S.exp = 0; setTimeout(() => message('최고 레벨 500 달성!', 'lv', 3), 600); }
-    if (S.level % 20 === 0 && S.level <= 480) setTimeout(() => { S.zone = biomeFor(S.level); applyBiome(zoneNow()); message('새 사냥터: ' + BIO.name, 'lv', 2.4); flashG(.8);
+    if (S.level % 20 === 0 && S.level <= 480) setTimeout(() => { disengageEnemies();clearEnemyWebs(); S.zone = biomeFor(S.level); applyBiome(zoneNow()); message('새 사냥터: ' + BIO.name, 'lv', 2.4); flashG(.8);
       enemies.forEach(e => { if (!e.alive || e.state === 'dead') return; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); }); }, 400);
     player.hp = stat.maxHp(); flashG(1); SFX.lvl(); message('LEVEL UP!  Lv ' + S.level + (S.level % 10 === 0 ? '  · 스킬 포인트 +1' : ''), 'lv'); drawSkBadge();
     popup(`공격력 +${C().gr.atk} · 체력 +${C().gr.hp}`, 'info', player.pos.x, 2.9, player.pos.z, 1.2, 30);
@@ -7259,6 +7259,7 @@ function fireWeb(e) {
 }
 function updateWebs(dt) {
   const P = player;
+  if(P.dead||inTown){clearEnemyWebs();return;}
   for (let i = webs.length - 1; i >= 0; i--) {
     const w = webs[i]; w.t += dt; w.g.position.addScaledVector(w.v, dt); w.g.rotation.y += dt * 8;
     if (Math.random() < .5) glow.spawn({ x: w.g.position.x, y: .7, z: w.g.position.z, g: 0, s: .05, life: .2, col: 0xdddddd });
@@ -7282,6 +7283,7 @@ function hurtPlayer(dmg, from, kb = 5) {
   popup('-' + dmg, 'hurt', player.pos.x, 2.1, player.pos.z, .8, 28);
   if (player.hp <= 0) {
     player.hp = 0; player.dead = 1e-3; player.deadT = 2.4; player.swing = -1;
+    disengageEnemies();
     if (!inDungeon && !inTown) deathPenalty();
   }
 }
@@ -8128,6 +8130,14 @@ function updatePlayer(dt) {
   hero.update(dt, { t: time, pose: P.pose, poseT: P.poseT, motionSkill:P.motionSkill, motionAge:P.motionAge, face: P.face, combo: P.combo, move: P.dead ? 0 : P.move, travel:P.dead?0:Math.min(dt*8,Math.hypot(wrapD(P.pos.x-motionX),wrapD(P.pos.z-motionZ))), atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
 }
 
+/* DGR_PERSISTENT_AGGRO — sight triggers pursuit; distance never clears an active pursuit. */
+function disengageEnemy(e) {
+  if (!e.alive) return;
+  if (['chase','wind','charge','spit','recover'].includes(e.state)) e.state='return';
+  e.bite=-1;e.biteHit=false;e.wind=0;e.hitDone=true;e.move=0;
+}
+function disengageEnemies(list=enemies) { for (const e of list) disengageEnemy(e); }
+function clearEnemyWebs() { for (const w of webs) scene.remove(w.g); webs.length=0; }
 function updateEnemy(e, dt) {
   if(isFieldBoss(e)&&!syncFieldBoss(e,dt))return;
   const K = e.K, P = player;
@@ -8154,22 +8164,20 @@ function updateEnemy(e, dt) {
       const placed=placeAtHome(e);
       // Only a designated hotspot can respawn on-screen, after a safe-position collision check.
       if (e.zone.hotspot?!placed:onScreen(e.pos.x, e.pos.z, e.K.scale)) { e.resp = .5; return; }
-      e.alive = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.st = 1; e.appear = 0; e.h.root.visible = true; if (e.kind === 'king' && started) { message('몬스터 왕 ' + e.K.name + ' 등장!', 'dead', 2.6); shake = Math.max(shake, .4); } for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x + rand(-.5, .5), y: .2, z: e.pos.z + rand(-.5, .5), vy: rand(1, 3), g: 0, s: .1, life: .5, col: 0xffffff }); }
+      e.alive = true; disengageEnemy(e); setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.st = 1; e.appear = 0; e.h.root.visible = true; if (e.kind === 'king' && started) { message('몬스터 왕 ' + e.K.name + ' 등장!', 'dead', 2.6); shake = Math.max(shake, .4); } for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x + rand(-.5, .5), y: .2, z: e.pos.z + rand(-.5, .5), vy: rand(1, 3), g: 0, s: .1, life: .5, col: 0xffffff }); }
     return;
   }
-  const [ecx, ecz] = ctr(e), dx = P.pos.x - ecx, dz = P.pos.z - ecz, d = Math.hypot(dx, dz);
-  // 멀리 떨어진 몬스터는 플레이어 쪽 복사본 위치로 옮김 (화면 밖에서만 일어남)
+  // Compare to the nearest periodic copy before calculating the pursuit direction.
   { const kx = Math.round((P.pos.x - e.pos.x) / WORLD), kz = Math.round((P.pos.z - e.pos.z) / WORLD); if (kx || kz) { e.pos.x += kx * WORLD; e.pos.z += kz * WORLD; } }
+  const [ecx, ecz] = ctr(e), dx = P.pos.x - ecx, dz = P.pos.z - ecz, d = Math.hypot(dx, dz);
   const hx = nearV(e.zone.x, e.pos.x), hz = nearV(e.zone.z, e.pos.z);
   const homeD = Math.hypot(e.pos.x - hx, e.pos.z - hz);
   const hot=e.zone.hotspot&&activeHotspot;
-  if(hot){
-    const md=wHyp(e.pos.x-hot.x,e.pos.z-hot.z),pd=wHyp(P.pos.x-hot.x,P.pos.z-hot.z);
-    if(md>10){e.hotRetreat=true;e.state='return';e.bite=-1;e.wind=0;e.hitDone=true;}
-    if(e.hotRetreat&&homeD<1.4)e.hotRetreat=false;
-    if(homeD>3.2&&(e.state==='idle'||e.state==='wander'))e.state='return';
-  }
-  const canSee = started && !P.dead && (!hot||(!e.hotRetreat&&wHyp(P.pos.x-hot.x,P.pos.z-hot.z)<11.5)); // Hotspot enemies stay near their area
+  if(hot&&homeD>3.2&&(e.state==='idle'||e.state==='wander'))e.state='return';
+  const canPursue = started && !P.dead && !inTown;
+  // Hotspot proximity only gates initial detection, not an already engaged or struck monster.
+  const canSee = canPursue && (!hot||wHyp(P.pos.x-hot.x,P.pos.z-hot.z)<11.5);
+  if(!canPursue)disengageEnemy(e);
   let vx = 0, vz = 0; e.move = 0;
   e.biteCd -= dt; e.chargeCd -= dt; e.st -= dt; e.webCd = (e.webCd ?? rand(.4, 1.4)) - dt;
   const reach = e.r + P.r + .3;
@@ -8184,8 +8192,7 @@ function updateEnemy(e, dt) {
       if (e.state === 'wander') { vx = e.dir.x * K.spd; vz = e.dir.z * K.spd; e.move = .55; e.face = angLerp(e.face, Math.atan2(e.dir.x, e.dir.z), 1 - Math.exp(-dt * 6)); }
       break;
     case 'chase':
-      // 최근 8초 안에 맞았으면 멀리서 쏘는 궁수·마법사도 끝까지 쫓아감 (돌아가서 피 채우지 않음)
-      if (!canSee) { e.state = 'return'; break; }   // 한 번 쫓아오면 플레이어가 죽거나 마을·던전으로 갈 때까지 끝까지 쫓아옴
+      if (!canPursue) { disengageEnemy(e); break; }
       if (dun && (nav[0] !== P.pos.x || nav[1] !== P.pos.z)) {   // 다른 방에 있으면 통로 입구를 거쳐서 감
         const nx = nav[0] - ecx, nz = nav[1] - ecz, nd = Math.hypot(nx, nz) || 1;
         vx = nx / nd * K.chase; vz = nz / nd * K.chase; e.move = 1; e.face = angLerp(e.face, Math.atan2(nx, nz), 1 - Math.exp(-dt * 10)); break;
@@ -8207,6 +8214,7 @@ function updateEnemy(e, dt) {
       vx = e.dir.x * K.cspd; vz = e.dir.z * K.cspd;
       if (Math.random() < .5) debris.spawn({ x: e.pos.x - e.dir.x * e.r, y: .1, z: e.pos.z - e.dir.z * e.r, vx: rand(-1, 1), vy: rand(1, 2.5), vz: rand(-1, 1), s: rand(.06, .12), life: .6, col: 0x7a5933 });
       if (!e.hitDone && d < e.r + P.r + .2) { e.hitDone = true; hurtPlayer(Math.round(e.atk * 1.4), e.pos, K.boss ? 12 : 8); }
+      if(P.dead){disengageEnemy(e);break;}
       if (e.st <= 0) {
         e.state = 'recover'; e.st = .6; e.chargeCd = rand(...K.ccd);
         if (K.boss) { SFX.slam(); shake = Math.max(shake, .9); addFx(ringGeo, 0xff9a5a, e.pos.x, .1, e.pos.z, 0, .45, .5, 3.6, .9); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; debris.spawn({ x: e.pos.x + Math.cos(a) * 1.4, y: .1, z: e.pos.z + Math.sin(a) * 1.4, vx: Math.cos(a) * 5, vy: rand(3, 6), vz: Math.sin(a) * 5, s: rand(.1, .2), life: 1, col: 0x6b4c2a }); } if (d < 3.6) hurtPlayer(Math.round(e.atk * .8), e.pos, 10); }
@@ -8599,6 +8607,7 @@ function enterDungeon(d) {
   fade(() => {
     inDungeon = d; dunCleared = false; exitT = 0;
     collectOrbs();
+    disengageEnemies();clearEnemyWebs();
     owStash = enemies.splice(0); owStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
     tiles.forEach(t => t.visible = false); camp.visible = false; butterflies.forEach(b => b.g.visible = false);
     chests.forEach(c => c.m.g.visible = false); dungeons.forEach(o => o.m.g.visible = false);
@@ -8638,6 +8647,7 @@ function leaveDungeon(byDeath) {
   const go = () => {
     collectOrbs();
     for (const e of enemies) { scene.remove(e.h.root); e.bar.el.remove(); }
+    clearEnemyWebs();
     enemies.length = 0; enemies.push(...owStash); owStash = [];
     enemies.forEach(e => { e.h.root.visible = e.alive; });
     tiles.forEach(t => t.visible = true); camp.visible = true; butterflies.forEach(b => b.g.visible = BIO.fly);
@@ -8679,6 +8689,7 @@ function enterTown(instant) {
   const go = () => {
     if (inTown) { player.pos.set(TC, 0, TC + 3.2); camT.copy(player.pos); return; }
     collectOrbs(); clearLoot(true);
+    disengageEnemies();clearEnemyWebs();
     twStash = enemies.splice(0); twStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
     tiles.forEach(t => t.visible = false); butterflies.forEach(b => b.g.visible = false);
     chests.forEach(c => c.m.g.visible = false); dungeons.forEach(o => o.m.g.visible = false); retP.g.visible = false;
@@ -9537,6 +9548,7 @@ function goZone(i) {
   closeMenus();
   if (inTown) { S.zone = i; leaveTown(); return; }   // 베이스캠프에서는 고른 사냥터로 바로 나감
   fade(() => {
+    disengageEnemies();clearEnemyWebs();
     S.zone = i; applyBiome(i);
     enemies.forEach(e => { e.alive = true; e.dying = 0; e.h.root.visible = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); });
     holdKing();
