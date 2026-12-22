@@ -372,7 +372,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.5</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.6</span></footer>
       </section>
     </div>
   </div>
@@ -6880,7 +6880,7 @@ const bgm = (() => {
     if(cache.has(key)){const b=cache.get(key);cachePut(key,b);start(key,b);return;}
     const id=serial,controller=new AbortController(),origin=ctx;
     pending={key,controller};draw();
-    fetch('assets/music/'+key+'.m4a',{signal:controller.signal})
+    fetch('assets/music/'+(key==='region_00'?'region_00_v2':key)+'.m4a',{signal:controller.signal})
       .then(r=>{if(!r.ok)throw Error('Music HTTP '+r.status);return r.arrayBuffer();})
       .then(b=>origin.decodeAudioData(b))
       .then(buffer=>{
