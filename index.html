@@ -164,6 +164,15 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .ic2.emp{color:#5a5040;box-shadow:inset 0 0 0 2px #3a3020}
 .ivg .ic2{min-height:46px;font-size:10px}
 .ivg .ic2 b{font-size:11px;position:absolute;right:3px;top:2px;color:#fff;text-shadow:1px 1px 0 #000}
+#inv .dgrGearTags{display:flex;justify-content:center;align-items:center;gap:3px;flex-wrap:wrap;margin:1px 0 3px;line-height:1.15;max-width:100%}
+#inv .dgrGearTags>span{display:inline-block;font-size:10px;font-weight:900;white-space:nowrap;padding:2px 3px;border:1px solid #524736;border-radius:2px;background:#201c19}
+#inv .dgrGearGrade{color:var(--g,#d8d0c3)}#inv .dgrGearLevel{color:#ffdfa8;min-width:23px;text-align:center}
+#inv .dgrGearName{display:block;line-height:1.2;max-width:100%;overflow-wrap:anywhere;color:#e9dfcb;font-size:10px}
+#inv .ic2:not(.emp){padding-top:5px;padding-bottom:6px;min-width:0}
+#inv .eqg .ic2:not(.emp){padding-top:16px}
+.dgrEncPreview{margin-top:8px;padding:8px;border:1px solid #80704b;background:#191710;display:grid;gap:3px;line-height:1.35;color:#f1e4c2}
+.dgrEncResult{margin:5px 0;padding:5px;border:1px solid #6c6840;color:#f5dfa5;font-size:11px;font-weight:900}
+.dgrEncPreview strong{color:#ffdc96;font-size:13px}.dgrEncPreview span{font-size:12px}.dgrEncPreview em{font-style:normal;color:#a6dd92}.dgrEncPreview small{font-size:11px;color:#c7bc9d}
 .ic2{position:relative}#inv .ic2 svg{width:30px;height:30px;display:block;margin:0 0 2px}#inv .eqg .ic2 svg{width:34px;height:34px}
 .ivg .ic2{min-height:54px}
 .ihd{display:flex;gap:10px;align-items:center}#inv .ihd>svg,#shop .ihd>svg{width:44px;height:44px;flex:none;background:#140e0a;border:2px solid #000;padding:2px;margin:0}
@@ -550,7 +559,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.24</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.25</span></footer>
       </section>
     </div>
   </div>
@@ -6580,8 +6589,11 @@ const PRE = ['초보자의', '단단한', '청동', '강철', '은빛', '미스�
 const GRADE = ['일반', '고급', '희귀', '영웅', '전설'], GCOL = ['#e6e6e6', '#7dff6a', '#5ab4ff', '#c47aff', '#ffa53a'], GHEX = [0xe6e6e6, 0x7dff6a, 0x5ab4ff, 0xc47aff, 0xffa53a];
 const GMUL = [1, 1.25, 1.55, 2, 2.6];
 const ENC_RATE = [1, 1, .95, .9, .8, .7, .55, .45, .35, .25];   // +0→+1 … +9→+10 성공 확률
-const MAX_ENC = 10, BAG_MAX = 40;
-const itemName = it => (it.e ? '+' + it.e + ' ' : '') + (it.u&&DGR_RELIC_BY_ID[it.u]?DGR_RELIC_BY_ID[it.u].name:PRE[Math.min(10, Math.floor(it.lv / 50))] + ' ' + NOUN[it.s][CUR]);
+const MAX_ENC = 10, BAG_MAX = 40, ENC_SAFE = 6; // DGR_ENHANCE_FLOOR_V1
+const itemBaseName = it => (it.u&&DGR_RELIC_BY_ID[it.u]?DGR_RELIC_BY_ID[it.u].name:PRE[Math.min(10, Math.floor(it.lv / 50))] + ' ' + NOUN[it.s][CUR]);
+const itemTitle = it => (it.e ? '+' + it.e + ' ' : '') + itemBaseName(it);
+const itemName = it => '[' + GRADE[it.g] + '] ' + itemTitle(it);
+const gearBadges = it => '<span class="dgrGearTags"><span class="dgrGearGrade">'+GRADE[it.g]+'</span><span class="dgrGearLevel">+'+it.e+'</span></span>';
 const itPow = it => (5 + .8 * it.lv) * GMUL[it.g] * (1 + .08 * it.e);
 function itemStats(it) {   // 아이템 하나가 주는 능력치
   const p = itPow(it), o = {};
@@ -6601,6 +6613,26 @@ const stFmt = (k, v) => k === 'crit' || k === 'critD' || k === 'mv' ? `${ST_N[k]
 function eqStat(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it) t += itemStats(it)[k] || 0; } return t; }
 const sellPrice = it => Math.round((6 + it.lv * 1.6) * GMUL[it.g] ** 1.6 * (1 + .35 * it.e));
 const encCost = it => Math.round((20 + it.lv * 3) * (1 + it.e * .7) * GMUL[it.g]);
+function encFailureLevel(e){return e>ENC_SAFE?Math.max(ENC_SAFE,e-1):e;}
+function encPreview(it){
+ if(it.e>=MAX_ENC)return '<div class="dgrEncPreview"><strong>+10 / +10 · 최대 강화 완료</strong><small>더 이상 강화할 수 없어요.</small></div>';
+ const from=itemStats(it),to=itemStats({...it,e:it.e+1}),lines=Object.keys(to).map(k=>{
+  const a=from[k]||0,b=to[k]||0,fmt=v=>k==='crit'||k==='critD'||k==='mv'?Math.round(v*1000)/10+'%':k==='rg'?+v.toFixed(1)+'/s':String(v);
+  return ST_N[k]+' '+fmt(a)+' → '+fmt(b)+(a===b?'':' <em>+'+fmt(b-a)+'</em>');
+ }).join('<br>');
+ const fail=encFailureLevel(it.e),chance=Math.round(ENC_RATE[it.e]*100),rule=chance===100?'성공 확정':fail===it.e?it.e===ENC_SAFE?'실패해도 +6 유지 (안전 보장)':'실패해도 +'+it.e+' 유지':'실패하면 +'+fail+'로 하락 · +6 보장';
+ return '<div class="dgrEncPreview"><strong>+'+it.e+' → +'+(it.e+1)+' / +10</strong><span>'+lines+'</span><small>성공 '+chance+'% · '+encCost(it).toLocaleString('ko-KR')+'환<br>'+rule+' · 장비 파괴 없음<br>추가 옵션은 유지 · 실제 캐릭터 능력치는 상한 적용</small></div>';
+}
+// Currency and enhancement level commit together, before any success animation or message.
+function commitEnhance(it,rng=Math.random){
+ if(!canChangeSave())return {ok:false,reason:'save'};
+ if(!Number.isInteger(it.e)||it.e<0||it.e>=MAX_ENC)return {ok:false,reason:'max'};
+ const gold=S.gold,old=it.e,cost=encCost(it);if(gold<cost)return {ok:false,reason:'gold'};
+ const won=rng()<ENC_RATE[old],next=won?old+1:encFailureLevel(old);
+ S.gold=gold-cost;it.e=next;
+ if(!saveCurrent()){S.gold=gold;it.e=old;return {ok:false,reason:'save'};}
+ return {ok:true,won,old,next,cost};
+}
 /* DGR_PIXEL_ICON_ITEM_V1 — 18-cell class-specific grid. One source for all gear surfaces. */
 const ICON_ROWS = {"weapon":{"knight":["..................","...............oo.",".............osmo.","............os1mo.","...........osmmdo.","..........os1mdmo.",".........oMmmdmo..","........oMmmdmo...","....ooooMmmdmo....","...oGggommdmo.....","...ogGggodmo......","...oggGggoo.......","...ooogGggo.......","..owwwogGgo.......",".oGwwwwoogo.......",".owWwoo..o........","..ooW.............",".................."],"archer":["..................",".........oo.......",".......oowWoo.....","......owWWwwo.....",".....owW1wwoo.....",".....oW1woo..s....","....owWwo....so...","....oKwo.....soo..","...owWWWWWWWoooGo.","...owooooooooooo..","...owkwo.....so...","....oKdwo....s....","....owd1woo.s.....",".....owd1wwoo.....","......ooddwwo.....","........ooddo.....","..........oo......",".................."],"mage":["..................",".........2..ooo...","............dmo.1.","........oo.dGGdo..",".......1oModGgdooo","........omdGgggdmo","........omdggggdmo","........ommddgdmmo",".......owommmdmMo.","......owWommmMmmo.",".....owWwwoommoo..","....owWwdo..oo.2..","...owWwdo.........","..owWwdwo.........","..oWwdwo..........","..owwwo...........","...ooo............",".................."]},"helm":{"knight":["..................",".......oooooo.....","......okKKKo......","......oKkooo......","....oooooMmmoo....","...omMMmoddddmo...","...oMmmm1dddddo...","..omMmmmmdddddmo..","..oMoooooooooodo..","..omossoooossodo..","..omoooooooooodo..","..ommmmooooddddo..","...o1mmoooomd1do..","...ommmooooodddo..","...ommmooo.oddmo..","...oomo.....doo...",".....oo.....o.....",".................."],"archer":["..................","...............o..",".............oWo..",".......ooo..oWwo..",".....ookKkoowWwo..",".....oKKKKKoWwo...","....okKKKKoWwo....","....okKKKKoooko...","...okkKKKKKkkwwo..","..okKKKKKkkgwkkkoo",".oKKKKK1wwwkk1qqo.",".oKKKKwwkkqqqqkko.",".oKkwwkkqqqqkkoo..","..okkqqqqqkooo....","..oookkqooo.......",".....ooo..........","..................",".................."],"mage":["..................","...........oo.....","..........oKKKoo..",".........oKqkko...","........okKqqoo...","........oKqqq.....",".......okKqqq.....",".......oKqqqq.....",".......oKqqqqo....",".......oKooqqo....","......oKoGgoqo....","...oooKKoggomoo...","..okKKmmoggoqmmoo.",".oKKmmkqqooqqqqqko","..okkk1qqqqqq1qqqo","..okkkkqqqqqqqqko.","...ooooooooooooo..",".................."]},"armor":{"knight":["..................","..................",".....oo.....oo....","....ommo...ommoo..","...omMMmooomMMMmo.","...oM2mmmmmmm2mMo.","..oMmmmmmddddddMmo",".oMmmMMmdkddddddMo",".ommMmmMdGkdddddo.",".ooommmdkkddddoo..","...ommmmdkdddmo...","...omm1mdddd1mo...","...ommmmmddddmo...","...oooooooooooo...","...ommmmmmmmmdo...","....ommmddddmmo...",".....ooooooooo....",".................."],"archer":["..................","..................","......oo..........","....oowwo..oooo...","...oWwdwo.owWwwo..","...WwwKdwowdkWWo..","..oWwwKKdddkkkdWo.","..WwwKkkKkkkkodwo.",".oowwKkkkkkkokdwo.","...owdkwkkkgodooo.","...owdwwwkookdo...","...owdkwgokkkdo...","...owdoowwwkkd....","...owokkkwwwkd....","...owdk1kkw1ww....","....oddddddddw....",".....oooooooo.....",".................."],"mage":["..................","..................","......o.....o.....","....oKKo...oqoo...","...oKkkmooomqqko..","...Kkkkkmkmqqqqq..","..oKkkkkmkmqqqqqo.","..Kkkkkkkmqqqqqqo.",".oKkkkkkkgqqqqqqq.",".KkkoKkkkmqqqqqqqo","okoooKkkkGqqqoqkoo",".o.oKkkkkmqqqkoo..","...oKkkkkgqqqko...","..okKkkkkmqqqkko..","..oK1kkkkmqqq1ko..",".okKKkkkkmqqqqkko.",".ookkKKKkkkqqqqoo.","...oooooooooooo..."]},"glove":{"knight":["..................","..................",".......oo.o.......","......ommooooo....","......omMoMMmmo...","....o.oMmMmmmmdo..","...omooMmmmddddo..","..omMMmMmmmd1ddo..","..ommmMmmMMddddo..","..ommmMmMmdddddo..","...ommmMm1ddddo...","...ommMmdddddo....","...ommmddddddo....","...ooggdddddo.....","....omoggodmo.....","....oooommoo......","........oooo......",".................."],"archer":["..................","..................",".........ooo......",".......oowwwoo....","......owwwKwwo....","......oKKKK1do....","......oKKw1wdo....","......oWKwwddoo...","......oKgWWWdwwoo.",".....owKKwddddddo.",".....owKKddddddwo.","....oWWKKdddddoo..","....oKKgWwoooo....","...owwKddo........","....owddwo........","....odddo.........",".....oooo.........",".................."],"mage":["..................","..................","..........ooo.....",".........okKo.....",".........oKkooo...","........oKkkokqoo.",".....o..Kkkqqqqqo.","....okooKqqqqqqko.","...okKkKqGgqqqqo..","...oKkKKqggq1qo...","...okkkkqgqqqko...","...okkkkqqqqqo....","...okkkqqqqq1o....","....ommqqqqqo.....","....okkmmqqqo.....",".....ookqmmoo.....",".......oooo.......",".................."]},"boots":{"knight":["..................","..................","....oooooooo......","....odddddddo.....","....oMMMMMmdo.....","....Mdmmmmmdo.....","....odmmmmddo.....","...okkkgkkkdo.....","...odm1mmmddo.....","...odmMMMMddoo....","...odmMmmmddddoo..","...odMmmmm1mddddo.","...odmmmMMMMMMddo.","..odddmmmmmmmmMdo.","..odsssssdddddddo.","..oddddddsssssddo.","...ooooooooooooo..",".................."],"archer":["..................","..................","......oooo........","...oooWWWwoo......","...oWWwwwWwo......","...WwwwwwKdo......","...oKKK1Kddo......","...owwwwdddo......","..owwwwwdKKo......","..owKKK1Kddo......","..owwwwddddwooo...","..owwwwdddddddwoo.","..owwwwdWWW1WWddo.",".owwwwddddddddWWwo",".owwwwddddddddddwo","..osssssssssssswo.","...ooooooooooooo..",".................."],"mage":["..................","..................","...oo...ooo.......","...okoookkko......","...oKkkkKKqqo.....","...okKKKqqqqo.....","...okkkkqqqqo.....","...okkkqqqqo......","...okkgKKgqo......","...okKKqqqqo......","...oKkqqqqqqo...o.","...okq1qq1qqkoooko","...okmmmmmmqqqqqqo","..ommqqqqqqmmmmmko","..okkqqqqqqqqqqqko","..okkssssssssskko.","...ooooooooooooo..",".................."]},"ring":{"knight":["..................","..................",".......ooooo......",".......oGGGgo.....","......oggggGgo....",".....oogggggo.....","....ommoggggooo...","...omMMoggoommmo..","..omMmddooddm1mo..","..omMmd.....dmmmo.","..o1md.......dmmo.","..ommd.......dmmo.","..ommd.......d1mo.","..ommmd.....dmdo..","...oommdddddmdmo..",".....odddddddoo...","......ooooooo.....",".................."],"archer":["..................","...........oo.....",".........ookko....",".......ookkGko....",".......okkKko.....","......okkKkko.....",".....ookKkkowoo...","....owWokoodwwwo..","...owW1do...dw1o..","...oWd......dwwwo.","..oWwd.......dwwo.","..owwd.......d1Ko.","..owwd.......dKwo.","...owwd.....ddKwo.","...owwwdddddKKwo..","....oowKKKKKwwo...","......oooooooo....",".................."],"mage":["..................","..................",".......oooooo.....","......okkdddko....","......okdGGgdo....",".....okdGgggdko...","....omokdggdkoo...","....oMokkddkommo..","...oMmmokkkkommo..","..oMmmq.oooo.qmmo.","..ommq.......q1mo.","..om1q........qmo.","..ommq.......qmmo.","..ommmq......qmdo.","...oommqqqqqqmdo..",".....oddddddddo...","......oooooooo....",".................."]}};
 const ITEM_MAT = [
@@ -9405,17 +9437,18 @@ function dgrAffixCompare(it,cur){
  return changes.length?'<div class="dgrAffixCompare"><small>추가 옵션 비교</small><br>'+changes.join(' · ')+'</div>':'<div class="dgrAffixCompare"><small>추가 옵션 동일</small></div>';
 }
 
+let encResult=null;
 function invMsg(t) { $('invMsg').textContent = t; }
 function drawInv() {
   const crit = critPct(stat.crit()), critD=critPct(stat.critD()), mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 1000)/10, mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
   $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b> 환`;
-  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
+  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   dgrDrawJobResetBag();
   const historicalPotionCount=S.potions||0; $('invLegacyPotion').hidden=!historicalPotionCount; $('invLegacyPotion').textContent=historicalPotionCount?'기존 회복 물약 '+historicalPotionCount+'개 보존 중 · 사용/구매 종료':'';
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
   $('invReserve').textContent=S.pendingLoot.length?'임시 보관 장비 '+S.pendingLoot.length+'개 · 가방에 빈 칸이 생기면 자동 이동':'';
-  $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><b>${it.e ? '+' + it.e : ''}</b>${itemIcon(it)}<small>${NOUN[it.s][CUR]}</small></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
+  $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><span aria-hidden="true"></span>${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
   $('invSell').style.display = shopNear ? '' : 'none';
   const f = selIt && findIt(selIt), D = $('invD');
   if (!f) { selIt = null; $('invPop').classList.remove('on'); return; }
@@ -9426,13 +9459,16 @@ function drawInv() {
   const nextEq=f.eq?S.eq:{...S.eq,[it.s]:it}, cf=critPct(critChanceFor(nextEq)), cd=critPct(critDamageFor(nextEq));
   const critPreview=`<div class="critPreview">${f.eq?'현재 적용':'착용 시'} 치명타 확률 <b>${cf}%</b> · 피해량 <b>${cd}%</b><br><small>최대 확률 55% · 최대 피해량 250%</small></div>`;
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
-  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}<div class="dgrAffixLine"><small>추가 옵션</small><br>${dgrAffixLine(it)}</div></div></div>${cmp}${cur?dgrAffixCompare(it,cur):''}${critPreview}
+  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><small>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}<div class="dgrAffixLine"><small>추가 옵션</small><br>${dgrAffixLine(it)}</div></div></div>
+  ${encPreview(it)}
+  <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
+  ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} 환 · ${rate}%)</button>` : '<button type="button" disabled>+10 최대 강화</button>'}
+  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 환</button>` : ''}</div>
+  ${encResult?.id===it.id?'<div class="dgrEncResult" role="status">'+encResult.text+'</div>':''}
+${cmp}${cur?dgrAffixCompare(it,cur):''}${critPreview}
   ${dgrRelicOrigin(it)}
   ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}<br><span class="dgrAffixLine">${dgrAffixLine(cur)}</span></div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
-  <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
-  ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} 환 · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
-  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 환</button>` : ''}</div>
-  ${!f.eq && !shopNear ? '<small>팔기는 캠프 상인에게서 할 수 있어요.</small>' : it.e >= 5 && it.e < MAX_ENC ? '<small>+6부터는 강화에 실패하면 한 단계 내려가요.</small>' : ''}</div>`;
+  ${!f.eq && !shopNear ? '<small>팔기는 캠프 상인에게서 할 수 있어요.</small>' : ''}</div>`;
 }
 function invAct(a) {
   const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
@@ -9443,17 +9479,18 @@ function invAct(a) {
   if (a === 'off') { if (S.inv.length >= BAG_MAX) { invMsg('가방이 가득 찼어요'); return; } delete S.eq[f.eq]; S.inv.push(it); invMsg(itemName(it) + ' 벗음'); selIt = null; }
   if (a === 'sell') { if(!confirm(itemName(it)+' 장비를 판매할까요? 판매한 장비는 가방에서 사라져요.'))return;const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr}환에 팔았어요`); }
   if (a === 'enc') {
-    const c = encCost(it); if (S.gold < c) { invMsg('환이 부족해요'); return; }
-    S.gold -= c;
-    if (Math.random() < ENC_RATE[it.e]) { it.e++; SFX.lvl(); invMsg(`강화 성공! ${itemName(it)}`); flashG(.5); }
-    else if (it.e >= 6) { it.e--; SFX.hurt(); invMsg(`강화 실패… +${it.e}로 내려갔어요`); flashR(.3); }
-    else { SFX.hurt(); invMsg('강화 실패… 그대로예요'); }
+    const result=commitEnhance(it);
+    if(!result.ok){invMsg(result.reason==='gold'?'환이 부족해요':result.reason==='max'?'+10 최대 강화예요':'강화를 저장하지 못했어요. 환과 강화 단계는 유지됩니다.');return;}
+    if(result.won){SFX.lvl();invMsg(`강화 성공! ${itemName(it)}`);flashG(.5);}
+    else if(result.next<result.old){SFX.hurt();invMsg(`강화 실패… +${it.e}로 내려갔어요 · +6 보장`);flashR(.3);}
+    else {SFX.hurt();invMsg(`강화 실패… +${it.e} 유지${it.e===ENC_SAFE?' (안전 보장)':''}`);}
+    encResult={id:it.id,text:$('invMsg').textContent};player.hp=Math.min(player.hp,stat.maxHp());refreshHud(true);drawInv();return;
   }
   claimReserve();player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
 }
 $('inv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audioOn();
-  if (b.dataset.id) { selIt = selIt === b.dataset.id ? null : b.dataset.id; invMsg(''); drawInv(); }
+  if (b.dataset.id) { encResult=null;selIt = selIt === b.dataset.id ? null : b.dataset.id; invMsg(''); drawInv(); }
   else if (b.dataset.a) invAct(b.dataset.a);
 });
 $('invPop').addEventListener('pointerdown', e => e.stopPropagation());
@@ -9602,7 +9639,7 @@ function drawShop() {
   if(dgrStockTab==='costumes'){drawCostumes();return;}
   stockShop();
   $('shopG').innerHTML = `${ICON.coin}<b>${S.gold}</b> 환 · 가방 ${S.inv.length} / ${BAG_MAX}<br>${Math.floor(S.level / 10) * 10 + 10}레벨이 되면 새 물건이 들어와요`;
-  $('shopL').innerHTML = dgrJobResetShopRow()+`<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < SCROLL_PRICE ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 환</button></div>` + S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><p>${GRADE[it.g]} · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 환</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+  $('shopL').innerHTML = dgrJobResetShopRow()+`<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < SCROLL_PRICE ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 환</button></div>` + S.shop.map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><p>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 환</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
   const tab=e.target.closest('button[data-stock-tab]');if(tab){e.stopPropagation();chooseShopTab(tab.dataset.stockTab);return;}
