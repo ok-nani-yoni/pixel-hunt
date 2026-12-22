@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .up:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #skills{position:absolute;right:calc(10px + var(--sr));bottom:calc(env(safe-area-inset-bottom) + 30px);display:grid;grid-template-columns:56px 56px;gap:8px;direction:rtl;align-items:end}#skills>*{direction:ltr}
 #skB{display:none;position:relative;width:56px;height:26px;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);background:#3a2a6a;color:#fff;font:900 11px/1 system-ui,sans-serif;touch-action:none;cursor:pointer}#skB i{position:absolute;right:-7px;top:-9px;min-width:18px;height:18px;padding:0 4px;border:2px solid #000;background:#e0302a;color:#fff;font:900 11px/14px system-ui,sans-serif;font-style:normal;display:none}#skB.has i{display:block}
-.sk.off{opacity:.5}.sk .lv{position:absolute;left:2px;top:2px;font-size:9px;color:#ffd27a;pointer-events:none}.sk .au{position:absolute;right:2px;top:2px;font-size:8px;color:#8dff7e;pointer-events:none}.sk.off .au{color:#ff8a7a}
+.sk.off{opacity:1}.sk .au:empty{display:none}.sk .lv{position:absolute;left:2px;top:2px;font-size:9px;color:#ffd27a;pointer-events:none}.sk .au{position:absolute;right:2px;top:2px;font-size:8px;color:#8dff7e;pointer-events:none}.sk.off .au{color:#ff8a7a}
 #skw .shr .ihd>svg{width:40px;height:40px;flex:none;background:#140e0a;border:2px solid #000;padding:2px}#skw .sbt{display:flex;flex-direction:column;gap:4px;flex:none}#skw .sbt button{min-width:64px}
 #skills.many{flex-wrap:wrap-reverse;max-height:calc(5 * 64px + 70px);align-content:flex-start;column-gap:8px}
 .sk{position:relative;width:56px;height:56px;padding:0;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge),0 3px 0 #000;background:#3a2612;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 9px/1 system-ui,sans-serif;overflow:hidden;touch-action:none;cursor:pointer}
@@ -310,7 +310,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <button id="uH" class="up o" type="button"><span class="ic"></span><span>최대체력</span><span class="v"></span><span class="c"><i></i><b></b></span></button>
     <button id="uR" class="up o" type="button"><span class="ic"></span><span>회복속도</span><span class="v"></span><span class="c"><i></i><b></b></span></button>
   </div>
-  <div id="skills"><button id="auto" class="o" type="button">AUTO</button><button id="skB" class="o" type="button">스킬<i id="skBn">0</i></button></div>
+  <div id="skills"><button id="skB" class="o" type="button">스킬<i id="skBn">0</i></button></div>
   <div id="xpbar" class="o"><b>EXP</b><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
   <div id="msg" class="o"></div>
   <div id="job"><h2 class="o" id="jobT">전직 선택</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
@@ -334,7 +334,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.1</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.2</span></footer>
       </section>
     </div>
   </div>
@@ -348,7 +348,6 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="opt" class="panel">
     <h2 class="o">옵션</h2>
     <div class="row o"><span>소리</span><button id="oSnd" class="tg" type="button"></button></div>
-    <div class="row o"><span>스킬 자동 사용</span><button id="oAuto" class="tg" type="button"></button></div>
     <div class="row o" id="qualityRow">
       <span>그래픽 품질</span><div class="qualityChoices" role="group" aria-label="그래픽 품질">
         <button id="qHigh" class="tg" type="button" aria-pressed="true">고품질</button>
@@ -414,6 +413,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   </div>
   <div id="skw" class="panel">
     <h2 class="o">스킬</h2>
+    <div class="row o" id="skwAutoRow"><span>스킬 자동 사용</span><button id="skwAuto" class="tg" aria-pressed="false" type="button">꺼짐</button></div>
+    <p class="ist o" id="skwAutoHint">각 스킬의 자동 사용을 선택할 수 있어요. 전투 중에는 버튼을 눌러 직접 사용할 수 있어요.</p>
     <div class="ist o" id="skwP"></div>
     <div id="skwL" style="display:flex;flex-direction:column;gap:6px"></div>
     <div class="menu2"><button id="skwClose" class="mb go o" type="button">닫기</button></div>
@@ -5797,25 +5798,23 @@ function heroFx(dt) {
 }
 
 /* 스킬 버튼 */
-const skBox = $('skills'), autoB = $('auto');
+const skBox = $('skills');
 let skBtns = [];
 function buildSkillBar() {
   skBtns.forEach(b => b.el.remove()); skBtns = [];
   fixSk();
   skillList().forEach(id => {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'sk o';
-    el.innerHTML = SKI[id] + `<span>${SK[id].n.split(' ').pop()}</span><div class="cd"></div><div class="cn"></div><b class="lv">${skLv(id)}</b><b class="au">${skOffId(id) ? '끔' : '자동'}</b>`;
-    // 누르면 이 스킬만 자동 사용을 껐다 켬
-    el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); startGame(); const i = slotIds().indexOf(id); if (i < 0) { castSkill(id); return; }
-      S.skOff[i] = !S.skOff[i]; el.classList.toggle('off', S.skOff[i]); el.querySelector('.au').textContent = S.skOff[i] ? '끔' : '자동'; message(`${SK[id].n} 자동 사용 ${S.skOff[i] ? '끔' : '켬'}`, 'info', 1.2); });
-    el.classList.toggle('off', skOffId(id));
+    el.innerHTML = SKI[id] + `<span>${SK[id].n.split(' ').pop()}</span><div class="cd"></div><div class="cn"></div><b class="lv">${skLv(id)}</b><b class="au">${S.auto&&!skOffId(id) ? 'AUTO' : ''}</b>`;
+    // 전투 버튼은 수동 발동만, 자동 사용 설정은 스킬 창에서만 변경.
+    el.dataset.skill=id;el.setAttribute('aria-label',SK[id].n+' 직접 사용');
+    el.addEventListener('pointerdown', e=>e.stopPropagation());
+    el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(saveBlocked||!started)return;audioOn();castSkill(id);});
+    el.classList.toggle('off', !S.auto||skOffId(id));
     skBox.appendChild(el); skBtns.push({ id, el, cd: el.querySelector('.cd'), cn: el.querySelector('.cn'), last: -1 });
   });
-  autoB.style.display = skBtns.length ? 'block' : 'none';
-  autoB.classList.toggle('on', !!S.auto);
   drawSkBadge();
 }
-autoB.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); S.auto = !S.auto; autoB.classList.toggle('on', S.auto); refreshHud(true); });
 function drawSkillBar() {
   for (const b of skBtns) {
     const left = skCd[b.id] || 0, full = SK[b.id].cd * stat.cdr() * skCdMul(b.id), v = Math.ceil(left);
@@ -5828,6 +5827,7 @@ function drawSkillBar() {
 function drawSkBadge() { const f = skFree(); const b = $('skB'); b.classList.toggle('has', f > 0); $('skBn').textContent = f; }
 function drawSkw() {
   fixSk(); const ids = slotIds(), f = skFree();
+  tg($('skwAuto'),S.auto);$('skwAuto').setAttribute('aria-pressed',String(!!S.auto));
   $('skwP').innerHTML = `${hasJob()?JOBS[S.job].names[0]+' 전용 스킬':'기본 스킬 · Lv50에 전직'}<br>남은 포인트 <b style="color:#ffd27a">${f}</b> · 10레벨마다 1점 · 최대 ${SK_MAX}레벨`;
   $('skwL').innerHTML = ids.map((id, i) => { const lv = S.sk[i], lock = topLv() < skReq(i);
     const nx = lv < SK_MAX ? `다음 레벨: 위력 +12%, 대기시간 -3%` : '최고 레벨';
@@ -5837,6 +5837,7 @@ function drawSkw() {
 function openSkw() { drawSkw(); show('skw'); }
 $('skB').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audioOn(); openSkw(); });
 $('skw').addEventListener('click', e => {
+  if(saveBlocked||!canChangeSave())return;if(e.target.closest('#skwAuto')){e.stopPropagation();S.auto=!S.auto;buildSkillBar();drawSkw();refreshHud(true);return;}
   const u = e.target.closest('button[data-up]'), o = e.target.closest('button[data-off]');
   if (u) { e.stopPropagation(); const i = +u.dataset.up; if (skFree() > 0 && topLv() >= skReq(i) && S.sk[i] < SK_MAX) { S.sk[i]++; SFX.up(); if (S.sk[i] === 1) S.skOff[i] = false; buildSkillBar(); drawSkw(); refreshHud(true); } }
   else if (o) { e.stopPropagation(); const i = +o.dataset.off; S.skOff[i] = !S.skOff[i]; buildSkillBar(); drawSkw(); refreshHud(true); }
@@ -6626,7 +6627,7 @@ let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
 function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); $('invPop').classList.remove('on'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
-function drawOpt() { tg($('oSnd'), S.snd !== false); tg($('oAuto'), S.auto); $('oHome').style.display = started ? '' : 'none'; }
+function drawOpt() { tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; }
 function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
 const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
@@ -6800,7 +6801,6 @@ tap('bOpt', () => { drawOpt(); drawGraphicsQuality(); show('opt'); });
 tap('gear', () => { drawOpt(); drawGraphicsQuality(); show('opt'); });
 for (const [id,q] of [['qHigh','high'],['qMid','mid'],['qLow','low']]) tap(id, () => applyGraphicsQuality(q));
 tap('oSnd', () => { S.snd = S.snd === false; drawOpt(); refreshHud(true); });
-tap('oAuto', () => { S.auto = !S.auto; autoB.classList.toggle('on', S.auto); drawOpt(); refreshHud(true); });
 tap('oClose', closeMenus);
 /* DIGINI SAVE BACKUP V1 — only the three character saves and selected class. */
 const DIGINI_BACKUP=(()=>{
