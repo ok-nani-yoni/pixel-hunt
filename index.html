@@ -175,6 +175,17 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 @keyframes blink{50%{opacity:.55}}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;font:700 15px/1.6 system-ui,sans-serif;background:#0d1810}
 
+/* DGR_PIXEL_ICON_CSS_V1 — icon-only layout, original button bounds unchanged */
+#start .cb .dgrClassGlyph{position:absolute;z-index:1;top:4px;left:5px;width:22px;height:22px;display:grid;place-items:center;background:#121b1a;border:1px solid var(--role,#aa936d);pointer-events:none}
+#start .cb .dgrClassGlyph svg{width:17px;height:17px;display:block;margin:0;filter:none}
+#bOpt svg{width:17px;height:17px;margin-right:4px;vertical-align:-3px}
+#gear svg{width:25px;height:25px;vertical-align:middle}
+#auto>svg,#skB>svg,#hpr b>svg,#shopB>svg{width:13px;height:13px;vertical-align:-3px;margin-right:3px}
+#shopB>svg{width:20px;height:20px;vertical-align:-4px;margin-right:5px}
+#opt>h2 svg,#inv>h2 svg,#shop>h2 svg,#skw>h2 svg,#zones>h2 svg{width:22px;height:22px;vertical-align:-3px;margin-right:.25em}
+#inv .ic2.emp .dgrItemIcon{width:22px;height:22px;opacity:.42;filter:saturate(.25)}
+#inv .ivg .ic2 b:not(:empty){padding:2px 3px;font-size:9px;line-height:1;border:1px solid #684b35;background:#241c27;color:#ffdda8}
+#inv .ic2:not(.emp) .dgrItemIcon{filter:drop-shadow(0 1px 0 #110e18)}
 /* DGR_GRAPHICS_QUALITY_V1 */
 #qualityRow{flex-wrap:wrap}
 #qualityRow .qualityChoices{display:flex;gap:4px;flex:1;justify-content:flex-end}
@@ -191,6 +202,87 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #dgrBackupStatus:empty{display:none}#dgrBackupStatus.bad{color:#ff9a8a}
 
 /* permanent class selection */ #job{overflow:auto;justify-content:safe center}#jobC .jc.jobPicked{border-color:#ffe3a0;box-shadow:inset 0 0 0 2px #efd48a,0 3px 0 #000;background:#5c4824}#jobConfirm:disabled{opacity:.5;cursor:default} #jobConfirm{min-width:0} @media(max-height:550px){#job{justify-content:flex-start}#jobC{gap:5px}#jobC .jc{padding:6px 8px}#jobConfirm{min-height:40px;font-size:13px}}
+/* DGR_TITLE_SCREEN_V5 — Scoped; the 3D camp remains live behind the title. */
+#start{
+  --titleGold:#e8c88b;--titleEdge:#9c7845;
+  isolation:isolate;overflow:auto;justify-content:flex-start;align-items:center;
+  gap:0;padding:max(20px,env(safe-area-inset-top)) max(calc(14px + var(--sr)),20px) max(calc(20px + env(safe-area-inset-bottom)),24px) max(calc(14px + var(--sl)),20px);
+  background:radial-gradient(ellipse at 50% 32%,rgba(19,37,32,.45),rgba(5,14,14,.88) 80%),linear-gradient(180deg,rgba(8,18,18,.64),rgba(8,17,14,.7));
+  scrollbar-width:thin;touch-action:pan-y;
+}
+#start .titleLayout{width:min(100%,1000px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:24px;flex-shrink:0}
+#start .titleBrand{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;text-align:center}
+#start .titleMark{display:flex;align-items:center;gap:9px;color:#d9bd81;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.24em}
+#start .titleMark::before,#start .titleMark::after{content:"";display:block;width:32px;height:1px;background:#b89662;box-shadow:0 2px #272a23}
+#start h1{font:1000 clamp(57px,15vw,92px)/1.05 system-ui,sans-serif;letter-spacing:.035em;margin:0;padding:0 0 5px;color:#ffe8ac;
+ text-shadow:0 1px #a0793e,0 3px #795027,0 5px #3f281b,0 7px #111915,3px 0 #273126,-3px 0 #273126,0 -2px #523821,0 12px 20px #030805}
+#start .titleSub{margin:0;color:#ece2c8;font:700 13px/1.45 system-ui,sans-serif;letter-spacing:.045em}
+#start .titleRule{width:min(80%,240px);height:7px;position:relative;margin-top:4px}
+#start .titleRule::before{content:"";position:absolute;top:3px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#b18b4e 30%,#b18b4e 70%,transparent)}
+#start .titleRule::after{content:"";position:absolute;left:calc(50% - 4px);width:7px;height:7px;background:#d3ad66;transform:rotate(45deg);box-shadow:0 0 0 3px #3f3727}
+#start .titleSelection{width:min(100%,460px);display:flex;flex-direction:column;align-items:stretch;gap:10px}
+#start .titlePickHeading{display:flex;align-items:center;justify-content:space-between;margin:0;color:#ddcda9;font:800 13px/1.1 system-ui,sans-serif;letter-spacing:.02em}
+#start .titlePickHeading small{font:700 10px/1.2 system-ui,sans-serif;color:#c0c7b2}
+#start .clsRow{width:100%;gap:7px}
+#start .cb{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;padding:6px 3px 9px;border:1px solid #a18861;
+  background:linear-gradient(180deg,#273d38,#182a29 65%,#162320);color:#e3dece;box-shadow:inset 0 0 0 2px #111c1c,0 3px #060d0d;
+  text-shadow:0 2px #0b1413;font:900 15px/1.1 system-ui,sans-serif;touch-action:manipulation}
+#start .cb[data-c="knight"]{--role:#da9b73;--roleBg:#4f3429}
+#start .cb[data-c="archer"]{--role:#a9cda1;--roleBg:#284b3d}
+#start .cb[data-c="mage"]{--role:#c7b9ef;--roleBg:#3a3459}
+#start .cb.on{border:2px solid #f7d185;padding:5px 2px 8px;color:#fff3cd;background:linear-gradient(180deg,var(--roleBg),#28352d 70%,#172220);box-shadow:inset 0 0 0 2px #8a6d3d,0 0 0 1px #100d08,0 4px #060d0d}
+#start .cb:focus-visible,#start .mb:focus-visible{outline:2px solid #f8ebbb;outline-offset:3px}
+#start .cb.on::after{content:"◆";position:absolute;top:4px;right:5px;color:#ffe3a0;font:800 10px/1 system-ui,sans-serif}
+#start .heroArt{display:block;width:100%;height:clamp(74px,25vw,120px);object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.6));background:radial-gradient(ellipse at 50% 83%,rgba(5,10,9,.62),transparent 66%)}
+#start .classRole{font:700 10px/1.2 system-ui,sans-serif;color:var(--role)}
+#start .classRecord{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 4px;font:800 10px/1.2 system-ui,sans-serif;color:#f1d499;min-height:26px}
+#start .classRecord span{font-size:10px;overflow-wrap:anywhere}
+#start .classRecord .recordLevel{color:#f1d499}
+#start .classRecord .recordBranch{color:#cacec2}
+#start #clsP{width:100%;min-height:0;margin:3px 0 0;padding:9px 10px;display:flex;flex-direction:column;gap:4px;text-align:left;color:#e4ddc9;font:700 11px/1.42 system-ui,sans-serif;background:rgba(9,19,18,.8);border:1px solid #627469;box-shadow:inset 0 0 0 2px #1a2925;text-shadow:none}
+#start #clsP .titleTrait{display:flex;align-items:baseline;gap:8px}
+#start #clsP .titleTrait b,#start #clsP .titleTrait i{flex:0 0 25px;text-align:center;font-size:10px;white-space:nowrap;color:#a9d8b5}
+#start #clsP .titleTrait i{color:#e0ad97}
+#start .menu{width:100%;display:grid;grid-template-columns:1.7fr 1fr;gap:8px}
+#start .menu .mb{min-height:49px;border:1px solid #b39b6b;background:linear-gradient(#374b42,#1b2e29);box-shadow:inset 0 0 0 2px #172721,0 3px 0 #080e0d;color:#eadbc0;font:900 15px/1 system-ui,sans-serif;text-shadow:0 2px #0a120e}
+#start .menu .mb.go{background:linear-gradient(#e7c581,#b68a49);color:#292012;box-shadow:inset 0 0 0 2px #f2d28e,0 3px #211b13;text-shadow:0 1px #fff2c2;border-color:#fff0bb;font:1000 17px/1 system-ui,sans-serif}
+#start .menu .mb.go::after{content:" ▶";font-size:11px}
+#start .startCredit{margin:2px 0 0;color:#c3bca4;font-size:11px;flex-wrap:wrap;gap:8px;white-space:normal}
+#start .startCredit span+span{color:#aeb5a3;border-color:#6b7568;padding-left:8px}
+@media (min-width:650px) and (min-aspect-ratio:1.18/1){
+ #start .titleLayout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(320px,1.15fr);gap:clamp(15px,4vw,60px);align-items:center;justify-items:center}
+ #start .titleBrand{gap:13px}#start h1{font-size:clamp(55px,9vw,112px)}
+ #start .titleSelection{width:min(100%,510px)}
+ #start .heroArt{height:clamp(86px,14vw,156px)}
+ #start .titleSub{font-size:clamp(12px,1.6vw,17px)}
+ #start .cb{font-size:clamp(14px,1.65vw,18px);padding:8px 4px 10px}
+ #start .cb.on{padding:7px 3px 9px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #start {padding: max(10px,env(safe-area-inset-top)) max(calc(14px + var(--sr)),14px) max(calc(10px + env(safe-area-inset-bottom)),12px) max(calc(14px + var(--sl)),14px)}
+ #start .titleLayout{gap:12px}#start .titleBrand{gap:7px}
+ #start h1{font-size:clamp(42px,9vw,80px)}
+ #start .titleSelection{gap:7px}#start .heroArt{height:clamp(62px,23vh,104px)}
+ #start .cb{padding:4px 3px 6px}#start .cb.on{padding:3px 2px 5px}
+ #start .classRecord{min-height:20px}
+ #start #clsP{margin:0;gap:2px;padding:5px 9px;font-size:10px}
+ #start .menu .mb{min-height:39px;font-size:14px}
+ #start .startCredit{font-size:10px;margin:0}
+}
+@media (max-width:345px){
+ #start{padding-left:10px;padding-right:10px}
+ #start .titleLayout{gap:16px}
+ #start .clsRow{gap:5px}
+ #start .cb{font-size:13px}
+ #start .heroArt{height:74px}
+ #start .titlePickHeading small{font-size:9px}
+}
+/* Only while the title is displayed; the game HUD comes back immediately on start. */
+#game:has(>#start:not([style*="display: none"])) > :is(#hud,#xpbar,#labels,#boss,#buffs,#skills,#ups){visibility:hidden}
+@media (orientation:portrait) and (min-width:346px){
+ #start .heroArt{height:clamp(94px,30vw,128px)}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -225,14 +317,24 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <button id="scrollB" type="button" aria-label="귀환 주문서"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="2" width="8" height="8" fill="#f1e2b8"/><rect x="1" y="1" width="10" height="2" fill="#b8925a"/><rect x="1" y="9" width="10" height="2" fill="#b8925a"/><rect x="4" y="4" width="4" height="1" fill="#3a7bd5"/><rect x="5" y="5" width="2" height="2" fill="#5fd0ff"/><rect x="4" y="7" width="4" height="1" fill="#3a7bd5"/></svg><b id="scrollN">0</b></button>
   <button id="shopB" class="o" type="button">상점 열기</button>
   <div id="start">
-    <h1 class="o">디지리</h1>
-    <div id="cls" class="clsRow"></div>
-    <p id="clsP" class="o"></p>
-    <div class="menu">
-      <button id="bStart" class="mb go o" type="button">시작</button>
-      <button id="bOpt" class="mb o" type="button">옵션</button>
+    <div class="titleLayout">
+      <header class="titleBrand">
+        <div class="titleMark" aria-hidden="true">D I G I R I</div>
+        <h1 class="o">디지리</h1>
+        <p class="titleSub">검과 마법의 픽셀 판타지</p>
+        <div class="titleRule" aria-hidden="true"></div>
+      </header>
+      <section class="titleSelection" aria-label="캐릭터 선택">
+        <h2 class="titlePickHeading"><span>캐릭터 선택</span><small>직업별 모험 기록</small></h2>
+        <div id="cls" class="clsRow" role="group" aria-label="직업 선택"></div>
+        <p id="clsP" class="o" aria-live="polite"></p>
+        <div class="menu">
+          <button id="bStart" class="mb go o" type="button">모험 시작</button>
+          <button id="bOpt" class="mb o" type="button">옵션</button>
+        </div>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.0</span></footer>
+      </section>
     </div>
-    <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.4.0</span></footer>
   </div>
   <div id="opt" class="panel">
     <h2 class="o">옵션</h2>
@@ -328,20 +430,21 @@ const easeInOut = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 const angLerp = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; };
 
 /* ───────── 픽셀 아이콘 (SVG) ───────── */
+/* DGR_PIXEL_ICON_HUD_V1 — authored grids, rendered as compact color paths. */
 function pix(rows, pal) {
-  const h = rows.length, w = rows[0].length; let r = '';
-  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[ch]}"/>`; }));
-  return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+  const h=rows.length,w=rows[0].length,layers={};
+  rows.forEach((row,y)=>{for(let x=0;x<row.length;){const ch=row[x],x0=x++;while(row[x]===ch)x++;if(pal[ch])layers[ch]=(layers[ch]||'')+`M${x0} ${y}h${x-x0}v1H${x0}z`;}});
+  return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${Object.entries(layers).map(([c,d])=>`<path d="${d}" fill="${pal[c]}"/>`).join('')}</svg>`;
 }
-const ICON = {
-  heart: pix(['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'], { r: '#ff4b5c', R: '#ffc2c8' }),
-  heartG: pix(['.gg.gg.', 'gGggggg', 'ggggggg', '.ggggg.', '..ggg..', '...g...'], { g: '#56e65a', G: '#d6ffd0' }),
-  regen: pix(['.rr.rr..', 'rRrrrr..', 'rrrrr.g.', '.rrr.ggg', '..r...g.', '........'], { r: '#ff4b5c', R: '#ffc2c8', g: '#7dff7a' }),
-  sword: pix(['......wW', '.....wW.', '....wW..', '...wW...', 'y.wW....', '.yW.....', '.by.....', 'b..y....'], { w: '#ffffff', W: '#9fb0c4', y: '#f2c14e', b: '#7a4a22' }),
-  coin: pix(['.oooo.', 'oyyyyo', 'oyYyyo', 'oyYyyo', 'oyyyyo', '.oooo.'], { o: '#8a5600', y: '#ffd23f', Y: '#fff3a8' }),
-  skull: pix(['.wwwww.', 'wwwwwww', 'w.ww.ww', 'w..w..w', 'wwwwwww', '.w.w.w.', '.wwwww.'], { w: '#f1ece0' })
-};
+function pixelArt(atlas){return Object.fromEntries(Object.entries(atlas).map(([key,[rows,pal]])=>[key,pix(rows,pal)]));}
+const ICON = pixelArt({"heart":[["..................","..................","..................","....oooo...oooo...","...ommmmo.ommmmo..","..ommMMMmomsssmmo.","..omMmmmmmsmmmmmo.","..odmmmmmmmmmmmmd.","..oddddmmmmmmmmdd.","..omddddmmmmmmddo.","...oddddmmmmdddd..","....oddddmmdddd...",".....odddddddd....","......odddddo.....",".......odddo......","........odo.......",".........o........",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"heartG":[["..................","..................","..................","....oooo...oooo...","...ommmmo.ommmmo..","..ommMMMmomsssmmo.","..omMmmmmmsmmmmmo.","..odmmmmmmmmmmmmd.","..oddddmmmmmmmmdd.","..omddddmmmmmmddo.","...oddddmmmmdddd..","....oddddmmdddd...",".....odddddddd....","......odddddo.....",".......odddo......","........odo.......",".........o........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"regen":[["..................","..................","..................","....oooo...oooo...","...ommmmo.ommmmo..","..ommMMMmomsssmmo.","..omMmmmmmsmmmmmo.","..odmmmmmmmmmmmmd.","..oddddmmmmmmoood.","..omddddmmmmmoGoo.","...oddddmmmooogooo","....oddddmmoGgggGo",".....odddddooogooo","......odddddooGo..",".......odddo.ooo..","........odo.......",".........o........",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"sword":[["..................","...............oo.",".............osmo.","............os1mo.","...........osmmdo.","..........os1mdmo.",".........oMmmdmo..","........oMmmdmo...","....ooooMmmdmo....","...oGggommdmo.....","...ogGggodmo......","...oggGggoo.......","...ooogGggo.......","..owwwogGgo.......",".oGwwwwoogo.......",".owWwoo..o........","..ooW.............",".................."],{"o":"#141927","m":"#768daa","M":"#f3f9f5","d":"#3c4d62","s":"#c0d682","w":"#75504b","W":"#dcaa74","k":"#598575","K":"#b4e6bd","q":"#2d504b","g":"#ebbc5a","G":"#fff5be"}],"coin":[["..................","..................","......ooooooo.....","....oddddddddoo...","...oddmsmmmmmddo..","...odmMMMMMMmmddo.","..oddsmmdddmMMmdo.","..odMmmmdMdmmmmdo.","..odmmmmdMdmmmmdo.","..odmmmmdMdmmmddo.","..odmmmmdMdmmWddo.","..odmmmmdddmWmddo.","..oddmWWWWWWmdddo.","...odmmmmmmmmddo..","....odddddddddo...",".....ooooooooo....","..................",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"skull":[["..................","..................",".....oooooooo.....","....oMMsssMMmo....","...oMssMMMMMmmo...","..oMMsMMMMMMmmmo..","..oMsMMMMMMMMmmo..","..oMoooMMMooommo..","..oMoooMMMooommo..","..oMoooMMMooommo..","..oMMMMMddmmmmmo..","...oommmmmmmmMo...",".....mmmmmmmmo....",".....ommmmmmmo....",".....omomomomo....",".....ooooooooo....","..................",".................."],{"o":"#141927","m":"#768daa","M":"#f3f9f5","d":"#3c4d62","s":"#c0d682","w":"#75504b","W":"#dcaa74","k":"#598575","K":"#b4e6bd","q":"#2d504b","g":"#ebbc5a","G":"#fff5be"}],"gear":[["..................",".......oooo.......",".......oMMM.......","..o...ooMmoo..oo..",".omooomMmmmmoommo.",".omMMMMMmmmmmmmmo.","omMmmmmoooommmmmmo",".ommmmo....ommmmo.","..ommo......oKmo..","..omKo......omdo..","..ommo......omdo..",".ommmmo....ommdmo.","ommddmmoooommddmmo",".ommmdddmmmddmmmo.",".ommoommdmmdooomo.","..oo..oodddo...o..",".......ommo.......",".......oooo......."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"bag":[["..................",".......oooo.......","......ow...oo.....","......ow...wo.....",".....oo.....oo....","...ooooooooooooo..","...ooMMMMMMMmmoo..","..ooMmmmmmmmmmmoo.","..oMmmmmmmmmmmmoo.",".owommmoooommmmoo.",".owommmoGgommmmdo.",".owddddoggodddddo.",".owddddoggodddddo.",".odddddoooodddddo.",".oddWWddddddddddo.",".owdddWWWWWWWdddo.","..owddddddddddwo..","...oooooooooooo..."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"scroll":[["..................","..................","..ooooooooooooo...","..odddddddddddMo..",".oMMMMMMMMMMMMddo.",".owwMMMMMMMMMMww..","..oowwwwwwwwwwMo..","....oMMMMdMMMoo...","....oMMMdKdMMo....","....oMMdKqKdMo....","....oMdqKGKqdo....","....oMdKqGqKdo....","..oooMdqqGqqdo....","..oMMMMddqqddo....",".oMMMMMMMddMMMoo..",".oMwwwwwwwwwwwwo..","..oMwwwwwwwwwwMo..","...oooooooooooo..."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"archer":[["..................",".........oo.......",".......oowWoo.....","......owWWwwo.....",".....owW1wwoo.....",".....oW1woo..s....","....owWwo....so...","....oKwo.....soo..","...owWWWWWWWoooGo.","...owooooooooooo..","...owkwo.....so...","....oKdwo....s....","....owd1woo.s.....",".....owd1wwoo.....","......ooddwwo.....","........ooddo.....","..........oo......",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"mage":[["..................",".........2..ooo...","............dmo.1.","........oo.dGGdo..",".......1oModGgdooo","........omdGgggdmo","........omdggggdmo","........ommddgdmmo",".......owommmdmMo.","......owWommmMmmo.",".....owWwwoommoo..","....owWwdo..oo.2..","...owWwdo.........","..owWwdwo.........","..oWwdwo..........","..owwwo...........","...ooo............",".................."],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"play":[["..................","..................",".....ooo..........",".....ommoo........",".....oMmmmo.......",".....omMMmmo......",".....ommmMmmoo....",".....ommmmMMmmo...",".....ommmmmmMmmo..",".....ommmmmmmmmo..",".....ommmmmddmo...",".....ommmddmmmo...",".....omddmmmoo....",".....odmmmmo......",".....ommmmo.......",".....ommoo........",".....ooo..........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"home":[["..................","..................",".........o........","........oMo.......",".......oMmMo......",".....oMMmmmMoo....","....oMmmmmmmMmo...","...oMmmmmmmmmMmo..","..oMmmmmmmmmmmMmo.","..ommGmmmmmmGmmo..","..ooommmooommmoo..","....ommmooommmo...","....ommmooommmo...","....ommmooommmo...","....ommmooommmo...","....ooooooooooo...","..................",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"map":[["..................","..................",".....ooo.......oo.","...oomomoo...oomo.",".oomMMommmooommmo.",".oMMmmommmmommmmo.",".ommmmommmmommmmo.",".ommmmomGKmommmmo.",".ommmmoKmmKKmmmmo.",".ommmmKmmmmoKGmmo.",".ommmKommmmommmmo.",".ommKmommmmommmmo.",".omKmmommmmommmmo.",".ommmmommmmommmmo.",".ommmooommmommmoo.",".omoo...oomomoo...",".oo.......ooo.....",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"spark":[["..................",".........o........",".........o........","........oko....G..","........oMo.......",".......okMko......",".......okMko......",".....ookMMMkoo....","...ookkkMMMkkkoo..","..ookMMMMGMMMMkoo.","....ookkMMMkkoo...","......ooMMMoo.....",".......okMko......","........oMo.......","...G....oko.......",".........o........",".........o........",".................."],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"auto":[["..................","..................","...........oo.....",".....oooooommo..o.","....mmmmmmmmmmooo.","....mm.....oooMMo.","...mmo.....oMMMo..","...mo.......ooMo..","..mmo.........oo..","..................","..oo.........omm..","..oMoo.......om...","..oMMMo.....omm...",".oMMooo.....mm....",".ooommmmmmmmmm....",".o..ommoooooo.....",".....oo...........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"shop":[["..................","..................","..................","....ooooooooooo...","...omMMMMMMMMMmo..","...oMkmmmkmmmkMmo.","..oMmkmmmkmmmkmMo.",".ommmkmmmkmmmkmmmo",".ommmkmmmkmmmkmmo.","..ooooooooooooooo.","..owwooooowGGGGwo.","..owwooooowGGGGwo.","..owwooooowGGGGwo.","..owwooooowwwwwwo.","..oWWWWWWWWWWWWWo.","..ooooooooooooooo.","..................",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}]});
 $('icK').innerHTML = ICON.skull; $('icG').innerHTML = ICON.coin;
+$('gear').innerHTML=ICON.gear;
+$('scrollB').querySelector('svg').outerHTML=ICON.scroll;
+for(const [sel,key] of Object.entries({'#bOpt':'gear','#hpr b':'heart','#auto':'auto','#skB':'spark','#shopB':'shop','#zones h2':'map','#opt h2':'gear','#inv h2':'bag','#shop h2':'shop','#skw h2':'spark'})) {
+  const el=document.querySelector(sel);
+  if(el) el.insertAdjacentHTML('afterbegin',ICON[key]);
+}
 
 /* ───────── 렌더러 + 저해상도 픽셀 파이프라인 ───────── */
 const canvas = $('cv');
@@ -1788,6 +1891,159 @@ const formName = (cls, lk) => FORM_PROFILES[cls][lk][0];
 // CHIBI_FORMS_LADDER_V1 — authored silhouette/gear progression on the approved Lv1 rig.
 // [head motif, shoulders, lower silhouette, animated weapon body]
 // Optional outer kit for the permanent advancement; visual branch only.
+// DIGIRI_BRANCH_MOTION_V1 — angles/offsets only; combat timing, hits and cooldowns are unchanged.
+// [torso forward/twist, head tilt, right shoulder X/Y & elbow X, left shoulder X/Y &
+//  elbow X, left/right arm spread, hips L/R, knees L/R, body height, blade, staff, draw, launcher lift]
+const RIG_POSE = {
+  heavyLow:[.28,-.27,-.11,-1.22,.29,-1.08,-1.03,-.48,-1.72,.35,-.56,.59,-.35,.79,.72,-.10,2.84,0,0,0],
+  heavyUp:[-.21,.40,-.11,-2.65,.05,-.42,-2.24,-.18,-.87,-.32,.07,.40,-.54,.61,.40,.035,2.12,0,0,0],
+  heavyCut:[.31,-.71,.14,-1.23,.61,-.25,-1.22,-.68,-.89,.42,-.48,.71,-.43,.92,.48,-.10,3.06,0,0,0],
+  heavyBack:[.03,.68,-.11,-1.77,-1.13,-.34,-1.4,.39,-1.23,.41,-.17,-.41,.58,.43,.84,-.06,2.58,0,0,0],
+  charge:[.51,-.14,-.16,.14,.12,-.91,-.51,-.27,-.92,.31,-.64,-.52,.82,.74,.45,-.10,2.35,0,0,0],
+  wideCut:[.18,.18,.03,-1.35,1.14,-.08,-1.06,-.98,-.43,.94,-.7,.32,-.51,.53,.47,-.045,2.93,0,0,0],
+
+  bladeAim:[.15,-.36,-.04,-1.5,.05,-.24,-.62,.40,-1.53,.41,-.22,.6,-.37,.65,.38,-.04,3.16,0,0,0],
+  bladeDraw:[-.14,.63,-.11,-1.74,-.77,-1.04,-.58,-.41,-1.12,.47,-.35,-.11,.47,.48,.74,-.06,2.25,0,0,0],
+  sigil:[-.10,.06,-.12,-2.31,.06,-.52,-1.19,-.37,-.54,.84,-.18,.21,-.24,.52,.62,-.05,2.53,0,0,0],
+  callSky:[-.19,-.22,-.27,-2.64,-.13,-.61,-2.02,.21,-.67,.66,-.13,.40,-.32,.59,.31,.015,2.58,0,0,0],
+  inscribe:[.37,.30,.13,-1.22,-.68,-.42,-.89,.46,-1.05,.69,-.34,.63,-.2,.78,.65,-.09,3.52,0,0,0],
+  starCut:[.27,-.52,.08,-1.61,.71,-.1,-1.76,-.44,-.12,1.02,-.33,.6,-.48,.77,.62,-.075,3.25,0,0,0],
+
+  shieldBrace:[.23,-.34,-.14,-.65,.28,-1.35,-1.43,.45,-1.12,.23,-.57,.72,-.5,.95,.56,-.13,2.16,0,0,0],
+  shieldHit:[.42,-.28,.07,-.35,.3,-.96,-1.86,.04,-.35,.24,-.48,.82,-.49,1.02,.56,-.145,2.07,0,0,0],
+  shieldRaise:[-.13,.23,-.23,-.67,.55,-.67,-2.25,-.12,-.68,.81,-.29,.44,-.37,.63,.59,-.08,1.96,0,0,0],
+  oath:[-.035,.12,-.19,-1.25,.42,-1.4,-1.06,.27,-1.23,.58,-.23,.22,-.27,.5,.57,-.058,2.28,0,0,0],
+  sanctum:[-.14,.04,-.28,-2.25,.38,-.46,-2.35,-.2,-.43,.87,-.59,.32,-.43,.61,.53,.015,2.57,0,0,0],
+  shieldWall:[.08,.18,-.17,-.91,-.45,-.51,-1.53,.61,-1.27,.41,-.8,.43,-.57,.72,.71,-.105,2.22,0,0,0],
+
+  bowDraw:[-.1,-1.08,-.01,.11,.2,-2.65,.04,0,-.13,1.33,-1.14,.35,-.46,.56,.37,-.045,0,0,1,0],
+  bowSnap:[.02,-.83,.02,.18,-.45,-1.46,-.04,0,-.10,1.39,-1.29,.41,-.41,.59,.41,-.05,0,0,0,0],
+  bowBrace:[.23,-1.12,.10,-.12,.21,-2.56,.10,.1,-.15,1.36,-1.3,.63,-.51,.94,.70,-.145,0,0,.9,0],
+  bowUp:[-.24,-.81,-.28,-.53,.16,-2.38,-.74,-.13,-.07,1.18,-1.0,.32,-.31,.59,.47,-.06,0,0,.94,0],
+  bowPlant:[.48,-.24,.18,-1.22,.34,-.21,-.45,-.24,-.67,.72,-.45,.76,-.35,1.05,.77,-.185,0,0,0,0],
+  bowSweep:[-.10,-1.10,-.07,-.13,-.42,-1.86,-.41,.09,-.03,1.58,-1.17,.49,-.41,.48,.67,-.055,0,0,.2,0],
+
+  seedPalm:[.11,-.10,-.04,-1.70,-.14,-.28,-.65,-.37,-.94,.73,-.21,.44,-.34,.54,.48,-.055,0,0,0,0],
+  spiritReach:[-.18,.46,-.22,-2.19,.21,-.51,-.92,-.51,-.36,1.08,-.57,.22,-.37,.47,.62,-.035,0,0,0,0],
+  spiritGust:[.15,-.58,.01,-1.72,.60,-.08,-1.51,-.51,-.23,1.08,-.84,.59,-.4,.82,.46,-.075,0,0,0,0],
+  spiritKneel:[.42,.18,.16,-1.07,.17,-.5,-.69,-.21,-.92,.49,-.43,.74,-.38,1.12,.69,-.18,0,0,0,0],
+  spiritHeart:[-.055,.18,-.22,-1.04,.4,-1.53,-.94,-.45,-1.31,.49,-.48,.32,-.27,.56,.55,-.07,0,0,0,0],
+  spiritCrown:[-.24,-.12,-.26,-2.26,.37,-.29,-1.98,-.56,-.26,1.18,-.59,.32,-.34,.56,.55,.027,0,0,0,0],
+
+  launcherAim:[.14,-.32,-.09,-1.21,.52,-.72,-1.5,-.24,-.61,.38,-.31,.45,-.43,.65,.55,-.06,0,0,0,.035],
+  launcherKick:[-.18,-.08,-.03,-1.28,.39,-1.02,-1.67,-.16,-.9,.51,-.32,.5,-.45,.76,.64,-.055,0,0,0,.22],
+  launcherLo:[.30,-.44,-.14,-1.20,.41,-.67,-1.45,-.10,-.69,.31,-.35,.82,-.46,1.0,.76,-.162,0,0,0,.014],
+  launcherLoKick:[.10,-.30,-.11,-1.23,.41,-.78,-1.59,-.08,-.95,.38,-.33,.84,-.52,.98,.79,-.159,0,0,0,.158],
+  launcherUp:[-.20,-.21,-.20,-1.32,.39,-1.0,-1.71,-.16,-.89,.43,-.37,.42,-.39,.56,.56,-.055,0,0,0,.53],
+  launcherPivot:[.12,-.43,-.04,-1.35,.56,-.85,-1.62,-.09,-.68,.44,-.29,.48,-.47,.73,.49,-.066,0,0,0,.12],
+
+  staffPoint:[.20,-.35,.045,-1.68,.15,-.20,-1.19,.32,-.5,.50,-.35,.56,-.31,.66,.51,-.045,0,1.26,0,0],
+  staffLift:[-.22,.14,-.29,-2.16,-.11,-.53,-1.61,-.44,-.54,.86,-.44,.35,-.38,.59,.55,.025,0,.29,0,0],
+  staffSweep:[.16,.59,.02,-1.39,-.58,-.29,-1.76,.35,-.18,.96,-.57,.58,-.44,.78,.64,-.068,0,.89,0,0],
+  staffAnchor:[.37,-.17,.09,-.97,-.13,-.22,-1.37,.37,-.13,.73,-.30,.77,-.4,.94,.7,-.13,0,.55,0,0],
+  staffWings:[-.16,-.33,-.19,-2.0,.28,-.42,-1.82,-.48,-.32,1.01,-.57,.58,-.42,.72,.56,.018,0,1.04,0,0],
+
+  ritualHand:[.08,.39,-.09,-.48,-.07,-.71,-1.54,.32,-.46,.83,-.45,.47,-.37,.69,.56,-.045,0,.14,0,0],
+  ritualStand:[-.09,-.24,-.16,-1.03,.37,-.85,-1.55,-.25,-.79,.67,-.42,.41,-.45,.63,.67,-.038,0,.43,0,0],
+  ritualGround:[.45,.43,.18,-.52,-.11,-.62,-1.17,.56,-.31,.75,-.19,.75,-.43,1.04,.83,-.185,0,.11,0,0],
+  ritualSpread:[-.19,.31,-.14,-1.57,.43,-.68,-1.56,-.46,-.35,1.23,-.62,.43,-.37,.64,.6,.012,0,.51,0,0],
+  ritualPillar:[-.25,-.25,-.3,-2.39,-.35,-.65,-2.25,.19,-.43,1.09,-.57,.36,-.44,.66,.58,.033,0,.09,0,0],
+
+  curseLurk:[.37,.31,-.04,-.6,-.47,-.84,-.91,-.42,-1.4,.42,-.35,.49,-.43,.79,.75,-.14,0,.20,0,0],
+  curseClaw:[.29,.52,.11,-1.25,-.37,-.73,-1.8,.34,-.42,.79,-.31,.65,-.37,.91,.72,-.1,0,.80,0,0],
+  curseDraw:[.01,-.31,-.09,-1.28,.43,-.84,-1.28,-.55,-1.36,.49,-.40,.42,-.41,.67,.68,-.08,0,.24,0,0],
+  curseBind:[.25,-.31,.12,-.76,.39,-1,-1.46,.53,-.8,.32,-.32,.56,-.42,.92,.79,-.135,0,.36,0,0],
+  curseOpen:[-.27,.42,-.19,-1.84,-.52,-.62,-1.66,.41,-.54,1.13,-.8,.48,-.43,.83,.73,-.055,0,.73,0,0],
+  curseEclipse:[-.18,-.37,-.16,-2.20,.44,-.40,-1.85,-.47,-.68,.78,-.56,.44,-.54,.72,.75,-.085,0,.32,0,0]
+};
+// A clip is keyed in seconds for skills, but uses the original normalized swing for basics.
+// Where effects are immediate, anticipation is compressed; only presentation interpolates.
+const MOTION_KEYS = {
+ berserker: {
+  whirl:[0,'wideCut',.85,.17,'heavyBack',1,.32,'heavyCut',1,.51,'heavyLow',.8,.7,'heavyLow',0],
+  dash:[0,'charge',.78,.13,'charge',1,.24,'heavyCut',.85,.41,'heavyBack',.7,.60,'heavyLow',0],
+  blades:[0,'heavyUp',.92,.13,'heavyCut',1,.26,'heavyBack',.92,.39,'heavyCut',1,.52,'heavyBack',.91,.65,'heavyCut',1,.78,'heavyBack',.93,.91,'heavyCut',1,1.08,'heavyLow',.65,1.23,'heavyLow',0],
+  wave:[0,'heavyCut',.84,.09,'heavyUp',.79,.18,'wideCut',.99,.28,'heavyBack',.83,.36,'heavyCut',1,.52,'heavyLow',.77,.73,'heavyLow',0],
+  judge:[0,'charge',.82,.15,'charge',1,.27,'heavyUp',1,.40,'heavyCut',1,.57,'heavyLow',.94,.91,'heavyLow',0]
+ },
+ magic: {
+  flame:[0,'bladeAim',.74,.105,'bladeAim',1,.20,'starCut',.88,.43,'bladeDraw',.6,.62,'bladeDraw',0],
+  thunder:[0,'sigil',.85,.075,'callSky',1,.24,'bladeAim',.9,.39,'sigil',.7,.66,'bladeDraw',0],
+  meteor:[0,'callSky',.82,.16,'callSky',1,.40,'sigil',.88,.68,'inscribe',1,.91,'bladeAim',.68,1.19,'bladeDraw',0],
+  inferno:[0,'inscribe',.84,.13,'inscribe',1,.33,'sigil',.9,.54,'starCut',1,.77,'sigil',.87,1.05,'bladeDraw',0],
+  starfall:[0,'callSky',.76,.18,'sigil',1,.36,'callSky',.94,.60,'starCut',1,.85,'inscribe',.89,1.2,'bladeDraw',0]
+ },
+ paladin: {
+  slam:[0,'shieldBrace',.86,.125,'shieldHit',1,.28,'shieldHit',.94,.42,'shieldBrace',.77,.66,'shieldBrace',0],
+  holy:[0,'oath',.78,.16,'oath',1,.33,'shieldRaise',.92,.55,'oath',.7,.81,'oath',0],
+  aegis:[0,'shieldBrace',.86,.105,'shieldRaise',1,.22,'shieldWall',1,.39,'shieldWall',.92,.72,'oath',0],
+  fortress:[0,'shieldWall',.78,.16,'shieldWall',1,.42,'shieldBrace',.93,.67,'shieldWall',.85,1.0,'oath',0],
+  heaven:[0,'oath',.7,.21,'sanctum',1,.36,'shieldRaise',1,.62,'sanctum',.96,.93,'oath',0]
+ },
+ ranger: {
+  fan:[0,'bowDraw',.77,.08,'bowSnap',1,.24,'bowSweep',.86,.43,'bowDraw',.43,.67,'bowSnap',0],
+  boom:[0,'bowBrace',.86,.09,'bowSnap',1,.17,'bowBrace',.89,.34,'bowSnap',.65,.63,'bowSnap',0],
+  storm:[0,'bowDraw',.86,.13,'bowSnap',1,.24,'bowDraw',.99,.36,'bowSnap',1,.46,'bowDraw',.99,.58,'bowSweep',.95,.80,'bowDraw',.86,1.09,'bowSnap',0],
+  trap:[0,'bowPlant',.84,.12,'bowPlant',1,.30,'bowBrace',.86,.50,'bowDraw',.63,.76,'bowSnap',0],
+  tempest:[0,'bowUp',.82,.13,'bowSweep',1,.34,'bowUp',.85,.52,'bowSnap',.61,.82,'bowSnap',0]
+ },
+ spirit: {
+  spiritSeed:[0,'seedPalm',.79,.10,'seedPalm',1,.24,'spiritReach',.8,.52,'spiritHeart',0],
+  spiritGale:[0,'spiritGust',.84,.11,'spiritGust',1,.31,'spiritReach',.89,.65,'spiritHeart',0],
+  spiritHeal:[0,'spiritHeart',.83,.17,'spiritHeart',1,.37,'spiritCrown',.93,.62,'spiritHeart',.63,.88,'spiritHeart',0],
+  spiritFrost:[0,'spiritKneel',.76,.14,'spiritKneel',1,.33,'seedPalm',.84,.59,'spiritReach',.77,.88,'spiritHeart',0],
+  spiritBloom:[0,'spiritReach',.74,.14,'spiritCrown',1,.34,'spiritGust',.88,.49,'spiritCrown',1,.74,'spiritHeart',.7,1.01,'spiritHeart',0]
+ },
+ gunner: {
+  gunPierce:[0,'launcherAim',.94,.047,'launcherKick',1,.18,'launcherAim',.9,.40,'launcherAim',.55,.62,'launcherAim',0],
+  gunBurst:[0,'launcherAim',.9,.035,'launcherKick',1,.10,'launcherAim',1,.139,'launcherKick',1,.208,'launcherAim',1,.246,'launcherKick',1,.31,'launcherAim',1,.35,'launcherKick',1,.416,'launcherAim',1,.45,'launcherKick',1,.56,'launcherAim',.87,.78,'launcherAim',0],
+  gunBomb:[0,'launcherPivot',.86,.073,'launcherUp',1,.20,'launcherKick',.87,.43,'launcherAim',.66,.67,'launcherAim',0],
+  gunSnipe:[0,'launcherLo',.95,.058,'launcherLoKick',1,.17,'launcherLo',1,.34,'launcherLo',.96,.59,'launcherAim',.58,.89,'launcherAim',0],
+  gunBarrage:[0,'launcherPivot',.94,.043,'launcherKick',1,.18,'launcherUp',.92,.23,'launcherKick',1,.36,'launcherPivot',.93,.42,'launcherKick',1,.55,'launcherPivot',.92,.61,'launcherKick',1,.74,'launcherUp',.88,.80,'launcherKick',1,.92,'launcherPivot',.92,.99,'launcherKick',1,1.10,'launcherUp',.92,1.18,'launcherKick',1,1.33,'launcherKick',.9,1.56,'launcherAim',0]
+ },
+ archmage: {
+  fireball:[0,'staffPoint',.84,.09,'staffPoint',1,.32,'staffLift',.73,.62,'staffPoint',0],
+  blaze:[0,'staffAnchor',.84,.11,'staffAnchor',1,.27,'staffSweep',.92,.49,'staffAnchor',.94,.78,'staffPoint',0],
+  archComet:[0,'staffLift',.88,.14,'staffPoint',1,.26,'staffLift',.94,.36,'staffSweep',1,.59,'staffPoint',.72,.88,'staffPoint',0],
+  firewall:[0,'staffSweep',.72,.16,'staffAnchor',1,.30,'staffAnchor',.88,.54,'staffLift',.89,.84,'staffPoint',0],
+  phoenix:[0,'staffLift',.91,.15,'staffWings',1,.37,'staffSweep',.98,.59,'staffWings',.88,.97,'staffPoint',0]
+ },
+ summoner: {
+  summonWisp:[0,'ritualHand',.8,.17,'ritualHand',1,.36,'ritualStand',.83,.66,'ritualHand',0],
+  summonGuardian:[0,'ritualGround',.87,.14,'ritualGround',1,.34,'ritualStand',.9,.55,'ritualSpread',.78,.88,'ritualHand',0],
+  summonPack:[0,'ritualStand',.73,.12,'ritualHand',1,.26,'ritualSpread',1,.45,'ritualHand',.94,.72,'ritualStand',.77,.96,'ritualHand',0],
+  summonCircle:[0,'ritualStand',.77,.16,'ritualGround',1,.38,'ritualGround',.89,.60,'ritualSpread',.99,1.01,'ritualHand',0],
+  summonTitan:[0,'ritualGround',.78,.18,'ritualPillar',1,.40,'ritualPillar',.92,.61,'ritualSpread',1,.87,'ritualGround',.81,1.14,'ritualHand',0]
+ },
+ darkmage: {
+  darkBolt:[0,'curseClaw',.85,.09,'curseClaw',1,.28,'curseLurk',.84,.52,'curseLurk',0],
+  darkDrain:[0,'curseClaw',.83,.13,'curseDraw',1,.38,'curseDraw',.93,.58,'curseLurk',.82,.81,'curseLurk',0],
+  darkBind:[0,'curseBind',.81,.14,'curseBind',1,.35,'curseOpen',.91,.56,'curseLurk',.76,.81,'curseLurk',0],
+  darkMiasma:[0,'curseLurk',.85,.16,'curseBind',.93,.33,'curseOpen',1,.54,'curseDraw',.86,.76,'curseLurk',.84,1.0,'curseLurk',0],
+  darkEclipse:[0,'curseEclipse',.83,.19,'curseOpen',1,.39,'curseEclipse',1,.60,'curseBind',.95,.88,'curseEclipse',1,1.20,'curseLurk',0]
+ }
+};
+const BASIC_MOTION_KEYS={
+ berserker:[[0,'heavyBack',.32,.22,'heavyUp',.93,.43,'heavyCut',1,.74,'heavyBack',.85,1,'heavyLow',0],[0,'heavyLow',.34,.25,'heavyBack',1,.44,'wideCut',1,.74,'heavyCut',.86,1,'heavyLow',0]],
+ magic:[[0,'bladeDraw',.3,.24,'sigil',.8,.43,'bladeAim',1,.70,'starCut',.67,1,'bladeDraw',0],[0,'bladeDraw',.3,.24,'callSky',.83,.41,'inscribe',.96,.72,'bladeAim',.74,1,'bladeDraw',0]],
+ paladin:[[0,'shieldBrace',.47,.22,'shieldWall',.94,.43,'shieldHit',.97,.74,'shieldBrace',.77,1,'shieldBrace',0],[0,'shieldBrace',.36,.26,'shieldRaise',.85,.44,'shieldHit',.91,.75,'shieldWall',.83,1,'shieldBrace',0]],
+ ranger:[[0,'bowDraw',.41,.33,'bowDraw',1,.45,'bowSnap',.98,.64,'bowSnap',.87,1,'bowDraw',0],[0,'bowBrace',.44,.27,'bowBrace',1,.36,'bowSnap',.99,.62,'bowSweep',.87,1,'bowDraw',0]],
+ spirit:[[0,'spiritHeart',.4,.28,'spiritReach',.87,.45,'seedPalm',1,.74,'spiritGust',.77,1,'spiritHeart',0],[0,'spiritHeart',.36,.25,'spiritKneel',.84,.46,'spiritGust',1,.69,'seedPalm',.72,1,'spiritHeart',0]],
+ gunner:[[0,'launcherAim',.48,.36,'launcherAim',1,.45,'launcherKick',1,.64,'launcherAim',.91,1,'launcherAim',0],[0,'launcherPivot',.50,.29,'launcherLo',1,.35,'launcherLoKick',1,.62,'launcherLo',.95,1,'launcherAim',0]],
+ archmage:[[0,'staffLift',.35,.27,'staffLift',.9,.45,'staffPoint',1,.69,'staffAnchor',.67,1,'staffPoint',0],[0,'staffAnchor',.34,.23,'staffSweep',.83,.45,'staffPoint',1,.69,'staffLift',.65,1,'staffPoint',0]],
+ summoner:[[0,'ritualStand',.42,.24,'ritualHand',.85,.45,'ritualSpread',1,.68,'ritualStand',.75,1,'ritualHand',0],[0,'ritualStand',.36,.26,'ritualGround',.86,.45,'ritualHand',1,.70,'ritualSpread',.77,1,'ritualHand',0]],
+ darkmage:[[0,'curseLurk',.43,.27,'curseDraw',.90,.45,'curseClaw',1,.72,'curseLurk',.82,1,'curseLurk',0],[0,'curseLurk',.36,.26,'curseBind',.9,.45,'curseOpen',1,.70,'curseClaw',.76,1,'curseLurk',0]]
+};
+const compileRigKeys=arr=>arr.reduce((a,t,i)=>{if(i%3===0)a.push([t,RIG_POSE[arr[i+1]],arr[i+2]]);return a;},[]);
+const SKILL_RIG=Object.fromEntries(Object.entries(MOTION_KEYS).flatMap(([family,table])=>Object.entries(table).map(([id,arr])=>[id,{family,duration:arr[arr.length-3],keys:compileRigKeys(arr)}])));
+const BASIC_RIG=Object.fromEntries(Object.entries(BASIC_MOTION_KEYS).map(([family,clips])=>[family,clips.map(compileRigKeys)]));
+function sampleRig(keys,t,out) {
+  let i=1;while(i<keys.length-1&&keys[i][0]<t)i++;
+  const [ta,a,wa]=keys[i-1], [tb,b,wb]=keys[i];
+  let h=clamp((t-ta)/(tb-ta),0,1);h=h*h*(3-2*h);
+  for(let j=0;j<20;j++)out[j]=lerp(a[j],b[j],h);
+  return lerp(wa,wb,h);
+}
 const CHIBI_BRANCH_VARIANTS = {
   berserker:['knight',0x9e4934,0xe5a771,0x691d26], magic:['knight',0x72508c,0xd2a9e8,0x502b69],
   paladin:['knight',0xf3debb,0xe6b85e,0x6c704d], ranger:['archer',0x596747,0xb9b071,0x2b563c],
@@ -2595,7 +2851,116 @@ const STUDIO = (() => {
       for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.06 + k * .015, 6, 4), bm); B.add(b); b.userData.o = { x: (k % 2 ? .2 : -.18) + k * .03, z: (k < 2 ? .15 : -.12), p: k * .27 }; rig.bubbles.push(b); }
     }
   }
-  function build(m, zone) { MATS = []; const rig = buildMonsterRig(m, zone); rig.root.scale.setScalar(1); addFeatures(rig, m); rig.mats = MATS; rig._p = new THREE.Vector3(); rig._s = 1; return rig; }
+  /* MONSTER_ART_V2 — distinct chunky low-poly monster rigs, combat interface unchanged. */
+  const ART_GEO={ball:new THREE.SphereGeometry(.5,10,6),stone:new THREE.IcosahedronGeometry(.5,0),gem:new THREE.OctahedronGeometry(.5,0),cone:new THREE.ConeGeometry(.5,1,6),tube:new THREE.CylinderGeometry(.46,.5,1,7),cap:new THREE.SphereGeometry(.5,12,5,0,Math.PI*2,0,Math.PI/2)};
+  function artRig(m,zone){
+    const root=new THREE.Group(),R={root,body:null,head:null,eyes:null,legs:[],arms:[],tail:null,extras:[],arch:m.arch,isBoss:m.tier==='boss'};
+    const a=m.arch,name=m.name||'',king=!!m.king,boss=R.isBoss;
+    const tint=(c,amt)=>col(c).lerp(col(amt>0?'#fff3d9':'#241c34'),Math.abs(amt));
+    const p=mkMat(m.primary),s=mkMat(m.secondary),ink=mkMat('#302938'),ivory=mkMat('#fff2ce'),nose=mkMat('#432c35'),pink=mkMat('#d99589'),accent=mkMat(m.accent||zone.accent),glow=mkGlowMat(m.accent||zone.accent,.46);
+    const dark=mkMat(tint(m.primary,-.32)),light=mkMat(tint(m.primary,.22)),inner=mkMat(tint(m.secondary,.22)),gold=mkMat('#dcb35c'),gDark=mkMat('#936c34');
+    function group(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g;}
+    function part(g,kind,mat,x,y,z,w,h,d,rx=0,ry=0,rz=0){const o=new THREE.Mesh(ART_GEO[kind],mat);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
+    const ball=(g,mat,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>part(g,'ball',mat,x,y,z,w,h,d,rx,ry,rz);
+    const stone=(g,mat,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>part(g,'stone',mat,x,y,z,w,h,d,rx,ry,rz);
+    function seg(g,mat,A,B,w,kind='tube',depth=w){const x=new THREE.Vector3(...A),y=new THREE.Vector3(...B),v=y.clone().sub(x),o=part(g,kind,mat,(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2,w,v.length(),depth);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o;}
+    function eyes(g,x,y,z,w=.17,h=.19,slant=0){
+      const eyeI=mkGlowMat(m.eye||'#fef08a',.34),white=mkMat('#f6eadb'),L=group(g,-x,y,z),Q=group(g,x,y,z);
+      for(const [j,E] of [L,Q].entries()){const sd=j?1:-1;ball(E,ink,0,0,0,w*1.18,h*1.15,.08);ball(E,eyeI,0,0,.045,w*.90,h*.90,.07);ball(E,ink,sd*.012,-.01,.081,w*.48,h*.57,.046);ball(E,white,-.025,h*.21,.106,w*.25,h*.22,.012);if(slant)ball(g,dark,sd*x,y+h*.58,z+.015,w*1.2,h*.25,.08,0,0,sd*slant);}
+      R.eyes={leftEye:L,rightEye:Q};
+    }
+    const mouth=(g,w,y,z)=>ball(g,nose,0,y,z,w,.07,.05);
+    function tail(B,x,y,z,mat,a1,a2,w){const T=group(B,x,y,z);seg(T,mat,[0,0,0],a1,w);seg(T,light,a1,a2,w*.68,'cone');R.tail=T;return T;}
+    function paws(G,x,y,z,w,d,mat=dark,claw=false){ball(G,mat,x,y,z,w,.18,d);if(claw)for(let n=-1;n<=1;n++)seg(G,ivory,[x+n*w*.24,y+.015,z+d*.37],[x+n*w*.24,y-.03,z+d*.58],w*.17,'cone');}
+    const B=group(root);R.body=B;
+    if(['boar','wolf','dog','lizard'].includes(a)){
+      const boar=a==='boar',liz=a==='lizard',dog=a==='dog';B.position.y=liz?.49:.63;
+      ball(B,p,0,.10,-.06,boar?.98:liz?.64:.75,liz?.47:.68,liz?1.2:1.12);ball(B,s,0,-.09,.04,liz?.49:.61,.29,.88);ball(B,light,0,.28,-.22,boar?.72:.54,.40,.77);
+      const H=group(B,0,liz?.16:.25,.52);R.head=H;
+      ball(H,p,0,.09,.12,boar?.92:liz?.71:.81,liz?.53:.65,liz?.75:.68);ball(H,light,0,.23,.11,boar?.61:.53,.37,.49);
+      if(boar){
+        ball(H,s,0,-.12,.45,.58,.34,.39);ball(H,pink,0,-.07,.62,.49,.25,.12);
+        for(const sd of [-1,1]){ball(H,nose,sd*.126,-.06,.681,.085,.095,.025);const t=[sd*.29,-.17,.46],u=[sd*.405,.03,.51],v=[sd*.40,.31,.43];seg(H,ivory,t,u,.12);seg(H,ivory,u,v,.12,'cone');part(H,'cone',dark,sd*.36,.41,-.01,.27,.34,.18,.05,0,-sd*.42);part(H,'cone',pink,sd*.37,.42,.065,.14,.19,.063,0,0,-sd*.42);}
+        eyes(H,.245,.20,.41,.17,.18,.18);for(let j=0;j<5;j++)part(B,'cone',dark,0,.49-j*.018,.26-j*.18,.19,.26,.17,-.36);tail(B,0,.13,-.58,dark,[0,.18,-.13],[.12,.24,-.18],.10);
+      }else if(liz){
+        ball(H,s,0,-.10,.44,.60,.29,.50);ball(H,dark,0,-.07,.67,.37,.12,.12);mouth(H,.34,-.18,.68);eyes(H,.225,.22,.39,.16,.20,.12);
+        for(let j=0;j<6;j++)part(B,'gem',accent,0,.42,.40-j*.18,.19,.34-j*.018,.20,-.24);tail(B,0,-.01,-.56,p,[0,0,-.43],[.12,.07,-.79],.25);
+      }else{
+        ball(H,s,0,-.08,.43,.48,.30,.46);ball(H,nose,0,-.01,.66,.25,.19,.14);mouth(H,.34,-.18,.57);
+        for(const sd of [-1,1]){ball(H,s,sd*.29,-.06,.22,.35,.34,.37,0,0,sd*.28);if(dog){ball(H,dark,sd*.38,.25,-.01,.23,.50,.26,.25,0,sd*.29);ball(H,s,sd*.40,.19,.08,.13,.31,.13,.22,0,sd*.25);}else{part(H,'cone',dark,sd*.29,.44,-.02,.34,.48,.34,.10,0,-sd*.25);part(H,'cone',inner,sd*.30,.43,.105,.18,.32,.12,0,0,-sd*.24);}seg(H,ivory,[sd*.15,-.15,.51],[sd*.15,-.26,.53],.07,'cone');}
+        eyes(H,.205,.18,.42,.17,.19,.19);const J=group(H,0,-.16,.30);ball(J,s,0,-.05,.20,.42,.14,.40);ball(J,pink,0,.005,.25,.19,.04,.19);R.jaw=J;
+        tail(B,0,.14,-.56,p,dog?[0,.33,-.28]:[0,.18,-.33],dog?[.10,.49,-.15]:[.04,.07,-.65],.24);
+      }
+      for(const [xx,zz] of [[-.28,.33],[.28,.33],[-.28,-.40],[.28,-.40]]){const L=group(root,xx,liz?.32:.43,zz);R.legs.push(L);ball(L,p,0,-.13,0,liz?.25:.29,.43,.25);paws(L,0,liz?-.25:-.35,.04,.29,.30,boar?dark:s,!boar);if(boar)ball(L,ink,0,-.35,.196,.035,.13,.014);}
+    }else if(a==='spider'){
+      B.position.y=.50;ball(B,p,0,.15,-.31,1.00,.75,.93);stone(B,accent,0,.48,-.30,.46,.17,.45,0,.78);const H=group(B,0,.08,.30);R.head=H;
+      ball(H,s,0,.07,.08,.69,.49,.60);eyes(H,.16,.15,.365,.18,.19,.10);
+      for(const sd of [-1,1]){ball(H,glow,sd*.27,.20,.28,.09,.09,.09);seg(H,ivory,[sd*.12,-.10,.33],[sd*.16,-.34,.40],.12,'cone');for(let j=0;j<4;j++){const z=.33-j*.23,L=group(root,sd*.31,.48,z),A=[sd*.25,.25,.12-j*.065],C=[sd*.66,-.36,.28-j*.19];seg(L,dark,[0,0,0],A,.14);ball(L,s,...A,.17,.17,.17);seg(L,p,A,C,.12);R.legs.push(L);}}
+    }else if(a==='slime'){
+      B.position.y=.48;const H=group(B);R.head=H;
+      ball(B,p,0,0,0,1.17,.91,1.08);ball(B,light,-.20,.20,-.07,.67,.43,.67);ball(B,s,0,-.27,.04,.78,.30,.74);ball(B,inner,-.25,.30,.25,.22,.11,.20,-.30,0,.2);eyes(H,.235,.09,.52,.17,.22);mouth(H,.27,-.14,.54);ball(H,inner,-.38,-.08,.43,.15,.08,.05);ball(H,inner,.38,-.08,.43,.15,.08,.05);
+      if(/꽃/.test(name)){for(let j=0;j<5;j++){const t=j*6.283/5;ball(B,accent,Math.cos(t)*.17,.48,Math.sin(t)*.17,.23,.12,.23);}ball(B,gold,0,.55,0,.17,.12,.17);}
+      else if(/얼음|수정|혼돈/.test(name)){for(let j=0;j<3;j++)part(B,'gem',j===1?inner:glow,(j-1)*.22,.46-Math.abs(j-1)*.07,.04,.21,.46-Math.abs(j-1)*.13,.22,0,j,-(j-1)*.2);}
+      else if(/용암/.test(name)){stone(B,dark,-.25,.30,.08,.32,.22,.34);stone(B,dark,.22,.29,-.12,.30,.18,.30);part(B,'gem',glow,0,.51,0,.18,.28,.18);}
+      else if(/구름/.test(name)){for(const sd of [-1,1])ball(B,inner,sd*.48,-.02,-.04,.45,.49,.50);}
+      else part(B,'gem',accent,.24,.49,.02,.19,.27,.19,0,.5,.14);
+    }else if(a==='toad'){
+      B.position.y=.48;ball(B,p,0,.10,-.09,1.02,.76,1.00);ball(B,s,0,-.15,.11,.81,.46,.75);const H=group(B,0,.19,.26);R.head=H;ball(H,p,0,.09,.10,.91,.48,.64);ball(H,inner,0,-.12,.33,.67,.22,.23);mouth(H,.55,-.10,.455);
+      for(const sd of [-1,1]){ball(H,dark,sd*.33,.28,.18,.33,.35,.37);ball(H,light,sd*.33,.30,.23,.28,.31,.32);ball(B,s,sd*.29,.35,-.19,.17,.15,.17);}
+      eyes(H,.33,.31,.40,.18,.21);for(const [xx,zz]of [[-.31,.32],[.31,.32],[-.46,-.34],[.46,-.34]]){const L=group(root,xx,.29,zz);R.legs.push(L);ball(L,p,0,-.04,0,zz<0?.45:.29,.39,zz<0?.48:.29);paws(L,0,-.21,.15,zz<0?.43:.35,.37,s);}
+    }else{
+      const mushroom=a==='mushroom',bear=a==='bear',zombie=a==='zombie',golem=a==='golem',tree=a==='treant',yeti=a==='yeti',panda=bear&&/대나무/.test(name);
+      B.position.y=mushroom?.46:zombie?.68:tree?.65:.83;
+      const bodyW=mushroom?.60:zombie?.65:tree?.79:golem?1.06:1.02,bodyH=mushroom?.57:zombie?.67:tree?.88:.88,bodyZ=mushroom?.57:zombie?.44:.73;
+      (golem?stone:ball)(B,mushroom||zombie?s:p,0,.10,0,bodyW,bodyH,bodyZ);
+      if(!mushroom&&!zombie&&!tree)ball(B,s,0,.02,.29,bodyW*.75,bodyH*.63,.25);
+      if(golem){stone(B,dark,0,.10,.38,.67,.55,.21);part(B,'gem',glow,0,.10,.53,.32,.45,.22,0,0,.05);}
+      if(zombie){ball(B,dark,0,-.12,.20,.66,.14,.15);ball(B,ivory,.15,.20,.24,.20,.09,.05,0,0,-.45);}
+      if(tree){for(const sd of [-1,1])ball(B,dark,sd*.25,.13,.32,.12,.68,.06,0,0,sd*.12);part(B,'gem',glow,0,-.04,.40,.18,.24,.10);}
+      const H=group(B,0,mushroom?.40:zombie?.50:tree?.55:.58,.04);R.head=H;
+      if(mushroom){
+        part(H,'cap',p,0,.01,0,1.37,1.28,1.29);ball(H,dark,0,.015,0,1.32,.13,1.24);ball(H,s,0,-.025,0,1.19,.12,1.12);
+        for(const [x,y,z,w] of [[-.39,.36,.31,.22],[.35,.39,.31,.21],[0,.55,.08,.25],[.26,.38,-.32,.20],[-.24,.37,-.36,.16]])ball(H,inner,x,y,z,w,.10,w,.30,0,.20);eyes(B,.17,.14,.31,.17,.20);mouth(B,.20,-.06,.33);
+      }else if(tree){
+        ball(H,p,0,.13,0,.69,.49,.60);for(const sd of [-1,1]){seg(H,dark,[sd*.20,.17,0],[sd*.46,.69,-.01],.19);ball(H,s,sd*.36,.59,-.03,.64,.43,.64);ball(H,light,sd*.25,.82,-.05,.50,.35,.53);}
+        ball(H,s,0,.75,-.10,.81,.50,.68);ball(H,light,0,.96,-.10,.63,.37,.53);eyes(B,.20,.26,.38,.20,.19,.17);mouth(B,.36,.03,.40);
+      }else{
+        const hw=zombie?.85:golem?.82:yeti?.99:1.00,hh=zombie?.70:golem?.57:.72;(golem?stone:ball)(H,p,0,.24,.05,hw,hh,.72);
+        if(zombie){ball(H,light,-.11,.47,.07,.63,.27,.59);mouth(H,.27,.02,.40);for(let j=0;j<4;j++)ball(H,dark,-.2+j*.075,.47,.357,.032,.105,.03,0,0,.20);ball(H,ivory,.05,.52,.25,.23,.07,.08,0,0,.3);eyes(H,.20,.27,.36,.18,.20,.18);}
+        else if(bear){for(const sd of [-1,1]){ball(H,panda?dark:p,sd*.38,.55,-.06,.32,.36,.26);ball(H,panda?ink:inner,sd*.39,.55,.065,.19,.23,.12);if(panda)ball(H,ink,sd*.23,.26,.36,.31,.29,.13,0,0,sd*.35);}ball(H,s,0,.08,.36,.51,.33,.31);ball(H,nose,0,.16,.53,.21,.15,.09);mouth(H,.24,.01,.53);eyes(H,.245,.29,.43,.19,.20,.17);const J=group(H,0,-.02,.24);ball(J,s,0,-.035,.22,.40,.13,.29);R.jaw=J;}
+        else if(golem){stone(H,s,0,.23,.31,.64,.46,.26);eyes(H,.18,.27,.43,.19,.15,.22);mouth(H,.34,.09,.43);part(H,'gem',glow,0,.56,.03,.22,.45,.22,0,0,.06);}
+        else{ball(H,s,0,.21,.34,.67,.48,.26);ball(H,light,0,.52,.12,.62,.38,.48);for(const sd of [-1,1]){seg(H,ivory,[sd*.41,.43,.02],[sd*.52,.79,.04],.19,'cone');ball(H,light,sd*.42,.10,.15,.36,.34,.30,0,0,sd*.20);seg(H,ivory,[sd*.13,.02,.45],[sd*.17,.21,.47],.09,'cone');}eyes(H,.20,.28,.48,.19,.19,.18);mouth(H,.33,.055,.49);}
+      }
+      const footY=mushroom?.25:zombie?.48:tree?.39:.54,armX=mushroom?.39:zombie?.44:tree?.52:.66;
+      for(const sd of [-1,1]){
+        const L=group(root,sd*(mushroom?.18:zombie?.20:.30),footY,0);R.legs.push(L);(golem?stone:ball)(L,mushroom?s:zombie?dark:p,0,-footY*.40,0,mushroom?.22:.37,footY*.9,.34);paws(L,0,-footY+.07,.09,mushroom?.24:.42,.45,tree||zombie?dark:s,bear||yeti);
+        const A=group(B,sd*armX,.25,.04);R.arms.push(A);
+        if(zombie){ball(A,s,0,-.01,.20,.27,.28,.54);ball(A,p,0,-.01,.49,.28,.27,.25);ball(A,ivory,0,0,.35,.29,.28,.08);}
+        else{const len=mushroom?.25:tree?.54:.64;(golem?stone:ball)(A,mushroom?s:p,0,-len*.30,0,mushroom?.24:.42,len*.90,.39);(golem?stone:ball)(A,tree?dark:s,0,-len*.77,.05,mushroom?.26:.47,mushroom?.24:.38,.40);if(golem){stone(A,light,0,.15,0,.52,.43,.52);part(A,'gem',glow,0,.10,.25,.16,.24,.15);}if(bear||yeti)for(let j=-1;j<=1;j++)seg(A,ivory,[j*.10,-len*.89,.12],[j*.10,-len*.99,.30],.08,'cone');if(tree)ball(A,s,sd*.22,-.10,0,.31,.17,.25,0,0,sd*.30);}
+      }
+    }
+    if(a!=='slime'&&a!=='mushroom'&&a!=='spider'&&a!=='zombie'){
+      if(/얼음|설원|빙하|서리|수정|천공|혼돈/.test(name)){const y=['golem','yeti','bear','treant'].includes(a)?.42:.38;for(let j=-1;j<=1;j++)part(B,'gem',j===0?glow:inner,j*.21,y,-.34,.18,.33-Math.abs(j)*.08,.19,0,j*.7,-j*.25);}
+      if(/용암|화염|화산|잿빛/.test(name)){for(let j=0;j<3;j++)stone(B,dark,((j%2)*2-1)*.18,.30,.14-j*.25,.32,.30,.35,0,j*.8);part(B,'gem',glow,0,.55,-.22,.14,.24,.14);}
+      if(/고원|바위|협곡|사막|유적/.test(name)&&a!=='golem')stone(B,inner,0,.40,-.21,.49,.20,.52,0,.3);
+      if(/들판|숲|대나무|오아시스/.test(name)&&a!=='treant')ball(B,accent,.17,.40,-.29,.30,.12,.22,0,.40,.34);
+    }
+    if(boss){const H=R.head||B;H.updateWorldMatrix(true,true);const bb=new THREE.Box3().setFromObject(H),top=H.worldToLocal(new THREE.Vector3(0,bb.max.y,0)).y;const z=['boar','wolf','dog','lizard','toad','spider'].includes(a)?.10:0;const C=group(H,0,Math.max(.1,top-.10),z);R.crown=C;
+      ball(C,gDark,0,0,0,.56,.15,.47);ball(C,gold,0,.05,0,.54,.13,.45);for(const sd of [-1,1])part(C,'cone',gold,sd*.19,.17,.02,.17,king?.30:.20,.15,0,0,-sd*.22);part(C,'gem',glow,0,.20,.22,.21,king?.31:.23,.16);
+      if(king){part(C,'cone',gold,0,.23,-.13,.19,.32,.17);const A=group(root);R.aura=A;const ring=new THREE.Mesh(ART_KING_RING,gold);ring.rotation.x=Math.PI/2;ring.position.y=.045;A.add(ring);for(let j=0;j<4;j++){const t=j*Math.PI/2;part(A,'gem',glow,Math.sin(t)*.93,.11,Math.cos(t)*.93,.085,.15,.085);}}}
+    return R;
+  }
+  const ART_KING_RING = new THREE.TorusGeometry(.96,.026,5,32);
+  const ART_MERGED=new Map();
+  function artCompact(g){
+    for(const child of g.children.slice())if(child.isGroup)artCompact(child);
+    const groups=new Map();for(const o of g.children){if(!o.isMesh||!Object.values(ART_GEO).includes(o.geometry))continue;const k=o.material;let list=groups.get(k);if(!list)groups.set(k,list=[]);list.push(o);}
+    for(const [mat,list] of groups){if(list.length<2)continue;list.forEach(o=>o.updateMatrix());const key=list.map(o=>o.geometry.uuid+':'+o.matrix.elements.map(v=>v.toFixed(5)).join(',')).join('|');let geom=ART_MERGED.get(key);
+      if(!geom){const pp=[],nn=[],ii=[];let offset=0;const v=new THREE.Vector3(),nm=new THREE.Matrix3();for(const o of list){const geo=o.geometry,pa=geo.attributes.position,na=geo.attributes.normal;nm.getNormalMatrix(o.matrix);for(let j=0;j<pa.count;j++){v.fromBufferAttribute(pa,j).applyMatrix4(o.matrix);pp.push(v.x,v.y,v.z);v.fromBufferAttribute(na,j).applyMatrix3(nm).normalize();nn.push(v.x,v.y,v.z);}if(geo.index){for(let j=0;j<geo.index.count;j++)ii.push(geo.index.getX(j)+offset);}else for(let j=0;j<pa.count;j++)ii.push(j+offset);offset+=pa.count;}geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));geom.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));geom.setIndex(ii);geom.computeBoundingSphere();ART_MERGED.set(key,geom);}
+      const mesh=new THREE.Mesh(geom,mat);mesh.castShadow=true;mesh.receiveShadow=true;for(const o of list)g.remove(o);g.add(mesh);
+    }
+  }
+  function build(m,zone){MATS=[];const rig=artRig(m,zone);rig.root.scale.setScalar(1);artCompact(rig.root);rig.mats=MATS;rig._p=new THREE.Vector3();rig._s=1;return rig;}
   // 디지리 몬스터 상태(걷기·공격 준비·공격·맞음)에 맞춰 스튜디오 동작을 재생
   function animate(rig, s, dt = .016) {
     const t = s.t, quad = rig.legs.length === 4;
@@ -3266,6 +3631,10 @@ const MODEL_FACTORY = {
     core.userData.bx=core.scale.x;
     sword.rotation.x=Math.PI/2;
     let wT=0,bowZ=0,zL=0,zR=0,nockK=0;
+    const rigAngles=branch?new Float32Array(20):null;
+    let gunWeight=0;
+    const gunQ=branch==='gunner'?new THREE.Quaternion():null, gunAim=gunQ?.clone();
+    const gunDir=branch==='gunner'?new THREE.Vector3():null, gunLocalForward=gunDir?.clone().set(-1,0,0);
     const JOINTS=[upper,head,AL.sh,AL.el,AR.sh,AR.el,LL.hip,LL.knee,LR.hip,LR.knee], jPrev=JOINTS.map(()=>({}));
     let mvS=0,ph=0,swRot=Math.PI/2,capeLag=0,capeLag2=0,prevFace=0,lookY=0,idleT=0,flour=-1,spinY=0;
     return {
@@ -3363,7 +3732,13 @@ const MODEL_FACTORY = {
           pose.rotation.y = 0;
         }
         // 스킬 전용 자세
-        if (s.pose) {
+        // Read only transient presentation state. Projectile/hit phase uses the original combat loop.
+        const skillMotion = !s.dead && s.motionSkill ? SKILL_RIG[s.motionSkill] : null;
+        const skillKeys = skillMotion?.family === branch && s.motionAge < skillMotion.duration ? skillMotion.keys : null;
+        const basicKeys = !s.dead && !skillKeys && s.atk >= 0 ? BASIC_RIG[branch]?.[(s.combo || 0) % 2] : null;
+        const motionKeys = skillKeys || basicKeys;
+        let rigWeight=0, launcherLift=0;
+        if (s.pose && !motionKeys) {
           const k = Math.sin(Math.min(1, s.poseT) * Math.PI);
           if (s.pose === 'raise') { AR.sh.rotation.x = -3 * k + AR.sh.rotation.x * (1 - k); AR.sh.rotation.y = 0; AL.sh.rotation.x = -2.5 * k; upper.rotation.x = -.25 * k; swRot = Math.PI; wT = 0; bowZ = 0; nockK = 0; }
           else if (s.pose === 'thrust') { AR.sh.rotation.x = -1.55; AR.sh.rotation.y = .15; AR.el.rotation.x = 0; swRot = Math.PI; upper.rotation.y = -.35 * k; upper.rotation.x = .2 * k; LL.hip.rotation.x = .7 * k; LR.hip.rotation.x = -.5 * k; }
@@ -3372,8 +3747,26 @@ const MODEL_FACTORY = {
           else if (s.pose === 'cast') { AR.sh.rotation.x = -1.55 * k; AR.el.rotation.x = 0; wT = 1.15 * k; AL.sh.rotation.x = -1.55 * k; AL.el.rotation.x = 0; upper.rotation.x = .22 * k; LL.hip.rotation.x = .4 * k; LR.hip.rotation.x = -.3 * k; }
           else if (s.pose === 'lunge') { upper.rotation.x = .55 * k; AR.sh.rotation.x = .9 * k; AR.sh.rotation.y = 0; AL.sh.rotation.x = .7 * k; LL.hip.rotation.x = -.6 * k; LR.hip.rotation.x = .8 * k; }
         }
+        if(motionKeys) {
+          rigWeight=sampleRig(motionKeys,skillKeys?s.motionAge:s.atk,rigAngles);
+          const m=rigAngles,k=rigWeight, r=(part,axis,v)=>{part.rotation[axis]=lerp(part.rotation[axis],v,k);};
+          r(upper,'x',m[0]);r(upper,'y',m[1]);r(head,'x',m[2]);
+          r(AR.sh,'x',m[3]);r(AR.sh,'y',m[4]);r(AR.el,'x',m[5]);
+          r(AL.sh,'x',m[6]);r(AL.sh,'y',m[7]);r(AL.el,'x',m[8]);
+          zL=lerp(zL,m[9],k);zR=lerp(zR,m[10],k);
+          r(LL.hip,'x',m[11]);r(LR.hip,'x',m[12]);r(LL.knee,'x',m[13]);r(LR.knee,'x',m[14]);
+          pose.position.y=lerp(pose.position.y,m[15],k);
+          if(K)swRot=lerp(swRot,m[16],k);
+          if(M)wT=lerp(wT,m[17],k);
+          if(A){s.headY=lerp(s.headY||lookY,-upper.rotation.y*.83,k);
+            if(branch==='ranger'){nockK=lerp(nockK,m[18],k);bowZ=lerp(bowZ,1.45,k);}
+            else {nockK=lerp(nockK,0,k);bowZ=lerp(bowZ,branch==='spirit'?.32:0,k);}
+          }
+          if(branch==='gunner')launcherLift=m[19];
+          if(k>.18)s.legsSet=1;
+        }
         // 가만히 서 있으면 가끔 검을 한 바퀴 돌리며 자세 잡기
-        if (mv < .05 && s.atk < 0 && !s.pose && !s.dead && cls !== 'archer') { idleT += dt; if (idleT > 6.5 && flour < 0) { flour = 0; idleT = 0; } } else { idleT = 0; flour = -1; }
+        if (mv < .05 && s.atk < 0 && !s.pose && !motionKeys && !s.dead && cls !== 'archer') { idleT += dt; if (idleT > 6.5 && flour < 0) { flour = 0; idleT = 0; } } else { idleT = 0; flour = -1; }
         if (flour >= 0) {
           flour += dt / 1.4; const k = Math.sin(Math.min(1, flour) * Math.PI);
           AR.sh.rotation.x = -1.2 * k; AR.el.rotation.x = -.6 * k; spinY += dt * 14 * k; sword.rotation.z = spinY;
@@ -3382,6 +3775,7 @@ const MODEL_FACTORY = {
         } else sword.rotation.z = 0;
         if (cls === 'archer') {   // 활은 늘 세워 듦, 겨눌 때는 활 등이 적을 향함
           sword.rotation.x = -(AL.sh.rotation.x + AL.el.rotation.x); sword.rotation.z = branch==='gunner' ? bowZ*.12 : bowZ;
+          if(branch==='gunner')sword.rotation.y=0;
           nock.visible = branch!=='gunner' && nockK > .05; nock.position.x = .2 * nockK; if (bowStr) bowStr.position.x = .015 + .2 * nockK;
           if (s.headY) head.rotation.y = s.headY;
         } else if (cls === 'mage') sword.rotation.x = wT - (AR.sh.rotation.x + AR.el.rotation.x);   // 지팡이: 걸을 때는 세우고, 쏠 때는 앞으로 기울임
@@ -3395,7 +3789,7 @@ const MODEL_FACTORY = {
         if (s.dead) { const kn = Math.sin(Math.min(1, s.dead * 3) * Math.PI * .5) * (1 - dE * .6); LL.knee.rotation.x = 1.1 * kn; LR.knee.rotation.x = .9 * kn; LL.hip.rotation.x = -.5 * kn; LR.hip.rotation.x = -.35 * kn;
           pose.position.y = dE * .22 - kn * .18; AL.sh.rotation.z = zL + .9 * dE; AR.sh.rotation.z = zR - .9 * dE; AL.el.rotation.x = -.2; AR.el.rotation.x = -.2; head.rotation.x = -.35 * dE; }
         // 가만히 서 있을 때: 좌우로 천천히 무게를 옮기고, 한쪽 무릎을 살짝 굽힘
-        const still = (1 - Math.min(1, mv * 4)) * (s.atk >= 0 || s.dead || s.pose ? 0 : 1);
+        const still = (1 - Math.min(1, mv * 4)) * (s.atk >= 0 || s.dead || s.pose || motionKeys ? 0 : 1);
         if (still > 0) { const w = Math.sin(s.t * .85); pose.position.x = w * .025 * still; body.rotation.z += w * .025 * still; LL.knee.rotation.x += Math.max(0, w) * .12 * still; LR.knee.rotation.x += Math.max(0, -w) * .12 * still; upper.rotation.z = -w * .02 * still; }
         else { pose.position.x *= .85; upper.rotation.z *= .85; }
         // 공격할 때 무게를 앞발로 실음 (궁수는 버티고 서서 쏨)
@@ -3403,10 +3797,21 @@ const MODEL_FACTORY = {
         // 걸을 때 상체를 살짝 비틀고, 모든 관절은 부드럽게 이어서 움직임 (딱딱 끊기지 않게)
         upper.rotation.y += Math.sin(ph) * .14 * mv * (s.atk >= 0 ? 0 : 1); head.rotation.y -= Math.sin(ph) * .1 * mv;
         // 관절마다 따라오는 속도를 달리해 겹침 동작을 만듦: 팔·다리는 빠르게, 상체는 조금, 머리는 더 늦게 따라옴
-        const atkOn = s.atk >= 0 || s.pose, base = atkOn ? 30 : 20;
+        const atkOn = s.atk >= 0 || s.pose || motionKeys, base = atkOn ? 30 : 20;
         for (let i = 0; i < JOINTS.length; i++) { const j = JOINTS[i], q = jPrev[i]; if (!q.init) { q.x = j.rotation.x; q.y = j.rotation.y; q.z = j.rotation.z; q.init = 1; continue; }
           const kS = 1 - Math.exp(-dt * (i === 1 ? base * .45 : i === 0 ? base * .7 : base));
           q.x += (j.rotation.x - q.x) * kS; q.y += (j.rotation.y - q.y) * kS; q.z += (j.rotation.z - q.z) * kS; j.rotation.set(q.x, q.y, q.z); }
+        if (branch==='gunner') {
+          // Keep the fantasy gemstone projector aimed with the smoothed rendered hand, rather than a bow draw.
+          gunWeight = lerp(gunWeight, s.dead ? 0 : rigWeight, 1-Math.exp(-dt*29));
+          if(gunWeight>.002){
+            gunDir.set(Math.sin(root.rotation.y),launcherLift,Math.cos(root.rotation.y)).normalize();
+            sword.parent.getWorldQuaternion(gunQ).invert();
+            gunDir.applyQuaternion(gunQ);
+            gunAim.setFromUnitVectors(gunLocalForward,gunDir);
+            sword.quaternion.slerp(gunAim,gunWeight);
+          }
+        }
       }
     };
   },
@@ -3719,7 +4124,7 @@ const MODEL_FACTORY = {
   // 스튜디오 몬스터: 단계(단단한·광폭한)가 오르면 조금 커지고 색이 짙어짐
   studio(K, sm, stage) {
     const m = stage ? Object.assign({}, sm.m, { primary: hexS(shade(parseInt(sm.m.primary.slice(1), 16), -.1 * stage)), secondary: hexS(shade(parseInt(sm.m.secondary.slice(1), 16), -.08 * stage)) }) : sm.m;
-    const rig = STUDIO.build(m, sm.zone), root = new THREE.Group(); root.add(rig.root);
+    const rig = STUDIO.build(Object.assign({},m,{king:!!K.king}), sm.zone), root = new THREE.Group(); root.add(rig.root);
     const sc = K.scale * (1 + .06 * stage); root.scale.setScalar(sc);
     if (rig.aura) rig.aura.scale.setScalar(.6);   // 왕의 바닥 빛 고리는 작게
     const bb = new THREE.Box3().setFromObject(rig.root);
@@ -3898,12 +4303,12 @@ function makeParticles(max, mat, shadow) {
   const m = new THREE.InstancedMesh(BOX, mat, max); m.count = 0; m.castShadow = shadow; m.frustumCulled = false;
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.setColorAt(0, tmpC.setHex(0xffffff)); scene.add(m);
-  const P = [];
+  const P = [];let skillParticleSerial=0;
   return {
     spawn(o) {
       if (!o.abs) o = Object.assign({}, o, { y: (o.y || 0) + GH(o.x, o.z) });
       if (P.length >= max) P.shift();
-      P.push({ p: new THREE.Vector3(o.x, o.y, o.z), v: new THREE.Vector3(o.vx || 0, o.vy || 0, o.vz || 0), s: o.s || .15, life: o.life || 1, max: o.life || 1, col: o.col, g: o.g ?? 22, b: o.b ?? .35, rot: new THREE.Euler(rand(0, 3), rand(0, 3), 0), spin: rand(-12, 12), grow: o.grow || 0 });
+      P.push({ p: new THREE.Vector3(o.x, o.y, o.z), v: new THREE.Vector3(o.vx || 0, o.vy || 0, o.vz || 0), s: o.s || .15, life: o.life || 1, max: o.life || 1, col: o.col, g: o.g ?? 22, b: o.b ?? .35, rot: new THREE.Euler(rand(0, 3), rand(0, 3), 0), spin: rand(-12, 12), grow: o.grow || 0, skillFx:jobLegacyFxId?++skillParticleSerial:0 });
     },
     update(dt) {
       for (let i = P.length - 1; i >= 0; i--) {
@@ -3915,12 +4320,13 @@ function makeParticles(max, mat, shadow) {
         if (q.g > 0 && q.p.y < fl) { q.p.y = fl; q.v.y *= -q.b; q.v.x *= .55; q.v.z *= .55; q.spin *= .5; if (Math.abs(q.v.y) < .6) q.v.y = 0; }
         q.rot.x += q.spin * dt; q.rot.y += q.spin * .7 * dt;
       }
-      P.forEach((q, i) => {
+      let jvDraw=0;P.forEach((q, i) => {
+        if(q.skillFx&&((graphicsQuality==='low'&&q.skillFx%3!==0)||(graphicsQuality==='mid'&&q.skillFx%4===0)))return;
         const k = Math.min(1, q.life / Math.min(.35, q.max * .5));
         dummy.position.copy(q.p); dummy.rotation.copy(q.rot); dummy.scale.setScalar(q.s * k * (1 + (1 - q.life / q.max) * q.grow)); dummy.updateMatrix();
-        m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, tmpC.setHex(q.col));
+        m.setMatrixAt(jvDraw, dummy.matrix); m.setColorAt(jvDraw++, tmpC.setHex(q.col));
       });
-      m.count = P.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      m.count = jvDraw; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
   };
 }
@@ -3933,7 +4339,9 @@ const slashGeo = new THREE.RingGeometry(1.25, 1.75, 16, 1, -Math.PI / 2 - 1.6, 3
 const slashGeo2 = new THREE.RingGeometry(.7, 1.3, 16, 1, -Math.PI / 2 - 1.3, 2.6);
 const chopGeo = new THREE.PlaneGeometry(.35, 1.9);
 const ringGeo = new THREE.RingGeometry(.85, 1, 28);
+var jobLegacyFxId=null;
 function addFx(geo, color, x, y, z, ry, dur, s0, s1, op = .95, flip = 0) {
+  if(jobLegacyFxId)color=jobSkillColor(color,jobLegacyFxId);
   y += GH(x, z);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -4132,45 +4540,51 @@ const stFmt = (k, v) => k === 'crit' || k === 'mv' ? `${ST_N[k]} +${Math.round(v
 function eqStat(k) { let t = 0; if (S.eq) for (const sl of SLOTS) { const it = S.eq[sl]; if (it) t += itemStats(it)[k] || 0; } return t; }
 const sellPrice = it => Math.round((6 + it.lv * 1.6) * GMUL[it.g] ** 1.6 * (1 + .35 * it.e));
 const encCost = it => Math.round((20 + it.lv * 3) * (1 + it.e * .7) * GMUL[it.g]);
-/* 장비 그림: 12×12 픽셀. m=재질(단계마다 다름) M=밝은 재질 d=어두운 재질 w=나무·가죽 g=등급 보석 G=보석 빛 k=천 s=시위 o=테두리 */
-const ICON_ROWS = {
-  weapon: {
-    knight: ['..........oo', '.........oMo', '........oMdo', '.......oMdo.', '......oMdo..', '.....oMdo...', '.oo.oMdo....', '.ogoMdo.....', '..ogdo......', '..owogo.....', '.owo.oo.....', '.oo.........'],
-    archer: ['...ooo......', '..oMmo......', '.oMoo.os....', '.omo...s....', 'oMo....s....', 'owg....s....', 'owg....s....', 'oMo....s....', '.omo...s....', '.oMoo.os....', '..oMmo......', '...ooo......'],
-    mage: ['.......ooo..', '......ogGgo.', '......oggdo.', '.....omooo..', '....omo.....', '....owo.....', '...owo......', '...owo......', '..owo.......', '..owo.......', '.omo........', '.oo.........']
-  },
-  helm: {
-    knight: ['............', '...oooooo...', '..oMMmmmdo..', '.oMmmmmmmdo.', '.oMmmggmmdo.', 'oMmmmmmmmmdo', 'oMmoooooomdo', 'oMmo.oo.omdo', 'oMmo.oo.omdo', '.omo.oo.odo.', '.oo......oo.', '............'],
-    archer: ['............', '....oooo....', '...okKkko...', '..okKkkkko..', '.okKkkkkkko.', '.okkoooookko', '.okko....oko', '.oko.....oko', '.oko.....oko', '.okkggggkko.', '..oooooooo..', '............'],
-    mage: ['.........oo.', '........oko.', '.......okko.', '......oKko..', '.....oKkko..', '....oKkkko..', '...oKkkkko..', '..oggggggo..', '.oMmmmmmmmo.', 'oddddddddddo', '.oooooooooo.', '............']
-  },
-  armor: {
-    knight: ['.oo......oo.', 'oMmo....omdo', 'oMmmoooommdo', '.oMmmMmmmdo.', '.oMmmgmmmdo.', '.oMmmmmmmdo.', '.oMmmmmmmdo.', '.oggggggggo.', '.oMmmmmmmdo.', '.oMmmmmmmdo.', '..oooooooo..', '............'],
-    archer: ['.oo......oo.', 'owwo....owwo', 'owwwoooowwwo', '.owwwkkwwwo.', '.owwkkkkwwo.', '.owwkkkkwwo.', '.owwwkkwwwo.', '.ogggmmgggo.', '.owwwwwwwwo.', '.owwwwwwwwo.', '..oooooooo..', '............'],
-    mage: ['..oo....oo..', '.oKko..okko.', '.oKkkookkko.', '..oKkgkkko..', '..oKkgkkko..', '..oKkkkkko..', '.oKkkgkkkko.', '.oKkkgkkkko.', 'oKkkkgkkkkko', 'oKkkkkkkkkko', 'oggggggggggo', 'oooooooooooo']
-  },
-  glove: ['...o.o.o....', '..oMoMoMo...', '..oMoMoMoo..', '..oMmMmMoMo.', '..oMmmmmmMo.', '..oMmmmmmo..', '..oMmmmmmo..', '..oMmmmmo...', '..oggggggo..', '..oddddddo..', '..oooooooo..', '............'],
-  boots: ['...ooooo....', '...oMmdo....', '...oMmdo....', '...oMmdo....', '...oMmdo....', '...oggggo...', '...oMmmdoo..', '..oMmmmmmdo.', '..oMmmmmmmdo', '..oddddddddo', '..oooooooooo', '............'],
-  ring: ['.....oo.....', '....oGgo....', '....oggo....', '...oommoo...', '..oMo..odo..', '.oMo....odo.', '.oMo....odo.', '.oMo....odo.', '..oMo..odo..', '...oommoo...', '....oooo....', '............']
-};
-const MAT = [0x8a7a6a, 0x9aa0a8, 0xc08040, 0xb8c4d0, 0xe0e8f0, 0x8ae8e0, 0x4a3a5a, 0xc83a2a, 0xffd860, 0x6a2a9a, 0xfff8e0];
-const CLOTH = { knight: 0x8a2a2a, archer: 0x4a6a2a, mage: 0x4a3a8a };
+/* DGR_PIXEL_ICON_ITEM_V1 — 18-cell class-specific grid. One source for all gear surfaces. */
+const ICON_ROWS = {"weapon":{"knight":["..................","...............oo.",".............osmo.","............os1mo.","...........osmmdo.","..........os1mdmo.",".........oMmmdmo..","........oMmmdmo...","....ooooMmmdmo....","...oGggommdmo.....","...ogGggodmo......","...oggGggoo.......","...ooogGggo.......","..owwwogGgo.......",".oGwwwwoogo.......",".owWwoo..o........","..ooW.............",".................."],"archer":["..................",".........oo.......",".......oowWoo.....","......owWWwwo.....",".....owW1wwoo.....",".....oW1woo..s....","....owWwo....so...","....oKwo.....soo..","...owWWWWWWWoooGo.","...owooooooooooo..","...owkwo.....so...","....oKdwo....s....","....owd1woo.s.....",".....owd1wwoo.....","......ooddwwo.....","........ooddo.....","..........oo......",".................."],"mage":["..................",".........2..ooo...","............dmo.1.","........oo.dGGdo..",".......1oModGgdooo","........omdGgggdmo","........omdggggdmo","........ommddgdmmo",".......owommmdmMo.","......owWommmMmmo.",".....owWwwoommoo..","....owWwdo..oo.2..","...owWwdo.........","..owWwdwo.........","..oWwdwo..........","..owwwo...........","...ooo............",".................."]},"helm":{"knight":["..................",".......oooooo.....","......okKKKo......","......oKkooo......","....oooooMmmoo....","...omMMmoddddmo...","...oMmmm1dddddo...","..omMmmmmdddddmo..","..oMoooooooooodo..","..omossoooossodo..","..omoooooooooodo..","..ommmmooooddddo..","...o1mmoooomd1do..","...ommmooooodddo..","...ommmooo.oddmo..","...oomo.....doo...",".....oo.....o.....",".................."],"archer":["..................","...............o..",".............oWo..",".......ooo..oWwo..",".....ookKkoowWwo..",".....oKKKKKoWwo...","....okKKKKoWwo....","....okKKKKoooko...","...okkKKKKKkkwwo..","..okKKKKKkkgwkkkoo",".oKKKKK1wwwkk1qqo.",".oKKKKwwkkqqqqkko.",".oKkwwkkqqqqkkoo..","..okkqqqqqkooo....","..oookkqooo.......",".....ooo..........","..................",".................."],"mage":["..................","...........oo.....","..........oKKKoo..",".........oKqkko...","........okKqqoo...","........oKqqq.....",".......okKqqq.....",".......oKqqqq.....",".......oKqqqqo....",".......oKooqqo....","......oKoGgoqo....","...oooKKoggomoo...","..okKKmmoggoqmmoo.",".oKKmmkqqooqqqqqko","..okkk1qqqqqq1qqqo","..okkkkqqqqqqqqko.","...ooooooooooooo..",".................."]},"armor":{"knight":["..................","..................",".....oo.....oo....","....ommo...ommoo..","...omMMmooomMMMmo.","...oM2mmmmmmm2mMo.","..oMmmmmmddddddMmo",".oMmmMMmdkddddddMo",".ommMmmMdGkdddddo.",".ooommmdkkddddoo..","...ommmmdkdddmo...","...omm1mdddd1mo...","...ommmmmddddmo...","...oooooooooooo...","...ommmmmmmmmdo...","....ommmddddmmo...",".....ooooooooo....",".................."],"archer":["..................","..................","......oo..........","....oowwo..oooo...","...oWwdwo.owWwwo..","...WwwKdwowdkWWo..","..oWwwKKdddkkkdWo.","..WwwKkkKkkkkodwo.",".oowwKkkkkkkokdwo.","...owdkwkkkgodooo.","...owdwwwkookdo...","...owdkwgokkkdo...","...owdoowwwkkd....","...owokkkwwwkd....","...owdk1kkw1ww....","....oddddddddw....",".....oooooooo.....",".................."],"mage":["..................","..................","......o.....o.....","....oKKo...oqoo...","...oKkkmooomqqko..","...Kkkkkmkmqqqqq..","..oKkkkkmkmqqqqqo.","..Kkkkkkkmqqqqqqo.",".oKkkkkkkgqqqqqqq.",".KkkoKkkkmqqqqqqqo","okoooKkkkGqqqoqkoo",".o.oKkkkkmqqqkoo..","...oKkkkkgqqqko...","..okKkkkkmqqqkko..","..oK1kkkkmqqq1ko..",".okKKkkkkmqqqqkko.",".ookkKKKkkkqqqqoo.","...oooooooooooo..."]},"glove":{"knight":["..................","..................",".......oo.o.......","......ommooooo....","......omMoMMmmo...","....o.oMmMmmmmdo..","...omooMmmmddddo..","..omMMmMmmmd1ddo..","..ommmMmmMMddddo..","..ommmMmMmdddddo..","...ommmMm1ddddo...","...ommMmdddddo....","...ommmddddddo....","...ooggdddddo.....","....omoggodmo.....","....oooommoo......","........oooo......",".................."],"archer":["..................","..................",".........ooo......",".......oowwwoo....","......owwwKwwo....","......oKKKK1do....","......oKKw1wdo....","......oWKwwddoo...","......oKgWWWdwwoo.",".....owKKwddddddo.",".....owKKddddddwo.","....oWWKKdddddoo..","....oKKgWwoooo....","...owwKddo........","....owddwo........","....odddo.........",".....oooo.........",".................."],"mage":["..................","..................","..........ooo.....",".........okKo.....",".........oKkooo...","........oKkkokqoo.",".....o..Kkkqqqqqo.","....okooKqqqqqqko.","...okKkKqGgqqqqo..","...oKkKKqggq1qo...","...okkkkqgqqqko...","...okkkkqqqqqo....","...okkkqqqqq1o....","....ommqqqqqo.....","....okkmmqqqo.....",".....ookqmmoo.....",".......oooo.......",".................."]},"boots":{"knight":["..................","..................","....oooooooo......","....odddddddo.....","....oMMMMMmdo.....","....Mdmmmmmdo.....","....odmmmmddo.....","...okkkgkkkdo.....","...odm1mmmddo.....","...odmMMMMddoo....","...odmMmmmddddoo..","...odMmmmm1mddddo.","...odmmmMMMMMMddo.","..odddmmmmmmmmMdo.","..odsssssdddddddo.","..oddddddsssssddo.","...ooooooooooooo..",".................."],"archer":["..................","..................","......oooo........","...oooWWWwoo......","...oWWwwwWwo......","...WwwwwwKdo......","...oKKK1Kddo......","...owwwwdddo......","..owwwwwdKKo......","..owKKK1Kddo......","..owwwwddddwooo...","..owwwwdddddddwoo.","..owwwwdWWW1WWddo.",".owwwwddddddddWWwo",".owwwwddddddddddwo","..osssssssssssswo.","...ooooooooooooo..",".................."],"mage":["..................","..................","...oo...ooo.......","...okoookkko......","...oKkkkKKqqo.....","...okKKKqqqqo.....","...okkkkqqqqo.....","...okkkqqqqo......","...okkgKKgqo......","...okKKqqqqo......","...oKkqqqqqqo...o.","...okq1qq1qqkoooko","...okmmmmmmqqqqqqo","..ommqqqqqqmmmmmko","..okkqqqqqqqqqqqko","..okkssssssssskko.","...ooooooooooooo..",".................."]},"ring":{"knight":["..................","..................",".......ooooo......",".......oGGGgo.....","......oggggGgo....",".....oogggggo.....","....ommoggggooo...","...omMMoggoommmo..","..omMmddooddm1mo..","..omMmd.....dmmmo.","..o1md.......dmmo.","..ommd.......dmmo.","..ommd.......d1mo.","..ommmd.....dmdo..","...oommdddddmdmo..",".....odddddddoo...","......ooooooo.....",".................."],"archer":["..................","...........oo.....",".........ookko....",".......ookkGko....",".......okkKko.....","......okkKkko.....",".....ookKkkowoo...","....owWokoodwwwo..","...owW1do...dw1o..","...oWd......dwwwo.","..oWwd.......dwwo.","..owwd.......d1Ko.","..owwd.......dKwo.","...owwd.....ddKwo.","...owwwdddddKKwo..","....oowKKKKKwwo...","......oooooooo....",".................."],"mage":["..................","..................",".......oooooo.....","......okkdddko....","......okdGGgdo....",".....okdGgggdko...","....omokdggdkoo...","....oMokkddkommo..","...oMmmokkkkommo..","..oMmmq.oooo.qmmo.","..ommq.......q1mo.","..om1q........qmo.","..ommq.......qmmo.","..ommmq......qmdo.","...oommqqqqqqmdo..",".....oddddddddo...","......oooooooo....",".................."]}};
+const ITEM_MAT = [
+  [0xa4896b,0x5d403b,0xdec69b], [0x83949a,0x475c68,0xc7d5d2], [0xc7834e,0x814931,0xffd191],
+  [0x839eaa,0x425a6c,0xddeded], [0xc5cbd0,0x677d97,0xf6ffff], [0x55bcae,0x286f73,0xbef8d3],
+  [0x776d95,0x41354f,0xc2acd5], [0xbd6264,0x672e46,0xffbd9e], [0xc8944b,0x8a5f37,0xffedab],
+  [0x9272b7,0x53366f,0xe4c2fa], [0xbfc7b1,0x7d8c8e,0xfff5ce]
+];
+const ITEM_CLOTH = { knight: [0xa3554a,0x603440,0xee9a69], archer: [0x78945b,0x3b5a4a,0xc4cf86], mage: [0x8c69a3,0x4c3964,0xd0a2d4] };
 const hx = c => '#' + c.toString(16).padStart(6, '0');
 const mixC = (a, b, t) => { const f = (s, k) => (a >> s & 255) * (1 - t) + (b >> s & 255) * t; return (Math.round(f(16)) << 16) | (Math.round(f(8)) << 8) | Math.round(f(0)); };
+const iconTier = it => Math.min(10, Math.max(0, Math.floor(it.lv / 50) || 0));
+const itemArtKey = it => [it.s,CUR,iconTier(it),it.g].join(':');
 function iconParts(it) {
-  const rows = ICON_ROWS[it.s][CUR] || ICON_ROWS[it.s], tier = Math.min(10, Math.floor(it.lv / 50)), m = MAT[tier], k = mixC(CLOTH[CUR], m, .3), g = GHEX[it.g];
-  return { rows, pal: { o: '#140e0a', m: hx(m), M: hx(shade(m, .4)), d: hx(shade(m, -.35)), w: hx(tier >= 6 ? shade(m, -.2) : 0x7a4a22), g: hx(g), G: '#ffffff', k: hx(k), K: hx(shade(k, .3)), s: '#efe6cc' } };
+  const rows = ICON_ROWS[it.s][CUR], t = iconTier(it), [m,d,M] = ITEM_MAT[t];
+  const [k,q,K] = ITEM_CLOTH[CUR];
+  const metal = CUR === 'knight' || it.s === 'ring';
+  const wood = t > 5 ? mixC(CUR === 'archer' ? 0x976543 : 0x795148, m, .38) : CUR === 'archer' ? 0xa0704d : 0x805957;
+  const accent = it.g > 0 ? GHEX[it.g] : CUR === 'knight' ? 0xd4a16a : CUR === 'archer' ? 0xb7c488 : 0xc483d2;
+  const transition = metal ? m : mixC(m,k,.27);
+  return { rows, pal: { o:'#201820', m:hx(transition), M:hx(M), d:hx(d), w:hx(wood), W:hx(shade(wood,.36)), k:hx(mixC(k,m,t*.026)), K:hx(K), q:hx(q), s:hx(mixC(M,0xffffff,.4)), g:hx(accent), G:hx(shade(accent,.56)),
+    1:hx(t >= 4 ? mixC(M,accent,.27) : transition), 2:t >= 8 ? hx(shade(accent,.28)) : undefined } };
 }
+const rarityMark = [
+  [], [[1,1]], [[1,0],[0,1],[1,1],[2,1],[1,2]], [[1,0],[0,1],[1,1],[2,1],[1,2],[3,1]],
+  [[1,0],[0,1],[1,1],[2,1],[1,2],[3,0],[3,2]]
+];
 const iconCache = {};
-function itemIcon(it) { const key = it.s + CUR + Math.min(10, Math.floor(it.lv / 50)) + it.g; return iconCache[key] || (iconCache[key] = (({ rows, pal }) => pix(rows, pal))(iconParts(it))); }
+function itemIcon(it) {
+  const key = itemArtKey(it);
+  if (iconCache[key]) return iconCache[key];
+  const { rows,pal } = iconParts(it), g = Math.min(4,Math.max(0,it.g|0));
+  const badge = rarityMark[g].map(([x,y])=>`M${x} ${y}h1v1h-1z`).join('');
+  const svg = pix(rows,pal).replace('<svg ',`<svg class="dgrItemIcon" data-art-grade="${g}" data-art-tier="${iconTier(it)}" `);
+  return iconCache[key] = badge ? svg.replace('</svg>',`<path fill="${GCOL[g]}" d="${badge}"/></svg>`) : svg;
+}
 const texCache = {};
-function itemTex(it) {   // 땅에 떨어진 장비 그림
-  const key = it.s + CUR + Math.min(10, Math.floor(it.lv / 50)) + it.g; if (texCache[key]) return texCache[key];
-  const { rows, pal } = iconParts(it), cv = document.createElement('canvas'); cv.width = cv.height = 12; const c = cv.getContext('2d');
+function itemTex(it) {   // Same sprite on drops; they already get a visible rarity beam.
+  const key = itemArtKey(it); if (texCache[key]) return texCache[key];
+  const { rows, pal } = iconParts(it), cv = document.createElement('canvas'); cv.width = cv.height = rows.length; const c = cv.getContext('2d');
   rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(x, y, 1, 1); } }));
   const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
   return (texCache[key] = t);
 }
+
 let itemSeq = 0;
 /* 장비 추가 옵션 (리니지M처럼 등급이 높을수록 옵션이 더 붙음): 고급 1 · 희귀 1 · 영웅 2 · 전설 3
    힘·민첩·지능·체력은 직업에 맞는 것만 크게 도움이 됨: 힘=기사 공격, 민첩=궁수 공격·치명타, 지능=마법사 공격·스킬 대기, 체력=체력·회복 */
@@ -4604,57 +5018,8 @@ function collide(p, r, self) {
 }
 
 /* ───────── 스킬: 직업·특화별 5개 저장 슬롯 ───────── */
-const SKI = {
-  kSpin: pix(['..wwww..', '.w....w.', 'w..yy..w', 'w.y..y.w', 'w.y..y.w', 'w..yy..w', '.w....w.', '..ww.w..'], { w: '#dff4ff', y: '#ffd27a' }),
-  kRush: pix(['........', 'b.....w.', '.b...ww.', 'bbwwwww.', 'bbwwwww.', '.b...ww.', 'b.....w.', '........'], { w: '#eaf6ff', b: '#7fd0ff' }),
-  kBash: pix(['.yyyyyy.', 'yggggggy', 'ygwyywgy', 'ygyyyygy', 'ygwyywgy', '.yggggy.', '..yggy..', '...yy...'], { y: '#d9b24a', g: '#8a6a3a', w: '#fff3c0' }),
-  kCry: pix(['r..r..r.', '.r.r.r..', '..rrr...', 'rrryyrrr', '..rrr...', '.r.r.r..', 'r..r..r.', '........'], { r: '#ff6a3a', y: '#ffe07a' }),
-  kCleave: pix(['........', '...w....', '...ww...', '...www..', 'yyyyyyyy', 'gggggggg', 'g.g..g.g', '.g.gg.g.'], { w: '#ffffff', y: '#ffd27a', g: '#8a6a3a' }),
-  aPow: pix(['......ww', '.....ww.', '....gw..', '...gg...', '..gg....', '.yg.....', 'yy......', 'y.......'], { w: '#ffffff', g: '#9dff6a', y: '#c99a5a' }),
-  aTri: pix(['w...w...', '.g..w..g', '..g.w.g.', '...ggg..', '....g...', '....g...', '...yyy..', '....y...'], { w: '#ffffff', g: '#9dff6a', y: '#c99a5a' }),
-  aGlue: pix(['.....ww.', '....ww..', '...ww...', '..yy....', '.yyyy...', 'yyyyyy..', '.yyyy...', '..yy....'], { w: '#ffffff', y: '#d8f070' }),
-  aFocus: pix(['...gg...', '..g..g..', '.g.gg.g.', 'g.g..g.g', 'g.g..g.g', '.g.gg.g.', '..g..g..', '...gg...'], { g: '#9dff6a' }),
-  aRain: pix(['w.w.w.w.', '.w.w.w.w', 'w.w.w.w.', '.w.w.w.w', '........', 'g.g.g.g.', 'gggggggg', '........'], { w: '#dff4ff', g: '#9dff6a' }),
-  mEmber: pix(['........', '...r....', '..ror...', '.royor..', '.royyr..', '..rrr...', '........', '........'], { r: '#ff5a1a', o: '#ff9a2e', y: '#fff3b0' }),
-  mFrost: pix(['......ww', '.....wb.', '....wb..', '...wb...', '..wb....', '.bb.....', 'b.b.....', '........'], { w: '#ffffff', b: '#8adcff' }),
-  mSpark: pix(['p...p...', '.p.p....', '..y.....', '.yyy..p.', '...y.p..', '...yy...', '..p..y..', '.p....y.'], { y: '#fff27a', p: '#c8a8ff' }),
-  mShield: pix(['..pppp..', '.p....p.', 'p..ww..p', 'p.w..w.p', 'p.w..w.p', 'p..ww..p', '.p....p.', '..pppp..'], { p: '#b07aff', w: '#e8dcff' }),
-  mRock: pix(['........', '.r......', '..r.....', '...oo...', '..oOOo..', '..oOOo..', '...oo...', '........'], { r: '#ff7a2a', o: '#8a4a2a', O: '#c46a3a' }),
-  wave: pix(['........', '..w.....', '...ww...', 'yyyyyww.', 'yyyyyww.', '...ww...', '..w.....', '........'], { w: '#ffffff', y: '#ffd27a' }),
-  judge: pix(['....yy..', '...yy...', '..yy....', 'wyyyyyyw', '....yy..', '...yy...', '..yy....', 'ww......'], { y: '#bfe8ff', w: '#ffffff' }),
-  inferno: pix(['r.r..r.r', '.rorror.', 'r.oyyo.r', '.oyrryo.', '.oyrryo.', 'r.oyyo.r', '.rorror.', 'r.r..r.r'], { r: '#c8261c', o: '#ff6a1a', y: '#ffc040' }),
-  starfall: pix(['r...r...', '.o...o..', '..O...O.', '........', 'r......r', '.o....o.', '..O..O..', '........'], { r: '#ff7a2a', o: '#c46a3a', O: '#ffe070' }),
-  fortress: pix(['yyyyyyyy', 'yggggggy', 'ygwwwwgy', 'ygwyywgy', 'ygwwwwgy', '.yggggy.', '..yggy..', '...yy...'], { y: '#ffd040', g: '#9a7a2a', w: '#fff6d0' }),
-  heaven: pix(['...ww...', '..wyyw..', '...yy...', 'yyyyyyyy', '...yy...', '...yy...', '..yyyy..', '.yyyyyy.'], { y: '#fff1a0', w: '#ffffff' }),
-  snipe: pix(['...rr...', '..r..r..', '.r.yy.r.', 'r.yWWy.r', 'r.yWWy.r', '.r.yy.r.', '..r..r..', '...rr...'], { r: '#ff5a3a', y: '#ffd040', W: '#ffffff' }),
-  arrowstorm: pix(['y.y.y.y.', 'y.y.y.y.', 'w.w.w.w.', '........', '.y.y.y.y', '.y.y.y.y', '.w.w.w.w', '........'], { y: '#ffd040', w: '#ffffff' }),
-  trap: pix(['g......g', '.g.gg.g.', '..g..g..', '.g.bb.g.', '.g.bb.g.', '..g..g..', '.g.gg.g.', 'g......g'], { g: '#9dff6a', b: '#8a5a2a' }),
-  tempest: pix(['..cccc..', '.c....c.', 'c..cc..c', 'c.c..c.c', '..c..c.c', '.....c.c', '...cc..c', '..c...c.'], { c: '#6ad8ff' }),
-  firewall: pix(['.r..r..r', 'ror.ror.', 'oyorojro', 'oyoyoyoy', 'yyyyyyyy', 'rrrrrrrr', '........', '........'], { r: '#c8261c', o: '#ff6a1a', y: '#ffc040', j: '#ffffff' }),
-  phoenix: pix(['r......r', 'or....ro', '.oyrryo.', '..yWWy..', '...yy...', '...oo...', '..o..o..', '.r....r.'], { r: '#ff5a1a', o: '#ff9a2a', y: '#ffe070', W: '#ffffff' }),
-  prison: pix(['bwbwbwbw', 'b......b', 'w..bb..w', 'b.bwwb.b', 'w.bwwb.w', 'b..bb..b', 'w......w', 'bwbwbwbw'], { b: '#8adcff', w: '#ffffff' }),
-  absolute: pix(['w..b..w.', '.w.b.w..', '..wWw...', 'bbWWWbb.', '..wWw...', '.w.b.w..', 'w..b..w.', '........'], { w: '#e8fbff', b: '#5ab8ff', W: '#ffffff' }),
-  pierce: pix(['......ww', '.....www', '....www.', '...www..', '..www...', '.ww.....', 'gww.....', 'gg......'], { w: '#f6ecd0', g: '#9dff6a' }),
-  volley: pix(['........', 'ww..ww..', '.ww..ww.', '..ww..ww', '.ww..ww.', 'ww..ww..', '........', '........'], { w: '#9dff6a' }),
-  rain: pix(['w..w..w.', 'w..w..w.', 'w..w..w.', 'v..v..v.', '........', '.w..w..w', '.w..w..w', '.v..v..v'], { w: '#f6ecd0', v: '#9dff6a' }),
-  fan: pix(['w...w...', '.w..w..w', '..w.w.w.', '...www..', '....b...', '....b...', '....b...', '...bbb..'], { w: '#6ad8ff', b: '#8a5a2a' }),
-  boom: pix(['...rr...', '..roor..', '.royyor.', '.ryWWyr.', '.ryWWyr.', '.royyor.', '..roor..', '...rr...'], { r: '#ff7a2a', o: '#ffb040', y: '#ffe070', W: '#ffffff' }),
-  storm: pix(['..wwww..', '.w....w.', 'w..vv..w', 'w.v..v.w', 'w.v..v.w', 'w..vv..w', '.w....w.', '..wwww..'], { w: '#6ad8ff', v: '#ffffff' }),
-  fireball: pix(['...rr...', '..rooo..', '.roooyr.', 'roooyWo.', 'rooyWWo.', '.rooyo..', '..rrr...', '........'], { r: '#ff5a1a', o: '#ff9a2a', y: '#ffe070', W: '#ffffff' }),
-  blaze: pix(['r.r..r.r', '.rorror.', 'r.oyyo.r', '.oyWWyo.', '.oyWWyo.', 'r.oyyo.r', '.rorror.', 'r.r..r.r'], { r: '#ff5a1a', o: '#ff9a2a', y: '#ffe070', W: '#ffffff' }),
-  icebolt: pix(['.......w', '......wb', '.....wb.', '....wb..', '...wb...', '..wb....', '.wb.....', 'w.......'], { w: '#e8fbff', b: '#8adcff' }),
-  nova: pix(['b..w..b.', '.b.w.b..', '..bwb...', 'wwwWwww.', '..bwb...', '.b.w.b..', 'b..w..b.', '........'], { w: '#e8fbff', b: '#8adcff', W: '#ffffff' }),
-  blizzard: pix(['.w...w..', '...w...w', 'w.b...b.', '..w.w...', '.b...w.b', 'w..b....', '..w..w.w', '.b.w....'], { w: '#ffffff', b: '#8adcff' }),
-  whirl: pix(['..wwww..', '.w....w.', 'w..ww..w', 'w.w..w.w', 'w.w..w.w', 'w..w...w', '.w....W.', '..wwwW..'], { w: '#dff4ff', W: '#7fd0ff' }),
-  dash: pix(['........', '..w.....', '...ww...', 'WWWWWww.', 'WWWWWww.', '...ww...', '..w.....', '........'], { w: '#ffffff', W: '#7fd0ff' }),
-  blades: pix(['w......w', '.w....w.', '..w..w..', '...ww...', '...ww...', '..y..y..', '.y....y.', 'b......b'], { w: '#ffffff', y: '#f2c14e', b: '#7a4a22' }),
-  flame: pix(['...r....', '..rr..r.', '..ryr.r.', '.ryyrrr.', '.ryyyyr.', 'rryWWyrr', 'ryWWWWyr', '.rrrrrr.'], { r: '#ff5a1a', y: '#ffb02e', W: '#fff3b0' }),
-  thunder: pix(['....yy..', '...yy...', '..yy....', '.yyyyyy.', '....yy..', '...yy...', '..yy....', '.y......'], { y: '#fff27a' }),
-  meteor: pix(['r.......', '.rr.....', '..ro....', '...oooo.', '...oOOo.', '...oOOo.', '...oooo.', '........'], { r: '#ff7a2a', o: '#8a4a2a', O: '#c46a3a' }),
-  slam: pix(['..yyyy..', '..yyyy..', '..yyyy..', '...bb...', '...bb...', '...bb...', 'g.g..g.g', '.g.gg.g.'], { y: '#d9b24a', b: '#7a4a22', g: '#c9a06a' }),
-  holy: pix(['...yy...', '...yy...', 'yyyyyyyy', 'yyyyyyyy', '...yy...', '...yy...', '...yy...', '...yy...'], { y: '#fff1a0' }),
-  aegis: pix(['yyyyyyyy', 'ywwwwwwy', 'ywwyywwy', 'ywyyyywy', 'ywwyywwy', '.ywwwwy.', '..ywwy..', '...yy...'], { y: '#d9b24a', w: '#f2efe4' })
-};
+/* DGR_PIXEL_ICON_SKILLS_V1 — all native glyph keys and existing alias logic preserved. */
+const SKI = pixelArt({"kSpin":[["..................","..................","....g.............","...gsg..ooooooo...","....g.oommMMMMmo..",".....omMMMmmmmMMo.","....omMmooomommmo.","....oMoo...oosmmo.","...oMo....oosoomo.","..omMo...oosoooo..","..oMo..goosooo....","..oMo..ogsoo......","..omo.oosgo.......","..odmo.ooog.......","...odoo.o.........","...omdddd.........","....ooo...........",".................."],{"o":"#141927","m":"#768daa","M":"#f3f9f5","d":"#3c4d62","s":"#c0d682","w":"#75504b","W":"#dcaa74","k":"#598575","K":"#b4e6bd","q":"#2d504b","g":"#ebbc5a","G":"#fff5be"}],"kRush":[["..................","..................","..................","........ooooooo...","......oommMMMMmo..",".....omMMMmmmmMMo.","....omMmooommmmoo.",".KKKKKKK...oommoo.","...oMo....ooooooo.","..omMo....oGGGGGGo",".ssssssss.ooooooo.","..oMos.........oo.","..omo..........o..","..odmo............","...KKKKKKKK.......","...omdddd.........","....ooo...........",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"kBash":[["..................","..................",".......osoo.......",".....oomMMMoooo...","...oomMMmdmMMMmo..","..omMMmmmddddddmo.","..oMmmmmmsdddddmo.","..ommmmmmsdddddmo.","..oMmmmmmsdddddo..","..oMmmsssgsssddo..","..omMmmmmsdddddo..","..omMmmmmsddddmo..","...omMmmmsddddo...","...ommMddddddo....","....ommMdddmmo....",".....oommdmmo.....",".......oomoo......",".........o........"],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"kCry":[["..................","..................","........G.........",".......GsG........","........G......g..","..........ooo.g...","........oommog....","......oommMmo.....",".ooooommMMmmo.....",".omMMMMMmmmso.ssss",".ommddmmmmmmo.....",".oomoodddmmmo.....","..omo...oddmog....","..ommo....ooo.g...","...omo.........g..","...oo.............","..................",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"kCleave":[["..................","..................","..................","........ooooooo...","......oommMMMMmo..",".....omMMMmmmgMMo.","....omMmooomgsgmo.","....oMoo...oogmmo.","...oMo......omsmo.","..omMo.......soo..","..oMo......sso....","..oMo.....s.....K.","..omo...ss....KK..","..odmoss.....K....","...osso....KK.....","..ssmddKKKK.......","....oKK.......s...",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"aPow":[["..................","..................","..............o...","............ddds..",".........mm.odMdo.","...K...mm..oodMd..","......m...ooWogd..",".s...m...ooWoog...","....m...ooWoggsgg.","...m...ooWoo..g...","..m...ooWoo...gd..",".....oKWoo....d...","..K.oKKKo.....d...","....KKKo.....d....",".....Ko..dddd.....",".....dddd.........","..................",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"aTri":[["..................","..................","........oso.......","....o...dMd...o...","...sddd.dMd.ddds..","..odMdodddddodMdo.","...dMdKooWooodMd..","...ddKKKoWoKWodd..",".....oKKooKKKo....","......oKKKKKo.....",".......oKKKo......","........KKo.......","..................",".......mmKmm......","....mmm.KsK.mm....","..mm.....K....mm..","..................",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"aGlue":[["..................","..................","..................",".....oooooooo.....","....oKKKKKKkko....","...oKG......kko...","..okK........kko..","..oK....GG....ko..","..ok...Gs.G...ko..","..ok..G...sG..qo..","..ok..Gs...G..qo..","..ok.s......G.qo..","..okG.......GGqo..","...owwwwwwwwwwo...","....okkkqqqqqo....",".....oooooooo.....","..................",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"aFocus":[["..................",".........s........","........s.........",".....oooooooo.....","....oKKKKKKkko....","...oKG......kko...","..okK....M...kko..","..oK.....M....ko..","..ok.....M....ko..",".sok..MMMGMM..qos.","..ok.....M....qo..","..ok.....M....qo..","..okk.......Gkqo..","...okk......kqo...","....okkkqqqqqo....",".....oooooooo.....",".........s........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"aRain":[["..................","..................","........oKK....s..","......s.oKK.......","...oKK..oKK..oKK..","...oKK..oWo..oKK..","...oKK..oWo..oKK..","...oWo..oWo..oWo..","...oWo.ddddd.oWo..","...oWo..dMds.oWo..","..ddddd.dMd.ddddd.","...dMd..oso..dMd..","...dMd.......dMd..","...oso.......oso..","..................",".......gggg.......","..ggggg....gggg...",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"mEmber":[["..................","..................","..................","....s.............",".g.sss............","..d.s.....ooo.....","...dg...oommmooo..","....dd.ommMMMMmo..","......domMMgMMmdo.",".....gomMgGgggmdo.","..kk..oMMggggmddo.","....kkomMggggdddo.","......omMmmdddddo.","......omddddddddo.",".......omdddddmo..","........omdddmo...",".........ooooos...",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"mFrost":[["..................","..................","...............oo.",".............ooMo.",".g.........ooMMmo.","..d.......omMsmdo.","...dg.....oMsmddo.",".s..dd...omsmdddo.","......d.omsmdddo..",".....g.omsmmddo...","..kk...oMmmddo....","...GkkomMmddd.....","...G.ooMmddd......",".GGsGGModdd.......","...G..omoo........","...G..oo..........",".....o............",".................."],{"o":"#17243a","m":"#5ca9da","M":"#bfefff","d":"#3d6d9e","s":"#effaff","w":"#4b577a","W":"#97bbc8","k":"#458daf","K":"#7de4ed","q":"#3e547a","g":"#d2eaff","G":"#f4ffff"}],"mSpark":[["..................","..................","...........ooog...","..........omMgsg..",".g........oMo.g...","..d......omMo.....","...dg...omMo......","....dd..oMoooooo..","......domMmmmmo...",".....gomMMMMMmo...","..kk..ommmmMmo....","....koooooMmo.....","......kk.oMo......","........oMmo......","........omo.......",".......ooo........",".......o..........",".................."],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"mShield":[["..................","..................",".......oooo.......",".1...oomMMMoooo...","...oomMMmdmMMMmo..","..omMMmmmsdddddmo.","..oMmmmmsqsddddmo.","..ommmmsqGqsdddmo.","..oMmmsqqGqqsddo..","..oMmmsGGsGGqsdo..","..omMmsqqGqqsddo..","..omMsmssGqsddmo..","...omMmmmsqsddo...","...ommMdddsddo....","....ommMdddmmo..1.",".....oommdmmo.....",".......oomoo......",".........o........"],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"mRock":[["..................","..................","........s.........","....s.............",".g.sss............","..d.s.....ooo.....","...dg...oommmooo..","....dd.ommMMMMmo..","......domMMgMMmdo.",".....gomMgGgggmdo.","..kk..oMMggggmddo.","....kkomMggggdddo.","......omMmmdddddo.","......omddddddddo.",".......omdddddmo..","........omdddmo...",".........ooooo....",".................."],{"o":"#2b1d27","m":"#b07355","M":"#f6cc8c","d":"#794939","s":"#f1a467","w":"#725759","W":"#d09a69","k":"#8a6750","K":"#d0a57c","q":"#543643","g":"#ffaa5b","G":"#ffeab8"}],"wave":[["..................","..................","..................","........ooooooo...","......oommMMMMmo..",".....omMMMmmmgMMo.","....omMmooomgsgmo.","....oMoo...oogmmo.","...oMo......omsmo.","..omMo.....s.soo..","..oMo......sso....","..oMo.....s.....K.","..omo...ss....KK..","..odmoss.....K....","...osso....KK.....","..ssmddKKKK.......","....oKK...........",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"judge":[["..................","..................","...........ooog...","..........omMgsg..",".g........oMo.g...","..d......omMo.....","...dg...omMo......","....dd..oMoooooo..","......domMmmmmo...",".....gomMMMMMmo...","..kk..ommmmMmo....","....koooooMmo.....","......kk.oMo......","........oMmo......","........omo.......",".......ooo........",".......o......s...",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"inferno":[["..................","..................",".........o........","...m.....oo.......","..msm...omo.......","...m....ommo..o...","......oomMmo.oo...",".s....oomMmmoomo..","....o.ommMMmommo..","....oommMMMmmmmo..","...omommMMgMMMmo..","...ommMMMggMMMmmo.","..ommmMMMggMMMMmo.","..ommMMMgGgggMMmo.","...ommmMggggMMmo..","....oommMMMgMmoo..","......oooooooo....",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"starfall":[["..................","..................","...........mM.....","............mM....","..mM.........mM...","...mM........moo..","....mM.......oddo.","....moo......odGdo","....oddomM....odo.","....odGdomM...ooo.",".....odo..mM......",".....ooo..moo.....","..........oddo....","..........odGdo...","...........odo....","..kk....kkkooo.kk.","....kkkk...kkkk...",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"fortress":[["..................","..................",".......oooo.......",".....oomMMMoooo...","...oomMMmdmMMMmo..","..omMMmmmddddddmo.","..oMmmmmmddddddmo.","..ommGGGmGGGdddmo.","..oMmMmmmMdddddo..","..oMmmmmmmdddddo..","..omMmmGGGdGGGdo..","..omMsmMmmdMddmo..","...omMmmmdddddo...","...ommMddGGGdo....","....ommMdMdmmo....",".....oommdmmo.....",".......oomoo......",".........o........"],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"heaven":[["..................","........o.........",".......oso........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...","..okkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqqqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.........",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"snipe":[["..................",".........s........","..................",".....oooooooo.....","....oKKKKKKkko....","...oKG......kko...","..okK....M...kko..","..oK.....M....ko..","..ok.....M....ko..",".sok..MMMGMs..qos.","..ok.....M....qo..","..ok.....M....qo..","..okk.......Gkqo..","...okk......kqo...","....okkkqqqqqo....",".....oooooooo.....",".........s........",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"arrowstorm":[["..................","..................",".......oKK.....s..","......soKK........","..oKK..oKK..oKK...","..oKK..oWo..oKK...","..oKK..oWo..oKK...","..oWo..oWo..oWo...","..oWo.ddddd.oWo...","..oWo..dMd..oWo...",".ddddd.dMd.ddddd..","..dMd..oso..dMd...","..dMd.......dMd...","..oso.......oso...","..................",".......gggg.......","..ggggg....gggs...",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"trap":[["..................","..................","..................",".....oooooooo.....","....oKKKKKKkko....","...oKG......kko...","..okK........kko..",".soK....GG....ko..","..ok...Gs.G...ko..","..ok..G...sG..qo..","..ok..Gs...G..qo..","..ok.G......G.qo..","..okG.......GGqo..","...owwwwwwwwwwo...","....okkkqqqqqo....",".....oooooooo.....","..................",".................."],{"o":"#2b1d27","m":"#b07355","M":"#f6cc8c","d":"#794939","s":"#f1a467","w":"#725759","W":"#d09a69","k":"#8a6750","K":"#d0a57c","q":"#543643","g":"#ffaa5b","G":"#ffeab8"}],"tempest":[["..................","..................",".......ooo........",".....oomMMooo.....","....omMMmmMMMoo...","....oMmmooommMmo..","...omMoo...GomMo..","...oMo....GsGmmmo.","..omMo.....G.ommo.","..oMo....oo..omd..","..omo...ommoomdo..","..ommo..oddmmdo...","..ommo..oomddoo...","...ommoo..ooo.....","...ommmmoo........","....oommmmoo......","......oooo........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"firewall":[["..................","..................",".......o..........",".......o.......o..","......omo......o..","......omo..o..omo.",".....omGo..o..omo.","...o.ommmoomoomGo.","...o.omMmoomoommmo","..omoomMmomGoomMmo","..omooMmmommmomMmo",".omGosMmmomMmoMmmo",".oMmmoMmmoMmmoMmmo",".omMmomMmomMmomMmo",".oggggggggggggggoo",".dddddddddddddddd.","..................",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"phoenix":[["..................","..................","........s........o",".o..............oo",".oo............omo","..oMo.....oo..ommo","..oMmoo..ommoomMo.","..omMmmoommGmMMmo.","..omMmmmmmmMMmmgo.","...oMMmmmMMmmggmo.","...omggMMGmggmmmo.","....ommggggmmmmo..",".....ommoomoomo...","......oo.omo.o....",".........oo.......","........omo.......","........oo........",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"prison":[["..................","..................",".............o....","...G....o....o....","..GsG...o...oso...","...G...oso..oMo...",".......oMo..oMo.o.","....o..oMo.oMmo.o.","....o.oMmo.oMmooso","...osooMmo.smmooMo","...oMoommo..omooMo","...oMo.omo..oooMmo","..oMmo.oo.....oMmo","..oMmo........ommo","..oggg.....ggggomo","...omoggggg....oo.","...oo.............",".................."],{"o":"#17243a","m":"#5ca9da","M":"#bfefff","d":"#3d6d9e","s":"#effaff","w":"#4b577a","W":"#97bbc8","k":"#458daf","K":"#7de4ed","q":"#3e547a","g":"#d2eaff","G":"#f4ffff"}],"absolute":[["..................","........o.........",".......oko........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...","..okkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqqqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.....s...",".................."],{"o":"#17243a","m":"#5ca9da","M":"#bfefff","d":"#3d6d9e","s":"#effaff","w":"#4b577a","W":"#97bbc8","k":"#458daf","K":"#7de4ed","q":"#3e547a","g":"#d2eaff","G":"#f4ffff"}],"pierce":[["..................","..................","..............o...","............ddds..",".........mm.odMdo.","...K...mm..oodMd..","......m...ooWogd..",".s...m...ooWoog...","....m...ooWoggsgg.","...m...ooWoo..g...","..m...ooWoo...gd..",".....oKWoo....d...","..K.oKKKo.....d...","....KKKo.....d....",".....Ko..dddd.....",".....dddd.........","..................",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"volley":[["..................","..................","..................","..................",".............o....",".....K.....ddds...","....g......odMdo..","....g.....oodMd...","..ggsgg..oododd...","...Kg.ooooodddo...","...Kg.KKKWWdMMs...","..K...KKKoododo...","..K.....Ko.WKdd...","..K.......oKdMd...","...........odMdo..","...........ddds...",".............o....",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"rain":[["..................","..................","........oKK....s..","......s.oKK.......","...oKK..oKK..oKK..","...oKK..oWo..oKK..","...oKK..oWo..oKK..","...oWo..oWo..oWo..","...oWo.ddddd.oWo..","...oWo..dMd..oWo..","..ddddd.dMd.ddddd.","...dMs..oso..dMd..","...dMd.......dMd..","...oso.......oso..","..................",".......gggg.......","..ggggg....gggg...",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"fan":[["..................","..................","........sso.......","....o...dMd...o...","...sddd.dMd.ddds..","..odMdodddddodMdo.","...dMdKooWooodMd..","...ddKKKoWoKWodd..",".....oKKooKKKo....","......oKKKKKo.....",".......oKKKo......","........KKo.......","..................",".......mmKmm......","....mmm.KsK.mm....","..mm.....K....mm..","..................",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"boom":[["..................","........o.........",".......oko........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...","..okkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqsqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.........",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"storm":[["..................","..................",".......ooo........",".....oomMMooo.....","....omMMmmMMMoo...","....oMmmooommMmo..","...omMoo...GomMo..","...oMo....GsGmmmo.","..omMo.....G.ommo.","..oMo....oo..omd..","..omo...ommoomdo..","..ommo..oddmmdo...","..ommo..oomddoo...","...ommoo..ooo.....","...ommmmoo........","....oommmmoo......","......oooo....s...",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"fireball":[["..................","..................","....s.............","....s.............",".gsssss...........","..d.s.....ooo.....","...ds...oommmooo..",".s..dd.ommMMMMmo..","......domMMgMMmdo.",".....gomMgGgggmdo.","..kk..oMMggggmddo.","....kkomMggggdddo.","......omMmmdddddo.","......omddddddddo.",".......omdddddmo..","........omdddmo...",".........ooooo....",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"blaze":[["..................","..................",".......o..........",".......o.......o..","......omo......o..","......omo..o..omo.",".....omGo..o..omo.","...o.ommmoomoomGo.","...o.omMmoomoommmo","..omoomMmomGoomMmo","..omooMmmommmomMmo",".omGooMmmomMmoMmmo",".oMmmoMmmoMmmoMmmo",".omMmomMmomMmomMmo",".oggggggggggggggoo",".dddddddddddddddd.","..................",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"icebolt":[["..................","..................","...............oo.",".............ooMo.",".g.........ooMMmo.","..d.......omMsmdo.","...dg.....oMsmddo.","....dd...omsmdddo.","......d.omsmdddo..",".....g.omsmmddo...","..kk...oMmmddo....","...GksomMmddd.....","...G.ooMmddd......",".GGsGGModdd.......","...G..omoo........","...G..oo..........",".....o............",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"nova":[["..................","........o.........",".......oso........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...","..okkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqqqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.........",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"blizzard":[["..................","..................",".............o....","...G....o....o....","..GsG...o...oso...","...G...oso..oMo...",".......oMo..oMo.o.","....o..oMo.oMmo.o.","....o.oMmo.oMmooso","...osooMmo.smmooMo","...oMoommo..omooMo","...oMo.omo..oooMmo","..oMmo.oo.....oMmo","..oMmo........ommo","..oggg.....ggggomo","...omoggggg....oo.","...oo.............",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"whirl":[["..................","..................","....g.............","...gsg..ooooooo...","....g.oommMMMMmo..",".....omMMMmmmmMMo.","....omMmooomommmo.","....oMoo...oosmmo.","...oMo....oosoomo.","..omMo...oosoooo..","..oMo..goosooo....","..oMo..ogsoo......","..omo.oosgo.......","..odmo.ooog.......","...odoo.o.........","...omdddd.........","....ooo.......s...",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"dash":[["..................","..................","..................","........ooooooo...","......oommMMMMmo..",".....omMMMmmmmMMo.","....omMmooommmmoo.",".sKKKKKK...oommoo.","...oMo....ooooooo.","..omMo....oGGGGGGo",".ssssssss.ooooooo.","..oMo..........oo.","..omo..........o..","..odmo............","...KKKKKKKK.......","...omdddd.........","....ooo...........",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"blades":[["..................","..................","..oo...........o..","..oMooo......ooM..","...oMmmo....omMmo.","...omMmmo..omMmmo.","....omMmo.omMmmo..","....ommMmomMmmo...",".....omMmGmMmo....","......omMmMmo.....",".......omMmmo.....","....g.omMmMoo.g...",".....gmMmmommg....","......gomoomg.....",".......go..g......","........g.g.......","..................",".................."],{"o":"#141927","m":"#768daa","M":"#f3f9f5","d":"#3c4d62","s":"#c0d682","w":"#75504b","W":"#dcaa74","k":"#598575","K":"#b4e6bd","q":"#2d504b","g":"#ebbc5a","G":"#fff5be"}],"flame":[["..................","..................",".........o........","...m.....oo.......","..msm...omo.......","...m....ommo..o...","......oomMmo.oo...","......oomMmmoomo..","....o.ommMMmommo..","....oommMMMmmmmo..","...omommMMgMMMmo..","...omsMMMggMMMmmo.","..ommmMMMggMMMMmo.","..ommMMMgGgggMMmo.","...ommmMggggMMmo..","....oommMMMgMmoo..","......oooooooo....",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"thunder":[["..................","..................","........s..ooog...","..........omMgsg..",".g........oMo.g...","..d......omMo.....","...dg...omMo......","....dd..oMoooooo..","......domMmmmmo...",".....gomMMMMMmo...","..kk..ommmmMmo....","....koooooMmo.....","......kk.oMo......","........oMmo......","........omo.......",".......ooo........",".......o..........",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"meteor":[["..................","..................","....s.............","....s.............",".gsssss...........","..d.s.....ooo.....","...ds...oommmooo..","....dd.ommMMMMmo..","......domMMgMMmdo.",".....gomMgGsggmdo.","..kk..oMMggggmddo.","....kkomMggggdddo.","......omMmmdddddo.","......omddddddddo.",".......omdddddmo..","........omdddmo...",".........ooooo....",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"slam":[["..................","..................",".......ooo........",".....oomMMMo......",".....oMMmmmMMo....","....odmmmmmmmMMo..","....omddmmmmmmmMo.",".....oomddmmmmmmo.",".......ommddmmmo..","........oommdddo..",".......owwooooo...",".......owwo...G...","......owwo...GsG..","......owwo....G...",".....owwo.......g.","..gg.owgggg...gg..","....gggo...gggs...",".................."],{"o":"#2b1d27","m":"#b07355","M":"#f6cc8c","d":"#794939","s":"#f1a467","w":"#725759","W":"#d09a69","k":"#8a6750","K":"#d0a57c","q":"#543643","g":"#ffaa5b","G":"#ffeab8"}],"holy":[["..................","........o.........",".......oko........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...",".sokkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqqqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.........",".................."],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"aegis":[["..................","..................",".......oooo.......",".1...oomMMMoooo...","...oomMMmdmMMMmo..","..omMMmmmsdddddmo.","..oMmmmmsqsddddmo.","..ommmmsqGqsdddmo.","..oMmmsqqGqqsddo..","..oMmmsGGsGGqsdo..","..omMmsqqGqqsddo..","..omMmmssGqsddmo..","...omMmmmsqsddo...","...ommMdddsddo....","....ommMdddmmo..1.",".....oommdmmo.....",".......oomoo......",".........o........"],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}]});
 const SK = {
   kSpin: { n: '돌려베기', d: '한 바퀴 돌며 주변을 베요', cd: 6, r: 2.6 },
   kRush: { n: '돌진 베기', d: '앞으로 뛰어들며 지나간 적을 베요', cd: 8, r: 6 },
@@ -4708,8 +5073,8 @@ const SK = {
 };
 const skCd = {};
 const projs = [], timers = [];
-const later = (t, fn) => timers.push({ t, fn, m: curSkMul });
-projs.push = function (...a) { for (const q of a) if (q.skm === undefined) q.skm = curSkMul; return Array.prototype.push.apply(this, a); };
+const later = (t, fn) => timers.push({ t, fn, m: curSkMul, vfx:jobLegacyFxId });
+projs.push = function (...a) { for (const q of a) if (q.skm === undefined) {q.skm = curSkMul;q.vfx=jobLegacyFxId;} return Array.prototype.push.apply(this, a); };
 const DEV = { god: false, nocd: false, ok: false, allSk: false };
 // 개발자 모드 '전체 스킬 활성화': 직업이 있으면 그 직업 스킬 5개 전부, 없으면 이 캐릭터의 모든 직업 스킬
 // 스킬 포인트: 10레벨마다 1점, 칸마다 최대 10. 특화 선택 시 슬롯 레벨은 유지.
@@ -4770,6 +5135,7 @@ function column(x, z, col, dur = .3) {
 /* 원거리 탄: 궁수 화살 · 마법사 마법탄 (따라가기, 꿰뚫기, 터지기, 얼리기) */
 const arrowGeo = new THREE.BoxGeometry(.06, .06, .8), orbGeoS = new THREE.IcosahedronGeometry(.17, 0);
 function shot(o) {
+  if(jobLegacyFxId)o={...o,col:jobSkillColor(o.col||0xf6ecd0,jobLegacyFxId),trail:jobSkillColor(o.trail||o.col||0xf6ecd0,jobLegacyFxId)};
   const P = player, kind = o.kind || 'arrow';
   let a = o.a; if (a === undefined) { const t = o.target; a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; }
   if (o.a === undefined) P.face = a;
@@ -4966,10 +5332,42 @@ const specUnits=new Set();
 function releaseSpecUnit(o){if(!specUnits.delete(o))return;scene.remove(o);o.traverse(n=>{if(n.isMesh){n.material.dispose();if(n.geometry!==orbGeoS)n.geometry.dispose();}});}
 function clearSpecUnits(){for(const o of [...specUnits])releaseSpecUnit(o);}
 function specSummon(kind,x,z,cycles,interval,m,rad,size=1){
- const col=SPEC_CAST_COL.summoner,unit=new THREE.Group(),orb=kind==='wisp';
- const body=new THREE.Mesh(orb?orbGeoS:new THREE.DodecahedronGeometry(.47,0),new THREE.MeshLambertMaterial({color:orb?0xb7f7ff:0x467d99,emissive:col,emissiveIntensity:.35}));body.position.y=orb?1.05:.65;unit.add(body);
- const crown=new THREE.Mesh(new THREE.OctahedronGeometry(.24),new THREE.MeshBasicMaterial({color:0xf1ffff}));crown.position.y=orb?1.36:1.24;unit.add(crown);
- if(!orb){for(const sx of [-1,1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.32,.55,.32),new THREE.MeshLambertMaterial({color:0x7aadbf,emissive:0x448aa0,emissiveIntensity:.2}));arm.position.set(sx*.52,.56,0);unit.add(arm);}}
+// Cosmetic entity meshes: guardian, rune sentinel and titan remain the same underlying area attacks.
+ const col=SPEC_CAST_COL.summoner,unit=new THREE.Group(),orb=kind==='wisp'||kind==='packWisp',visual=new THREE.Group();unit.add(visual);
+ unit.userData.visual=visual;unit.userData.orb=orb;
+ const low=graphicsQuality==='low';
+ const make=(geo,color,x,y,z,glow=.15)=>{
+  const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:glow,flatShading:true}));
+  mesh.position.set(x,y,z);visual.add(mesh);return mesh;
+ };
+ if(orb){
+  const tint=kind==='packWisp'?0x8fb6ff:0xb8f4ff;
+  const body=make(new THREE.IcosahedronGeometry(.30,1),tint,0,.84,0,.5);body.scale.set(.86,1.1,.86);
+  for(const side of [-1,1]){
+   const ear=make(new THREE.OctahedronGeometry(.19),0xe1fbff,side*.27,1.06,0,.4);ear.scale.set(.7,1.7,.65);ear.rotation.z=-side*.32;
+   const eye=make(new THREE.BoxGeometry(.065,.085,.035),0x1d4163,side*.105,.84,.29,0);
+   if(!low){const wing=make(new THREE.OctahedronGeometry(.19),0x89cbe8,side*.31,.7,0,.3);wing.scale.set(1.4,.45,.82);}
+  }
+  const crest=make(new THREE.OctahedronGeometry(.13),0xffe8a0,0,1.32,0,.45);crest.rotation.z=.3;
+ }else if(kind==='sentinel'){
+  const core=make(new THREE.OctahedronGeometry(.55),0xa7ebff,0,.92,0,.55);core.scale.set(.8,1.35,.8);
+  const base=make(new THREE.CylinderGeometry(.5,.58,.32,6),0x3a6c90,0,.32,0,.16);
+  for(let j=0;j<(low?4:6);j++){const a=j*Math.PI/(low?2:3);const shard=make(new THREE.OctahedronGeometry(.16),0xbfefff,Math.sin(a)*.58,.65,Math.cos(a)*.58,.45);shard.scale.y=1.65;}
+  make(new THREE.OctahedronGeometry(.15),0xffe7b0,0,1.67,0,.5);
+ }else{
+  const titan=kind==='titan',stone=titan?0x456983:0x618ba0,trim=titan?0xffc879:0xc3edf7;
+  make(new THREE.DodecahedronGeometry(.46,0),stone,0,.66,0,.18);
+  const head=make(new THREE.BoxGeometry(.50,.39,.44),stone,0,1.15,0,.15);head.rotation.y=.12;
+  make(new THREE.OctahedronGeometry(.15),trim,0,.79,.42,.55);
+  for(const side of [-1,1]){
+   make(new THREE.BoxGeometry(.085,.055,.035),0xd9ffff,side*.11,1.18,.23,.65);
+   make(new THREE.BoxGeometry(.30,.35,.38),stone,side*.21,.29,0,.12);
+   make(new THREE.BoxGeometry(.38,.56,.38),stone,side*.53,.69,0,.12);
+   const shoulder=make(new THREE.OctahedronGeometry(titan?.31:.20),trim,side*.53,1.05,0,.27);shoulder.scale.y=titan?1.3:.8;
+   if(titan){const horn=make(new THREE.ConeGeometry(.13,.35,5),trim,side*.25,1.46,0,.22);horn.rotation.z=side*-.25;}
+  }
+  if(!low)make(new THREE.BoxGeometry(.28,.12,.045),trim,0,.55,.47,.3);
+ }
  unit.position.set(x,GH(x,z),z);unit.scale.setScalar(size);scene.add(unit);specUnits.add(unit);column(x,z,col,.4);
  for(let i=0;i<cycles;i++)specLater(i*interval,()=>{if(!specUnits.has(unit))return;const near=nearest(8,unit.position),[tx,tz]=near?ctr(near):[x,z];if(orb){column(tx,tz,col,.23);specPulse(tx,tz,rad,m,col);}else specPulse(x,z,rad,m,col,{heavy:true,stun:.3});unit.rotation.y+=.6;});
  later(cycles*interval+.5,()=>releaseSpecUnit(unit));
@@ -4987,10 +5385,10 @@ const SPEC_CAST={
  gunSnipe(){let t=null,h=-1;for(const e of enemies)if(e.alive&&Math.hypot(ctr(e)[0]-player.pos.x,ctr(e)[1]-player.pos.z)<11&&e.maxHp>h){t=e;h=e.maxHp;}shot({target:t||nearest(11),range:13,speed:48,size:.85,mul:8,col:0xfff3cd,heavy:true});},
  gunBarrage(){const [x,z]=aimAt(9);for(let i=0;i<8;i++)specLater(i*.19,()=>{for(let j=0;j<3;j++)fall(x+rand(-3,3),z+rand(-3,3),0xffd79a);specPulse(x,z,3.8,1.7,0xffb85a);tone(200,.04,'square',.025,-100);});},
  summonWisp(){const P=player;specSummon('wisp',P.pos.x+.9,P.pos.z+.6,3,.55,1.75,1.2,.85);},
- summonGuardian(){const P=player,[x,z]=aimAt(6,2);P.shieldT=Math.max(P.shieldT,3);specSummon('golem',x,z,2,.8,3.2,2.5,1.1);},
- summonPack(){const P=player;for(let i=0;i<3;i++){const a=i*2.094;specSummon('wisp',P.pos.x+Math.sin(a)*1.5,P.pos.z+Math.cos(a)*1.5,2,.8,1.7,1.3,.8);}},
- summonCircle(){const [x,z]=aimAt(8);specSummon('golem',x,z,5,.55,1.65,3.2,1.25);},
- summonTitan(){const [x,z]=aimAt(8);specSummon('golem',x,z,3,.9,4.6,4.3,2.1);},
+ summonGuardian(){const P=player,[x,z]=aimAt(6,2);P.shieldT=Math.max(P.shieldT,3);specSummon('guardian',x,z,2,.8,3.2,2.5,1.1);},
+ summonPack(){const P=player;for(let i=0;i<3;i++){const a=i*2.094;specSummon('packWisp',P.pos.x+Math.sin(a)*1.5,P.pos.z+Math.cos(a)*1.5,2,.8,1.7,1.3,.8);}},
+ summonCircle(){const [x,z]=aimAt(8);specSummon('sentinel',x,z,5,.55,1.65,3.2,1.25);},
+ summonTitan(){const [x,z]=aimAt(8);specSummon('titan',x,z,3,.9,4.6,4.3,2.1);},
  darkBolt(){specOrb({target:nearest(9),size:1.85,mul:2.7,splash:1.9,col:0xb56aff,heavy:true});},
  darkDrain(){const t=nearest(7),[x,z]=t?ctr(t):[player.pos.x,player.pos.z];const n=hitArea(x,z,2.2,2.2);if(n)specHeal(.16);column(x,z,0xa05bff,.35);addFx(ringGeo,0xb36aff,x,.08,z,0,.4,.4,2.6,.8);},
  darkBind(){const P=player;specPulse(P.pos.x,P.pos.z,4.6,2.4,0x9a58db,{stun:2.5});},
@@ -4999,20 +5397,185 @@ const SPEC_CAST={
 };
 Object.assign(CAST,SPEC_CAST);
 
+/* DIGINI SKILL VFX V1
+   Cosmetic, batched geometry only. No hit, cooldown, status, movement or save modifications.
+   Each profile has silhouette, palette, ground/target placement and independently capped lifetime. */
+const JOB_VFX_PALETTES={
+ knight:['#d7a866','#fff0bc','#64452d'],archer:['#7bb65b','#ebf8bf','#4b735a'],mage:['#8cafff','#f0f7ff','#514a85'],
+ berserker:['#ee5035','#ffdf91','#85292d'],magic:['#9b71ff','#fff0ff','#442b91'],paladin:['#e9bc4e','#fff8de','#ad742b'],
+ ranger:['#70bd4e','#dff9a0','#376a49'],spirit:['#50cda0','#dcffe9','#236859'],gunner:['#ffb455','#fff2b4','#9b5d33'],
+ archmage:['#55b6ff','#fff1c4','#5d54a8'],summoner:['#65bde8','#e5faff','#4670a6'],darkmage:['#a15bdf','#f3b8ff','#36203e']
+};
+// [family, graphic, placement, radius, seconds, optional special accent]
+const JOB_VFX_BOOK={
+ kSpin:['knight','sweep','self',2.0,.36],kRush:['knight','dash','self',1.75,.35],kBash:['knight','shieldHit','front',1.5,.42],kCry:['knight','burst','self',2.1,.55],kCleave:['knight','wave','self',2.6,.43],
+ aPow:['archer','pierce','self',2.7,.30],aTri:['archer','trident','self',2.1,.34],aGlue:['archer','snare','target',1.5,.60],aFocus:['archer','focus','self',1.4,.65],aRain:['archer','rain','target',2.4,.65],
+ mEmber:['mage','ember','front',1.15,.40,0xffa64e],mFrost:['mage','shard','front',1.6,.44,0x80def9],mSpark:['mage','spark','target',1.5,.44,0xe9ceff],mShield:['mage','dome','self',1.45,.75],mRock:['mage','comet','target',2.2,.62,0xffad6a],
+ whirl:['berserker','doubleSweep','self',2.45,.48],dash:['berserker','dash','self',2.3,.38],blades:['berserker','slashCrown','self',2.8,.64],wave:['berserker','wave','self',3.5,.58],judge:['berserker','crossImpact','target',3.1,.82],
+ flame:['magic','flameBlade','self',2.85,.55,0xff8c5c],thunder:['magic','lightning','target',2.0,.56,0xd8d1ff],meteor:['magic','comet','target',3.1,.78,0xf1a0ff],inferno:['magic','fireCircle','self',3.7,.92,0xff836c],starfall:['magic','starfall','target',3.5,1.0,0xf7cfff],
+ slam:['paladin','shieldHit','front',2.3,.54],holy:['paladin','crossRune','self',2.65,.90],aegis:['paladin','shield','self',2.0,.82],fortress:['paladin','fortress','self',2.5,1.0],heaven:['paladin','heaven','target',3.65,1.0],
+ fan:['ranger','fan','self',2.75,.43],boom:['ranger','burst','target',2.5,.58,0xffc65f],storm:['ranger','vortex','self',2.6,.80],trap:['ranger','snare','self',3.2,.95],tempest:['ranger','trident','self',3.6,.65],
+ spiritSeed:['spirit','seed','target',1.55,.60],spiritGale:['spirit','wind','self',3.0,.60],spiritHeal:['spirit','petalHalo','self',2.1,.88],spiritFrost:['spirit','water','target',3.0,.90,0x90e7fc],spiritBloom:['spirit','bloom','target',3.6,1.0],
+ gunPierce:['gunner','gemLance','self',2.9,.34],gunBurst:['gunner','gemBurst','self',2.6,.51],gunBomb:['gunner','gemBurstRing','target',2.55,.62],gunSnipe:['gunner','focusBeam','self',3.45,.50],gunBarrage:['gunner','gemRain','target',3.55,.9],
+ fireball:['archmage','ember','target',2.0,.58,0xffa043],blaze:['archmage','blazeRune','self',3.15,.75,0xff9554],archComet:['archmage','dualComet','target',3.2,.88,0xffad77],firewall:['archmage','wall','self',3.65,.95,0xff9747],phoenix:['archmage','phoenix','self',3.65,1.0,0xffb553],
+ summonWisp:['summoner','wispPortal','self',1.65,.75],summonGuardian:['summoner','guardianSeal','target',2.25,.92],summonPack:['summoner','packSeal','self',2.65,.90],summonCircle:['summoner','runeGrid','target',3.1,1.0],summonTitan:['summoner','titanSeal','target',3.8,1.05],
+ darkBolt:['darkmage','darkOrb','target',1.85,.65],darkDrain:['darkmage','drain','target',2.0,.83],darkBind:['darkmage','chains','self',3.55,.95],darkMiasma:['darkmage','miasma','target',3.3,1.0],darkEclipse:['darkmage','eclipse','target',3.8,1.10]
+};
+const jobVfxActive=[];
+const jobVfxLOD={low:{detail:.45,max:3,verts:800},mid:{detail:.75,max:5,verts:1700},high:{detail:1,max:7,verts:3000}};
+const jvTAU=Math.PI*2;
+function jvPolar(r,a,y=.06){return [Math.sin(a)*r,y,Math.cos(a)*r];}
+function jvLine(buf,a,b,w){
+ const dx=b[0]-a[0],dz=b[2]-a[2],d=Math.hypot(dx,dz);
+ // vertical segments use local x offsets; ground segments use perpendicular thickness
+ const xx=d>.001?-dz/d*w/2:w/2,zz=d>.001?dx/d*w/2:0;
+ const p=[a[0]+xx,a[1],a[2]+zz],q=[a[0]-xx,a[1],a[2]-zz],r=[b[0]+xx,b[1],b[2]+zz],s=[b[0]-xx,b[1],b[2]-zz];
+ buf.push(...p,...q,...r,...q,...s,...r);
+}
+function jvPath(buf,pts,w){for(let i=1;i<pts.length;i++)jvLine(buf,pts[i-1],pts[i],w);}
+function jvArc(buf,r,a,b,w,n=22,y=.05){const pts=[];for(let i=0;i<=n;i++)pts.push(jvPolar(r,a+(b-a)*i/n,y));jvPath(buf,pts,w);}
+function jvPolygon(buf,r,n,w,a=0,y=.055){const pts=[];for(let i=0;i<=n;i++)pts.push(jvPolar(r,a+jvTAU*i/n,y));jvPath(buf,pts,w);}
+function jvDiamond(buf,x,z,sz,y=.06){buf.push(x,y,z+sz,x-sz*.51,y,z,x,y,z-sz,x,y,z+sz,x,y,z-sz,x+sz*.51,y,z);}
+function jvLeaf(buf,x,z,a,r,y=.1){const p=[x+Math.sin(a)*r,y,z+Math.cos(a)*r],q=[x+Math.sin(a+1.57)*r*.5,y+.02,z+Math.cos(a+1.57)*r*.5],t=[x-Math.sin(a)*r*.65,y,z-Math.cos(a)*r*.65],u=[x-Math.sin(a+1.57)*r*.5,y+.03,z-Math.cos(a+1.57)*r*.5];buf.push(...p,...q,...t,...p,...t,...u);}
+function jvRadials(buf,r,n,w=.045,a=0,inner=.78,y=.055){for(let i=0;i<n;i++){const d=a+i*jvTAU/n;jvLine(buf,jvPolar(r*inner,d,y),jvPolar(r,d,y),w);}}
+function jvRune(buf,r,n,w=.035){jvPolygon(buf,r,n,w);jvPolygon(buf,r*.70,n,w*.8,Math.PI/n);jvRadials(buf,r*1.08,n,w,.12,.8);}
+function jvArrow(buf,a,r,tail=.12,w=.07){const p=jvPolar(r,a),q=jvPolar(r*tail,a);jvLine(buf,q,p,w);const top=jvPolar(r*.82,a-.08),bot=jvPolar(r*.82,a+.08);jvPath(buf,[top,p,bot],w);}
+function jvBolt(buf,x,z,h,w=.08){jvPath(buf,[[x-.28,h,z+.1],[x+.16,h*.67,z-.13],[x-.1,h*.44,z+.03],[x+.21,h*.24,z-.16],[x,.15,z]],w);}
+function jvCross(buf,r,w=.12,y=.12){jvLine(buf,[-r,y,0],[r,y,0],w);jvLine(buf,[0,y,-r],[0,y,r],w);}
+function jvStar(buf,r,n=5,w=.08,y=.07){const pts=[];for(let i=0;i<=n*2;i++)pts.push(jvPolar(r*(i%2?.45:1),i*Math.PI/n,y));jvPath(buf,pts,w);}
+function jvPetals(buf,r,n,w=.08){for(let i=0;i<n;i++){const a=jvTAU*i/n,p=jvPolar(r*.72,a);jvLeaf(buf,p[0],p[2],a,r*.34,.10);jvLine(buf,jvPolar(r*.24,a),jvPolar(r*.8,a),w);}}
+function jvSpiral(buf,r,arms,n,w=.085,y=.08){for(let j=0;j<arms;j++){const pts=[];for(let i=0;i<=n;i++)pts.push(jvPolar(r*(.18+.80*i/n),j*jvTAU/arms+i*1.9/n,y));jvPath(buf,pts,w);}}
+function jvGlyph(shape,r,detail){
+ const A=[],B=[],C=[],n=Math.max(10,Math.round(24*detail)),w=Math.max(.055,r*.05),count=x=>Math.max(3,Math.round(x*detail));
+ const ring=(buf,rad,ww=w)=>jvArc(buf,rad,0,jvTAU,ww,n);
+ const line=(buf,p,q,ww=w)=>jvLine(buf,p,q,ww);
+ const arcs=(buf,rad,aa,bb,ww=w)=>jvArc(buf,rad,aa,bb,ww,n);
+ const sparkRing=(num,rad=.9)=>{for(let i=0;i<count(num);i++){const t=jvTAU*i/count(num),p=jvPolar(r*rad,t,.13);jvDiamond(C,p[0],p[2],r*.073,.13);}};
+ const R=r;
+ switch(shape){
+ case 'sweep':arcs(A,R,-1.8,1.85,w*2);arcs(B,R*.79,-1.35,1.65,w*.8);break;
+ case 'doubleSweep':arcs(A,R,-2.4,1.5,w*2.1);arcs(A,R*.75,.6,3.7,w*1.5);arcs(B,R*1.03,-1.4,1.2,w*.6);sparkRing(7);break;
+ case 'dash':for(const d of [-.32,0,.32]){line(A,[d*R,.12,-R*.6],[d*R,.12,R*1.4],w*1.5);line(B,[d*R,.17,R*.55],[d*R,.14,R*1.65],w*.7);}jvArrow(B,0,R*1.65,.8,w*.9);break;
+ case 'slashCrown':for(let i=0;i<4;i++){const a=i*Math.PI/2;arcs(A,R*(i%2?.72:1),a-.82,a+.86,w*1.75);arcs(B,R*.88,a-.45,a+.7,w*.7);}sparkRing(8);break;
+ case 'wave':for(let i=0;i<3;i++){const z=.35+R*.6*i;const pts=[[-R*.55,.12,z+.07*R],[0,.16,z+R*.42],[R*.55,.12,z+.07*R]];jvPath(A,pts,w*1.6);jvPath(B,pts.map(p=>[p[0]*.88,p[1]+.03,p[2]+w]),w*.65);}break;
+ case 'crossImpact':for(let i=0;i<4;i++){const a=i*jvTAU/4+.35;jvArrow(A,a,R,.28,w*1.3);}jvStar(B,R*.68,4,w*.9);ring(C,R*.96,w*.55);break;
+ case 'shieldHit':jvPath(A,[[-R*.68,.13,-R*.2],[-R*.80,.3,R*.45],[0,.35,R*.96],[R*.8,.3,R*.45],[R*.68,.13,-R*.2],[0,.1,-R*.45],[-R*.68,.13,-R*.2]],w*1.55);jvCross(B,R*.42,w,.17);break;
+ case 'burst':for(let i=0;i<count(10);i++)jvArrow(A,i*jvTAU/count(10),R,.4,w*1.2);ring(B,R*.62,w*.85);sparkRing(10);break;
+ case 'flameBlade':for(let i=0;i<3;i++){const a=(i-1)*.26;jvArrow(A,a,R*1.6,.2,w*1.6);arcs(B,R*.60,a-.38,a+.38,w*.75);}break;
+ case 'lightning':jvBolt(B,0,0,R*2.25,w*1.05);jvBolt(A,-R*.65,R*.1,R*1.65,w*1.1);jvBolt(A,R*.6,-R*.2,R*1.8,w*1.1);jvRune(C,R*.88,6,w*.65);break;
+ case 'spark':jvBolt(A,0,0,R*1.65,w);jvStar(B,R*.55,4,w*.65);break;
+ case 'comet':jvBolt(A,-R*.2,R*.1,R*1.55,w*1.7);jvStar(B,R*.85,5,w*.8);arcs(A,R*.9,0,jvTAU,w*.65);sparkRing(6);break;
+ case 'starfall':for(let i=0;i<count(6);i++){const a=jvTAU*i/count(6),p=jvPolar(R*.68,a);jvBolt(A,p[0],p[2],R*1.4,w*.7);}jvStar(B,R,6,w*.8);ring(A,R*.78,w*.7);break;
+ case 'fireCircle':for(let i=0;i<count(8);i++){const a=jvTAU*i/count(8);jvPath(A,[jvPolar(R*.7,a,.10),jvPolar(R*.92,a+.07,.55),jvPolar(R,a+.19,.18)],w*1.25);}arcs(B,R*.83,0,jvTAU,w*.8);jvRadials(C,R,count(12),w*.6,0,.9);break;
+ case 'blazeRune':jvRune(A,R,6,w*.85);for(let i=0;i<6;i++){const d=i*jvTAU/6;arcs(B,R*.78,d,d+.48,w*1.45);jvArrow(C,d,R,.6,w*.65);}break;
+ case 'crossRune':ring(A,R*.94,w*1.2);jvCross(B,R*.70,w*1.1,.13);jvPolygon(A,R*.78,4,w*.7,Math.PI*.25);sparkRing(8);break;
+ case 'shield':jvPolygon(A,R,6,w*1.45);jvPolygon(B,R*.79,6,w*.8,0,.35);for(let i=0;i<6;i++){const a=i*jvTAU/6;line(A,jvPolar(R,a,.06),jvPolar(R*.68,a,1.0),w*.8);}break;
+ case 'fortress':jvPolygon(A,R,8,w*1.45);jvPolygon(B,R*.84,8,w*.85,Math.PI/8,.15);for(let i=0;i<8;i++){const a=i*jvTAU/8;line(A,jvPolar(R,a,.1),jvPolar(R,a,1.1),w*1.1);jvDiamond(C,...[Math.sin(a)*R,Math.cos(a)*R,R*.10],.13);}break;
+ case 'heaven':jvCross(B,R*.74,w*1.45,.15);jvStar(A,R,8,w*.85);ring(A,R*.82,w);for(let i=0;i<count(5);i++){const a=i*jvTAU/count(5),p=jvPolar(R*.63,a);jvBolt(B,p[0],p[2],R*1.3,w*.6);}break;
+ case 'fan':for(let i=-3;i<=3;i++)jvArrow(A,i*.24,R*1.35,.2,w*.86);arcs(B,R*1.05,-.72,.72,w*.7);break;
+ case 'trident':for(let i=-1;i<=1;i++){jvArrow(A,i*.39,R*1.42,.1,w*1.05);jvArrow(B,i*.39,R*.9,.22,w*.5);}break;
+ case 'pierce':jvArrow(A,0,R*1.55,.05,w*1.5);jvArrow(B,0,R*1.30,.05,w*.6);break;
+ case 'rain':ring(A,R,w*.65);for(let i=0;i<count(7);i++){const a=i*jvTAU/count(7),p=jvPolar(R*.72,a);line(B,[p[0]-.1,R*.95,p[2]+.16],[p[0],.12,p[2]],w*.8);}break;
+ case 'vortex':jvSpiral(A,R,3,n,w);jvSpiral(B,R*.72,2,n,w*.55);sparkRing(7);break;
+ case 'snare':jvPolygon(A,R,8,w*1.1,Math.PI/8);for(let i=0;i<count(8);i++){const a=i*jvTAU/count(8);jvPath(B,[jvPolar(R,a),jvPolar(R*.64,a+.12),jvPolar(R*.40,a)],w*.7);}break;
+ case 'focus':jvPolygon(A,R,4,w*.75,Math.PI/4);jvRadials(B,R*1.04,4,w*.9,Math.PI/4,.60,.1);break;
+ case 'seed':jvPetals(A,R,5,w*.8);jvDiamond(B,0,0,R*.32,.22);ring(C,R*.92,w*.55);break;
+ case 'wind':jvSpiral(A,R,3,n,w*.9);for(let i=0;i<count(9);i++){const a=i*jvTAU/count(9);const p=jvPolar(R*.85,a);jvLeaf(B,p[0],p[2],a+Math.PI*.5,R*.19,.18);}break;
+ case 'petalHalo':jvPetals(A,R,7,w*.7);jvCross(B,R*.46,w*1.0,.16);ring(C,R*.86,w*.55);break;
+ case 'water':for(let i=1;i<=3;i++)arcs(A,R*(.28*i+.12),0,jvTAU,w*(1.15-i*.18));jvPetals(B,R*.83,5,w*.4);break;
+ case 'bloom':jvPetals(A,R,8,w*.85);jvPetals(B,R*.55,5,w*.5);ring(C,R*.97,w*.5);break;
+ case 'gemLance':jvArrow(A,0,R*1.45,.05,w*.75);for(let i=0;i<3;i++)jvDiamond(B,0,R*(.38+i*.38),R*.15,.15);break;
+ case 'gemBurst':for(let i=0;i<5;i++){const a=(i-2)*.12,p=jvPolar(R*(.60+i*.18),a,.14);jvDiamond(A,p[0],p[2],R*.12,.14);jvArrow(B,a,R*1.28,.25,w*.44);}break;
+ case 'gemBurstRing':for(let i=0;i<6;i++){const a=jvTAU*i/6,p=jvPolar(R*.68,a);jvDiamond(A,p[0],p[2],R*.19,.14);}jvStar(B,R,6,w*.8);ring(C,R*.78,w*.5);break;
+ case 'focusBeam':jvArrow(A,0,R*1.6,.05,w*1.4);jvPolygon(B,R*.30,4,w*.7,Math.PI/4);for(const x of [-R*.2,R*.2])line(B,[x,.12,R*.30],[x,.12,R*1.45],w*.5);break;
+ case 'gemRain':jvPolygon(A,R,6,w*.75);for(let i=0;i<count(9);i++){const a=i*jvTAU/count(9),p=jvPolar(R*.75,a);jvBolt(B,p[0],p[2],R*.73,w*.6);jvDiamond(C,p[0],p[2],R*.10,.06);}break;
+ case 'ember':jvStar(A,R*.68,5,w*1.25);jvArc(B,R*.93,-1.7,1.7,w*.8,n);sparkRing(5);break;
+ case 'shard':for(let i=0;i<3;i++)jvArrow(A,(i-1)*.22,R*1.3,.2,w*.95);jvPolygon(B,R*.45,6,w*.5);break;
+ case 'dome':jvPolygon(A,R,6,w);for(let i=0;i<3;i++){arcs(B,R*.95,i*jvTAU/3,i*jvTAU/3+1.3,w*.65);}jvStar(C,R*.6,4,w*.55);break;
+ case 'dualComet':jvBolt(A,-R*.48,0,R*1.55,w*1.4);jvBolt(B,R*.48,.12,R*1.55,w*1.4);jvRune(C,R,6,w*.75);break;
+ case 'wall':for(let i=0;i<5;i++){const z=R*(.3+i*.27);line(A,[-R*.21,.12,z],[R*.21,.12,z],w*1.4);jvPath(B,[[-R*.17,.1,z],[0,1.25,z],[R*.17,.1,z]],w*.8);}break;
+ case 'phoenix':for(const side of [-1,1])for(let i=0;i<4;i++){jvPath(A,[[0,.17,R*.1],[side*R*.48,.35,R*(.60+i*.14)],[side*R*(.73+i*.08),.25,R*(.38+i*.2)]],w*1.1);}jvArrow(B,0,R*1.45,.25,w*1.2);break;
+ case 'wispPortal':jvRune(A,R,5,w);jvSpiral(B,R*.78,2,n,w*.7);jvDiamond(C,0,0,R*.16,.15);break;
+ case 'guardianSeal':jvRune(A,R,4,w);jvCross(B,R*.46,w*.55,.13);for(let i=0;i<4;i++){const a=i*jvTAU/4;line(C,jvPolar(R*.9,a),jvPolar(R*.60,a,.7),w*.8);}break;
+ case 'packSeal':for(let i=0;i<3;i++){const a=i*jvTAU/3,p=jvPolar(R*.55,a);jvDiamond(B,p[0],p[2],R*.22,.14);}jvPolygon(A,R,3,w*1.2);arcs(C,R*.8,0,jvTAU,w*.55);break;
+ case 'runeGrid':jvRune(A,R,6,w);jvStar(B,R*.78,6,w*.8);jvRadials(C,R,count(12),w*.5,.16,.8);break;
+ case 'titanSeal':jvRune(A,R,8,w*1.25);jvStar(B,R*.78,8,w*.7);for(let i=0;i<4;i++){const a=i*jvTAU/4;line(C,jvPolar(R*.83,a,.08),jvPolar(R*.83,a,1.35),w*.85);}break;
+ case 'darkOrb':jvSpiral(A,R,2,n,w*1.5);jvDiamond(B,0,0,R*.29,.15);arcs(C,R,.9,4.5,w*.75);break;
+ case 'drain':jvSpiral(A,R,3,n,w*1.25);jvRadials(B,R*.85,6,w*.8,0,.40);jvDiamond(C,0,0,R*.23,.15);break;
+ case 'chains':jvPolygon(A,R,8,w*1.5);for(let i=0;i<count(8);i++){const a=i*jvTAU/count(8),p=jvPolar(R*.8,a);jvDiamond(B,p[0],p[2],R*.13,.12);line(C,jvPolar(R*.67,a),jvPolar(R*.32,a+.12),w*.7);}break;
+ case 'miasma':for(let i=0;i<3;i++)arcs(A,R*(.48+.22*i),i*.8,i*.8+4.8,w*1.45);jvSpiral(B,R*.9,3,n,w*.65);sparkRing(7);break;
+ case 'eclipse':ring(A,R,w*2);arcs(B,R*.81,-1.1,3.8,w*1.3);jvStar(C,R*.58,4,w*.85);sparkRing(8,1);break;
+ default: ring(A,R,w);break;
+ }
+ return [A,B,C];
+}
+function jobSkillColor(color,id){
+ const row=JOB_VFX_BOOK[id];if(!row||color===undefined)return color;
+ // Legacy blue/green trail palettes shift to the chosen class; modern custom skill colors already fit.
+ if(!['berserker','magic','paladin','ranger'].includes(row[0]))return color;
+ const rgb=new THREE.Color(color),base=new THREE.Color(row[5]||JOB_VFX_PALETTES[row[0]][0]);
+ return rgb.lerp(base,.55).getHex();
+}
+function jvDrop(o){scene.remove(o.group);for(const m of o.group.children){m.geometry.dispose();m.material.dispose();}const i=jobVfxActive.indexOf(o);if(i>=0)jobVfxActive.splice(i,1);}
+function clearJobVfx(){for(const o of [...jobVfxActive])jvDrop(o);}
+function updateJobVfx(dt){
+ const budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid;
+ for(const u of specUnits){if(u.userData.visual){u.userData.phase=(u.userData.phase||0)+dt;const v=u.userData.visual;v.position.y=(Math.sin(u.userData.phase*3.2)*.07);if(u.userData.orb)v.rotation.y=u.userData.phase*1.3;}}
+ while(jobVfxActive.length>budget.max)jvDrop(jobVfxActive[0]);
+ for(const o of [...jobVfxActive]){
+  o.age+=dt;const t=o.age/o.dur;if(t>=1){jvDrop(o);continue;}
+  const e=1-Math.pow(1-Math.min(1,t*3.6),3);
+  o.group.scale.setScalar(.78+e*.25+(o.effect==='dash'?.15*t:0));
+  o.group.rotation.y=o.angle+(o.spin||0)*t;
+  const fade=Math.min(1,t*10+.4)*Math.pow(1-t,1.25);
+  for(const m of o.group.children)m.material.opacity=m.userData.alpha*fade;
+ }
+}
+function playJobVfx(id){
+ const row=JOB_VFX_BOOK[id];if(!row)return;
+ const [family,effect,place,r,dur,accent]=row,pal=JOB_VFX_PALETTES[family],budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid,P=player;
+ const geometryParts=jvGlyph(effect,r,budget.detail),g=new THREE.Group();
+ let x=P.pos.x,z=P.pos.z,angle=P.face;
+ if(place==='front'){x+=Math.sin(angle)*.9;z+=Math.cos(angle)*.9;}
+ else if(place==='target'){
+  const target=nearest(Math.max(3,Math.min(9,SK[id].r||7)));
+  if(target){[x,z]=ctr(target);angle=Math.atan2(x-P.pos.x,z-P.pos.z);}
+  else {const dist=Math.min(2.7,r*.8+1);x+=Math.sin(angle)*dist;z+=Math.cos(angle)*dist;}
+  // Don't stamp a target glyph directly across the character. Keep accurate target heading.
+ }
+ g.position.set(x,GH(x,z)+.07,z);g.rotation.y=angle;
+ const dark=family==='darkmage',col=[accent||pal[0],pal[1],pal[2]];
+ let remaining=budget.verts;for(let i=0;i<3;i++){
+  if(i===2&&graphicsQuality==='low')continue;
+  const v=geometryParts[i],keep=Math.min(v.length,remaining*3);if(keep<18)continue;
+  const n=Math.floor(keep/9)*9,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v.slice(0,n),3));
+  remaining-=n/3;geo.computeBoundingSphere();
+  const alpha=(dark&&i===0)?.59:i===0?.80:i===1?.88:.56;
+  const mat=new THREE.MeshBasicMaterial({color:col[i],transparent:true,opacity:alpha,depthWrite:false,depthTest:true,side:THREE.DoubleSide,blending:(dark&&i===0)?THREE.NormalBlending:THREE.AdditiveBlending});
+  const mesh=new THREE.Mesh(geo,mat);mesh.userData.alpha=alpha;mesh.renderOrder=4+i;g.add(mesh);
+ }
+ if(!g.children.length)return;
+ while(jobVfxActive.length>=budget.max)jvDrop(jobVfxActive[0]);
+ const spin=['vortex','wind','doubleSweep','darkOrb','miasma','wispPortal'].includes(effect)?.26:0;
+ scene.add(g);jobVfxActive.push({group:g,age:0,dur,angle,spin,effect,id});
+}
+
 function castSkill(id) {
   const P = player;
   if (!started || paused || P.dead || (skCd[id] || 0) > 0 || !skillList().includes(id)) return false;
-  skCd[id] = DEV.nocd ? .3 : SK[id].cd * stat.cdr() * skCdMul(id); curSkMul = skPow(id); try { CAST[id](); } finally { curSkMul = 1; }
+  skCd[id] = DEV.nocd ? .3 : SK[id].cd * stat.cdr() * skCdMul(id); curSkMul = skPow(id); jobLegacyFxId=id;try { CAST[id](); } finally { curSkMul = 1;jobLegacyFxId=null; }
   const pz = { wave: 'thrust', judge: 'lunge', inferno: 'raise', starfall: 'raise', fortress: 'guard', heaven: 'raise', snipe: 'aim', arrowstorm: 'raise', trap: 'aim', tempest: 'aim', firewall: 'cast', phoenix: 'cast', prison: 'cast', absolute: 'raise', flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge', pierce: 'aim', volley: 'aim', fan: 'aim', boom: 'aim', storm: 'aim', rain: 'raise', fireball: 'cast', icebolt: 'cast', blaze: 'raise', blizzard: 'raise', nova: 'cast', kRush: 'lunge', kCleave: 'thrust', kCry: 'raise', aPow: 'aim', aTri: 'aim', aGlue: 'aim', aFocus: 'raise', aRain: 'raise', mEmber: 'cast', mFrost: 'cast', mSpark: 'raise', mShield: 'raise', mRock: 'raise' }[id] || specPose(id); if (pz) { P.pose = pz; P.poseT = 0; }
+  P.motionSkill = Object.prototype.hasOwnProperty.call(SKILL_RIG,id) ? id : null; P.motionAge = 0;
+  playJobVfx(id);
   popup(SK[id].n, 'info', P.pos.x, 2.5, P.pos.z, .8, 22);
   return true;
 }
 function updateSkills(dt) {
   const P = player;
   for (const k in skCd) skCd[k] = Math.max(0, skCd[k] - dt);
-  for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; curSkMul = timers[i].m || 1; timers.splice(i, 1); f(); curSkMul = 1; } }
+  for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; curSkMul = timers[i].m || 1;jobLegacyFxId=timers[i].vfx||null;timers.splice(i, 1);try{f();}finally{curSkMul=1;jobLegacyFxId=null;} } }
   for (let i = projs.length - 1; i >= 0; i--) {
-    const q = projs[i]; q.t += dt; const k = q.t / q.dur; curSkMul = q.skm || 1;
+    const q = projs[i]; q.t += dt; const k = q.t / q.dur; curSkMul = q.skm || 1;jobLegacyFxId=q.vfx||null;
     if (q.kind === 'flame') {
       q.m.position.addScaledVector(q.v, dt); q.m.scale.set(1 + k, 1, 1 + k * .5); q.m.material.opacity = .95 * (1 - k * .6);
       for (let j = 0; j < 2; j++) glow.spawn({ x: q.m.position.x + rand(-.4, .4), y: .8 + rand(-.2, .2), z: q.m.position.z + rand(-.4, .4), vy: rand(.5, 1.5), g: 0, s: rand(.08, .14), life: .35, col: Math.random() < .5 ? 0xff7a2a : 0xffd04a });
@@ -5037,7 +5600,7 @@ function updateSkills(dt) {
     }
     if (k >= 1) { scene.remove(q.m); q.m.material.dispose(); projs.splice(i, 1); }
   }
-  curSkMul = 1;
+  curSkMul = 1;jobLegacyFxId=null;
   SKB.cry = Math.max(0, SKB.cry - dt); SKB.foc = Math.max(0, SKB.foc - dt);
   if (P.dead) return;
   // 질풍 돌진
@@ -5274,7 +5837,8 @@ function updatePlayer(dt) {
   // 발걸음 흙먼지
   if (P.move > .4 && !P.dead) { P.dustT -= dt; if (P.dustT <= 0) { P.dustT = .16; debris.spawn({ x: P.pos.x + rand(-.15, .15), y: .06, z: P.pos.z + rand(-.15, .15), vx: rand(-.4, .4), vy: rand(.6, 1.4), vz: rand(-.4, .4), g: 3, s: rand(.05, .09), life: .45, col: [0x9a7a52, 0x8a6a44, 0xb0946a][(Math.random() * 3) | 0] }); } }
   if (P.pose && (P.poseT += dt / .6) >= 1) P.pose = null;
-  hero.update(dt, { t: time, pose: P.pose, poseT: P.poseT, face: P.face, combo: P.combo, move: P.dead ? 0 : P.move, atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
+  if(P.motionSkill && (P.dead || (P.motionAge += dt) >= SKILL_RIG[P.motionSkill].duration)) P.motionSkill=null;
+  hero.update(dt, { t: time, pose: P.pose, poseT: P.poseT, motionSkill:P.motionSkill, motionAge:P.motionAge, face: P.face, combo: P.combo, move: P.dead ? 0 : P.move, atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
 }
 
 function updateEnemy(e, dt) {
@@ -5876,7 +6440,7 @@ function frame() {
     updateOrbs(dt); updateLoot(dt); updateShopNear();
     updateChests(dt);
     updateDungeons(dt); updateTown(dt);
-    debris.update(dt); glow.update(dt); updateFx(dt);
+    debris.update(dt); glow.update(dt); updateFx(dt); updateJobVfx(dt);
   }
   U_TIME.value = time;
   updateButterflies(time);
@@ -5943,18 +6507,20 @@ const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation
 $('gear').addEventListener('pointerdown', e => e.stopPropagation());
 tap('bStart', () => startGame());
 // 캐릭터 고르기 (메인 화면)
-const CLS_ICON = {
-  knight: ICON.sword,
-  archer: pix(['..bw....', '.b.w....', 'b..w....', 'b..waaaA', 'b..w....', '.b.w....', '..bw....', '........'], { b: '#a0703a', w: '#f2eee0', a: '#d8c8a8', A: '#9dff6a' }),
-  mage: pix(['.....pp.', '....pWWp', '.....pp.', '....b...', '...b....', '..b.....', '.b......', 'b.......'], { p: '#b07aff', W: '#ffffff', b: '#a0703a' })
-};
+const CLS_ICON = { knight: ICON.sword, archer: ICON.archer, mage: ICON.mage };
 function savedBranch(c){try{const v=c===CUR?S:JSON.parse(localStorage.getItem(saveKey(c))||'{}');const j=normalizedJob(v.job,c);return j?JOBS[j].names[0]:null;}catch(_){return null;}}
 function savedLv(c) { if (c === CUR) return S.level; try { return (JSON.parse(localStorage.getItem(saveKey(c)) || '{}').level) || 1; } catch (e) { return 1; } }
+const TITLE_HERO_ART = {"knight":"data:image/png;base64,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","archer":"data:image/png;base64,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","mage":"data:image/png;base64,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"};
+const TITLE_CLASS_ROLE={knight:"근접 · 방어",archer:"원거리 · 기동",mage:"마법 · 범위"};
 function drawCls() {
   const box = $('cls');
   if (!box.children.length) Object.keys(CLS).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cb o'; b.dataset.c = c; b.addEventListener('click', e => { e.stopPropagation(); audioOn(); switchClass(c); }); box.appendChild(b); });
-  [...box.children].forEach(b => { const c = b.dataset.c; b.classList.toggle('on', c === CUR); b.innerHTML = `${CLS_ICON[c]}<span>${CLS[c].n}</span><small>Lv ${savedLv(c)}${savedBranch(c)?' · '+savedBranch(c):''}</small>`; });
-  $('clsP').innerHTML = `<b>장점</b> ${C().pro}<br><i>단점</i> ${C().con}`;
+  [...box.children].forEach(b => {
+    const c=b.dataset.c, branch=savedBranch(c), selected=c===CUR;
+    b.classList.toggle('on',selected); b.setAttribute('aria-pressed',String(selected));
+    b.innerHTML=`<i class="dgrClassGlyph" aria-hidden="true">${CLS_ICON[c]}</i><img class="heroArt" src="${TITLE_HERO_ART[c]}" alt="" draggable="false"><span>${CLS[c].n}</span><span class="classRole">${TITLE_CLASS_ROLE[c]}</span><small class="classRecord"><span class="recordLevel">Lv ${savedLv(c)}</span><span class="recordBranch">${branch||'기본 직업'}</span></small>`;
+  });
+  $('clsP').innerHTML = `<span class="titleTrait"><b>장점</b><span>${C().pro}</span></span><span class="titleTrait"><i>단점</i><span>${C().con}</span></span>`;
 }
 function switchClass(c) {
   if (c === CUR || started || !CLS[c]) return;
@@ -5964,7 +6530,7 @@ function switchClass(c) {
   const snd = S.snd; for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, auto: true, inv: [], eq: {}, shop: [], shopLv: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [] }, saved);
   if (saved.snd === undefined && snd !== undefined) S.snd = snd;
-  clearSpecUnits(); fixJob(); migrateItems();
+  clearSpecUnits();clearJobVfx(); fixJob(); migrateItems();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
   setHeroLook(lookNow()); buildSkillBar(); applyBiome(zoneNow());
   player.hp = stat.maxHp(); enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } }); holdKing();
@@ -5972,7 +6538,7 @@ function switchClass(c) {
 }
 drawCls();
 /* ───────── 가방 · 장비 · 강화 · 상점 ───────── */
-$('bag').innerHTML = pix(['..bbbb..', '.b....b.', 'bBBBBBBb', 'BLLLLLLB', 'BLLggLLB', 'BLLLLLLB', 'BLLLLLLB', '.BBBBBB.'], { b: '#6b4423', B: '#3a240e', L: '#a8703a', g: '#ffcf33' });
+$('bag').innerHTML = ICON.bag;
 $('bag').addEventListener('pointerdown', e => e.stopPropagation()); $('shopB').addEventListener('pointerdown', e => e.stopPropagation());
 const findIt = id => { for (const sl of SLOTS) if (S.eq[sl] && S.eq[sl].id === id) return { it: S.eq[sl], eq: sl }; const i = S.inv.findIndex(x => x.id === id); return i >= 0 ? { it: S.inv[i], i } : null; };
 const stLine = o => Object.keys(o).map(k => stFmt(k, o[k])).join(' · ');
@@ -5981,7 +6547,7 @@ function drawInv() {
   const crit = Math.round(stat.crit() * 1000) / 10, mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 100), mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
   $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 회복 <b>${stat.regen()}/s</b><br>치명타 <b>${crit}%</b> · 공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b>`;
-  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp"><small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
+  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${itemName(it)}</button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
   $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><b>${it.e ? '+' + it.e : ''}</b>${itemIcon(it)}<small>${NOUN[it.s][CUR]}</small></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
   $('invSell').style.display = shopNear ? '' : 'none';
