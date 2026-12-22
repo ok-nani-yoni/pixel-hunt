@@ -177,6 +177,35 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 
 /* artwork embedded; no extra downloads */
 .dgrItemIcon image{image-rendering:pixelated} #inv .ivg .ic2 .dgrItemIcon{width:34px;height:34px} #inv .eqg .ic2:not(.emp) .dgrItemIcon{width:38px;height:38px}
+/* DGR_POPUP_TOP_CLOSE_V1: a non-scrolling header and independent body. */
+.panel.dgrPopup{overflow:hidden;gap:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#inv.panel.dgrPopup{padding:0;gap:0;overflow:hidden}
+.dgrPopup>.dgrPopupHeader,#invD>.dgrPopupHeader{flex:none;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:5px;padding:4px calc(8px + var(--sr)) 4px calc(8px + var(--sl));border-bottom:1px solid #6c4d30;background:#241b13}
+#inv>.dgrPopupHeader,#invD>.dgrPopupHeader{padding:4px 7px}
+#game .dgrPopupHeader h2>svg{width:22px;height:22px;vertical-align:-3px;margin-right:.25em}
+#game .dgrPopupHeader{grid-template-rows:44px}
+.panel.dgrPopup:not(#inv){overflow:hidden;overflow:clip}
+.panel.dgrPopup:not(#inv)>.dgrPopupHeader{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;margin:0}
+.panel.dgrPopup:not(#inv)>.dgrPopupBody{position:absolute;top:calc(53px + env(safe-area-inset-top,0px));bottom:env(safe-area-inset-bottom,0px);left:0;right:0}
+
+
+.dgrPopup>.dgrPopupHeader h2,#invD>.dgrPopupHeader h2,#dgrBackupConfirm>.dgrPopupHeader h4{grid-column:2;min-width:0;margin:0;text-align:center}
+#invD>.dgrPopupHeader h2{font:900 19px/1.16 system-ui,sans-serif;color:#ffe3a0}
+.panel.dgrPopup>.dgrPopupBody,#invD>.dgrPopupBody{flex:1 1 auto;min-height:0;width:100%;padding:12px calc(16px + var(--sr)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + var(--sl));display:flex;flex-direction:column;align-items:center;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin:0}
+.panel.dgrPopup>.dgrPopupBody>*{flex-shrink:0}
+.panel.dgrPopup>.dgrPopupBody>.mb{width:min(80vw,320px)}
+#inv.panel.dgrPopup>.dgrPopupBody{padding:8px 10px 14px;gap:8px}
+#inv .dgrPopupBody>#invSell{width:100%;font-size:14px;padding:10px 6px}
+#invPop #invD{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#invPop #invD>.dgrPopupBody{display:block;padding:10px 12px 14px;overflow:auto}
+#dgrBackupConfirm>.dgrPopupHeader{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+#dgrBackupConfirm>.dgrPopupHeader h4{font:900 14px/1.1 system-ui,sans-serif;color:#ffe3a0}
+#game .dgrPopupClose{grid-column:3;display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border:2px solid #100b08;box-shadow:inset 0 0 0 1px #9b6947;background:#412722;color:#ffe6b4;cursor:pointer;touch-action:manipulation}
+#game .dgrPopupClose svg{display:block;width:18px;height:18px;margin:0;pointer-events:none}
+#game .dgrPopupClose:hover{background:#5b3329}
+#game .dgrPopupClose:active{background:#623a2f}
+#game .dgrPopupClose:focus-visible{outline:2px solid #ffd27a;outline-offset:-2px}
+
 /* DGR_PIXEL_ICON_CSS_V1 — icon-only layout, original button bounds unchanged */
 #start .cb .dgrClassGlyph{position:absolute;z-index:1;top:4px;left:5px;width:22px;height:22px;display:grid;place-items:center;background:#121b1a;border:1px solid var(--role,#aa936d);pointer-events:none}
 #start .cb .dgrClassGlyph svg{width:17px;height:17px;display:block;margin:0;filter:none}
@@ -287,6 +316,12 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 
 
 /* inventory safety */ #saveGuardOverlay{position:absolute;inset:0;background:#151009eb;z-index:100000;display:flex;align-items:center;justify-content:center;padding:15px;box-sizing:border-box;overflow:auto}#saveGuardOverlay[hidden],#saveGuardOverlay button[hidden]{display:none!important}#saveGuardOverlay section{width:min(94vw,390px);max-height:95vh;overflow:auto;border:2px solid #947047;background:#26190c;padding:18px;box-sizing:border-box;text-align:center}#saveGuardOverlay h2{color:#ffcf68;margin:0 0 8px}#saveGuardOverlay p{color:#f0e2be;font-size:14px;line-height:1.5;word-break:keep-all}#saveGuardOverlay .mb{display:block;width:100%;margin:8px 0;font-size:14px;min-height:42px}#invReserve{color:#f2d37c;font-weight:700;font-size:12px;text-align:center}#invReserve:empty{display:none}
+/* Regional background music: only option controls. */
+#bgmRow {flex-wrap:wrap;gap:8px}
+#bgmRow .bgmVolume{display:flex;align-items:center;gap:7px;flex:1 0 100%;color:#dbc49e;font:700 12px/1.2 system-ui,sans-serif}
+#oBgmVolume{flex:1;min-width:70px;accent-color:#deb771;touch-action:pan-x;cursor:pointer}
+#bgmValue{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+#bgmStatus{color:#b6c8b0;flex:1 0 100%;font:700 11px/1.3 system-ui,sans-serif}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -336,7 +371,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.3</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.4</span></footer>
       </section>
     </div>
   </div>
@@ -347,9 +382,13 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
       <button id="saveGuardContinue" class="mb" type="button" hidden>현재 브라우저 기록으로 계속</button>
       <button id="saveGuardReload" class="mb" type="button">새로고침</button><p id="saveGuardStatus" role="status"></p></section>
   </div>
-  <div id="opt" class="panel">
-    <h2 class="o">옵션</h2>
-    <div class="row o"><span>소리</span><button id="oSnd" class="tg" type="button"></button></div>
+  <div id="opt" class="panel dgrPopup">
+    <header class="dgrPopupHeader"><h2 class="o">옵션</h2><button class="dgrPopupClose" type="button" aria-label="옵션 닫기" title="옵션 닫기" id="oClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <div class="dgrPopupBody">
+    <div class="row o"><span>효과음</span><button id="oSnd" class="tg" type="button"></button></div>
+    <div class="row o" id="bgmRow"><span>배경 음악</span><button id="oBgm" class="tg" type="button" aria-pressed="true">켜짐</button>
+      <label class="bgmVolume" for="oBgmVolume"><span>음악 볼륨</span><input type="range" id="oBgmVolume" min="0" max="100" step="5" value="60" aria-label="배경 음악 볼륨"><output id="bgmValue" for="oBgmVolume">60%</output></label><small id="bgmStatus" role="status"></small>
+    </div>
     <div class="row o" id="qualityRow">
       <span>그래픽 품질</span><div class="qualityChoices" role="group" aria-label="그래픽 품질">
         <button id="qHigh" class="tg" type="button" aria-pressed="true">고품질</button>
@@ -365,25 +404,31 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
       <div class="menu2"><button id="dgrBackupExport" type="button" class="mb go">백업 저장</button><button id="dgrBackupImport" type="button" class="mb">파일 복원</button></div>
       <button id="dgrBackupRecent" type="button" class="mb o">직전 장비 기록 백업</button>
       <input id="dgrBackupFile" type="file" accept=".json,application/json" hidden>
-      <div id="dgrBackupConfirm" hidden><p id="dgrBackupSummary"></p><div class="menu2"><button id="dgrBackupApply" class="mb" type="button">복원하기</button><button id="dgrBackupCancel" class="mb go" type="button">취소</button></div></div>
+      <div id="dgrBackupConfirm" hidden><header class="dgrPopupHeader"><h4>복원할 기록 확인</h4><button class="dgrPopupClose" type="button" aria-label="기록 복원 취소" title="기록 복원 취소" data-dgr-cancel="dgrBackupCancel"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><p id="dgrBackupSummary"></p><div class="menu2"><button id="dgrBackupApply" class="mb" type="button">복원하기</button><button id="dgrBackupCancel" class="mb go" type="button">취소</button></div></div>
       <p id="dgrBackupStatus" aria-live="polite" role="status"></p>
     </section>
     <button id="oReset" class="mb o" type="button">캐릭터 초기화</button>
-    <button id="oClose" class="mb o" type="button">닫기</button>
+    
+    </div>
   </div>
-  <div id="rs" class="panel">
-    <h2 class="o">캐릭터 초기화</h2>
+  <div id="rs" class="panel dgrPopup">
+    <header class="dgrPopupHeader"><h2 class="o">캐릭터 초기화</h2><button class="dgrPopupClose" type="button" aria-label="캐릭터 초기화 취소" title="캐릭터 초기화 취소" data-dgr-cancel="rsNo"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <div class="dgrPopupBody">
     <p id="rsMsg" class="o"></p>
     <div class="menu2"><button id="rsOk" class="mb o" type="button" style="background:#7a1a14">초기화</button><button id="rsNo" class="mb go o" type="button">취소</button></div>
+    </div>
   </div>
-  <div id="pw" class="panel">
-    <h2 class="o">개발자 모드</h2>
+  <div id="pw" class="panel dgrPopup">
+    <header class="dgrPopupHeader"><h2 class="o">개발자 모드</h2><button class="dgrPopupClose" type="button" aria-label="개발자 모드 취소" title="개발자 모드 취소" data-dgr-cancel="pwNo"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <div class="dgrPopupBody">
     <input id="pwIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="비밀번호">
     <p id="pwMsg" class="o"></p>
     <div class="menu2"><button id="pwOk" class="mb go o" type="button">확인</button><button id="pwNo" class="mb o" type="button">취소</button></div>
+    </div>
   </div>
-  <div id="dev" class="panel">
-    <h2 class="o">개발자 모드</h2>
+  <div id="dev" class="panel dgrPopup">
+    <header class="dgrPopupHeader"><h2 class="o">개발자 모드</h2><button class="dgrPopupClose" type="button" aria-label="개발자 모드 닫기" title="개발자 모드 닫기" id="dClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <div class="dgrPopupBody">
     <div class="row o"><span>레벨 <b id="dLv">1</b></span><span class="bt"><button data-lv="-10">-10</button><button data-lv="-1">-1</button><button data-lv="1">+1</button><button data-lv="10">+10</button><button data-lv="100">+100</button></span></div>
     <div class="row o"><span>무적</span><button id="dGod" class="tg" type="button"></button></div>
     <div class="row o"><span>스킬 대기시간 없음</span><button id="dCd" class="tg" type="button"></button></div>
@@ -393,10 +438,12 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="row o col"><span>바로 가기</span><span class="bt" id="dGo"></span></div>
     <div class="row o"><span>던전</span><span class="bt"><button id="dDun" type="button">바로 생성</button></span></div>
     <div class="row o"><span>전직 확인 (Lv50)</span><span class="bt"><button id="dJob" type="button">전직 확인</button></span></div>
-    <button id="dClose" class="mb o" type="button">닫기</button>
+    
+    </div>
   </div>
-  <div id="inv" class="panel">
-    <h2 class="o">가방</h2>
+  <div id="inv" class="panel dgrPopup">
+    <header class="dgrPopupHeader"><h2 class="o">가방</h2><button class="dgrPopupClose" type="button" aria-label="가방 닫기" title="가방 닫기" id="invClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <div class="dgrPopupBody">
     <div id="invS" class="ist o"></div>
     <div class="ist o">착용 중인 장비</div>
     <div id="invE" class="eqg"></div>
@@ -404,29 +451,35 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="ist o" id="invN"></div>
     <div id="invG" class="ivg"></div>
     <p id="invReserve" aria-live="polite"></p>
-    <div class="menu2"><button id="invSell" class="mb o" type="button">일반·고급 모두 팔기</button><button id="invClose" class="mb go o" type="button">닫기</button></div>
+    <button id="invSell" class="mb o" type="button">일반·고급 모두 팔기</button>
+    </div>
   </div>
   <div id="invPop"><div id="invD" class="o"></div></div>
-  <div id="zones" class="panel">
-    <h2 class="o">사냥터 이동</h2>
+  <div id="zones" class="panel dgrPopup">
+    <header class="dgrPopupHeader"><h2 class="o">사냥터 이동</h2><button class="dgrPopupClose" type="button" aria-label="사냥터 이동 닫기" title="사냥터 이동 닫기" id="zClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <div class="dgrPopupBody">
     <p class="ist o" id="zMsg">지나온 사냥터로 다시 갈 수 있어요</p>
     <div id="zList" style="display:flex;flex-direction:column;gap:6px"></div>
-    <button id="zClose" class="mb go o" type="button">닫기</button>
+    
+    </div>
   </div>
-  <div id="skw" class="panel">
-    <h2 class="o">스킬</h2>
+  <div id="skw" class="panel dgrPopup">
+    <header class="dgrPopupHeader"><h2 class="o">스킬</h2><button class="dgrPopupClose" type="button" aria-label="스킬 닫기" title="스킬 닫기" id="skwClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <div class="dgrPopupBody">
     <div class="row o" id="skwAutoRow"><span>스킬 자동 사용</span><button id="skwAuto" class="tg" aria-pressed="false" type="button">꺼짐</button></div>
     <p class="ist o" id="skwAutoHint">각 스킬의 자동 사용을 선택할 수 있어요. 전투 중에는 버튼을 눌러 직접 사용할 수 있어요.</p>
     <div class="ist o" id="skwP"></div>
     <div id="skwL" style="display:flex;flex-direction:column;gap:6px"></div>
-    <div class="menu2"><button id="skwClose" class="mb go o" type="button">닫기</button></div>
+    </div>
   </div>
-  <div id="shop" class="panel">
-    <h2 class="o">떠돌이 상인 두루</h2>
+  <div id="shop" class="panel dgrPopup">
+    <header class="dgrPopupHeader"><h2 class="o">떠돌이 상인 두루</h2><button class="dgrPopupClose" type="button" aria-label="상점 닫기" title="상점 닫기" id="shopClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
+    <div class="dgrPopupBody">
     <div class="ist o" id="shopG"></div>
     <p id="shopMsg" class="o"></p>
     <div id="shopL" style="display:flex;flex-direction:column;gap:6px"></div>
-    <div class="menu2"><button id="shopInv" class="mb o" type="button">가방 (팔기)</button><button id="shopClose" class="mb go o" type="button">닫기</button></div>
+    <div class="menu2"><button id="shopInv" class="mb o" type="button">가방 (팔기)</button></div>
+    </div>
   </div>
   <div id="glLost" role="alert"><div>3D 그래픽 연결이 일시적으로 끊어졌어요.<br>자동으로 복구될 때까지 게임을 잠시 멈춥니다.</div><button id="glReload" class="mb o" type="button">복구되지 않으면 새로고침</button></div>
   <div id="err">이 기기에서 3D 그래픽(WebGL)을 켤 수 없어요.<br>Safari나 Chrome 최신 버전에서 열어 주세요.</div>
@@ -6615,11 +6668,116 @@ function updateDungeons(dt) {
 
 /* ───────── 메인 루프 ───────── */
 const clock = new THREE.Clock();
+/* DGR_REGIONAL_BGM_V1: shared WebAudio context, bounded on-demand cache, one active loop. */
+const bgm = (() => {
+  const KE='dgr-bgm-enabled-v1', KV='dgr-bgm-volume-v1';
+  let enabled=true,volume=60, unlocked=false, active=null,fading=null,pending=null,serial=0,ctx=null,pausedTrack=null;
+  let lastTick=-Infinity,lastWanted='town',bossUntil=0,failedKey='',failedAt=0;
+  const cache=new Map(), FADE=1.05;
+  try { enabled=localStorage.getItem(KE)!=='0'; const v=localStorage.getItem(KV); if(v!==null && Number.isFinite(+v))volume=clamp(Math.round(+v),0,100); } catch(e){}
+  const el=$('oBgm'), range=$('oBgmVolume'), val=$('bgmValue'), status=$('bgmStatus');
+  const trackFor=(z,mode)=>mode==='title'||mode==='town'?'town':mode==='boss'?'boss':mode==='dungeon'?'dungeon':'region_'+String(clamp(Number.isInteger(z)?z:0,0,24)).padStart(2,'0');
+  const titleFor=k=>k==='town'?'마을 / 메인 화면':k==='boss'?'보스 전투':k==='dungeon'?'던전':BIOMES[Number(k.slice(-2))]?.name||'사냥터';
+  const draw=()=>{el.classList.toggle('on',enabled);el.textContent=enabled?'켜짐':'꺼짐';el.setAttribute('aria-pressed',String(enabled));range.value=String(volume);val.textContent=volume+'%';status.textContent=!enabled?'배경 음악 꺼짐':!unlocked?'화면을 누르면 음악이 재생됩니다':document.hidden?'일시 정지':active?titleFor(active.key):pending?'음악 불러오는 중…':failedKey===lastWanted?'다시 시도할 때까지 음악 없음':'음악 준비 중';};
+  const level=()=>volume/100*.76;
+  function persist(){try{localStorage.setItem(KE,enabled?'1':'0');localStorage.setItem(KV,String(volume));}catch(e){}}
+  function abort(){if(pending){pending.controller.abort();pending=null;}serial++;}
+  function dispose(node){if(!node)return;try{node.src.stop();}catch(e){}try{node.src.disconnect();node.gain.disconnect();}catch(e){}}
+  function stop(remember=false){
+    abort();
+    if(active&&remember&&ctx){pausedTrack={key:active.key,offset:(active.offset+Math.max(0,ctx.currentTime-active.begin))%active.buffer.duration};}
+    else if(!remember)pausedTrack=null;
+    dispose(active);dispose(fading);active=fading=null;draw();
+  }
+  function ramp(g,to,duration){if(!ctx)return;const now=ctx.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(to,now+duration);}
+  function start(key,buffer){
+    if(!ctx||document.hidden||!enabled||ctx.state!=='running'||lastWanted!==key)return;
+    if(active?.key===key)return;
+    dispose(fading);fading=null;
+    const old=active, gain=ctx.createGain(), src=ctx.createBufferSource(), now=ctx.currentTime;
+    const offset=pausedTrack?.key===key?pausedTrack.offset%buffer.duration:0;
+    pausedTrack=null;
+    src.buffer=buffer;src.loop=true;src.loopStart=0;src.loopEnd=buffer.duration;
+    gain.gain.setValueAtTime(0,now);src.connect(gain).connect(ctx.destination);
+    const node={key,src,gain,buffer,begin:now,offset};active=node;
+    src.onended=()=>{try{src.disconnect();gain.disconnect();}catch(e){}if(fading===node)fading=null;if(active===node){active=null;draw();}};
+    src.start(now,offset);ramp(gain.gain,level(),FADE);
+    if(old){fading=old;ramp(old.gain.gain,0,FADE);try{old.src.stop(now+FADE+.03);}catch(e){dispose(old);}}
+    draw();
+  }
+  function cachePut(k,b){cache.delete(k);cache.set(k,b);while(cache.size>3)cache.delete(cache.keys().next().value);}
+  function request(key){
+    if(active?.key===key){if(pending&&pending.key!==key)abort();return;}
+    if(pending?.key===key)return;
+    if(failedKey===key && performance.now()-failedAt<10000)return;
+    abort();
+    if(cache.has(key)){const b=cache.get(key);cachePut(key,b);start(key,b);return;}
+    const id=serial,controller=new AbortController(),origin=ctx;
+    pending={key,controller};draw();
+    fetch('assets/music/'+key+'.m4a',{signal:controller.signal})
+      .then(r=>{if(!r.ok)throw Error('Music HTTP '+r.status);return r.arrayBuffer();})
+      .then(b=>origin.decodeAudioData(b))
+      .then(buffer=>{
+        if(id!==serial||ctx!==origin||pending?.key!==key)return;
+        pending=null;failedKey='';cachePut(key,buffer);start(key,buffer);
+      }).catch(e=>{
+        if(id!==serial)return;
+        pending=null;if(e.name!=='AbortError'){failedKey=key;failedAt=performance.now();console.info('BGM unavailable:',key);}
+        draw();
+      });
+  }
+  function tick(bossActive=false,force=false){
+    const now=performance.now();
+    if(bossActive)bossUntil=now+2800;
+    if(!started||inTown)bossUntil=0;
+    if(!force&&now-lastTick<200)return;lastTick=now;
+    const mode=!started?'title':inTown?'town':now<bossUntil?'boss':inDungeon?'dungeon':'field';
+    lastWanted=trackFor(zoneNow(),mode);
+    if(!enabled||document.hidden||glLost||!unlocked||!ctx||ctx.state!=='running'){
+      if(active||pending||fading)stop(true);return;
+    }
+    request(lastWanted);
+  }
+  function bindContext(){
+    if(!AC)return;
+    if(ctx!==AC){
+      if(ctx){stop(false);cache.clear();}
+      ctx=AC;
+      ctx.addEventListener('statechange',()=>{
+        if(ctx!==AC)return;
+        if(ctx.state==='running'){unlocked=true;tick(false,true);}
+        else if(active||pending||fading)stop(true);
+      });
+    }
+  }
+  function unlock(){
+    if(document.hidden)return;
+    // Only invoked from a real pointer/click/key gesture or the BGM option.
+    audioOn();bindContext();if(!ctx)return;
+    if(ctx.state==='running'){unlocked=true;tick(false,true);return;}
+    try{Promise.resolve(ctx.resume()).then(()=>{if(ctx.state==='running'){unlocked=true;tick(false,true);draw();}}).catch(()=>{});}catch(e){}
+  }
+  // Capture click / pointerup / keydown also covers title selection and iOS autoplay-policy activation.
+  for(const e of ['click','pointerup','keydown'])document.addEventListener(e,event=>{
+    if(!event.isTrusted)return;
+    if(!unlocked||!ctx||ctx.state!=='running')unlock();
+  },{capture:true,passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(active||pending||fading)stop(true);}else tick(false,true);});
+  addEventListener('pagehide',()=>stop(true));addEventListener('pageshow',()=>tick(false,true));
+  $('cv').addEventListener('webglcontextlost',()=>stop(true));
+  $('cv').addEventListener('webglcontextrestored',()=>tick(false,true));
+  el.addEventListener('click',e=>{e.stopPropagation();enabled=!enabled;persist();if(enabled){unlock();tick(false,true);}else stop(false);draw();});
+  range.addEventListener('input',()=>{volume=clamp(Math.round(Number(range.value)),0,100);if(active)ramp(active.gain.gain,level(),.12);if(fading)ramp(fading.gain.gain,0,.12);persist();draw();});
+  draw();
+  return {tick,draw,inspect:()=>({enabled,volume,unlocked,active:active?.key||null,fading:fading?.key||null,pending:pending?.key||null,wanted:lastWanted,cache:[...cache.keys()],context:ctx?.state||null,currentTime:active&&ctx?active.offset+ctx.currentTime-active.begin:null,loop:active?.src.loop||false,decodedSeconds:active?.buffer.duration||null,trackMap:BIOMES.map((b,i)=>[b.name,trackFor(i,'field')]),hidden:document.hidden})};
+})();
+window.__DGR_BGM=()=>bgm.inspect();
+
 let hpLast = -1, hpMaxLast = -1, emberT = 0, saveT = 0, smokeT = 0, leafT = 0, moteT = 0;
 const bossUI = $('boss'), bossF = $('bossF'), bossT = bossUI.querySelector('.t');
 function frame() {
   requestAnimationFrame(frame);
-  if (glLost) { clock.getDelta(); return; }
+  if (glLost) { clock.getDelta(); bgm.tick(false,true); return; }
   const real = Math.min(clock.getDelta(), .05);
   let dt = real;
   if (hitstop > 0) { hitstop -= real; dt = 0; }
@@ -6677,6 +6835,7 @@ function frame() {
     } else if (T.style.display !== 'none') { T.style.display = 'none'; tgtE = null; } }
   const bossE = enemies.find(e => e.K.boss && e.alive && e.state !== 'idle' && e.state !== 'wander' && e.state !== 'return');
   const bossOn = !!bossE;
+  bgm.tick(bossOn);
   if (bossOn && bossT.textContent !== monName(bossE)) bossT.textContent = monName(bossE);
   bossUI.style.display = 'none';
   if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.maxHp) + '%';
@@ -6694,7 +6853,7 @@ let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
 function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); $('invPop').classList.remove('on'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
-function drawOpt() { tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; }
+function drawOpt() { tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; bgm.draw(); }
 function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
 const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
@@ -6753,12 +6912,12 @@ function drawInv() {
   let cmp = '';
   if (cur) { const cs = itemStats(cur); cmp = '<br>' + Object.keys({ ...st, ...cs }).map(k => { const d = (st[k] || 0) - (cs[k] || 0); if (!d) return ''; const v = k === 'crit' || k === 'mv' ? Math.round(d * 1000) / 10 + '%' : k === 'rg' ? (+d.toFixed(1)) + '/s' : d; return `<span class="${d > 0 ? 'up2' : 'dn2'}">${ST_N[k]} ${d > 0 ? '▲' : '▼'}${String(v).replace('-', '')}</span>`; }).filter(Boolean).join(' · ') + ' <small>(지금 착용한 것과 비교)</small>'; }
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
-  D.innerHTML = `<div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</div></div>${cmp}
+  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemName(it)}</h3><small>${GRADE[it.g]} · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</div></div>${cmp}
   ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}</div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} · ${rate}%)</button>` : '<button type="button" disabled>최대 강화</button>'}
-  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)}</button>` : ''}<button type="button" data-a="close">닫기</button></div>
-  ${!f.eq && !shopNear ? '<small>팔기는 캠프 상인에게서 할 수 있어요.</small>' : it.e >= 5 && it.e < MAX_ENC ? '<small>+6부터는 강화에 실패하면 한 단계 내려가요.</small>' : ''}`;
+  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)}</button>` : ''}</div>
+  ${!f.eq && !shopNear ? '<small>팔기는 캠프 상인에게서 할 수 있어요.</small>' : it.e >= 5 && it.e < MAX_ENC ? '<small>+6부터는 강화에 실패하면 한 단계 내려가요.</small>' : ''}</div>`;
 }
 function invAct(a) {
   const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
@@ -6865,6 +7024,9 @@ mini.addEventListener('click', e => { e.stopPropagation(); audioOn(); if (!start
 $('zones').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; e.stopPropagation(); audioOn(); goZone(+b.dataset.z); });
 tap('zClose', closeMenus);
 tap('bOpt', () => { drawOpt(); drawGraphicsQuality(); show('opt'); });
+for(const b of document.querySelectorAll('button[data-dgr-cancel]'))b.addEventListener('click',e=>{
+  e.stopPropagation(); $(b.dataset.dgrCancel).click();
+});
 tap('gear', () => { drawOpt(); drawGraphicsQuality(); show('opt'); });
 for (const [id,q] of [['qHigh','high'],['qMid','mid'],['qLow','low']]) tap(id, () => applyGraphicsQuality(q));
 tap('oSnd', () => { S.snd = S.snd === false; drawOpt(); refreshHud(true); });
