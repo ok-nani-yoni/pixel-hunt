@@ -235,6 +235,47 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #game .dgrPopupClose:active{background:#623a2f}
 #game .dgrPopupClose:focus-visible{outline:2px solid #ffd27a;outline-offset:-2px}
 
+/* DGR_FORGED_HUD_V1 — icon art only. Preserve the three original hit boxes and anchors. */
+#game :is(#gear,#bag,#scrollB){
+  isolation:isolate;
+  border-color:#181511;
+  border-radius:4px;
+  background:linear-gradient(151deg,#766953 0%,#3c342b 34%,#2e281f 69%,#776247 100%);
+  box-shadow:inset 0 0 0 1px #ad9369, 0 2px 0 #1a150f, 0 3px 4px #08080570;
+}
+#game :is(#gear,#bag,#scrollB)::before{
+  content:"";position:absolute;inset:3px;border:1px solid #96764e59;border-radius:2px;
+  background:
+    radial-gradient(circle at 1px 1px,#d9b47a 0 1px,#3c2a1e 1.35px,transparent 1.7px) 0 0/4px 4px no-repeat,
+    radial-gradient(circle at 3px 1px,#d9b47a 0 1px,#3c2a1e 1.35px,transparent 1.7px) 100% 0/4px 4px no-repeat,
+    radial-gradient(circle at 1px 3px,#a98b64 0 1px,#37271c 1.35px,transparent 1.7px) 0 100%/4px 4px no-repeat,
+    radial-gradient(circle at 3px 3px,#a98b64 0 1px,#37271c 1.35px,transparent 1.7px) 100% 100%/4px 4px no-repeat,
+    radial-gradient(ellipse at 48% 39%,var(--dgr-inset-center),var(--dgr-inset-edge) 78%);
+  box-shadow:inset 0 1px 2px #100d0bd6;z-index:-1;pointer-events:none;
+}
+#game #gear{padding:0;--dgr-inset-center:#3c5054;--dgr-inset-edge:#20292e}
+#game #bag{--dgr-inset-center:#524033;--dgr-inset-edge:#2d2421}
+#game :is(#gear,#bag)>svg,#game #scrollB>.dgrRecallArt{
+  position:absolute;inset:0;margin:auto;display:block;pointer-events:none;
+  vertical-align:initial;filter:drop-shadow(0 1px 0 #17110c);
+}
+#game #gear>svg{width:27px;height:27px}
+#game #bag>svg{width:30px;height:30px}
+@media (hover:hover){
+  #game :is(#gear,#bag,#scrollB):hover{border-color:#c4a87b}
+}
+#game :is(#gear,#bag,#scrollB):active{box-shadow:inset 0 0 0 1px #b69158, inset 0 2px 4px #070708b0}
+#game :is(#gear,#bag):active>svg,#game #scrollB:active>.dgrRecallArt{translate:0 1px}
+#game :is(#gear,#bag,#scrollB):focus-visible:not(.cast){outline:2px solid #fae1a5;outline-offset:1px}
+
+#game #scrollB{--dgr-inset-center:#345459;--dgr-inset-edge:#283239}
+#game #scrollB>svg:not(.dgrRecallArt){visibility:hidden} /* Legacy shop thumbnail stays unchanged. */
+#game #scrollB>.dgrRecallArt{width:30px;height:30px;margin:auto;translate:0 -1px}
+#game #scrollB:active>.dgrRecallArt{translate:0 0}
+#game #scrollB #scrollN{right:3px;bottom:3px;min-width:10px;padding:1px 2px;line-height:1;
+  border:1px solid #845e41;border-radius:2px;background:#251b17;color:#fff1cd;z-index:1}
+#game #scrollB.cast{outline-color:#86dce3}
+
 /* DGR_PIXEL_ICON_CSS_V1 — icon-only layout, original button bounds unchanged */
 #start .cb .dgrClassGlyph{position:absolute;z-index:1;top:4px;left:5px;width:22px;height:22px;display:grid;place-items:center;background:#121b1a;border:1px solid var(--role,#aa936d);pointer-events:none}
 #start .cb .dgrClassGlyph svg{width:17px;height:17px;display:block;margin:0;filter:none}
@@ -351,7 +392,6 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #oBgmVolume{flex:1;min-width:70px;accent-color:#deb771;touch-action:pan-x;cursor:pointer}
 #bgmValue{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 #bgmStatus{color:#b6c8b0;flex:1 0 100%;font:700 11px/1.3 system-ui,sans-serif}
-#hotspotName{display:none;position:absolute;left:0;top:0;pointer-events:none;padding:3px 8px;font:900 11px/1.1 system-ui,sans-serif;color:#ffe1a0;border:1px solid #b49350;background:rgba(30,37,22,.87);white-space:nowrap;will-change:transform;box-shadow:0 2px #272014;z-index:1}
 /* DIGIRI ranking preview -- antique gold and forest-dark palette from title screen. */
 #start #bRank{grid-column:1/-1;min-height:38px!important;font-size:14px!important;background:linear-gradient(#3d5144,#223731)!important;color:#f5dda2!important}
 #rankHud{position:absolute;left:calc(57px + var(--sl));top:calc(env(safe-area-inset-top) + 60px);width:42px;height:40px;border:2px solid #17120c;box-shadow:inset 0 0 0 2px #a2854c,0 3px 0 #101411;background:#293f35;color:#f7d88b;font:900 11px/1 system-ui,sans-serif;cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
@@ -421,6 +461,29 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #game .dgrPlayerName[hidden]{display:none}
 #start .classRole.dgrNamed{color:#ffe1a5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-height:355px){#dgrCharacterNameDialog form{padding:10px 14px;gap:5px}#dgrCharacterNameDialog h2{font-size:18px}#dgrNameInput,#dgrCharacterNameDialog button{min-height:40px}}
+/* DGR_CHARACTER_RENAME_V1 */
+#dgrRenameDialog{width:min(94vw,430px);max-height:calc(100dvh - 18px);overflow:auto;margin:auto;padding:0;border:2px solid #c3a36c;box-shadow:0 0 0 3px #182922,0 12px 40px #000b;background:linear-gradient(135deg,#22382e,#101e1b);color:#f4e3bf;font:700 13px/1.4 system-ui;touch-action:pan-y}
+#dgrRenameDialog::backdrop{background:#060d0bd9}
+#dgrRenameDialog form{padding:15px 18px;display:grid;gap:7px}
+#dgrRenameDialog h2{font:900 21px/1.2 system-ui;margin:0;color:#ffd994}
+#dgrRenameDialog p{margin:0}
+#dgrRenameDialog .renameClass{color:#bef0c4;font-size:12px}
+#dgrRenameDialog .renameFee{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;background:#0c1916;border:1px solid #937b4f;color:#f5dfac}
+#dgrRenameDialog .renameFee b{color:#ffdb83}
+#dgrRenameDialog label{color:#e1cba0;font-size:12px}
+#dgrRenameInput{width:100%;min-height:42px;border:1px solid #bca16c;background:#0c1914;color:#fff1cd;padding:8px 10px;font:800 16px/1.2 system-ui;outline-offset:2px;user-select:text;-webkit-user-select:text;touch-action:manipulation;border-radius:0}
+#dgrRenameInput:focus{outline:2px solid #f4c76e}
+#dgrRenameNotice{font-size:12px;color:#cbd8c6}
+#dgrRenameConsentWrap,#dgrRenameFeeWrap{background:#182a21;padding:7px;display:flex;align-items:flex-start;gap:7px}
+#dgrRenameConsentWrap[hidden],#dgrRenameFeeWrap[hidden]{display:none}
+#dgrRenameDialog input[type=checkbox]{accent-color:#d8b16d;flex:none;margin-top:2px;width:17px;height:17px}
+#dgrRenameStatus{min-height:16px;font-size:12px;color:#f4d08e}
+#dgrRenameStatus.bad{color:#ffb4a0}
+#dgrRenameDialog .renameActions{display:grid;grid-template-columns:1fr 1.65fr;gap:7px}
+#dgrRenameDialog button{min-height:43px;cursor:pointer;font:850 13px/1.1 system-ui;border:1px solid #988557;background:#263d32;color:#e5d6b9;touch-action:manipulation}
+#dgrRenameDialog button[type=submit]{background:linear-gradient(#e6c47e,#ac8245);color:#231e15;border-color:#ffe8ab}
+#dgrRenameDialog button:disabled{opacity:.5;cursor:default}
+@media(orientation:landscape) and (max-height:440px){#dgrRenameDialog form{padding:10px 12px;gap:5px}#dgrRenameDialog h2{font-size:18px}#dgrRenameDialog button,#dgrRenameInput{min-height:39px}#dgrRenameConsentWrap,#dgrRenameFeeWrap{padding:4px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -472,10 +535,22 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.12</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.13</span></footer>
       </section>
     </div>
   </div>
+  <dialog id="dgrRenameDialog" aria-labelledby="dgrRenameTitle">
+    <form id="dgrRenameForm" novalidate>
+      <span class="renameClass" id="dgrRenameClass"></span><h2 id="dgrRenameTitle">캐릭터 이름 변경</h2>
+      <div class="renameFee"><span>변경 비용 <b id="dgrRenameCost"></b></span><span>보유 <b id="dgrRenameBalance"></b></span></div>
+      <label for="dgrRenameInput">새 이름 · 2~16자</label><input id="dgrRenameInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="dgrRenameStatus">
+      <p id="dgrRenameNotice">캐릭터와 장비, 레벨 및 기록은 유지됩니다.</p>
+      <label id="dgrRenameConsentWrap" hidden><input id="dgrRenameConsent" type="checkbox">이 캐릭터의 공개 랭킹 이름도 변경하는 데 동의합니다. 기존 순위 기록과 다른 직업 이름은 유지됩니다.</label>
+      <label id="dgrRenameFeeWrap" hidden><input id="dgrRenameFeeAgree" type="checkbox">이름 변경에 10,000환을 사용합니다.</label>
+      <p id="dgrRenameStatus" role="status" aria-live="polite"></p>
+      <div class="renameActions"><button id="dgrRenameCancel" type="button">돌아가기</button><button id="dgrRenameConfirm" type="submit">이름 변경</button></div>
+    </form>
+  </dialog>
   <dialog id="dgrCharacterNameDialog" aria-labelledby="dgrNameTitle">
     <form id="dgrNameForm" novalidate>
       <span class="nameBadge" id="dgrNameClass"></span>
@@ -529,6 +604,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="opt" class="panel dgrPopup">
     <header class="dgrPopupHeader"><h2 class="o">옵션</h2><button class="dgrPopupClose" type="button" aria-label="옵션 닫기" title="옵션 닫기" id="oClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
     <div class="dgrPopupBody">
+    <button id="oRename" class="mb o" type="button">캐릭터 이름 변경</button>
     <div class="row o"><span>효과음</span><button id="oSnd" class="tg" type="button"></button></div>
     <div class="row o" id="bgmRow"><span>배경 음악</span><button id="oBgm" class="tg" type="button" aria-pressed="true">켜짐</button>
       <label class="bgmVolume" for="oBgmVolume"><span>음악 볼륨</span><input type="range" id="oBgmVolume" min="0" max="100" step="5" value="60" aria-label="배경 음악 볼륨"><output id="bgmValue" for="oBgmVolume">60%</output></label><small id="bgmStatus" role="status"></small>
@@ -653,8 +729,34 @@ function pix(rows, pal) {
 function pixelArt(atlas){return Object.fromEntries(Object.entries(atlas).map(([key,[rows,pal]])=>[key,pix(rows,pal)]));}
 const ICON = pixelArt({"heart":[["..................","..................","..................","....oooo...oooo...","...ommmmo.ommmmo..","..ommMMMmomsssmmo.","..omMmmmmmsmmmmmo.","..odmmmmmmmmmmmmd.","..oddddmmmmmmmmdd.","..omddddmmmmmmddo.","...oddddmmmmdddd..","....oddddmmdddd...",".....odddddddd....","......odddddo.....",".......odddo......","........odo.......",".........o........",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"heartG":[["..................","..................","..................","....oooo...oooo...","...ommmmo.ommmmo..","..ommMMMmomsssmmo.","..omMmmmmmsmmmmmo.","..odmmmmmmmmmmmmd.","..oddddmmmmmmmmdd.","..omddddmmmmmmddo.","...oddddmmmmdddd..","....oddddmmdddd...",".....odddddddd....","......odddddo.....",".......odddo......","........odo.......",".........o........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"regen":[["..................","..................","..................","....oooo...oooo...","...ommmmo.ommmmo..","..ommMMMmomsssmmo.","..omMmmmmmsmmmmmo.","..odmmmmmmmmmmmmd.","..oddddmmmmmmoood.","..omddddmmmmmoGoo.","...oddddmmmooogooo","....oddddmmoGgggGo",".....odddddooogooo","......odddddooGo..",".......odddo.ooo..","........odo.......",".........o........",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"sword":[["..................","...............oo.",".............osmo.","............os1mo.","...........osmmdo.","..........os1mdmo.",".........oMmmdmo..","........oMmmdmo...","....ooooMmmdmo....","...oGggommdmo.....","...ogGggodmo......","...oggGggoo.......","...ooogGggo.......","..owwwogGgo.......",".oGwwwwoogo.......",".owWwoo..o........","..ooW.............",".................."],{"o":"#141927","m":"#768daa","M":"#f3f9f5","d":"#3c4d62","s":"#c0d682","w":"#75504b","W":"#dcaa74","k":"#598575","K":"#b4e6bd","q":"#2d504b","g":"#ebbc5a","G":"#fff5be"}],"coin":[["..................","..................","......ooooooo.....","....oddddddddoo...","...oddmsmmmmmddo..","...odmMMMMMMmmddo.","..oddsmmdddmMMmdo.","..odMmmmdMdmmmmdo.","..odmmmmdMdmmmmdo.","..odmmmmdMdmmmddo.","..odmmmmdMdmmWddo.","..odmmmmdddmWmddo.","..oddmWWWWWWmdddo.","...odmmmmmmmmddo..","....odddddddddo...",".....ooooooooo....","..................",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"skull":[["..................","..................",".....oooooooo.....","....oMMsssMMmo....","...oMssMMMMMmmo...","..oMMsMMMMMMmmmo..","..oMsMMMMMMMMmmo..","..oMoooMMMooommo..","..oMoooMMMooommo..","..oMoooMMMooommo..","..oMMMMMddmmmmmo..","...oommmmmmmmMo...",".....mmmmmmmmo....",".....ommmmmmmo....",".....omomomomo....",".....ooooooooo....","..................",".................."],{"o":"#141927","m":"#768daa","M":"#f3f9f5","d":"#3c4d62","s":"#c0d682","w":"#75504b","W":"#dcaa74","k":"#598575","K":"#b4e6bd","q":"#2d504b","g":"#ebbc5a","G":"#fff5be"}],"gear":[["..................",".......oooo.......",".......oMMM.......","..o...ooMmoo..oo..",".omooomMmmmmoommo.",".omMMMMMmmmmmmmmo.","omMmmmmoooommmmmmo",".ommmmo....ommmmo.","..ommo......oKmo..","..omKo......omdo..","..ommo......omdo..",".ommmmo....ommdmo.","ommddmmoooommddmmo",".ommmdddmmmddmmmo.",".ommoommdmmdooomo.","..oo..oodddo...o..",".......ommo.......",".......oooo......."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"bag":[["..................",".......oooo.......","......ow...oo.....","......ow...wo.....",".....oo.....oo....","...ooooooooooooo..","...ooMMMMMMMmmoo..","..ooMmmmmmmmmmmoo.","..oMmmmmmmmmmmmoo.",".owommmoooommmmoo.",".owommmoGgommmmdo.",".owddddoggodddddo.",".owddddoggodddddo.",".odddddoooodddddo.",".oddWWddddddddddo.",".owdddWWWWWWWdddo.","..owddddddddddwo..","...oooooooooooo..."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"scroll":[["..................","..................","..ooooooooooooo...","..odddddddddddMo..",".oMMMMMMMMMMMMddo.",".owwMMMMMMMMMMww..","..oowwwwwwwwwwMo..","....oMMMMdMMMoo...","....oMMMdKdMMo....","....oMMdKqKdMo....","....oMdqKGKqdo....","....oMdKqGqKdo....","..oooMdqqGqqdo....","..oMMMMddqqddo....",".oMMMMMMMddMMMoo..",".oMwwwwwwwwwwwwo..","..oMwwwwwwwwwwMo..","...oooooooooooo..."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"archer":[["..................",".........oo.......",".......oowWoo.....","......owWWwwo.....",".....owW1wwoo.....",".....oW1woo..s....","....owWwo....so...","....oKwo.....soo..","...owWWWWWWWoooGo.","...owooooooooooo..","...owkwo.....so...","....oKdwo....s....","....owd1woo.s.....",".....owd1wwoo.....","......ooddwwo.....","........ooddo.....","..........oo......",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"mage":[["..................",".........2..ooo...","............dmo.1.","........oo.dGGdo..",".......1oModGgdooo","........omdGgggdmo","........omdggggdmo","........ommddgdmmo",".......owommmdmMo.","......owWommmMmmo.",".....owWwwoommoo..","....owWwdo..oo.2..","...owWwdo.........","..owWwdwo.........","..oWwdwo..........","..owwwo...........","...ooo............",".................."],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"play":[["..................","..................",".....ooo..........",".....ommoo........",".....oMmmmo.......",".....omMMmmo......",".....ommmMmmoo....",".....ommmmMMmmo...",".....ommmmmmMmmo..",".....ommmmmmmmmo..",".....ommmmmddmo...",".....ommmddmmmo...",".....omddmmmoo....",".....odmmmmo......",".....ommmmo.......",".....ommoo........",".....ooo..........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"home":[["..................","..................",".........o........","........oMo.......",".......oMmMo......",".....oMMmmmMoo....","....oMmmmmmmMmo...","...oMmmmmmmmmMmo..","..oMmmmmmmmmmmMmo.","..ommGmmmmmmGmmo..","..ooommmooommmoo..","....ommmooommmo...","....ommmooommmo...","....ommmooommmo...","....ommmooommmo...","....ooooooooooo...","..................",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"map":[["..................","..................",".....ooo.......oo.","...oomomoo...oomo.",".oomMMommmooommmo.",".oMMmmommmmommmmo.",".ommmmommmmommmmo.",".ommmmomGKmommmmo.",".ommmmoKmmKKmmmmo.",".ommmmKmmmmoKGmmo.",".ommmKommmmommmmo.",".ommKmommmmommmmo.",".omKmmommmmommmmo.",".ommmmommmmommmmo.",".ommmooommmommmoo.",".omoo...oomomoo...",".oo.......ooo.....",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"spark":[["..................",".........o........",".........o........","........oko....G..","........oMo.......",".......okMko......",".......okMko......",".....ookMMMkoo....","...ookkkMMMkkkoo..","..ookMMMMGMMMMkoo.","....ookkMMMkkoo...","......ooMMMoo.....",".......okMko......","........oMo.......","...G....oko.......",".........o........",".........o........",".................."],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"auto":[["..................","..................","...........oo.....",".....oooooommo..o.","....mmmmmmmmmmooo.","....mm.....oooMMo.","...mmo.....oMMMo..","...mo.......ooMo..","..mmo.........oo..","..................","..oo.........omm..","..oMoo.......om...","..oMMMo.....omm...",".oMMooo.....mm....",".ooommmmmmmmmm....",".o..ommoooooo.....",".....oo...........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"shop":[["..................","..................","..................","....ooooooooooo...","...omMMMMMMMMMmo..","...oMkmmmkmmmkMmo.","..oMmkmmmkmmmkmMo.",".ommmkmmmkmmmkmmmo",".ommmkmmmkmmmkmmo.","..ooooooooooooooo.","..owwooooowGGGGwo.","..owwooooowGGGGwo.","..owwooooowGGGGwo.","..owwooooowwwwwwo.","..oWWWWWWWWWWWWWo.","..ooooooooooooooo.","..................",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}]});
 $('icK').innerHTML = ICON.skull; $('icG').innerHTML = ICON.coin;
-$('gear').innerHTML=ICON.gear;
+$('gear').innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="dgrForgedSteel" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f9ebcc"/><stop offset=".44" stop-color="#c9d3ca"/><stop offset=".72" stop-color="#819999"/><stop offset="1" stop-color="#53686b"/></linearGradient><linearGradient id="dgrForgedBrass" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#d0ae6b"/><stop offset="1" stop-color="#77542e"/></linearGradient></defs>
+  <path d="M11.98,6.30 13.80,5.73 13.31,2.67 18.69,2.67 18.20,5.73 20.00,6.29 20.02,6.30 21.70,7.18 23.53,4.67 27.33,8.47 24.82,10.30 25.69,11.96 25.70,11.98 26.27,13.80 29.33,13.31 29.33,18.69 26.27,18.20 25.71,20.00 25.70,20.02 24.82,21.70 27.33,23.53 23.53,27.33 21.70,24.82 20.04,25.69 20.02,25.70 18.20,26.27 18.69,29.33 13.31,29.33 13.80,26.27 12.00,25.71 11.98,25.70 10.30,24.82 8.47,27.33 4.67,23.53 7.18,21.70 6.31,20.04 6.30,20.02 5.73,18.20 2.67,18.69 2.67,13.31 5.73,13.80 6.29,12.00 6.30,11.98 7.18,10.30 4.67,8.47 8.47,4.67 10.30,7.18 11.96,6.31Z M22.1 16a6.1 6.1 0 1 0-12.2 0 6.1 6.1 0 1 0 12.2 0Z" fill="#263537" stroke="#151e21" fill-rule="evenodd" stroke-width="2" stroke-linejoin="round" transform="translate(0 .8)"/>
+  <path d="M11.98,6.30 13.80,5.73 13.31,2.67 18.69,2.67 18.20,5.73 20.00,6.29 20.02,6.30 21.70,7.18 23.53,4.67 27.33,8.47 24.82,10.30 25.69,11.96 25.70,11.98 26.27,13.80 29.33,13.31 29.33,18.69 26.27,18.20 25.71,20.00 25.70,20.02 24.82,21.70 27.33,23.53 23.53,27.33 21.70,24.82 20.04,25.69 20.02,25.70 18.20,26.27 18.69,29.33 13.31,29.33 13.80,26.27 12.00,25.71 11.98,25.70 10.30,24.82 8.47,27.33 4.67,23.53 7.18,21.70 6.31,20.04 6.30,20.02 5.73,18.20 2.67,18.69 2.67,13.31 5.73,13.80 6.29,12.00 6.30,11.98 7.18,10.30 4.67,8.47 8.47,4.67 10.30,7.18 11.96,6.31Z M22.1 16a6.1 6.1 0 1 0-12.2 0 6.1 6.1 0 1 0 12.2 0Z" fill="url(#dgrForgedSteel)" stroke="#303f3e" stroke-width=".78" fill-rule="evenodd" stroke-linejoin="round"/>
+  <path d="M7.8 8.7 6.4 7.2 8 5.6l1.5 1.3m4-2.2.2-2.1h4.5m4.4 4.8L24 6m4 6.8h1.3M3 17.6v-3.7" fill="none" stroke="#fff4d7" stroke-opacity=".83" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27.5 21.4l1 1.6-3.8 3.5-1.7-1.3m-3.5.8-.5 3.3-5.1.2" fill="none" stroke="#49646a" stroke-width="1" opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="7.9" fill="#3c5155" stroke="#576e70" stroke-width=".7"/>
+  <circle cx="16" cy="16" r="6.25" fill="#263338" stroke="url(#dgrForgedBrass)" stroke-width="1.85"/>
+  <path d="M16 11.7l3.1 4.3-3.1 4.3-3.1-4.3Z" fill="url(#dgrForgedBrass)" stroke="#705031" stroke-width=".45"/>
+  <path d="M16 12.4v3.6h2.6" fill="none" stroke="#f7e4a6" stroke-width=".65" stroke-linecap="round"/>
+</svg>`;
 $('scrollB').querySelector('svg').outerHTML=ICON.scroll;
+$('scrollB').querySelector('svg').insertAdjacentHTML('afterend',`<svg class="dgrRecallArt" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="dgrRecallParchment" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c9"/><stop offset=".54" stop-color="#e5ce9c"/><stop offset="1" stop-color="#ad865a"/></linearGradient>
+    <linearGradient id="dgrRecallCurls" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9dba6"/><stop offset=".5" stop-color="#c89867"/><stop offset="1" stop-color="#8e5d3b"/></linearGradient>
+  </defs>
+  <path d="M5.5 5.2 25.2 3.6l2.9 2.4-1 4.3-3.3.8-2.3 11.3 2.3 2.5-1.3 4-20.4.5-.9-3.4 2.4-3 2-12.6L3.8 8Z" fill="#211b16" stroke="#211b16" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M7.2 7.7 24 6.9l-3.7 17.7-16.3 1.3 2.7-6.3Z" fill="url(#dgrRecallParchment)" stroke="#6b5036" stroke-width="1.05" stroke-linejoin="round"/>
+  <path d="M8.3 8.5 7 19.7m14.6-9.8-2.2 11.9" fill="none" stroke="#fff5d6" stroke-opacity=".78" stroke-width="1" stroke-linecap="round"/>
+  <path d="M7 5.1 24.8 3.8l2.9 2.35-.7 3.25-17.6 1.1-2.4-1.3-.6-2.4Z" fill="url(#dgrRecallCurls)" stroke="#805e41" stroke-width="1.05" stroke-linejoin="round"/>
+  <path d="M8.9 6.5 25 5.5m-.8 1.9 1.6-.2" fill="none" stroke="#fff0c5" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M5 23.2 19.8 22l2.9 2.1-.5 3.6L2.8 29l-.9-2.8 1.4-2.2Z" fill="url(#dgrRecallCurls)" stroke="#6c4c35" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M4.1 25.9l15.4-1.2 1.5.7" fill="none" stroke="#fff0c4" stroke-width="1.05" stroke-linecap="round"/>
+  <path d="M8.4 20 9 16.8q.25-3.4 4.06-4.2 3.96-.44 4.38 2.78l.02 3.82-4.1 1.42Z" fill="#2c5866" stroke="#634c3c" stroke-width=".65" stroke-linejoin="round"/>
+  <path d="M10.7 19.4v-2.96q.23-2.32 2.59-2.7 2.25-.32 2.47 1.51l-.05 3.46m-3.4-.73 1.25-1.48 1.1.95" fill="none" stroke="#a7e3dc" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18.7 13.5l1.45-.17m-2.15 7.1 1.58-.29" fill="none" stroke="#a68259" stroke-width=".8" stroke-linecap="round"/>
+</svg>`);
 for(const [sel,key] of Object.entries({'#bOpt':'gear','#hpr b':'heart','#auto':'auto','#skB':'spark','#shopB':'shop','#zones h2':'map','#opt h2':'gear','#inv h2':'bag','#shop h2':'shop','#skw h2':'spark'})) {
   const el=document.querySelector(sel);
   if(el) el.insertAdjacentHTML('afterbegin',ICON[key]);
@@ -5350,6 +5452,98 @@ function updateCharacterNameplate(){
  el.hidden=!show;if(show&&el.textContent!==name)el.textContent=name;
 }
 
+/* DGR_CHARACTER_RENAME_V1 */
+const RENAME_FEE=10000;
+const nameChangeCount=()=>Number.isSafeInteger(S.nameChanges)&&S.nameChanges>=0?S.nameChanges:0;
+const renameCost=()=>nameChangeCount()===0?0:RENAME_FEE;
+const renameKey=c=>'dgr-character-rename-pending-v1-'+c;
+let renameContext=null,renameBusy=false,renameOpenSeq=0;
+function readPendingRename(c=CUR){
+ try{const r=JSON.parse(localStorage.getItem(renameKey(c))||'null');
+  return r&&r.classId===c&&typeof r.uid==='string'&&!!cleanCharacterName(r.name)&&cleanCharacterName(r.name)===r.name&&!!cleanCharacterName(r.previous)&&cleanCharacterName(r.previous)===r.previous&&r.name!==r.previous&&Number.isSafeInteger(r.count)&&r.count>=0&&Number.isFinite(r.at)&&r.at>0&&r.fee===(r.count===0?0:RENAME_FEE)?r:null;
+ }catch(_){return null;}
+}
+function clearPendingRename(c){try{localStorage.removeItem(renameKey(c));}catch(_){}}
+function commitCharacterRename(name,previous,count,fee){
+ if(characterNameFor()!==previous||nameChangeCount()!==count||S.gold<fee||!canChangeSave())return false;
+ const had=Object.hasOwn(S,'nameChanges'),old=S.nameChanges,oldGold=S.gold;
+ S.characterName=name;S.nameChanges=count+1;S.gold-=fee;
+ if(!saveCurrent()){S.characterName=previous;S.gold=oldGold;if(had)S.nameChanges=old;else delete S.nameChanges;return false;}
+ drawCls();notifyCharacterName();refreshHud(true);drawOpt();return true;
+}
+function renameStatus(message,bad=false){const el=$('dgrRenameStatus');el.textContent=message;el.classList.toggle('bad',bad);}
+function updateRenameUI(){
+ const cost=renameCost(),n=cleanCharacterName($('dgrRenameInput').value),name=characterNameFor();
+ $('dgrRenameCost').textContent=cost?cost.toLocaleString('ko-KR')+'환':'첫 변경 무료';
+ $('dgrRenameBalance').textContent=(+S.gold||0).toLocaleString('ko-KR')+'환';
+ $('dgrRenameFeeWrap').hidden=!cost;
+ $('dgrRenameConsentWrap').hidden=!renameContext?.registered;
+ $('dgrRenameConfirm').textContent=cost?'10,000환으로 변경':'무료로 변경';
+ $('dgrRenameConfirm').disabled=renameBusy||!renameContext||!n||n===name||S.gold<cost||!!(cost&&!$('dgrRenameFeeAgree').checked)||!!(renameContext.registered&&!$('dgrRenameConsent').checked);
+ $('dgrRenameCancel').disabled=renameBusy;
+ $('dgrRenameInput').disabled=renameBusy;
+ $('dgrRenameConsent').disabled=renameBusy;$('dgrRenameFeeAgree').disabled=renameBusy;
+}
+async function openCharacterRename(){
+ if(saveBlocked||!characterNameFor()||renameBusy)return;
+ const box=$('dgrRenameDialog');if(box.open)return;
+ const seq=++renameOpenSeq,c=CUR;renameContext=null;
+ $('dgrRenameClass').textContent=C().n+' · 현재 이름 '+characterNameFor();
+ $('dgrRenameInput').value=characterNameFor();$('dgrRenameConsent').checked=false;$('dgrRenameFeeAgree').checked=false;
+ $('dgrRenameNotice').textContent='공개 랭킹 연결 상태 확인 중…';renameStatus('');
+ box.showModal();updateRenameUI();
+ try{
+  const info=await DGR_RANKING.inspectRename(c);
+  if(!box.open||seq!==renameOpenSeq||c!==CUR)return;
+  const pending=readPendingRename(c);
+  if(pending){
+   if(!info.uid||info.uid!==pending.uid){renameStatus('이전 공개 이름 변경 결과를 확인할 수 없어요. 원래 랭킹 계정으로 연결해 주세요.',true);return;}
+   if(info.registered&&info.nickname===pending.name){
+    if(characterNameFor()===pending.name&&nameChangeCount()===pending.count+1){clearPendingRename(c);}
+    else if(commitCharacterRename(pending.name,pending.previous,pending.count,pending.fee)){clearPendingRename(c);box.close();message('이름 변경 확인 완료','lv',2);return;}
+    else{renameStatus('공개 이름은 바뀌었지만 로컬 저장 또는 환이 부족해요. 기록을 보존했으며 다시 확인할 수 있어요.',true);return;}
+   }else if(info.registered&&info.nickname===pending.remoteBefore){if(Date.now()-pending.at<65000){renameStatus('이전 요청의 최종 결과를 기다리는 중이에요. 약 1분 후 다시 확인해 주세요. 환은 차감되지 않았어요.',true);return;}clearPendingRename(c);}
+   else{renameStatus('이전 공개 변경 결과와 현재 랭킹 이름이 달라요. 원래 계정을 확인해 주세요.',true);return;}
+  }
+  renameContext=info;
+  $('dgrRenameNotice').textContent=info.registered?'아래 동의 후 공개 랭킹 이름도 함께 변경합니다.':'현재 캐릭터 이름만 바뀝니다. 랭킹에 새로 가입하지 않아요.';
+  if(renameCost()>S.gold)renameStatus('보유 환이 부족합니다.',true);
+  $('dgrRenameInput').focus();$('dgrRenameInput').select();
+ }catch(e){if(box.open&&seq===renameOpenSeq)renameStatus(e.message||'랭킹 상태를 확인하지 못했어요. 다시 시도해 주세요.',true);}
+ finally{if(box.open&&seq===renameOpenSeq)updateRenameUI();}
+}
+async function submitCharacterRename(){
+ const box=$('dgrRenameDialog'),n=cleanCharacterName($('dgrRenameInput').value),previous=characterNameFor(),count=nameChangeCount(),fee=renameCost(),c=CUR,info=renameContext;
+ if(!box.open||renameBusy||!info||saveBlocked)return;
+ if(!n||n===previous){renameStatus('현재 이름과 다른 올바른 2~16자 이름을 입력해 주세요.',true);return;}
+ if(S.gold<fee){renameStatus('보유 환이 부족합니다.',true);return;}
+ if(fee&&!$('dgrRenameFeeAgree').checked||info.registered&&!$('dgrRenameConsent').checked){renameStatus('공개 범위와 변경 비용을 확인해 주세요.',true);return;}
+ if(!saveCurrent()){box.close();return;}
+ renameBusy=true;updateRenameUI();
+ try{
+  if(!info.registered&&rankJoined()){const latest=await DGR_RANKING.inspectRename(c);if(latest.registered){renameContext=null;throw new Error('랭킹 참여 상태가 바뀌었어요. 이름 변경을 다시 열어 확인해 주세요.');}}
+  if(info.registered&&info.nickname!==n){
+   if(typeof info.uid!=='string'||!info.uid)throw new Error('랭킹 계정 정보를 확인하지 못했어요.');
+   const pending={classId:c,uid:info.uid,name:n,previous,count,fee,remoteBefore:info.nickname,at:Date.now()};
+   // Persist the recovery intent before making the only network write. No currency deduction yet.
+   try{localStorage.setItem(renameKey(c),JSON.stringify(pending));}catch(_){throw new Error('변경 기록을 보관하지 못했어요. 이름과 환은 그대로예요.');}
+   renameStatus('공개 이름 변경 중…');
+   let result;
+   try{result=await DGR_RANKING.renameRegistered(c,n,info);}
+   catch(e){if(e.definite){clearPendingRename(c);throw e;}renameContext=null;throw new Error('서버 응답을 확인하지 못했어요. 환은 차감하지 않았어요. 연결 후 이름 변경을 다시 열어 결과를 확인해 주세요.');}
+   if(result.status!=='ok'||result.nickname!==n){
+    if(result.status==='rate_limited'||result.status==='nickname_rate_limited'){clearPendingRename(c);throw new Error('공개 이름 변경은 약 1분마다 가능합니다. 환은 차감하지 않았어요.');}
+    renameContext=null;throw new Error('공개 이름 변경 결과를 확인하지 못했어요. 환은 차감하지 않았어요. 다시 열어 확인해 주세요.');
+   }
+  }
+  if(CUR!==c||!commitCharacterRename(n,previous,count,fee)){
+   renameContext=null;throw new Error('로컬 저장을 완료하지 못했어요. 환은 차감하지 않았어요. 이름 변경을 다시 열어 확인해 주세요.');
+  }
+  clearPendingRename(c);box.close();message('이름 변경 완료'+(fee?' · 10,000환 사용':' · 무료'),'lv',2);
+ }catch(e){renameStatus(e.message||'이름을 변경하지 못했어요.',true);if(saveBlocked)box.close();}
+ finally{renameBusy=false;if(box.open)updateRenameUI();}
+}
+
 function saveCurrent(){
  if(saveBlocked)return false;
  try{
@@ -5650,7 +5844,7 @@ const enemies = [];
 /* DGR_FIELD_HOTSPOT_V1 — fixed site per region, five extra ordinary monsters, no reward changes. */
 const HOTSPOT_SITES=[[16,4],[-8,12],[1,-12],[13,18],[-20,0],[15,-12],[-4,16],[-6,-17],[17,4],[-20,1],[2,-12],[7,19],[-18,-8],[19,-2],[-7,14],[-2,-13],[16,17],[-21,1],[18,-2],[-1,15],[-7,-17],[17,-8],[-7,12],[0,-12],[14,18]];
 const HOTSPOT_COUNT=5,HOTSPOT_R=3.15,HOTSPOT_RESP=.55;
-const hotEnemies=[];let activeHotspot=null,hotMarkerGeo=null,hotMarkerMat=null,hotNameEl=null;
+const hotEnemies=[];let activeHotspot=null;
 function hotspotNear(x,z,r=HOTSPOT_R){const q=activeHotspot||HOTSPOT_SITES[bioIdx>=0?bioIdx:zoneNow()];return !!q&&wHyp(x-(q.x??q[0]),z-(q.z??q[1]))<r;}
 function hotClear(x,z,r){
   return !obstacles.some(o=>!o.camp&&wHyp(x-o.x,z-o.z)<o.r+r)
@@ -5677,29 +5871,10 @@ function placeHotEnemy(e) {
   // No forced overlap or spawning directly on top of the player. Retry shortly.
   e.alive=false;e.state='dead';e.resp=.45;e.dying=0;e.h.root.visible=false;e.bar.el.style.display='none';return false;
 }
-function drawHotspotGround(){
-  for(const tile of tiles)if(tile.userData.hotMark){tile.remove(tile.userData.hotMark);tile.userData.hotMark=null;}
-  if(hotMarkerGeo){hotMarkerGeo.dispose();hotMarkerGeo=null;}
-  if(!activeHotspot)return;
-  const {x,z}=activeHotspot,positions=[];
-  // Dashes hug the real terrain; no physical collision and no extra lights/particles.
-  const point=(rad,a)=>{const px=x+Math.cos(a)*rad,pz=z+Math.sin(a)*rad;return [px,GHl(px,pz)+.085,pz];};
-  for(let i=0;i<32;i++){
-    const a=i*Math.PI/16,b=a+Math.PI/27;
-    const tl=point(HOTSPOT_R-.075,a),tr=point(HOTSPOT_R+.075,a),br=point(HOTSPOT_R+.075,b),bl=point(HOTSPOT_R-.075,b);
-    positions.push(...tl,...tr,...br,...tl,...br,...bl);
-  }
-  hotMarkerGeo=new THREE.BufferGeometry();hotMarkerGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));hotMarkerGeo.computeBoundingSphere();
-  if(!hotMarkerMat)hotMarkerMat=new THREE.MeshBasicMaterial({color:0xecc66a,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false});
-  for(const tile of tiles){const m=new THREE.Mesh(hotMarkerGeo,hotMarkerMat);m.castShadow=m.receiveShadow=false;tile.add(m);tile.userData.hotMark=m;}
-  if(!hotNameEl){hotNameEl=document.createElement('div');hotNameEl.id='hotspotName';hotNameEl.className='o';hotNameEl.textContent='◆ 폭젠';labels.appendChild(hotNameEl);}
-}
 function syncHotspot(i){
   if(activeHotspot?.region===i)return;
   const q=HOTSPOT_SITES[i];if(!q)return;
   activeHotspot={region:i,x:q[0],z:q[1]};
-  // Four tile copies share one inexpensive marker mesh. No new enemy objects after initial creation.
-  drawHotspotGround();
   if(!hotEnemies.length){
     for(let j=0;j<HOTSPOT_COUNT;j++)hotEnemies.push(spawnEnemy('small',hotZone(i,j)));
   }else for(let j=0;j<hotEnemies.length;j++){
@@ -5720,28 +5895,6 @@ function syncHotspot(i){
       d.x=x;d.z=z;d.appear=0;placed=true;
     }
   }
-}
-function updateHotspotLabel(){
-  if(!hotNameEl)return;
-  if(!activeHotspot||!started||inTown||inDungeon){hotNameEl.style.display='none';return;}
-  const x=nearV(activeHotspot.x,player.pos.x),z=nearV(activeHotspot.z,player.pos.z);
-  const [sx,sy,on]=toScreen(x,.12,z-HOTSPOT_R-.38);
-  const show=on&&Math.hypot(x-player.pos.x,z-player.pos.z)<14;
-  hotNameEl.style.display=show?'block':'none';
-  if(show)hotNameEl.style.transform=`translate3d(${sx}px,${sy}px,0) translate(-50%,-100%)`;
-}
-function drawHotspotMini(W,s,cx,u,at){
-  if(!activeHotspot)return;
-  const [px,pz]=at(activeHotspot.x,activeHotspot.z),x=clamp(px,10*u,W-10*u),z=clamp(pz,12*u,W-12*u);
-  mctx.save();mctx.strokeStyle='#ffe091';mctx.lineWidth=Math.max(1,u);mctx.setLineDash([2*u,2*u]);
-  if(px===x&&pz===z){mctx.beginPath();mctx.arc(x,z,HOTSPOT_R*s,0,Math.PI*2);mctx.stroke();}
-  mctx.setLineDash([]);mctx.fillStyle='#111c17';mctx.strokeStyle='#efc96d';
-  mctx.beginPath();mctx.moveTo(x,z-5*u);mctx.lineTo(x+5*u,z);mctx.lineTo(x,z+5*u);mctx.lineTo(x-5*u,z);mctx.closePath();mctx.fill();mctx.stroke();
-  mctx.fillStyle='#ffdf7d';mctx.fillRect(x-1.5*u,z-1.5*u,3*u,3*u);
-  const ty=z>W-21*u?z-11*u:z+11*u,tx=clamp(x,13*u,W-13*u);
-  mctx.fillStyle='rgba(11,16,10,.88)';mctx.fillRect(tx-12*u,ty-5*u,24*u,10*u);
-  mctx.font=`900 ${8*u}px system-ui,sans-serif`;mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#ffeaa3';mctx.fillText('폭젠',tx,ty);
-  mctx.restore();
 }
 
 // 몬스터 왕: 그 사냥터 몬스터를 바탕으로, 더 크고 어둡고 눈이 빨간 모습 (첫 사냥터는 멧돼지, 다른 곳은 큰 몬스터가 바탕)
@@ -7165,7 +7318,6 @@ function drawMini() {
   }
   if (!inDungeon) for (const m of miniMarks) dot(m.x, m.z, m.r * u, m.c);
   for (const e of enemies) if (e.alive) dot(e.pos.x, e.pos.z, (e.K.boss ? 2.6 : 1.4) * u, e.K.boss ? '#ff3a2a' : e.K.model === 'spider' ? '#c070ff' : e.K.shape === 'zombie' ? '#8ad06a' : '#ff8a6a');
-  if(!inDungeon)drawHotspotMini(W,s,cx,u,at);
   // 나 (바라보는 방향 화살표)
   mctx.save(); mctx.translate(cx, cx); mctx.rotate(-player.face + Math.PI);
   mctx.fillStyle = '#000'; mctx.beginPath(); mctx.moveTo(0, -6 * u); mctx.lineTo(4.6 * u, 4.6 * u); mctx.lineTo(-4.6 * u, 4.6 * u); mctx.closePath(); mctx.fill();
@@ -7791,7 +7943,6 @@ function frame() {
   if (bossOn) bossF.style.width = (100 * Math.max(0, bossE.hp) / bossE.maxHp) + '%';
   { const mx = stat.maxHp(), hv = Math.max(0, Math.ceil(player.hp)); if (hv !== hpLast || mx !== hpMaxLast) { hpLast = hv; hpMaxLast = mx; $('hpf').style.width = Math.min(100, 100 * hv / mx) + '%'; $('hpt').textContent = hv + ' / ' + mx; } }   // 내 체력 (위쪽)
   updatePops(real);
-  updateHotspotLabel();
   updateCharacterNameplate();
   if (started && (miniT -= real) <= 0) { miniT = .066; drawMini(); }
   drawSkillBar();
@@ -7805,12 +7956,17 @@ let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
 function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); $('invPop').classList.remove('on'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
-function drawOpt() { tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; bgm.draw(); }
+function drawOpt() { $('oRename').disabled=!characterNameFor();tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; bgm.draw(); }
 function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
 const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
 $('gear').addEventListener('pointerdown', e => e.stopPropagation());
 tap('bStart', () => startGame());
+tap('oRename',openCharacterRename);
+$('dgrRenameForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();submitCharacterRename();});
+$('dgrRenameCancel').addEventListener('click',()=>{if(!renameBusy)$('dgrRenameDialog').close();});
+$('dgrRenameDialog').addEventListener('cancel',e=>{if(renameBusy)e.preventDefault();});
+for(const id of ['dgrRenameInput','dgrRenameConsent','dgrRenameFeeAgree'])$(id).addEventListener('input',()=>{if(renameContext&&!renameBusy){renameStatus('');updateRenameUI();}});
 $('dgrNameForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();submitCharacterName();});
 $('dgrNameCancel').addEventListener('click',()=>$('dgrCharacterNameDialog').close());
 $('dgrNameInput').addEventListener('input',()=>$('dgrNameError').textContent='');
@@ -7870,6 +8026,20 @@ function makeRankLive(cfg){
  return {
   top:publicTop,
   async me(){const x=await session(false);return x?rpc(x.sb,'digiri_rank_me'):{registered:false};},
+  async inspectRename(c){
+   const x=await session(false);
+   if(!x)throw new Error('기존 랭킹 계정에 연결할 수 없어요. 인터넷 및 로그인 상태를 확인해 주세요.');
+   const state=await rpc(x.sb,'digiri_rank_me'),reg=(Array.isArray(state.registered_classes)?state.registered_classes:[]).find(v=>v.class_key===c);
+   return {uid:x.session.user.id,registered:!!reg,nickname:reg?.nickname||'',state};
+  },
+  async renameRegistered(c,n,info){
+   const x=await session(false);
+   if(!x||x.session.user.id!==info.uid){const e=new Error('기존 랭킹 계정이 달라졌어요. 이름 변경을 다시 열어 주세요.');e.definite=true;throw e;}
+   const state=await rpc(x.sb,'digiri_rank_me'),reg=(Array.isArray(state.registered_classes)?state.registered_classes:[]).find(v=>v.class_key===c);
+   if(!reg||reg.nickname!==info.nickname){const e=new Error('공개 이름 또는 참여 상태가 달라졌어요. 다시 확인해 주세요.');e.definite=true;throw e;}
+   try{return await rpc(x.sb,'digiri_rank_register_class',{p_class:c,p_nickname:n});}
+   catch(e){if(e.message==='이미 사용 중인 별명이에요.'||e.message==='별명 또는 기록을 확인해 주세요.')e.definite=true;throw e;}
+  },
   async register(c,n){const x=await session(true);return rpc(x.sb,'digiri_rank_register_class',{p_class:c,p_nickname:n});},
   async submit(s){const x=await session(false);if(!x)return {status:'not_registered'};if(!rankValidScore(s))throw new Error('게임 기록 형식이 올바르지 않아요.');return rpc(x.sb,'digiri_rank_submit',{p_class:s.class_key,p_level:s.level,p_exp:s.exp});},
   async remove(){const x=await session(false);if(!x)throw new Error('랭킹 계정과 연결할 수 없어 삭제하지 못했어요. 기존 브라우저에서 다시 시도해 주세요.');const data=await rpc(x.sb,'digiri_rank_delete');if(data?.status==='deleted'){try{await x.sb.auth.signOut({scope:'local'});}catch(_){}}return data;}
@@ -7970,6 +8140,7 @@ const DGR_RANKING=(()=>{
   finally{requestInFlight=false;drawMe();}
  }
  async function register(){
+  if(readPendingRename()){status('설정의 캐릭터 이름 변경에서 이전 변경 결과를 먼저 확인해 주세요.',true);return;}
   if(busy)return;if(!online()){status('인터넷에 연결된 뒤 참여해 주세요.',true);return;}
   if(rankDebug()||saveBlocked){status('개발자·테스트 모드 또는 저장 보호 중에는 랭킹에 참여할 수 없어요.',true);return;}
   const n=localName(),classAt=CUR;
@@ -8036,7 +8207,25 @@ const DGR_RANKING=(()=>{
  window.addEventListener('offline',()=>{visibilityEpoch++;meAt=0;lastMeAttempt=0;drawMe();});
  window.addEventListener('online',()=>{if(started&&rankJoined()&&!rankDebug())hydrateOwn(true);});
  window.addEventListener('storage',e=>{if(e.key===RANK_CONSENT_KEY||e.key===null){authEpoch++;meAt=0;lastMeAttempt=0;sessionMissing=false;me={registered:false};drawMe();if(started&&rankJoined()&&online()&&!rankDebug())hydrateOwn(true);}});
- drawMe();return {tick};
+ async function inspectRename(c){
+  if(!rankJoined())return {uid:null,registered:false,nickname:''};
+  if(!online()||rankDebug()||saveBlocked||busy)throw new Error('랭킹에 참여 중이라 공개 이름 상태 확인이 필요해요. 인터넷에 연결한 뒤 시도해 주세요.');
+  return provider.inspectRename(c);
+ }
+ async function renameRegistered(c,n,info){
+  if(!rankJoined()||!online()||rankDebug()||saveBlocked||busy||requestInFlight){const e=new Error('랭킹이 이용 중이거나 오프라인이에요. 잠시 후 다시 시도해 주세요.');e.definite=true;throw e;}
+  busy=true;const epoch=++authEpoch;
+  try{
+   const result=await provider.renameRegistered(c,n,info);
+   if(epoch!==authEpoch)throw new Error('랭킹 세션이 변경됐어요.');
+   if(result.status==='ok'&&result.nickname===n){
+    const prev=Array.isArray(me.registered_classes)?me.registered_classes.filter(x=>x.class_key!==c):[];
+    me={...me,registered:true,registered_classes:[...prev,{class_key:c,nickname:n}]};meAt=Date.now();lastMeAttempt=0;drawMe();
+   }
+   return result;
+  }finally{busy=false;drawMe();}
+ }
+ drawMe();return {tick,inspectRename,renameRegistered};
 })();
 dgrRankTick=DGR_RANKING.tick;
 
@@ -8074,7 +8263,25 @@ function switchClass(c) {
 }
 drawCls();
 /* ───────── 가방 · 장비 · 강화 · 상점 ───────── */
-$('bag').innerHTML = ICON.bag;
+$('bag').innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="dgrHideFront" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#d7a269"/><stop offset=".45" stop-color="#a76a42"/><stop offset="1" stop-color="#67412e"/></linearGradient>
+    <linearGradient id="dgrHideFlap" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4b178"/><stop offset=".51" stop-color="#b2794f"/><stop offset="1" stop-color="#885338"/></linearGradient>
+    <linearGradient id="dgrPackLatch" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0b5"/><stop offset=".38" stop-color="#d1a35a"/><stop offset="1" stop-color="#8e592d"/></linearGradient>
+  </defs>
+  <path d="M12 9V6.1c0-1.75 1.5-3.1 3.2-3.1h2.4C19.4 3 21 4.35 21 6.1V9" fill="none" stroke="#301d19" stroke-width="3.5"/>
+  <path d="M12 8.6V6.1c0-1.75 1.5-3.1 3.2-3.1h2.4C19.4 3 21 4.35 21 6.1V9" fill="none" stroke="#bb8d58" stroke-width="1.9"/>
+  <path d="M7.5 16.9 4.2 18.6 3.1 25.9l2.4 2.5 4 .15m14.3-11.7 4.5 1.2 1.4 7.4-3.1 2.7-3.6-.2" fill="#795038" stroke="#291a17" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M4.9 20 8 18.8m17.4.1 2.5 1" fill="none" stroke="#d39a62" stroke-width="1" stroke-linecap="round"/>
+  <path d="M8.3 9.1 13 7.7h8.2l4.1 2.6.9 14.8-2.5 3.9H9.4l-3-3.1.3-13.4Z" fill="url(#dgrHideFront)" stroke="#291a17" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M9.1 17.1v8.4l1.3 1.6h11.7l1.4-1.7.1-8.4" fill="none" stroke="#e5ad6c" stroke-opacity=".64" stroke-width=".95" stroke-linejoin="round" stroke-dasharray="1.1 1.3"/>
+  <path d="M8 9.5 12.1 8h9.2l3.8 2.2.8 4.8-2.6 2.9-7 1.35-7-1.72-2.36-2.91Z" fill="url(#dgrHideFlap)" stroke="#502d24" stroke-width="1.15" stroke-linejoin="round"/>
+  <path d="M8.9 10.4l3.6-1h8.7l3.1 1.65m-15 4.4 6.9 2 6.6-1.4" fill="none" stroke="#efc38a" stroke-width="1.1" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m14.5 12.8 3.4.1 1.2 9.3-2.6 2.25-2.7-2.4Z" fill="#683e2b" stroke="#4a2d24" stroke-width=".95" stroke-linejoin="round"/>
+  <path d="M13.6 16.6 19 16.5l.9 1v3.3l-.95.9h-5.2l-.9-1v-3.15Z" fill="url(#dgrPackLatch)" stroke="#5b3c29" stroke-width=".85"/>
+  <path d="M14.9 18.05h2.9v2.1h-2.9z" fill="#5d3928"/>
+  <path d="M16.4 18.2v2.15" stroke="#dbc086" stroke-width=".85" stroke-linecap="round"/>
+</svg>`;
 $('bag').addEventListener('pointerdown', e => e.stopPropagation()); $('shopB').addEventListener('pointerdown', e => e.stopPropagation());
 const findIt = id => { for (const sl of SLOTS) if (S.eq[sl] && S.eq[sl].id === id) return { it: S.eq[sl], eq: sl }; const i = S.inv.findIndex(x => x.id === id); return i >= 0 ? { it: S.inv[i], i } : null; };
 const stLine = o => Object.keys(o).map(k => stFmt(k, o[k])).join(' · ');
@@ -8250,7 +8457,7 @@ function drawZones() {
     h += `<button type="button" class="zr${i === cur ? ' on' : ''}${lock ? ' lock' : ''}" data-z="${i}" ${lock ? 'disabled' : ''}><b>${i + 1}</b><span>${BIOMES[i].name}${i === cur ? (inTown ? ' (최근 사냥터)' : ' (지금 여기)') : ''}<small>${lock ? `Lv ${i * 20}부터 열려요` : `몬스터 Lv ${lo}~${hi} · ${zoneMobs(i)}`}</small></span></button>`;
   }
   $('zList').innerHTML = h;
-  $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : inTown ? '고른 사냥터로 바로 나가요' : '미니맵 금색 ◆ 폭젠 자리 · 일반 몬스터 5마리, 빠른 재등장';
+  $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : inTown ? '고른 사냥터로 바로 나가요' : '다른 사냥터를 선택할 수 있어요';
 }
 function goZone(i) {
   if (inDungeon || (!inTown && i === zoneNow())) { closeMenus(); return; }
@@ -8285,7 +8492,7 @@ const DIGINI_BACKUP=(()=>{
  const need=(v,m)=>{if(!v)throw new Error(m);};
  const uint=(n,max=Number.MAX_SAFE_INTEGER,min=0)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  const finite=(n,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
- const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes characterName'.split(' '));
+ const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes characterName nameChanges'.split(' '));
  const itemKeys=new Set(['id','s','g','lv','e','op']);
  const only=(o,keys)=>rec(o)&&Object.keys(o).every(k=>keys.has(k));
  const copy=v=>JSON.parse(JSON.stringify(v));
@@ -8312,6 +8519,7 @@ const DIGINI_BACKUP=(()=>{
    for(const [k,n] of Object.entries(v.kingAt))need(/^(0|[1-9][0-9]*)$/.test(k)&&+k<BIOMES.length&&uint(n,8640000000000000),'보스 기록이 올바르지 않아요.');}
   if(own(v,'sk'))need(Array.isArray(v.sk)&&v.sk.length===5&&v.sk.every(n=>uint(n,SK_MAX)),'스킬 레벨이 올바르지 않아요.');
   if(own(v,'skOff'))need(Array.isArray(v.skOff)&&v.skOff.length<=5&&v.skOff.every(n=>n===null||typeof n==='boolean'),'스킬 옵션이 올바르지 않아요.');
+  if(own(v,'nameChanges'))need(uint(v.nameChanges),'이름 변경 횟수가 올바르지 않아요.');
   if(own(v,'characterName'))need(typeof v.characterName==='string'&&cleanCharacterName(v.characterName)===v.characterName&&!!v.characterName,'캐릭터 이름이 올바르지 않아요.');
   if(own(v,'costumes'))need(validCostumes(v.costumes),'의상 보유 또는 착용 정보가 올바르지 않아요.');
   const ids=new Set();
@@ -8398,7 +8606,7 @@ tap('dgrBackupRecent',()=>{const ok=exportProtected(CUR,true);$('dgrBackupStatus
 tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 환, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
 tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
-  if(!saveCurrent())return;const keep = { snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() };if(characterNameFor())keep.characterName=characterNameFor(); for (const k in S) delete S[k];
+  if(!saveCurrent())return;const keep = { snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() };if(characterNameFor())keep.characterName=characterNameFor();keep.nameChanges=nameChangeCount(); for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [],pendingLoot:[] }, keep);
   saveCurrent();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
