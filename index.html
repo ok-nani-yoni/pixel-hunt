@@ -352,6 +352,75 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #bgmValue{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 #bgmStatus{color:#b6c8b0;flex:1 0 100%;font:700 11px/1.3 system-ui,sans-serif}
 #hotspotName{display:none;position:absolute;left:0;top:0;pointer-events:none;padding:3px 8px;font:900 11px/1.1 system-ui,sans-serif;color:#ffe1a0;border:1px solid #b49350;background:rgba(30,37,22,.87);white-space:nowrap;will-change:transform;box-shadow:0 2px #272014;z-index:1}
+/* DIGIRI ranking preview -- antique gold and forest-dark palette from title screen. */
+#start #bRank{grid-column:1/-1;min-height:38px!important;font-size:14px!important;background:linear-gradient(#3d5144,#223731)!important;color:#f5dda2!important}
+#rankHud{position:absolute;left:calc(57px + var(--sl));top:calc(env(safe-area-inset-top) + 60px);width:42px;height:40px;border:2px solid #17120c;box-shadow:inset 0 0 0 2px #a2854c,0 3px 0 #101411;background:#293f35;color:#f7d88b;font:900 11px/1 system-ui,sans-serif;cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
+#rankHud[hidden],#rankCrownLabel[hidden],#rankPanel [hidden]{display:none!important}
+#rankHud svg{width:21px;height:18px}
+#rankHud.rankCrowned{border-color:#ffe39d;background:#53452a}
+#rankCrownLabel{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 61px);background:#342b1be8;border:1px solid #e1bb72;padding:5px 10px;color:#ffe3a0;font:800 10px/1 system-ui;pointer-events:none;z-index:5}
+#rankPanel{z-index:40;justify-content:center;background:rgba(8,17,15,.92);padding:calc(env(safe-area-inset-top) + 12px) calc(var(--sr) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(var(--sl) + 12px);box-sizing:border-box;overflow:hidden;gap:0}
+#rankPanel .rankShell{width:min(100%,620px);max-height:100%;min-height:0;display:flex;flex-direction:column;gap:10px;padding:13px;box-sizing:border-box;border:1px solid #a88a55;background:linear-gradient(160deg,#263832,#142620 53%,#121e1a);box-shadow:inset 0 0 0 2px #101916,0 8px 28px #050a08;color:#eadfc6;overflow:hidden}
+.rankHead{display:flex;align-items:center;gap:10px;border-bottom:1px solid #65785b;padding-bottom:10px;text-align:left}
+.rankCrest{flex:0 0 39px;width:39px;height:43px;display:grid;place-items:center;background:linear-gradient(#9d783c,#4f4429);border:1px solid #f5cf83;box-shadow:inset 0 0 0 2px #3a3121;color:#ffe7a1;font-size:25px}
+.rankHeadText{flex:1;min-width:0}.rankHead h2{font-size:clamp(22px,6vw,30px);line-height:1.1;margin:2px 0 4px;color:#ffe6a5;letter-spacing:-.03em}.rankHead small{font-size:10px;color:#b6c7b7;letter-spacing:.08em}
+#rankClose{border:1px solid #948052;background:#25332b;color:#f7dda8;font:900 18px/1 system-ui;width:36px;height:36px;flex:0 0 36px}
+.rankTabs{display:flex;gap:5px}.rankTabs button{flex:1;border:1px solid #637968;background:#192b26;color:#e2d7bf;padding:8px 4px;font:850 12px/1 system-ui}
+.rankTabs button.active{border-color:#e7c57f;background:linear-gradient(#8b7547,#5d5135);color:#fff0c2}
+.rankPolicy{font-size:10px;line-height:1.5;color:#b6c5ad;margin:0;text-align:left}
+.rankList{flex:1 1 auto;min-height:60px;max-height:300px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;padding:1px 2px 4px;scrollbar-width:thin}
+.rankRow{flex-shrink:0;min-height:52px;display:grid;grid-template-columns:31px 1fr auto;align-items:center;gap:8px;padding:7px 8px;border:1px solid #4c6357;background:#1d3028;position:relative;box-sizing:border-box}
+.rankRow.place1{border-color:#e0b76b;background:linear-gradient(90deg,#654e2b,#293b30 70%)}.rankRow.place2{border-color:#93adba;background:linear-gradient(90deg,#405761,#293b30 70%)}.rankRow.place3{border-color:#b9855c;background:linear-gradient(90deg,#5c4737,#293b30 70%)}
+.rankRow.own{box-shadow:inset 0 0 0 1px #9fda94}
+.rankNumber{display:grid;place-items:center;width:26px;height:28px;background:#14221d;color:#e3d9bb;border:1px solid #6f7e68;font:900 15px/1 system-ui}
+.place1 .rankNumber{background:#baa05a;color:#3c2b13;border-color:#f9e2a2}.place2 .rankNumber{background:#9cb4bf;color:#2c3e48;border-color:#ddedf6}.place3 .rankNumber{background:#bb8b65;color:#493324;border-color:#e7bf97}
+.rankIdentity{min-width:0;display:flex;flex-direction:column;gap:4px}.rankIdentity strong{color:#f1e7d3;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rankIdentity small{font-size:10px;color:#b5c8b2}
+.rankPoints{display:flex;flex-direction:column;text-align:right;gap:4px;white-space:nowrap}.rankPoints strong{font-size:13px;color:#ffe4a4}.rankPoints small{font-size:9px;color:#c4c6af}
+.rankBadge{position:absolute;left:38px;top:2px;font:700 7px/1 system-ui;letter-spacing:.09em;color:#e3cb91;display:none}
+.rankSection{border:1px solid #705f40;background:#182820;padding:9px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.rankMyCurrent{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 10px/1.3 system-ui;color:#b4c6ab}.rankMyCurrent b{font-size:11px;color:#f2d28b}
+#rankJoin{display:flex;flex-direction:column;gap:6px}#rankJoin label{font-size:10px;line-height:1.4;color:#d7dcbf;display:flex;align-items:flex-start;gap:6px}#rankJoin input[type=checkbox]{accent-color:#d9bc72;flex:0 0 auto;margin-top:1px}
+.rankField{display:grid;grid-template-columns:1fr 90px;gap:6px;min-width:0}
+#rankNickname{background:#101f1a;border:1px solid #978450;color:#f7e8be;min-width:0;padding:8px 7px;font:700 13px/1 system-ui;outline-offset:1px}
+.rankButton{border:1px solid #a68b52;background:#364b38;color:#ffe1a0;padding:8px 9px;font:850 11px/1.2 system-ui;cursor:pointer;touch-action:manipulation}
+.rankButton.gold{background:linear-gradient(#e3c17d,#b78c4f);color:#3a2b15;border-color:#ffe5a6}.rankButton.danger{background:#4d302b;color:#f0b6a4;border-color:#896663}
+.rankButton:disabled{opacity:.5;cursor:default}
+#rankEnrolled{display:flex;align-items:center;justify-content:space-between;gap:8px}#rankEnrolled strong{display:block;color:#fce0a0;font-size:12px}#rankEnrolled small{display:block;color:#b1c7af;font-size:10px;margin-top:3px}
+#rankEnrolled .rankActions{display:flex;gap:4px}
+.rankFoot{display:flex;align-items:center;justify-content:space-between;gap:7px}.rankFoot #rankStatus{flex:1;font-size:10px;line-height:1.35;color:#bbd0b5;margin:0;min-height:24px;overflow-wrap:anywhere}#rankStatus.bad{color:#ffad99}
+#rankDemo{display:flex;align-items:center;gap:5px;font-size:10px;color:#cbb989}#rankDemo span{flex:1}#rankDemo button{padding:6px;font-size:10px}
+.rankEmpty{color:#c5cdb7;font-size:13px;text-align:center;padding:12px}
+@media (orientation:landscape) and (max-height:520px){
+ #rankPanel .rankShell{gap:6px;padding:9px;width:min(100%,760px);display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:auto auto minmax(40px,1fr) auto;column-gap:12px}
+ .rankHead{grid-column:1/-1;padding-bottom:5px}.rankCrest{width:30px;height:32px;flex-basis:30px;font-size:19px}
+ .rankHead h2{font-size:20px;margin:1px 0}.rankTabs{grid-column:1;grid-row:2}.rankPolicy{grid-column:2;grid-row:2}
+ .rankList{grid-column:1;grid-row:3/5;max-height:none;min-height:0}.rankRow{min-height:44px;padding:5px}
+ .rankSection{grid-column:2;grid-row:3;align-self:start;padding:7px;gap:5px;overflow:auto;max-height:150px}.rankField{grid-template-columns:1fr 78px}
+ .rankFoot{grid-column:2;grid-row:4;align-self:end}.rankFoot #rankStatus{font-size:9px}
+ #rankDemo{grid-column:1/-1;grid-row:5}#rankDemo[hidden]{display:none!important}
+}
+
+#rankNickname[readonly]{color:#ffe1a0;background:#20362c}#rankAccountActions{display:flex;justify-content:flex-end}#rankReconnect{font-size:10px;line-height:1.4;color:#e9c690}
+
+#dgrCharacterNameDialog{width:min(92vw,390px);max-height:calc(100dvh - 22px);overflow:auto;margin:auto;padding:0;border:2px solid #c3a36c;box-shadow:0 0 0 3px #182922,0 12px 40px #000b;background:linear-gradient(135deg,#22382e,#101e1b);color:#f4e3bf;font:700 13px/1.45 system-ui;touch-action:auto}
+#dgrCharacterNameDialog::backdrop{background:#060d0bd9}
+#dgrCharacterNameDialog form{padding:18px 20px;display:grid;gap:8px}
+#dgrCharacterNameDialog h2{font:900 22px/1.2 system-ui;margin:0;color:#ffd994;text-shadow:0 2px #111b16}
+#dgrCharacterNameDialog .nameBadge{color:#bef0c4;font-size:12px;letter-spacing:.06em}
+#dgrCharacterNameDialog p{margin:0}
+#dgrCharacterNameDialog label{font-size:12px;color:#d5c092}
+#dgrNameInput{width:100%;min-height:44px;border:1px solid #bca16c;background:#0c1914;color:#fff1cd;padding:9px 10px;font:800 16px/1.2 system-ui;outline-offset:2px;user-select:text;-webkit-user-select:text;touch-action:manipulation;border-radius:0}
+#dgrNameInput:focus{outline:2px solid #f4c76e}
+#dgrNameError{min-height:17px;color:#ffb4a0;font-size:12px}
+#dgrCharacterNameDialog .namePrivacy{font-size:11px;color:#c1c5af}
+#dgrCharacterNameDialog .nameActions{display:grid;grid-template-columns:1fr 1.6fr;gap:7px}
+#dgrCharacterNameDialog button{min-height:44px;cursor:pointer;font:850 13px/1.1 system-ui;border:1px solid #988557;background:#263d32;color:#e5d6b9;touch-action:manipulation}
+#dgrCharacterNameDialog button[type=submit]{background:linear-gradient(#e6c47e,#ac8245);color:#231e15;border-color:#ffe8ab}
+#dgrCharacterNameDialog button:focus-visible{outline:2px solid #ffdf8f;outline-offset:1px}
+#game .dgrPlayerName{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:block;max-width:140px;overflow:hidden;text-overflow:ellipsis;font:850 11px/1.2 system-ui,sans-serif;color:#fff3c7;text-shadow:0 1px #101b12,1px 0 #101b12,-1px 0 #101b12,0 -1px #101b12;white-space:nowrap;pointer-events:none}
+#game .dgrPlayerName[hidden]{display:none}
+#start .classRole.dgrNamed{color:#ffe1a5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:355px){#dgrCharacterNameDialog form{padding:10px 14px;gap:5px}#dgrCharacterNameDialog h2{font-size:18px}#dgrNameInput,#dgrCharacterNameDialog button{min-height:40px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -382,6 +451,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="msg" class="o"></div>
   <div id="job"><h2 class="o" id="jobT">전직 선택</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
   <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
+  <button id="rankHud" type="button" aria-label="랭킹 열기" hidden><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 4l5 5 5-7 5 7 5-5-3 12H5z" fill="#edd18a" stroke="#584623" stroke-width="1.3"/><path d="M5 17h14" stroke="#fff0ad" stroke-width="2"/></svg><span>순위</span></button><span id="rankCrownLabel" hidden></span>
   <button id="bag" type="button" aria-label="가방"></button>
   <button id="scrollB" type="button" aria-label="귀환 주문서"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="2" width="8" height="8" fill="#f1e2b8"/><rect x="1" y="1" width="10" height="2" fill="#b8925a"/><rect x="1" y="9" width="10" height="2" fill="#b8925a"/><rect x="4" y="4" width="4" height="1" fill="#3a7bd5"/><rect x="5" y="5" width="2" height="2" fill="#5fd0ff"/><rect x="4" y="7" width="4" height="1" fill="#3a7bd5"/></svg><b id="scrollN">0</b></button>
   <button id="shopB" class="o" type="button">상점 열기</button>
@@ -400,11 +470,24 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
         <div class="menu">
           <button id="bStart" class="mb go o" type="button">모험 시작</button>
           <button id="bOpt" class="mb o" type="button">옵션</button>
+          <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.11</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.12</span></footer>
       </section>
     </div>
   </div>
+  <dialog id="dgrCharacterNameDialog" aria-labelledby="dgrNameTitle">
+    <form id="dgrNameForm" novalidate>
+      <span class="nameBadge" id="dgrNameClass"></span>
+      <h2 id="dgrNameTitle">캐릭터 이름 정하기</h2>
+      <p id="dgrNameDesc"></p>
+      <label for="dgrNameInput">캐릭터 이름 · 2~16자</label>
+      <input id="dgrNameInput" type="text" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 달빛기사" aria-describedby="dgrNameError">
+      <p id="dgrNameError" role="alert" aria-live="polite"></p>
+      <p class="namePrivacy">이름은 이 캐릭터에 저장되며, 랭킹 공개는 별도 선택입니다.</p>
+      <div class="nameActions"><button id="dgrNameCancel" type="button">돌아가기</button><button type="submit">이름 확정 · 모험 시작</button></div>
+    </form>
+  </dialog>
   <div id="saveGuardOverlay" role="alertdialog" aria-modal="true" aria-label="장비 저장 보호" hidden>
     <section><h2>장비 저장 보호</h2><p id="saveGuardText"></p><p>다른 게임 탭을 먼저 닫아 주세요. 백업 파일은 옵션의 파일 복원에서 확인 후 사용할 수 있어요.</p>
       <button id="saveGuardMemory" class="mb go" type="button">현재 플레이 기록 백업</button>
@@ -412,6 +495,37 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
       <button id="saveGuardContinue" class="mb" type="button" hidden>현재 브라우저 기록으로 계속</button>
       <button id="saveGuardReload" class="mb" type="button">새로고침</button><p id="saveGuardStatus" role="status"></p></section>
   </div>
+  <section id="rankPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+    <div class="rankShell">
+      <header class="rankHead">
+        <span class="rankCrest" aria-hidden="true">♛</span>
+        <div class="rankHeadText"><small id="rankMode">온라인 · 최고 기록</small><h2 id="rankTitle" class="o">모험가 랭킹</h2></div>
+        <button type="button" id="rankClose" aria-label="랭킹 닫기">×</button>
+      </header>
+      <div class="rankTabs" id="rankTabs" role="group" aria-label="직업별 순위">
+        <button type="button" data-rank-class="" class="active" aria-pressed="true">전체</button>
+        <button type="button" data-rank-class="knight" aria-pressed="false">기사</button>
+        <button type="button" data-rank-class="archer" aria-pressed="false">요정</button>
+        <button type="button" data-rank-class="mage" aria-pressed="false">마법사</button>
+      </div>
+      <p class="rankPolicy" id="rankPolicy">캐릭터마다 이름과 최고 레벨·경험치 공개에 따로 동의해요. 전체는 모험가의 최고 직업 하나만 표시합니다.</p>
+      <div id="rankList" class="rankList" aria-label="상위 50명 순위" aria-busy="false"></div>
+      <section class="rankSection" aria-label="내 랭킹">
+        <div class="rankMyCurrent"><span>현재 캐릭터</span><b id="rankCurrent">Lv. 1</b></div>
+        <div id="rankJoin">
+          <div class="rankField"><input id="rankNickname" type="text" maxlength="16" readonly placeholder="캐릭터 이름 자동 적용" aria-label="현재 캐릭터 이름"><button class="rankButton gold" type="button" id="rankRegister">랭킹 참여</button></div>
+          <label><input id="rankConsent" type="checkbox">현재 캐릭터 이름·직업·레벨·경험치 공개와 익명 로그인에 동의해요. 기기 저장 삭제 시 익명 계정을 잃을 수 있어요.</label>
+          <small id="rankReconnect" hidden></small>
+        </div>
+        <div id="rankEnrolled" hidden>
+          <div><strong id="rankMeName"></strong><small id="rankMePosition"></small></div>
+          <div class="rankActions"><button id="rankSync" class="rankButton" type="button">기록 갱신</button></div>
+        </div>
+        <div id="rankAccountActions" hidden><button id="rankDelete" class="rankButton danger" type="button">모든 캐릭터 랭킹 탈퇴</button></div>
+      </section>
+      <footer class="rankFoot"><p id="rankStatus" role="status" aria-live="polite"></p><button type="button" id="rankRefresh" class="rankButton">새로고침</button></footer>
+    </div>
+  </section>
   <div id="opt" class="panel dgrPopup">
     <header class="dgrPopupHeader"><h2 class="o">옵션</h2><button class="dgrPopupClose" type="button" aria-label="옵션 닫기" title="옵션 닫기" id="oClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
     <div class="dgrPopupBody">
@@ -426,6 +540,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
         <button id="qLow" class="tg" type="button" aria-pressed="false">저사양</button>
       </div><small id="qualityHint" aria-live="polite"></small>
     </div>
+    <button id="oRank" class="mb o" type="button">모험가 랭킹</button>
     <button id="oDev" class="mb o" type="button">개발자 모드</button>
     <button id="oHome" class="mb o" type="button">메인 화면으로</button>
     <section id="dgrBackup" class="o" aria-label="게임 기록 백업">
@@ -5198,6 +5313,43 @@ function loadActiveSave(c){
 }
 const S=savedDefault();
 Object.assign(S,loadActiveSave(CUR));
+/* DGR_CHARACTER_NAME_V1 — local, per class; never auto-publishes to ranking. */
+function cleanCharacterName(value){
+ if(typeof value!=='string')return '';
+ const n=value.normalize('NFKC').trim();
+ return n.length>=2&&n.length<=16&&/^[가-힣A-Za-z0-9_-]+$/.test(n)&&/[가-힣A-Za-z0-9]/.test(n)?n:'';
+}
+function characterNameFor(c=CUR){
+ try{return cleanCharacterName(c===CUR?S.characterName:parseSaveRaw(localStorage.getItem(saveKey(c))).characterName);}catch(_){return '';}
+}
+window.__DGR_CHARACTER_NAME=()=>characterNameFor();
+function notifyCharacterName(){window.dispatchEvent(new CustomEvent('digiri:character-name',{detail:{classId:CUR,name:characterNameFor()}}));}
+function existingCharacterProgress(){
+ return S.level>1||S.exp>0||S.kills>0||S.gold>0||S.job||S.inv?.length||Object.keys(S.eq||{}).length||S.pendingLoot?.length||S.costumes?.owned?.length||S.sk?.some(n=>n>0)||S.ua||S.uh||S.ur;
+}
+function openCharacterName(){
+ const box=$('dgrCharacterNameDialog');if(box.open)return;
+ $('dgrNameTitle').textContent=existingCharacterProgress()?'캐릭터 이름 정하기':'새 캐릭터 만들기';
+ $('dgrNameClass').textContent=C().n+' · Lv '+S.level;
+ $('dgrNameDesc').textContent=existingCharacterProgress()?'기존 모험 기록은 그대로 유지됩니다. 이 캐릭터의 이름만 정해 주세요.':'디지리에서 모험을 함께할 캐릭터의 이름을 정해 주세요.';
+ $('dgrNameInput').value='';$('dgrNameError').textContent='';
+ box.showModal();$('dgrNameInput').focus();
+}
+function submitCharacterName(){
+ const n=cleanCharacterName($('dgrNameInput').value),box=$('dgrCharacterNameDialog');
+ if(!n){$('dgrNameError').textContent='한글·영문 등 문자, 숫자, 밑줄(_), 하이픈(-)으로 2~16자를 입력해 주세요.';$('dgrNameInput').focus();return;}
+ if(saveBlocked||!box.open)return;
+ const had=Object.hasOwn(S,'characterName'),before=S.characterName;S.characterName=n;
+ if(!saveCurrent()){if(had)S.characterName=before;else delete S.characterName;box.close();return;}
+ box.close();drawCls();notifyCharacterName();startGame();
+}
+function updateCharacterNameplate(){
+ const bar=player.bar.el;let el=bar.querySelector('.dgrPlayerName');
+ if(!el){el=document.createElement('span');el.className='dgrPlayerName';bar.appendChild(el);}
+ const name=characterNameFor(),show=started&&!player.dead&&!!name;
+ el.hidden=!show;if(show&&el.textContent!==name)el.textContent=name;
+}
+
 function saveCurrent(){
  if(saveBlocked)return false;
  try{
@@ -5685,7 +5837,7 @@ const joy = $('joy'), knob = $('knob'), JR = 48;
 const input = { x: 0, z: 0, pid: null, ox: 0, oy: 0 };
 const keys = {};
 let started = false;
-function startGame() { if (started||saveBlocked) return; started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
+function startGame() { if (started||saveBlocked) return; if(!characterNameFor()){openCharacterName();return;} started = true; $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
@@ -7564,6 +7716,7 @@ window.__DGR_BGM=()=>bgm.inspect();
 
 let hpLast = -1, hpMaxLast = -1, emberT = 0, saveT = 0, smokeT = 0, leafT = 0, moteT = 0;
 const bossUI = $('boss'), bossF = $('bossF'), bossT = bossUI.querySelector('.t');
+let dgrRankTick=null;
 function frame() {
   requestAnimationFrame(frame);
   if (glLost) { clock.getDelta(); bgm.tick(false,true); return; }
@@ -7610,6 +7763,7 @@ function frame() {
   if (msgT > 0 && (msgT -= real) <= 0) $('msg').style.opacity = 0;
 
   // 렌더: 저해상도 타깃 → 화면 전체 쿼드로 확대
+  if(dgrRankTick)dgrRankTick(real);
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 
@@ -7638,13 +7792,14 @@ function frame() {
   { const mx = stat.maxHp(), hv = Math.max(0, Math.ceil(player.hp)); if (hv !== hpLast || mx !== hpMaxLast) { hpLast = hv; hpMaxLast = mx; $('hpf').style.width = Math.min(100, 100 * hv / mx) + '%'; $('hpt').textContent = hv + ' / ' + mx; } }   // 내 체력 (위쪽)
   updatePops(real);
   updateHotspotLabel();
+  updateCharacterNameplate();
   if (started && (miniT -= real) <= 0) { miniT = .066; drawMini(); }
   drawSkillBar();
   refreshHud();
 }
 frame();
 /* ───────── 메인 화면 · 옵션 · 개발자 모드 ───────── */
-const panels = ['opt', 'pw', 'dev', 'rs', 'inv', 'shop', 'zones', 'skw'];
+const panels = ['opt', 'pw', 'dev', 'rs', 'inv', 'shop', 'zones', 'skw','rankPanel'];
 const menuOpen = () => panels.some(id => $(id).style.display === 'flex') || $('start').style.display !== 'none' && !started;
 let pausedByMenu = false;
 function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
@@ -7656,6 +7811,235 @@ const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
 $('gear').addEventListener('pointerdown', e => e.stopPropagation());
 tap('bStart', () => startGame());
+$('dgrNameForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();submitCharacterName();});
+$('dgrNameCancel').addEventListener('click',()=>$('dgrCharacterNameDialog').close());
+$('dgrNameInput').addEventListener('input',()=>$('dgrNameError').textContent='');
+/* DIGIRI RANKING LIVE V1 — class-name schema v2
+   Public publishable key only; all writes use an explicitly opted-in anonymous Auth session.
+   This is a client-reported casual leaderboard, not authoritative game storage or anti-cheat. */
+const DGR_RANK_CONFIG=Object.freeze({mode:'live',url:'https://umgpktjpxrhlamevtkor.supabase.co',publishableKey:'sb_publishable_OyCz2R78_08pIwsCfuyQVg_H0XhiLwE',sdkUrl:'assets/vendor/supabase-js-2.121.0.js',sdkIntegrity:'sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I='});
+const RANK_CONSENT_KEY='dgr-ranking-participation-v1';
+const rankClasses={knight:'기사',archer:'요정',mage:'마법사'},rankClassKeys=Object.keys(rankClasses);
+const rankNeed=l=>Math.round(7*(1+.22*(l-1))*(12+2.1*(l-1)));
+const rankName=n=>String(n||'').normalize('NFKC').trim();
+const rankNameOK=n=>/^[가-힣A-Za-z0-9_-]{2,16}$/.test(n)&&/[가-힣A-Za-z0-9]/.test(n);
+const rankValidScore=s=>rankClassKeys.includes(s.class_key)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=500&&Number.isInteger(s.exp)&&s.exp>=0&&(s.level===500?s.exp===0:s.exp<rankNeed(s.level));
+let rankConsentMemory=false;
+function rankJoined(){try{return localStorage.getItem(RANK_CONSENT_KEY)==='yes';}catch(_){return rankConsentMemory;}}
+function rankSetJoined(v){rankConsentMemory=!!v;try{if(v)localStorage.setItem(RANK_CONSENT_KEY,'yes');else localStorage.removeItem(RANK_CONSENT_KEY);}catch(_){}}
+let rankSdkPromise=null;
+function loadRankSdk(cfg){
+ if(window.supabase?.createClient)return Promise.resolve(window.supabase.createClient);
+ if(rankSdkPromise)return rankSdkPromise;
+ rankSdkPromise=new Promise((resolve,reject)=>{
+  const sc=document.createElement('script');sc.src=cfg.sdkUrl;sc.integrity=cfg.sdkIntegrity;sc.crossOrigin='anonymous';sc.async=true;
+  sc.onload=()=>window.supabase?.createClient?resolve(window.supabase.createClient):reject(new Error('랭킹 연결 모듈을 불러오지 못했어요.'));
+  sc.onerror=()=>{sc.remove();reject(new Error('랭킹 연결 모듈을 불러오지 못했어요.'));};document.head.append(sc);
+ });
+ rankSdkPromise.catch(()=>{rankSdkPromise=null;});
+ return rankSdkPromise;
+}
+function makeRankLive(cfg){
+ if(cfg.mode!=='live'||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.publishableKey))throw new Error('랭킹 연결 설정을 확인해 주세요.');
+ let clientPromise=null;
+ const client=()=>clientPromise||(clientPromise=loadRankSdk(cfg).then(createClient=>createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'dgr-ranking-auth-v1'}})).catch(e=>{clientPromise=null;throw e;}));
+ async function publicTop(filter){
+  // Public read-only RPC: no auth initialization or user JWT, no device metrics.
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),10000);
+  try{
+   const r=await fetch(cfg.url+'/rest/v1/rpc/digiri_rank_top',{method:'POST',headers:{apikey:cfg.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({p_class:filter||null}),cache:'no-store',signal:ac.signal});
+   if(!r.ok)throw new Error('랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');return await r.json();
+  }finally{clearTimeout(timer);}
+ }
+ async function rpc(sb,name,args={}){
+  const {data,error}=await sb.rpc(name,args);
+  if(error){if(error.code==='23505')throw new Error('이미 사용 중인 별명이에요.');if(error.code==='22023')throw new Error('별명 또는 기록을 확인해 주세요.');throw new Error('랭킹 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');}
+  return data;
+ }
+ async function session(create=false){
+  if(!create&&!rankJoined())return null;
+  const sb=await client(),{data,error}=await sb.auth.getSession();
+  if(error)throw new Error('랭킹 로그인 상태를 확인하지 못했어요.');
+  if(data?.session){if(data.session.user?.is_anonymous!==true)throw new Error('별도의 익명 랭킹 세션이 필요해요.');return {sb,session:data.session};}
+  if(!create)return null;
+  // Sole anonymous signup entry: explicit nickname + disclosure consent registration.
+  const r=await sb.auth.signInAnonymously();
+  if(r.error||!r.data?.session)throw new Error('익명 랭킹 참여를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  return {sb,session:r.data.session};
+ }
+ return {
+  top:publicTop,
+  async me(){const x=await session(false);return x?rpc(x.sb,'digiri_rank_me'):{registered:false};},
+  async register(c,n){const x=await session(true);return rpc(x.sb,'digiri_rank_register_class',{p_class:c,p_nickname:n});},
+  async submit(s){const x=await session(false);if(!x)return {status:'not_registered'};if(!rankValidScore(s))throw new Error('게임 기록 형식이 올바르지 않아요.');return rpc(x.sb,'digiri_rank_submit',{p_class:s.class_key,p_level:s.level,p_exp:s.exp});},
+  async remove(){const x=await session(false);if(!x)throw new Error('랭킹 계정과 연결할 수 없어 삭제하지 못했어요. 기존 브라우저에서 다시 시도해 주세요.');const data=await rpc(x.sb,'digiri_rank_delete');if(data?.status==='deleted'){try{await x.sb.auth.signOut({scope:'local'});}catch(_){}}return data;}
+ };
+}
+const DGR_RANKING=(()=>{
+ const $r=id=>$(id),provider=makeRankLive(DGR_RANK_CONFIG);
+ let filter=null,viewToken=0,authEpoch=0,visibilityEpoch=0,busy=false,me={registered:false},meAt=0,lastSubmit=0,lastMeAttempt=0,previousScore='',requestInFlight=false,meInFlight=false,sessionMissing=false;
+ const rankDebug=()=>!!DEV.ok||!!DEV.god||!!DEV.nocd||!!DEV.allSk||location.hash.startsWith('#test');
+ const online=()=>navigator.onLine!==false&&!document.hidden;
+ const localName=()=>{try{return typeof window.__DGR_CHARACTER_NAME==='function'?rankName(window.__DGR_CHARACTER_NAME()):'';}catch(_){return '';}};
+ const registeredClass=(c=CUR)=>(Array.isArray(me.registered_classes)?me.registered_classes:[]).find(x=>x.class_key===c);
+ const classConsent=()=>{const r=registeredClass();const n=localName();return !!r&&rankNameOK(n)&&r.nickname===n;};
+ const canSubmit=()=>rankJoined()&&classConsent()&&!sessionMissing&&!saveBlocked&&!rankDebug()&&online()&&!busy;
+ const score=()=>({class_key:CUR,level:Math.floor(+S.level),exp:+S.level===500?0:Math.floor(+S.exp)});
+ const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+ function text(node,t){node.textContent=String(t);}
+ function status(t,bad=false){text($r('rankStatus'),t);$r('rankStatus').classList.toggle('bad',bad);}
+ function ownRow(r){return !!registeredClass(r.class_key)&&registeredClass(r.class_key).nickname===r.nickname;}
+ function classLabel(c){return rankClasses[c]||'모험가';}
+ function makeRow(r){
+  const row=document.createElement('article');row.dataset.classKey=r.class_key;row.className='rankRow'+(+r.rank<=3?' place'+r.rank:'')+(ownRow(r)?' own':'');
+  const badge=document.createElement('span');badge.className='rankNumber';badge.textContent=String(r.rank);badge.setAttribute('aria-label',r.rank+'위');
+  const identity=document.createElement('div');identity.className='rankIdentity';
+  const nick=document.createElement('strong');nick.textContent=r.nickname;
+  const sub=document.createElement('small');sub.textContent=classLabel(r.class_key)+(ownRow(r)?' · 내 기록':'');
+  identity.append(nick,sub);
+  const points=document.createElement('div');points.className='rankPoints';
+  const lv=document.createElement('strong');lv.textContent='Lv. '+fmt(r.level);
+  const xp=document.createElement('small');xp.textContent='EXP '+fmt(r.exp);points.append(lv,xp);row.append(badge,identity,points);return row;
+ }
+ function drawMe(){
+  const joined=rankJoined(),n=localName(),reg=registeredClass(),consent=classConsent();
+  const enrolled=$r('rankEnrolled'),join=$r('rankJoin');join.hidden=consent;enrolled.hidden=!consent;
+  $r('rankAccountActions').hidden=!me.registered;
+  const current=score();text($r('rankCurrent'),classLabel(current.class_key)+' · Lv. '+fmt(current.level)+' · EXP '+fmt(current.exp));
+  $r('rankNickname').value=rankNameOK(n)?n:'';
+  $r('rankRegister').disabled=busy||!rankNameOK(n)||rankDebug();
+  if(consent){
+   text($r('rankMeName'),reg.nickname);
+   text($r('rankMePosition'),me.overall_rank?(me.best_class===CUR?'전체 '+fmt(me.overall_rank)+'위':'전체 최고: '+classLabel(me.best_class)+' '+fmt(me.overall_rank)+'위'):'아직 등록된 기록 없음');
+  }
+  const hint=$r('rankReconnect');
+  if(!rankNameOK(n)){text(hint,'먼저 모험 시작으로 이 캐릭터의 이름을 정해 주세요.');hint.hidden=false;}
+  else if(joined&&sessionMissing){text(hint,'기존 익명 계정 연결이 끊겼어요. 새로 참여하면 새 순위 기록이 됩니다.');hint.hidden=false;}
+  else if(reg&&!consent){text(hint,'캐릭터 이름이 기존 공개 이름과 달라요. 새 이름 공개에 동의한 뒤 다시 참여해 주세요.');hint.hidden=false;}
+  else hint.hidden=true;
+  $r('rankSync').disabled=rankDebug()||!online()||requestInFlight||!consent;
+ }
+ function drawTabs(){$r('rankTabs').querySelectorAll('button').forEach(b=>{const active=(b.dataset.rankClass||null)===filter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
+ function acceptMe(x,epoch){
+  if(epoch!==authEpoch)return false;
+  me=x||{registered:false};meAt=Date.now();sessionMissing=rankJoined()&&!me.registered;
+  if(!me.registered)previousScore='';
+  drawMe();return true;
+ }
+ async function hydrateOwn(force=false){
+  if(!rankJoined()||!online()||rankDebug()||saveBlocked||busy||meInFlight||sessionMissing)return;
+  const now=Date.now();if(!force&&now-lastMeAttempt<90000)return;
+  lastMeAttempt=now;const epoch=authEpoch,visibleAt=visibilityEpoch;meInFlight=true;
+  try{const x=await provider.me();if(visibleAt===visibilityEpoch&&online()&&!rankDebug()&&rankJoined())acceptMe(x,epoch);else lastMeAttempt=0;}
+  catch(_){if(epoch===authEpoch){meAt=0;if($r('rankPanel').style.display==='flex')status('내 랭킹을 확인하지 못했어요. 게임 기록은 그대로예요.',true);}}
+  finally{meInFlight=false;}
+ }
+ async function refresh(opts={}){
+  const token=++viewToken,epoch=authEpoch;drawTabs();$r('rankList').setAttribute('aria-busy','true');
+  if(!online()){status('오프라인 상태예요. 연결되면 다시 열어 주세요.',true);$r('rankList').setAttribute('aria-busy','false');return;}
+  status('순위를 불러오는 중…');
+  try{
+   const rows=await provider.top(filter);
+   if(token!==viewToken||epoch!==authEpoch)return;
+   const data=Array.isArray(rows)?rows.filter(r=>r&&typeof r.nickname==='string'&&rankNameOK(r.nickname)&&rankValidScore(r)&&Number.isInteger(+r.rank)&&+r.rank>0).slice(0,50):[];
+   $r('rankList').replaceChildren(...data.map(makeRow));
+   if(!data.length){const empty=document.createElement('p');empty.className='rankEmpty';empty.textContent='아직 순위 기록이 없어요. 첫 모험가가 되어 보세요!';$r('rankList').append(empty);}
+   status('최고 기록 기준 · 전체는 모험가마다 가장 높은 직업 1개만 표시');
+  }catch(e){if(token!==viewToken||epoch!==authEpoch)return;status(e.message||'랭킹을 열 수 없어요. 인터넷을 확인해 주세요.',true);}
+  finally{if(token===viewToken)$r('rankList').setAttribute('aria-busy','false');}
+  if(rankJoined()&&!rankDebug()&&!opts.skipOwn){await hydrateOwn(true);if(token===viewToken){$r('rankList').querySelectorAll('.rankRow').forEach(row=>row.classList.toggle('own',(Array.isArray(me.registered_classes)?me.registered_classes:[]).some(x=>x.class_key===row.dataset.classKey&&x.nickname===row.querySelector('.rankIdentity strong')?.textContent)));}}
+ }
+ function existingBest(v){return (Array.isArray(me.records)?me.records:[]).find(x=>x.class_key===v.class_key);}
+ async function sync(force=false){
+  if(rankDebug()){if(force)status('개발자·테스트 모드에서는 기록을 제출할 수 없어요.',true);return;}
+  if(!online()){if(force)status('오프라인 상태예요. 게임 저장에는 변화가 없어요.',true);return;}
+  if(requestInFlight||!canSubmit())return;
+  const v=score();if(!rankValidScore(v))return;
+  const key=v.class_key+':'+v.level+':'+v.exp,now=Date.now(),old=existingBest(v);
+  if(old&&(old.level>v.level||old.level===v.level&&old.exp>=v.exp)){previousScore=key;if(force)status('이미 더 높거나 같은 기록이 등록되어 있어요.');return;}
+  if(!force&&key===previousScore)return;
+  if(now-lastSubmit<63000){if(force)status('기록 갱신은 약 1분마다 할 수 있어요.');return;}
+  requestInFlight=true;lastSubmit=now;const epoch=authEpoch;drawMe();
+  try{
+   const res=await provider.submit(v);
+   if(epoch!==authEpoch||!rankJoined())return;
+   if(res.status==='updated'||res.status==='unchanged'){previousScore=key;await hydrateOwn(true);if($r('rankPanel').style.display==='flex')await refresh({skipOwn:true});return true;}
+   else if(res.status==='not_registered'){meAt=0;await hydrateOwn(true);drawMe();}
+   else if(res.status==='rate_limited'){lastSubmit=Math.max(lastSubmit,Date.now()-63000+Math.max(1,+res.retry_after||60)*1000);if(force)status('기록 갱신은 약 1분마다 할 수 있어요.');}
+  }catch(_){if(epoch===authEpoch&&$r('rankPanel').style.display==='flex')status('연결하지 못했어요. 게임 저장은 안전하게 유지돼요.',true);}
+  finally{requestInFlight=false;drawMe();}
+ }
+ async function register(){
+  if(busy)return;if(!online()){status('인터넷에 연결된 뒤 참여해 주세요.',true);return;}
+  if(rankDebug()||saveBlocked){status('개발자·테스트 모드 또는 저장 보호 중에는 랭킹에 참여할 수 없어요.',true);return;}
+  const n=localName(),classAt=CUR;
+  if(!rankNameOK(n)){status('먼저 이 캐릭터의 이름을 정해 주세요.',true);return;}
+  if(!$r('rankConsent').checked){status('공개할 항목을 확인하고 참여 동의해 주세요.',true);return;}
+  busy=true;$r('rankRegister').disabled=true;const epoch=++authEpoch;
+  try{
+   if(rankDebug())throw new Error('개발자·테스트 모드에서는 랭킹에 참여할 수 없어요.');
+   const res=await provider.register(classAt,n);
+   if(epoch!==authEpoch)return;
+   if(res.status!=='ok'){status('잠시 기다린 뒤 다시 시도해 주세요.',true);return;}
+   rankSetJoined(true);sessionMissing=false;const prev=Array.isArray(me.registered_classes)?me.registered_classes.filter(x=>x.class_key!==classAt):[];
+   me={...me,registered:true,registered_classes:[...prev,{class_key:classAt,nickname:res.nickname}],records:Array.isArray(me.records)?me.records:[]};meAt=Date.now();$r('rankConsent').checked=false;drawMe();
+  }catch(e){status(e.message,true);return;}
+  finally{busy=false;drawMe();}
+  await hydrateOwn(true);const updated=await sync(true);if(!updated)await refresh({skipOwn:true});
+ }
+ async function remove(){
+  if(busy||!me.registered)return;
+  if(!confirm('랭킹에서 탈퇴할까요? 모든 직업의 공개 순위와 닉네임이 삭제돼요. 게임 저장 기록은 그대로예요.'))return;
+  busy=true;$r('rankDelete').disabled=true;const epoch=++authEpoch;meAt=0;
+  try{
+   const r=await provider.remove();if(r.status!=='deleted')throw new Error('탈퇴하지 못했어요.');
+   if(epoch!==authEpoch)return;
+   rankSetJoined(false);me={registered:false};sessionMissing=false;previousScore='';lastSubmit=0;lastMeAttempt=0;$r('rankConsent').checked=false;drawMe();await refresh();status('랭킹 참여를 취소했어요. 게임 저장에는 변화가 없어요.');
+  }catch(e){status(e.message,true);}
+  finally{busy=false;$r('rankDelete').disabled=false;}
+ }
+ function open(){if(saveBlocked)return;closeMenus();$r('rankConsent').checked=false;show('rankPanel');drawMe();refresh();}
+ function close(){viewToken++;closeMenus();}
+ tap('bRank',open);tap('rankHud',open);tap('oRank',open);tap('rankClose',close);tap('rankRefresh',refresh);
+ tap('rankRegister',register);tap('rankDelete',remove);tap('rankSync',()=>sync(true));
+ $r('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rank-class]');if(!b)return;e.stopPropagation();filter=b.dataset.rankClass||null;refresh();});
+ $r('rankNickname').addEventListener('keydown',e=>e.stopPropagation());
+ $r('rankHud').addEventListener('pointerdown',e=>e.stopPropagation());
+ // Rotating low-poly crown is visual-only and doesn't touch hero rig, combat or save.
+ const crown=new THREE.Group();crown.name='dgr-ranking-crown';const metal=new THREE.MeshBasicMaterial({color:0xffd56a}),edge=new THREE.MeshBasicMaterial({color:0xfff0b2}),gem=new THREE.MeshBasicMaterial({color:0xeb6364});
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.23,.21,.105,10,1,true),metal);crown.add(wheel);
+ for(let k=0;k<5;k++){const a=k*Math.PI*2/5,point=new THREE.Mesh(new THREE.ConeGeometry(.085,.20,4),metal);point.position.set(Math.sin(a)*.21,.115,Math.cos(a)*.21);point.rotation.y=-a;crown.add(point);}
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.225,.025,5,12),edge);rim.rotation.x=Math.PI/2;rim.position.y=-.049;crown.add(rim);
+ const jewel=new THREE.Mesh(new THREE.OctahedronGeometry(.073),gem);jewel.position.set(0,.20,0);crown.add(jewel);
+ crown.scale.setScalar(1.40);crown.visible=false;scene.add(crown);let crownPhase=0,crownLast=0,wasStarted=false;
+ const colors={1:[0xffd56a,0xfff0b2,0xe95d65],2:[0xc6dfed,0xf0fbff,0x68b8e7],3:[0xc79362,0xffd4a1,0xef8a54]};
+ function crownRank(){
+  const r=Number(me.overall_rank);
+  return rankJoined()&&classConsent()&&me.best_class===CUR&&Number.isInteger(r)&&r>=1&&r<=3&&Date.now()-meAt<150000&&!rankDebug()&&online()&&!busy?r:0;
+ }
+ function tick(real){
+  $r('rankHud').hidden=!started;
+  if(started&&!wasStarted&&rankJoined()&&online()&&!rankDebug())hydrateOwn(true);
+  wasStarted=started;
+  const r=crownRank(),showCrown=started&&!player.dead&&!saveBlocked&&r>0;crown.visible=showCrown;
+  $r('rankHud').classList.toggle('rankCrowned',showCrown);
+  $r('rankCrownLabel').hidden=!showCrown;
+  if(showCrown)$r('rankCrownLabel').textContent='전체 '+r+'위';
+  if(!showCrown){crownLast=0;return;}
+  if(r!==crownLast){metal.color.setHex(colors[r][0]);edge.color.setHex(colors[r][1]);gem.color.setHex(colors[r][2]);crownLast=r;}
+  crownPhase+=real;crown.rotation.y=crownPhase*1.55;
+  crown.position.set(player.pos.x,hero.root.position.y+hero.height+1.66+Math.sin(crownPhase*2.9)*.055,player.pos.z);
+ }
+ // Nothing is sent on initial game page load. A prior consenting participant may sync only in active gameplay.
+ setInterval(()=>{if(started&&rankJoined()&&online()&&!rankDebug()&&!saveBlocked&&!busy){hydrateOwn(false);sync(false);}},10000);
+ document.addEventListener('visibilitychange',()=>{visibilityEpoch++;if(document.hidden){meAt=0;lastMeAttempt=0;}else if(started&&rankJoined()&&!rankDebug())hydrateOwn(true);});
+ window.addEventListener('offline',()=>{visibilityEpoch++;meAt=0;lastMeAttempt=0;drawMe();});
+ window.addEventListener('online',()=>{if(started&&rankJoined()&&!rankDebug())hydrateOwn(true);});
+ window.addEventListener('storage',e=>{if(e.key===RANK_CONSENT_KEY||e.key===null){authEpoch++;meAt=0;lastMeAttempt=0;sessionMissing=false;me={registered:false};drawMe();if(started&&rankJoined()&&online()&&!rankDebug())hydrateOwn(true);}});
+ drawMe();return {tick};
+})();
+dgrRankTick=DGR_RANKING.tick;
+
 // 캐릭터 고르기 (메인 화면)
 const CLS_ICON = { knight: ICON.sword, archer: ICON.archer, mage: ICON.mage };
 function savedBranch(c){try{const v=c===CUR?S:JSON.parse(localStorage.getItem(saveKey(c))||'{}');const j=normalizedJob(v.job,c);return j?JOBS[j].names[0]:null;}catch(_){return null;}}
@@ -7670,6 +8054,7 @@ function drawCls() {
     const c=b.dataset.c, branch=savedBranch(c), selected=c===CUR;
     b.classList.toggle('on',selected); b.setAttribute('aria-pressed',String(selected));
     b.innerHTML=`<i class="dgrClassGlyph" aria-hidden="true">${CLS_ICON[c]}</i><img class="heroArt" src="${TITLE_HERO_ART[c]}" alt="" draggable="false"><span>${CLS[c].n}</span><span class="classRole">${TITLE_CLASS_ROLE[c]}</span><small class="classRecord"><span class="recordLevel">Lv ${savedLv(c)}</span><span class="recordBranch">${branch||'기본 직업'}</span></small>`;
+    const nm=characterNameFor(c);if(nm){const r=b.querySelector('.classRole');r.textContent=nm;r.title=nm;r.classList.add('dgrNamed');}
   });
   $('clsP').innerHTML = `<span class="titleTrait"><b>장점</b><span>${C().pro}</span></span><span class="titleTrait"><i>단점</i><span>${C().con}</span></span>`;
 }
@@ -7685,7 +8070,7 @@ function switchClass(c) {
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
   setHeroLook(lookNow()); buildSkillBar(); applyBiome(zoneNow());
   player.hp = stat.maxHp(); enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } }); holdKing();
-  drawCls(); refreshHud(true); SFX.coin();
+  drawCls(); notifyCharacterName(); refreshHud(true); SFX.coin();
 }
 drawCls();
 /* ───────── 가방 · 장비 · 강화 · 상점 ───────── */
@@ -7900,7 +8285,7 @@ const DIGINI_BACKUP=(()=>{
  const need=(v,m)=>{if(!v)throw new Error(m);};
  const uint=(n,max=Number.MAX_SAFE_INTEGER,min=0)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  const finite=(n,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
- const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes'.split(' '));
+ const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes characterName'.split(' '));
  const itemKeys=new Set(['id','s','g','lv','e','op']);
  const only=(o,keys)=>rec(o)&&Object.keys(o).every(k=>keys.has(k));
  const copy=v=>JSON.parse(JSON.stringify(v));
@@ -7927,6 +8312,7 @@ const DIGINI_BACKUP=(()=>{
    for(const [k,n] of Object.entries(v.kingAt))need(/^(0|[1-9][0-9]*)$/.test(k)&&+k<BIOMES.length&&uint(n,8640000000000000),'보스 기록이 올바르지 않아요.');}
   if(own(v,'sk'))need(Array.isArray(v.sk)&&v.sk.length===5&&v.sk.every(n=>uint(n,SK_MAX)),'스킬 레벨이 올바르지 않아요.');
   if(own(v,'skOff'))need(Array.isArray(v.skOff)&&v.skOff.length<=5&&v.skOff.every(n=>n===null||typeof n==='boolean'),'스킬 옵션이 올바르지 않아요.');
+  if(own(v,'characterName'))need(typeof v.characterName==='string'&&cleanCharacterName(v.characterName)===v.characterName&&!!v.characterName,'캐릭터 이름이 올바르지 않아요.');
   if(own(v,'costumes'))need(validCostumes(v.costumes),'의상 보유 또는 착용 정보가 올바르지 않아요.');
   const ids=new Set();
   for(const [k,max] of [['inv',BAG_MAX],['shop',SLOTS.length+1],['pendingLoot',10000]])if(own(v,k)){need(Array.isArray(v[k])&&v[k].length<=max,'장비 개수가 올바르지 않아요.');v[k].forEach(x=>item(x,ids));}
@@ -8012,7 +8398,7 @@ tap('dgrBackupRecent',()=>{const ok=exportProtected(CUR,true);$('dgrBackupStatus
 tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 환, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
 tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
-  if(!saveCurrent())return;const keep = { snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() }; for (const k in S) delete S[k];
+  if(!saveCurrent())return;const keep = { snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() };if(characterNameFor())keep.characterName=characterNameFor(); for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0, scroll: 3, sk: [0, 0, 0, 0, 0], skOff: [],pendingLoot:[] }, keep);
   saveCurrent();
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
