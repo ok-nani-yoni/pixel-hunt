@@ -585,7 +585,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.27</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.28</span></footer>
       </section>
     </div>
   </div>
@@ -657,7 +657,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
       <strong id="potionSettingCurrent" role="status">현재: HP 50% 이하</strong>
       <p>체력이 몇 % 이하일 때 물약을 자동으로 사용할까요?</p>
       <div id="potionThresholds" role="group" aria-label="자동 물약 사용 체력 기준"></div>
-      <small>보유 물약 1개당 최대 HP 25% 회복 · 3초 재사용 대기<br>캠프에서는 물약을 사용하지 않고 자연 회복됩니다.</small>
+      <small>보유 물약 1개당 최대 HP 10% 회복 · 3초 재사용 대기<br>캠프에서는 물약을 사용하지 않고 자연 회복됩니다.</small>
     </div></div>
   </div>
   <div id="opt" class="panel dgrPopup">
@@ -7601,7 +7601,7 @@ function dgrValidAffixes(it,cls){
 }
 
 /* DGR_POTION_V1 — reactivate historically protected potion counts without resetting saves. */
-const DGR_POTION_CAP=999,DGR_POTION_START=30,DGR_POTION_CD=3000,DGR_POTION_HEAL=.25,DGR_POTION_AUTO=[0,10,20,30,40,50,60,70,80,90];
+const DGR_POTION_CAP=999,DGR_POTION_START=30,DGR_POTION_CD=3000,DGR_POTION_HEAL=.10,DGR_POTION_AUTO=[0,10,20,30,40,50,60,70,80,90];
 function dgrValidPotionState(s){
  return (!Object.hasOwn(s,'potions')||(Number.isSafeInteger(s.potions)&&s.potions>=0&&s.potions<=DGR_POTION_CAP))&&(!Object.hasOwn(s,'potionReadyAt')||(Number.isSafeInteger(s.potionReadyAt)&&s.potionReadyAt>=0&&s.potionReadyAt<=8640000000000000))&&(!Object.hasOwn(s,'shopExpansion')||typeof s.shopExpansion==='boolean')&&(!Object.hasOwn(s,'potionAuto')||DGR_POTION_AUTO.includes(s.potionAuto));
 }
@@ -10344,7 +10344,7 @@ function drawPotion(force=false){
  if(!force&&key===dgrPotionHudKey)return;dgrPotionHudKey=key;
  $('potionN').textContent=count;$('potionAutoMark').textContent=auto?'AUTO':'';$('hprAuto').textContent='자동 물약 '+(auto?auto+'%':'OFF')+' · 설정';$('xpw').setAttribute('aria-label','자동 물약 '+(auto?'HP '+auto+'% 이하':'꺼짐')+' · 설정 열기');
  $('potionB').dataset.ready=String(ready);$('potionB').dataset.stock=count?'ok':'empty';
- $('potionB').title='회복 물약 '+count+'개 · 최대 체력 25% 회복 · 3초 재사용'+(auto?' · 자동 '+auto+'% 이하':' · 수동 사용');
+ $('potionB').title='회복 물약 '+count+'개 · 최대 체력 10% 회복 · 3초 재사용'+(auto?' · 자동 '+auto+'% 이하':' · 수동 사용');
  $('potionB').setAttribute('aria-label',$('potionB').title);
  $('invPotionCount').textContent='회복 물약 '+count+' / '+DGR_POTION_CAP;
  $('invPotionInfo').textContent=inTown?'캠프 자연 회복 · 물약 보존':(cooldown?Math.ceil(cooldown/1000)+'초 대기 · ':'')+'1개당 '+potionHeal()+' HP · '+(auto?'자동 '+auto+'%':'수동');
@@ -10387,7 +10387,7 @@ function dgrPotionBuy(qty){
 }
 function dgrPotionShopRow(){
  const count=S.potions||0,price=potionPrice();
- return `<div class="shr dgrPotionBuy"><div class="ihd">${DGR_POTION_ICON}<div><h3 style="color:#ff9e8c">회복 물약</h3><p>최대 체력 25% · 3초 재사용<br>보유 ${count} / ${DGR_POTION_CAP} · 1개 ${price}환</p></div></div><div class="dgrPotionQuant">${[1,10,100].map(n=>`<button type="button" class="g" data-potion-buy="${n}" ${S.gold<price*n||count+n>DGR_POTION_CAP?'disabled':''}>×${n}<br><small>${price*n}환</small></button>`).join('')}</div></div>`;
+ return `<div class="shr dgrPotionBuy"><div class="ihd">${DGR_POTION_ICON}<div><h3 style="color:#ff9e8c">회복 물약</h3><p>최대 체력 10% · 3초 재사용<br>보유 ${count} / ${DGR_POTION_CAP} · 1개 ${price}환</p></div></div><div class="dgrPotionQuant">${[1,10,100].map(n=>`<button type="button" class="g" data-potion-buy="${n}" ${S.gold<price*n||count+n>DGR_POTION_CAP?'disabled':''}>×${n}<br><small>${price*n}환</small></button>`).join('')}</div></div>`;
 }
 $('potionB').addEventListener('pointerdown',e=>{e.stopPropagation();});
 $('potionB').addEventListener('click',e=>{e.stopPropagation();audioOn();dgrPotionUse(true);});
