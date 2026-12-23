@@ -549,6 +549,21 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 @media(orientation:landscape) and (max-height:520px){#skills{grid-template-columns:repeat(3,46px);gap:5px;bottom:calc(env(safe-area-inset-bottom) + 85px)}#skills .sk{width:46px;height:46px}#skills .sk svg{width:22px;height:22px}#skills #skB{width:46px}#combatControls button{width:50px;height:50px}#combatControls #combatAuto{width:46px;height:46px}}
 @media(orientation:portrait) and (max-height:650px){#skills{grid-template-columns:repeat(2,45px);gap:5px}#skills .sk{width:45px;height:45px}#skills .sk svg{width:22px;height:22px}#skills #skB{width:45px}#game #scrollB,#game #potionB{right:calc(114px + var(--sr))}}
 #skB{white-space:nowrap;padding:0}@media(max-height:520px),(orientation:portrait) and (max-height:650px){#skills #skB{font-size:10px;letter-spacing:-.3px}#skills #skB>svg{width:11px;height:11px;margin-right:1px}}
+
+/* DGR_READABLE_V1: 폰에서 읽기 쉽게 작은 글자 키움 */
+#hprAuto{font-size:12px}#hpt,#xpt,#xpbar{font-size:12px}#hpt{min-width:64px}#xpt{min-width:104px}#lv small{font-size:11px}
+#dgrBossStatus{font-size:12px}#buffs .pn{font-size:12px}
+.sk{font-size:10px}.sk .lv{font-size:10px}.sk .au{font-size:9px}#combatControls button{font-size:11px}
+.ic2,.ivg .ic2{font-size:12px}.ic2 small{font-size:12px}#inv .dgrGearName{font-size:12px}#inv .dgrGearTags>span{font-size:11px}.ic2 .eqm{font-size:10px}
+#invD .critPreview,.dgrEncPreview small,.dgrAffixCompare,.dgrAffixLine small,.dgrAffixCompare small,.dgrEncResult,.dgrRelicOrigin{font-size:12px}
+/* 비교를 먼저 보여 주되, 착용·강화 버튼은 창 아래에 늘 보이게 */
+#invD .ibt{position:sticky;bottom:-14px;z-index:3;margin:6px -4px 0;padding:6px 4px 10px;background:#1b1510;box-shadow:0 -6px 8px rgba(0,0,0,.45)}
+/* DGR_BETTER_GEAR_V1: 더 좋은 장비 표시 */
+.ic2 .upm{position:absolute;right:2px;top:2px;z-index:2;min-width:16px;height:16px;padding:0 2px;font:900 11px/16px system-ui,sans-serif;font-style:normal;color:#fff;background:#1f8a2e;border:1px solid #000;border-radius:2px;text-align:center;pointer-events:none}
+.ic2.better{box-shadow:inset 0 0 0 2px var(--g,#555),0 0 0 2px #3fd25a}
+#bag.better::after{content:'';position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:#e0302a;border:2px solid #000;pointer-events:none}
+#invBest{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:5px 10px;border:2px solid #10200f;box-shadow:inset 0 0 0 1px #6fcf6a;background:#1f5a22;color:#eaffd8;font:850 12px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#invBest:disabled{opacity:.45;cursor:default}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -750,7 +765,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div id="invJobReset" hidden></div>
     <div id="invLegacyPotion" class="dgrLegacyPotionEscrow"><div><strong id="invPotionCount"></strong><br><small id="invPotionInfo"></small></div><button id="invPotionUse" type="button">사용</button></div>
     <p id="invMsg" class="o"></p>
-    <div class="dgrBagToolbar"><div class="ist o" id="invN"></div><button id="invSort" type="button" aria-label="가방 장비 정렬" title="장비 종류별, 높은 등급과 레벨 순으로 정렬"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h9v2H1zm0 4h7v2H1zm0 4h5v2H1zm11-9h2v9h2l-3 4-3-4h2z"/></svg>정렬</button></div>
+    <div class="dgrBagToolbar"><div class="ist o" id="invN"></div><button id="invBest" type="button" title="가방에 더 좋은 장비가 있으면 한 번에 바꿔 껴요">추천 장착</button><button id="invSort" type="button" aria-label="가방 장비 정렬" title="장비 종류별, 높은 등급과 레벨 순으로 정렬"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h9v2H1zm0 4h7v2H1zm0 4h5v2H1zm11-9h2v9h2l-3 4-3-4h2z"/></svg>정렬</button></div>
     <div id="invG" class="ivg"></div>
     <p id="invReserve" aria-live="polite"></p>
     <button id="invSell" class="mb o" type="button">일반·고급 모두 팔기</button>
@@ -11569,6 +11584,20 @@ function sortBagItems(){
  }
  selIt=null;encResult=null;invMsg('장비 종류·등급·레벨순 정렬 완료');drawInv();return true;
 }
+// 더 좋은 장비: 아이템 힘(레벨·등급·강화)에 추가 옵션 수를 조금 더해 비교
+const gearScore = it => itPow(it) * (1 + .03 * ((it.op && it.op.length) || 0));
+const isBetterGear = it => { const c = S.eq && S.eq[it.s]; return !c || gearScore(it) > gearScore(c) + 1e-6; };
+function bestGearPlan() { const plan = {}; for (const it of S.inv || []) { const cur = plan[it.s] || (S.eq && S.eq[it.s]); if (!cur || gearScore(it) > gearScore(cur) + 1e-6) plan[it.s] = it; } return Object.values(plan).filter(it => S.inv.includes(it)); }
+function equipBest() {
+  if (player.dead || fadeBusy || !canChangeSave()) return;
+  const list = bestGearPlan();
+  if (!list.length) { invMsg('지금 낀 장비가 가장 좋아요'); return; }
+  for (const it of list) { const i = S.inv.indexOf(it); if (i < 0) continue; const old = S.eq[it.s]; S.inv.splice(i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); }
+  SFX.up(); selIt = null; encResult = null; invMsg(list.length + '개 장비를 더 좋은 것으로 바꿔 꼈어요');
+  claimReserve(); player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
+}
+function drawBagDot() { const b = $('bag'); if (b) b.classList.toggle('better', !!(S.inv && S.inv.some(isBetterGear))); }
+setInterval(drawBagDot, 800);
 function drawInv() {
   const crit = critPct(stat.crit()), critD=critPct(stat.critD()), mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 1000)/10, mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
@@ -11578,8 +11607,9 @@ function drawInv() {
   drawPotion();
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
   $('invSort').disabled=S.inv.length<2||saveBlocked;
+  $('invBest').disabled=!bestGearPlan().length||saveBlocked; drawBagDot();
   $('invReserve').textContent=S.pendingLoot.length?'임시 보관 장비 '+S.pendingLoot.length+'개 · 가방에 빈 칸이 생기면 자동 이동':'';
-  $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><span aria-hidden="true"></span>${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
+  $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}${isBetterGear(it) ? ' better' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><span aria-hidden="true"></span>${isBetterGear(it) ? '<i class="upm" aria-label="지금보다 좋은 장비">▲</i>' : ''}${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
   $('invSell').style.display = shopNear ? '' : 'none';
   const f = selIt && findIt(selIt), D = $('invD');
   if (!f) { selIt = null; $('invPop').classList.remove('on'); return; }
@@ -11591,14 +11621,14 @@ function drawInv() {
   const critPreview=`<div class="critPreview">${f.eq?'현재 적용':'착용 시'} 치명타 확률 <b>${cf}%</b> · 피해량 <b>${cd}%</b><br><small>최대 확률 55% · 최대 피해량 250%</small></div>`;
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
   D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><small>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}<div class="dgrAffixLine"><small>추가 옵션</small><br>${dgrAffixLine(it)}</div></div></div>
+${cmp}${cur?dgrAffixCompare(it,cur):''}${critPreview}
+  ${dgrRelicOrigin(it)}
+  ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}<br><span class="dgrAffixLine">${dgrAffixLine(cur)}</span></div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
   ${encPreview(it)}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} 디르 · ${rate}%)</button>` : '<button type="button" disabled>+10 최대 강화</button>'}
   ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 디르</button>` : ''}</div>
   ${encResult?.id===it.id?'<div class="dgrEncResult" role="status">'+encResult.text+'</div>':''}
-${cmp}${cur?dgrAffixCompare(it,cur):''}${critPreview}
-  ${dgrRelicOrigin(it)}
-  ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}<br><span class="dgrAffixLine">${dgrAffixLine(cur)}</span></div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
   ${!f.eq && !shopNear ? '<small>팔기는 캠프 또는 필드 상인에게서 할 수 있어요.</small>' : ''}</div>`;
 }
 function invAct(a) {
@@ -11636,6 +11666,7 @@ $('invJobReset').addEventListener('click',e=>{if(e.target.closest('#jobResetUse'
 tap('jobResetClose',dgrCancelJobReset);tap('jobResetCancel',dgrCancelJobReset);tap('jobResetConfirm',dgrConsumeJobReset);
 tap('invClose', closeMenus);
 tap('invSort', sortBagItems);
+tap('invBest', equipBest);
 tap('invSell', () => {   // 일반·고급 장비를 한 번에 팔기
   if(!shopNear||!shopAccess()||!canChangeSave())return;const total=S.inv.filter(it=>it.g<=1&&it.e===0).length;if(!total){invMsg('팔 일반·고급 장비가 없어요.');return;}if(!confirm('강화하지 않은 일반·고급 장비 '+total+'개를 모두 판매할까요?'))return;
   let n = 0, g = 0; S.inv = S.inv.filter(it => { if (it.g <= 1 && it.e === 0) { n++; g += sellPrice(it); return false; } return true; });
