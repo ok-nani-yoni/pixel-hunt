@@ -585,7 +585,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.28</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.29</span></footer>
       </section>
     </div>
   </div>
@@ -6431,7 +6431,8 @@ const MODEL_FACTORY = {
     let rigWeightForBow=0,drawGuide=0;
 
     const rigAngles=branch?new Float32Array(20):null;
-    let gunWeight=0;
+    let gunWeight=0,gunPulse=0,gunHold=0;
+    const gunGripTarget=new THREE.Vector3(),gunSupportTarget=new THREE.Vector3();
     const gunQ=branch==='gunner'?new THREE.Quaternion():null, gunAim=gunQ?.clone();
     const gunDir=branch==='gunner'?new THREE.Vector3():null, gunLocalForward=gunDir?.clone().set(-1,0,0);
     const JOINTS=[upper,head,AL.sh,AL.el,AR.sh,AR.el,LL.hip,LL.knee,LR.hip,LR.knee], jPrev=JOINTS.map(()=>({}));
@@ -6441,7 +6442,7 @@ const MODEL_FACTORY = {
       flash(v) { for(const [key,m] of mats) m.emissive.setHex(v > 0 ? 0xffffff : key >= 0x1000000 ? key - 0x1000000 : 0).multiplyScalar(v > 0 ? v*.76 : 1); },
       dispose() { for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
-        magePhase=null;
+        magePhase=null;gunPulse=0;gunHold=0;
         // 달리기: 출발·멈춤이 부드럽게 이어지고, 다리는 크게 내딛고 뒤로 찰 때 무릎을 접음. 골반·어깨가 서로 반대로 비틀림
         const moving=clamp(s.move||0,0,1), measured=Number.isFinite(s.travel);
         const travel=measured?Math.max(0,s.travel):dt*moving*4.3;
@@ -6486,7 +6487,23 @@ const MODEL_FACTORY = {
           const a = clamp(s.atk, 0, 1);
           const p=a<.22?-.25*sm(0,.22,a):sm(.22,.53,a);
           const c = s.combo || 0;
-          if (cls === 'archer') {          // 0 보통 · 1 빠른 쏘기 · 2 무릎 꿇고 강하게 · 3 두 발 연속
+          if (branch==='gunner') {
+            // DGR_GUNNER_MOTION_V2: independent fantasy projector animation, no bow draw.
+            const release=c===1?.35:.45,second=.45+.16/.55;
+            const kickAt=t=>sm(t-.035,t+.035,a)*(1-sm(t+.035,t+.19,a));
+            gunPulse=Math.max(kickAt(release),c===3?kickAt(second):0)*(c===2?1.15:1);
+            gunHold=sm(0,.18,a)*(1-sm(c===3?.83:.69,1,a));
+            const k=gunHold, recoil=gunPulse;
+            upper.rotation.y=-.14*k+.035*recoil;
+            upper.rotation.x=.07*k-.13*recoil+(c===2?.12*k:0);
+            head.rotation.x=-.05*k; s.headY=.10*k;
+            AL.sh.rotation.x=-.82*k; AL.sh.rotation.y=-.10*k; AL.el.rotation.x=-.76*k-.14;
+            AR.sh.rotation.x=-.72*k; AR.sh.rotation.y=.12*k; AR.el.rotation.x=-.80*k-.22;
+            zL=.10*k; zR=-.13*k; bowZ=0; nockK=0;
+            LL.hip.rotation.x=-.24*k; LR.hip.rotation.x=.19*k;
+            LL.knee.rotation.x=.26*k+(c===2?.32*k:0); LR.knee.rotation.x=.34*k;
+            pose.position.y=-(c===2?.12:.035)*k; s.legsSet=1;
+          } else if (cls === 'archer') {          // 0 보통 · 1 빠른 쏘기 · 2 무릎 꿇고 강하게 · 3 두 발 연속
             // 왼팔로 활을 내밀 때 오른손도 앞으로 뻗어 시위를 잡고 → 얼굴 옆까지 당겼다가 → 놓으면 뒤로 튕겨 나감
             const rel=c===1?.35:.45,rk=c===1?.085:.12;
             let st = 0, ed = rel, rlA = rel;   // 한 발의 시작·놓는 때
@@ -6617,7 +6634,7 @@ const MODEL_FACTORY = {
         // Read only transient presentation state. Projectile/hit phase uses the original combat loop.
         const skillMotion = !s.dead && s.motionSkill ? SKILL_RIG[s.motionSkill] : null;
         const skillKeys = skillMotion?.family === branch && s.motionAge < skillMotion.duration ? skillMotion.keys : null;
-        const basicKeys = !M && !s.dead && !skillKeys && s.atk >= 0 ? BASIC_RIG[branch]?.[(s.combo || 0) % 2] : null;
+        const basicKeys = !M && branch!=='gunner' && !s.dead && !skillKeys && s.atk >= 0 ? BASIC_RIG[branch]?.[(s.combo || 0) % 2] : null;
         const motionKeys = skillKeys || basicKeys;
         let rigWeight=0, launcherLift=0;
         if (s.pose && !motionKeys) {
@@ -6625,7 +6642,12 @@ const MODEL_FACTORY = {
           if (s.pose === 'raise') { AR.sh.rotation.x = -3 * k + AR.sh.rotation.x * (1 - k); AR.sh.rotation.y = 0; AL.sh.rotation.x = -2.5 * k; upper.rotation.x = -.25 * k; swRot = Math.PI; wT = 0; bowZ = 0; nockK = 0; }
           else if (s.pose === 'thrust') { AR.sh.rotation.x = -1.55; AR.sh.rotation.y = .15; AR.el.rotation.x = 0; swRot = Math.PI; upper.rotation.y = -.35 * k; upper.rotation.x = .2 * k; LL.hip.rotation.x = .7 * k; LR.hip.rotation.x = -.5 * k; }
           else if (s.pose === 'guard') { AL.sh.rotation.x = -1.4 * k; AL.el.rotation.x = -.3; AR.sh.rotation.x = -.5 * k; pose.position.y = -.07 * k; LL.knee.rotation.x = .5 * k; LR.knee.rotation.x = .5 * k; }
-          else if (s.pose === 'aim') { upper.rotation.y = -1.2 * k; AL.sh.rotation.x = 0; AL.el.rotation.x = 0; zL = 1.5 * k; AR.sh.rotation.x = 0; zR = -1.45 * k; AR.el.rotation.x = -2.75 * k; bowZ = Math.PI / 2 * k; nockK = k; s.headY = 1.05 * k; LL.hip.rotation.x = .35 * k; LR.hip.rotation.x = -.3 * k; }
+          else if (s.pose === 'aim' && branch==='gunner') {
+            gunHold=k; upper.rotation.y=-.14*k; upper.rotation.x=.07*k;
+            AL.sh.rotation.x=-.82*k; AL.el.rotation.x=-.76*k-.14;
+            AR.sh.rotation.x=-.72*k; AR.el.rotation.x=-.80*k-.22;
+            zL=.10*k;zR=-.13*k;bowZ=0;nockK=0;
+          } else if (s.pose === 'aim') { upper.rotation.y = -1.2 * k; AL.sh.rotation.x = 0; AL.el.rotation.x = 0; zL = 1.5 * k; AR.sh.rotation.x = 0; zR = -1.45 * k; AR.el.rotation.x = -2.75 * k; bowZ = Math.PI / 2 * k; nockK = k; s.headY = 1.05 * k; LL.hip.rotation.x = .35 * k; LR.hip.rotation.x = -.3 * k; }
           else if (s.pose === 'cast') { AR.sh.rotation.x = -1.55 * k; AR.el.rotation.x = 0; wT = 1.15 * k; AL.sh.rotation.x = -1.55 * k; AL.el.rotation.x = 0; upper.rotation.x = .22 * k; LL.hip.rotation.x = .4 * k; LR.hip.rotation.x = -.3 * k; }
           else if (s.pose === 'lunge') { upper.rotation.x = .55 * k; AR.sh.rotation.x = .9 * k; AR.sh.rotation.y = 0; AL.sh.rotation.x = .7 * k; LL.hip.rotation.x = -.6 * k; LR.hip.rotation.x = .8 * k; }
         }
@@ -6644,7 +6666,7 @@ const MODEL_FACTORY = {
             if(branch==='ranger'){nockK=lerp(nockK,m[18],k);bowZ=lerp(bowZ,1.45,k);}
             else {nockK=lerp(nockK,0,k);bowZ=lerp(bowZ,branch==='spirit'?.32:0,k);}
           }
-          if(branch==='gunner')launcherLift=m[19];
+          if(branch==='gunner'){launcherLift=m[19];gunHold=k;gunPulse=clamp((launcherLift-.035)*4,0,1)*k;nockK=0;bowZ=0;}
           if(k>.18)s.legsSet=1;
         }
         // 가만히 서 있으면 가끔 검을 한 바퀴 돌리며 자세 잡기
@@ -6655,7 +6677,11 @@ const MODEL_FACTORY = {
           head.rotation.y = -.3 * k; upper.rotation.y = .2 * k;
           if (flour >= 1) { flour = -1; sword.rotation.z = 0; spinY = 0; }
         } else sword.rotation.z = 0;
-        if (cls === 'archer') {   // 활은 늘 세워 듦, 겨눌 때는 활 등이 적을 향함
+        if (branch==='gunner') {
+          // Resting carry is distinct from the bow's upright plane; aim correction follows smoothing.
+          sword.rotation.set(-AL.sh.rotation.x-AL.el.rotation.x,0,0);
+          nock.visible=false;if(s.headY)head.rotation.y=s.headY;
+        } else if (cls === 'archer') {   // 활은 늘 세워 듦, 겨눌 때는 활 등이 적을 향함
           sword.rotation.x = -(AL.sh.rotation.x + AL.el.rotation.x); sword.rotation.z = branch==='gunner' ? bowZ*.12 : bowZ;
           if(branch==='gunner')sword.rotation.y=0;
           if(!hasBow)nock.visible=false;
@@ -6709,15 +6735,28 @@ const MODEL_FACTORY = {
 
         rigWeightForBow=rigWeight;bowAim(dt,s,skillKeys,basicKeys);
         if (branch==='gunner') {
-          // Keep the fantasy gemstone projector aimed with the smoothed rendered hand, rather than a bow draw.
-          gunWeight = lerp(gunWeight, s.dead ? 0 : rigWeight, 1-Math.exp(-dt*29));
-          if(gunWeight>.002){
-            gunDir.set(Math.sin(root.rotation.y),launcherLift,Math.cos(root.rotation.y)).normalize();
+          // Presentation only: both hands stay in front of the torso; never pull a bowstring.
+          const blend=s.dead||s.hurt>.6?0:Math.max(gunHold,rigWeight);
+          gunWeight=lerp(gunWeight,blend,damp(blend>gunWeight?48:28,dt));
+          if(!s.dead&&s.hurt<.6){
+            const k=gunWeight, c=s.combo||0;
+            const down=(c===2&&s.atk>=0&&!skillKeys) ? .06 : 0;
+            gunGripTarget.set(lerp(.20,.055,k),lerp(.88,1.16-down,k),lerp(.15,.36-.056*gunPulse,k));
+            upper.localToWorld(gunGripTarget);
+            armIK(AL,gunGripTarget,.38+.62*k,1);
+            // An upright gemstone caster, angled downward when carried, briefly tilted on firing.
+            const f=root.rotation.y,lift=lerp(-.32,launcherLift+.16*gunPulse,k);
+            vAimX.set(-Math.sin(f),-lift,-Math.cos(f)).normalize();
+            vAimZ.crossVectors(vAimX,vAimY).normalize();
+            carryY.crossVectors(vAimZ,vAimX).normalize();
+            mBasis.makeBasis(vAimX,carryY,vAimZ);gunAim.setFromRotationMatrix(mBasis);
             sword.parent.getWorldQuaternion(gunQ).invert();
-            gunDir.applyQuaternion(gunQ);
-            gunAim.setFromUnitVectors(gunLocalForward,gunDir);
-            sword.quaternion.slerp(gunAim,gunWeight);
+            sword.quaternion.copy(gunAim).premultiply(gunQ);
+            sword.position.set(0,-.243,.052);sword.updateWorldMatrix(true,true);
+            gunSupportTarget.set(-.10,-.055,.015);sword.localToWorld(gunSupportTarget);
+            armIK(AR,gunSupportTarget,k,-1);
           }
+          nock.visible=false;
         }
       }
     };
@@ -8873,14 +8912,15 @@ function column(x, z, col, dur = .3) {
   projs.push({ kind: 'col', m, t: 0, dur });
 }
 /* 원거리 탄: 궁수 화살 · 마법사 마법탄 (따라가기, 꿰뚫기, 터지기, 얼리기) */
+const gemBoltGeo = new THREE.IcosahedronGeometry(.115,0);
 const arrowGeo = new THREE.BoxGeometry(.06, .06, .8), orbGeoS = new THREE.IcosahedronGeometry(.17, 0);
 function shot(o) {
   if(jobLegacyFxId)o={...o,col:jobSkillColor(o.col||0xf6ecd0,jobLegacyFxId),trail:jobSkillColor(o.trail||o.col||0xf6ecd0,jobLegacyFxId)};
   const P = player, kind = o.kind || 'arrow';
   let a = o.a; if (a === undefined) { const t = o.target; a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; }
   if (o.a === undefined) P.face = a;
-  const orb = kind === 'orb';
-  const m = new THREE.Mesh(orb ? orbGeoS : arrowGeo, new THREE.MeshBasicMaterial({ color: o.col || 0xf6ecd0, transparent: orb, opacity: .95, blending: orb ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !orb }));
+  const orb = kind === 'orb',gemShot=kind==='arrow'&&CUR==='archer'&&normalizedJob(S.job,CUR)==='gunner';
+  const m = new THREE.Mesh(orb ? orbGeoS : gemShot ? gemBoltGeo : arrowGeo, new THREE.MeshBasicMaterial({ color: o.col || 0xf6ecd0, transparent: orb, opacity: .95, blending: orb ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !orb }));
   if (o.size) m.scale.setScalar(o.size);
   const fw = o.fwd || .45; m.position.set(P.pos.x + Math.sin(a) * fw, (o.y || 1.05) + GH(P.pos.x, P.pos.z), P.pos.z + Math.cos(a) * fw); m.rotation.y = a; scene.add(m);
   const sp = o.speed || 20;
