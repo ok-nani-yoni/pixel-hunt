@@ -602,7 +602,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.32</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.33</span></footer>
       </section>
     </div>
   </div>
@@ -6213,6 +6213,37 @@ const MODEL_FACTORY = {
         }
       }
     }
+    // DGR_WEAPON_STOW_V1 — presentation only; damage, attack cadence and existing animation rig remain unchanged.
+    const backWeapon=sword.clone(true);backWeapon.name="DGR_BACK_WEAPON";upper.add(backWeapon);backWeapon.visible=true;sword.visible=false;
+    const backPos=new THREE.Vector3(),backQ=new THREE.Quaternion(),backScale=new THREE.Vector3(),unitScale=new THREE.Vector3(1,1,1),handMat=new THREE.Matrix4(),upperInv=new THREE.Matrix4(),handPos=new THREE.Vector3(),handQ=new THREE.Quaternion(),handScale=new THREE.Vector3(),gripWorld=new THREE.Vector3();
+    let stowBlend=1,unsheathedHold=0;
+    // All normal weapons travel along a diagonal across the back. Gunner fantasy wand is shorter and horizontal.
+    const stowPos=new THREE.Vector3(K?.27:A?.08:-.24,K?1.25:A?.98:.77,-.285);
+    const stowRot=new THREE.Euler(0,0,K?2.32:A?(branch==='gunner'?-.25:-.46):-.48);
+    if(branch==='gunner'){stowPos.set(.05,.97,-.31);stowRot.set(0,0,-.22);}
+    const stowQuat=new THREE.Quaternion().setFromEuler(stowRot);
+    // Establish the equipped asset at creation as well, before the first simulation frame.
+    backWeapon.position.copy(stowPos);backWeapon.quaternion.copy(stowQuat);backWeapon.scale.copy(unitScale);
+    // Set the same visibility for child meshes as the ready weapon, except nocked arrows.
+    const stowNock=nock?backWeapon.children[sword.children.indexOf(nock)]:null;
+    if(stowNock)stowNock.visible=false;
+    function stowPresentation(dt,s,active){
+      if(active)unsheathedHold=1.45;else unsheathedHold=Math.max(0,unsheathedHold-dt);
+      const goal=s.dead?(stowBlend>.5?1:0):unsheathedHold>0?0:1;
+      stowBlend=clamp(stowBlend+Math.sign(goal-stowBlend)*Math.min(Math.abs(goal-stowBlend),dt*(goal?3.2:13)),0,1);
+      // Skills can deal damage immediately. Basic swings must have the weapon in hand
+      // well before the earliest normal attack contact (.35 of its animation).
+      if(!s.dead&&(s.motionSkill||s.pose))stowBlend=0;
+      else if(!s.dead&&s.atk>=0)stowBlend=Math.min(stowBlend,1-sm(0,.27,s.atk));
+      const k=sm(0,1,stowBlend);
+      root.updateWorldMatrix(true,true);upperInv.copy(upper.matrixWorld).invert();
+      handMat.multiplyMatrices(upperInv,sword.matrixWorld).decompose(handPos,handQ,handScale);
+      backPos.copy(handPos).lerp(stowPos,k);backPos.z-=Math.sin(Math.PI*k)*.20;
+      backQ.copy(handQ).slerp(stowQuat,k);backScale.copy(handScale).lerp(unitScale,k);
+      backWeapon.position.copy(backPos);backWeapon.quaternion.copy(backQ);backWeapon.scale.copy(backScale);
+      if(!active&&!s.dead&&k>.04&&k<.98){gripWorld.copy(backPos);upper.localToWorld(gripWorld);armIK(A?AL:AR,gripWorld,Math.sin(Math.PI*k)*.65,A?1:-1);}
+      backWeapon.visible=k>.012;sword.visible=!backWeapon.visible;
+    }
     core.userData.bx=core.scale.x;
     sword.rotation.x=Math.PI/2;
     let wT=0,bowZ=0,zL=0,zR=0,nockK=0;
@@ -6452,7 +6483,7 @@ const MODEL_FACTORY = {
     const JOINTS=[upper,head,AL.sh,AL.el,AR.sh,AR.el,LL.hip,LL.knee,LR.hip,LR.knee], jPrev=JOINTS.map(()=>({}));
     let mvS=0,ph=0,swRot=Math.PI/2,capeLag=0,capeLag2=0,prevFace=0,lookY=0,idleT=0,flour=-1,spinY=0;
     return {
-      root, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, fx0, fx1,
+      root, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, fx0, fx1,
       flash(v) { for(const [key,m] of mats) m.emissive.setHex(v > 0 ? 0xffffff : key >= 0x1000000 ? key - 0x1000000 : 0).multiplyScalar(v > 0 ? v*.76 : 1); },
       dispose() { for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
@@ -6804,6 +6835,7 @@ const MODEL_FACTORY = {
           }
           nock.visible=false;
         }
+        stowPresentation(dt,s,!!atkOn);
       }
     };
   },
@@ -9808,14 +9840,14 @@ const streakGeo = new THREE.BoxGeometry(1, .05, .05);
 let flameT = 0, streakT = 0;
 function heroFx(dt) {
   const P = player, col = glowCol(), tier = S.tier;
-  hero.sword.updateWorldMatrix(true, false);
+  const shownWeapon=hero.displayWeapon||hero.sword;shownWeapon.updateWorldMatrix(true, false);
   flameT -= dt;
   if (flameT <= 0) {
     flameT = [.09, .05, .035, .025][Math.min(3,tier)];
-    const q = hero.sword.localToWorld(v3.set(rand(-.04, .04), rand(hero.fx0, hero.fx1), 0));
+    const q = shownWeapon.localToWorld(v3.set(rand(-.04, .04), rand(hero.fx0, hero.fx1), 0));
     glow.spawn({ x: q.x, y: q.y, z: q.z, vx: rand(-.2, .2), vy: rand(.6, 1.4), vz: rand(-.2, .2), g: 0, s: rand(.04, .08) * (1 + tier * .25), life: rand(.2, .4), col: Math.random() < .5 ? col : 0xffd27a });
   }
-  if (CUR === 'knight' && P.swing >= .2 && P.swing < .9) for (const y of [.8, 1.1, 1.4]) { const q = hero.sword.localToWorld(v3.set(0, y, 0)); glow.spawn({ x: q.x, y: q.y, z: q.z, g: 0, s: .08 + tier * .015, life: .16, col: y > 1.3 ? 0xffffff : col }); }
+  if (CUR === 'knight' && P.swing >= .2 && P.swing < .9) for (const y of [.8, 1.1, 1.4]) { const q = shownWeapon.localToWorld(v3.set(0, y, 0)); glow.spawn({ x: q.x, y: q.y, z: q.z, g: 0, s: .08 + tier * .015, life: .16, col: y > 1.3 ? 0xffffff : col }); }
   auraRing.visible = tier >= 2 && !P.dead;
   if (auraRing.visible) {
     auraRing.position.set(P.pos.x, .05, P.pos.z); auraRing.material.color.setHex(col);
