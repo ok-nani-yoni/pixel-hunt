@@ -602,7 +602,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.33</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.34</span></footer>
       </section>
     </div>
   </div>
@@ -6040,8 +6040,36 @@ const MODEL_FACTORY = {
       // Smooth shallow face planes, matching the knight's nose/chin silhouette.
       plate(head,[[-.074,-.054],[-.050,-.084],[0,-.101],[.050,-.084],[.074,-.054],[.090,-.004],[.090,.062],[.06,.091],[-.06,.091],[-.090,.062],[-.090,-.004]],skin,0,.147,.078,.027,false);
       for(const s of [-1,1]){
-        shape(head,[[.073,.125],[.162,.197],[.154,.121],[.095,.085]].map(([x,y])=>[x*s,y]),.030,skin,0,0,-.015,.004);
-        shape(head,[[.098,.13],[.149,.176],[.14,.128],[.11,.106]].map(([x,y])=>[x*s,y]),.007,skinShade,0,0,.003,.002);
+        /* DGR_ELF_EAR_V34: sculpted pointed ears only; the head, hair and face remain byte-for-byte unchanged. */
+        const ear=group(head);ear.name=s===1?'elf_ear_L':'elf_ear_R';
+        // Embedded root, rounded lobe, swept/tapered tip. The back rises into the hair instead of a flat cut-out.
+        const outline=[[.087,.176,.013],[.114,.185,.003],[.148,.199,-.024],[.184,.214,-.052],
+          [.157,.159,-.042],[.133,.123,-.012],[.109,.103,.004],[.088,.110,.013]];
+        const inset=[
+          [.101,.164,.016],[.119,.173,.007],[.143,.185,-.018],[.166,.194,-.042],
+          [.147,.156,-.033],[.127,.133,-.006],[.110,.121,.009],[.103,.128,.012]
+        ];
+        const n=outline.length,front=[],rimIndex=[],cupIndex=[];
+        for(const [x,y,z] of outline)front.push(s*x,y,z);
+        for(const [x,y,z] of inset)front.push(s*x,y,z-.007);
+        for(let j=0;j<n;j++){
+          const [x,y,z]=outline[j];front.push(s*x,y,z-(j===3?.003:j===2||j===4?.010:.021));
+        }
+        const hub=front.length/3;front.push(s*.123,.151,-.010);
+        const backHub=front.length/3;front.push(s*.120,.151,-.034);
+        for(let j=0;j<n;j++){
+          const k=(j+1)%n;
+          rimIndex.push(j,k,n+j,k,n+k,n+j,j,2*n+j,k,k,2*n+j,2*n+k,2*n+j,backHub,2*n+k);
+          cupIndex.push(n+j,n+k,hub);
+        }
+        const sculpt=(ix,col)=>{
+          const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(front,3));
+          // Mirrored ears use mirrored index winding so both sides light the same way.
+          if(s===1)for(let i=0;i<ix.length;i+=3){const q=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=q;}
+          geo.setIndex(ix);geo.computeVertexNormals();OWN.add(geo);
+          return mesh(geo,mat(col,true),0,0,0,ear);
+        };
+        sculpt(rimIndex,skin);sculpt(cupIndex,0xc39d88);
         const x=s*.041;
         shape(head,[[-.025,0],[-.014,.007],[.011,.008],[.025,.002],[.017,-.006],[-.023,-.005]],.003,0x5e534d,x,.159,.0975,.001);
         P(head,.010,.010,.006,0x56776b,x,.159,.102);
@@ -8545,7 +8573,11 @@ function buildRegularHomes(list,region,clear){
  const area=(cell)=>[-HALF+(cell%4+.5)*cellW,-HALF+(Math.floor(cell/4)+.5)*cellW];
  function find(e,cell,slot){
   const [cx,cz]=area(cell),side=slot%2?1:-1;
-  const a=H(region+73,cell+11)*Math.PI*2,tx=cx+Math.cos(a)*5*side,tz=cz+Math.sin(a)*5*side;
+  const a=H(region+73,cell+11)*Math.PI*2;
+  // Give each inner sector a home near the center rather than leaving a large empty cross.
+  // The second home stays farther out to retain even coverage across the entire field.
+  const inner=Math.abs(cx)===cellW/2&&Math.abs(cz)===cellW/2&&slot===0;
+  const tx=inner?Math.sign(cx)*3.8:cx+Math.cos(a)*5*side,tz=inner?Math.sign(cz)*3.8:cz+Math.sin(a)*5*side;
   const candidates=[[tx,tz]];
   for(let dx=-9;dx<=9;dx+=3)for(let dz=-9;dz<=9;dz+=3)candidates.push([cx+dx,cz+dz]);
   candidates.sort((a,b)=>Math.hypot(a[0]-tx,a[1]-tz)-Math.hypot(b[0]-tx,b[1]-tz));
@@ -8570,12 +8602,12 @@ function buildRegularHomes(list,region,clear){
  return homes;
 }
 function regularHomeClear(x,z,r){
- if(!hotClear(x,z,r)||hotspotNear(x,z,5.2)||wHyp(x,z)<5)return false;
+ if(!hotClear(x,z,r)||hotspotNear(x,z,5.2))return false;
  if(dungeons.some(o=>wHyp(x-o.x,z-o.z)<r+2.2)||chests.some(o=>wHyp(x-o.x,z-o.z)<r+1.4))return false;
  return true;
 }
 function hideRegularRetry(e){e.alive=false;e.state='dead';e.resp=.5;e.dying=0;e.h.root.visible=false;e.bar.el.style.display='none';return false;}
-function placeRegularEnemy(e){
+function placeRegularEnemy(e,respawning=false){
  if(!e.zone.homeReady){
   const [p]=buildRegularHomes([e],regularHomeRegion,(x,z,r)=>regularHomeClear(x,z,r)&&!regularFieldEnemies.some(o=>o!==e&&o.zone.homeReady&&wHyp(x-o.zone.x,z-o.zone.z)<5.2));
   if(!p)return hideRegularRetry(e);
@@ -8584,11 +8616,11 @@ function placeRegularEnemy(e){
  const {x:cx,z:cz}=e.zone,spots=[[cx,cz]];
  // Local jitter preserves the sector and permits retries if pursuing mobs temporarily occupy it.
  const start=rand(0,Math.PI*2);
- for(const r of [.7,1.4,2.2])for(let j=0;j<12;j++){const a=start+j*Math.PI/6;spots.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r]);}
+ for(const r of (respawning?[.7,1.4,2.2,3.2,4.2,5.2]:[.7,1.4,2.2]))for(let j=0;j<12;j++){const a=start+j*Math.PI/6;spots.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r]);}
  for(const [x,z] of spots){
   if(!regularHomeClear(x,z,e.r+.15))continue;
   const wx=nearV(x,player.pos.x),wz=nearV(z,player.pos.z);
-  if(!inTown&&!inDungeon&&!player.dead&&Math.hypot(wx-player.pos.x,wz-player.pos.z)<e.r+player.r+.5)continue;
+  if(!inTown&&!inDungeon&&!player.dead&&Math.hypot(wx-player.pos.x,wz-player.pos.z)<Math.max(e.r+player.r+.5,respawning?4.5:0))continue;
   if(enemies.some(o=>o!==e&&o.alive&&wHyp(o.pos.x-x,o.pos.z-z)<e.r+o.r+.28))continue;
   e.pos.set(wx,0,wz);e.h.root.position.set(wx,GH(wx,wz),wz);return true;
  }
@@ -8758,9 +8790,9 @@ function kingSpot(e) {
     e.zone = Object.assign({}, e.zone, { x, z }); return;
   }
 }
-function placeAtHome(e) {
+function placeAtHome(e,respawning=false) {
   if(e.zone.hotspot)return placeHotEnemy(e);
-  if(e.zone.regularField)return placeRegularEnemy(e);
+  if(e.zone.regularField)return placeRegularEnemy(e,respawning);
   for (let i = 0; i < 30; i++) {
     const a = rand(0, 6.28), r = rand(0, e.K.boss ? 1.5 : 2.4);
     const zx = nearV(e.zone.x, player.pos.x), zz = nearV(e.zone.z, player.pos.z);
@@ -10061,12 +10093,12 @@ function updateEnemy(e, dt) {
     if (e.zone.dungeon) return;
     e.resp -= dt;
     if (e.resp <= 0) {
-      // 화면 안에서는 다시 생기지 않음 (화면 밖이 될 때까지 기다림)
+      // 일반 적도 안전거리를 확보하면 화면 내 재생성 가능. 보스의 기존 규칙은 유지.
       if (e.kind === 'king') kingSpot(e);
       if(e.zone.hotspot&&(!started||inTown||inDungeon)){e.resp=.5;return;}
-      const placed=placeAtHome(e);
-      // Only a designated hotspot can respawn on-screen, after a safe-position collision check.
-      if (e.zone.hotspot?!placed:(e.zone.regularField&&!placed)||onScreen(e.pos.x, e.pos.z, e.K.scale)) { e.resp = .5; return; }
+      const placed=placeAtHome(e,true);
+      // Ordinary and hotspot enemies use their own safe spawn checks; other roles keep the old screen gate.
+      if ((e.zone.hotspot||e.zone.regularField)?!placed:onScreen(e.pos.x, e.pos.z, e.K.scale)) { e.resp = .5; return; }
       e.alive = true; disengageEnemy(e); setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.st = 1; e.appear = 0; e.h.root.visible = true; if (e.kind === 'king' && started) { message('몬스터 왕 ' + e.K.name + ' 등장!', 'dead', 2.6); shake = Math.max(shake, .4); } for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x + rand(-.5, .5), y: .2, z: e.pos.z + rand(-.5, .5), vy: rand(1, 3), g: 0, s: .1, life: .5, col: 0xffffff }); }
     return;
   }
