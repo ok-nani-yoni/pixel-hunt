@@ -548,6 +548,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #skills{bottom:calc(env(safe-area-inset-bottom) + 94px)}
 @media(orientation:landscape) and (max-height:520px){#skills{grid-template-columns:repeat(3,46px);gap:5px;bottom:calc(env(safe-area-inset-bottom) + 85px)}#skills .sk{width:46px;height:46px}#skills .sk svg{width:22px;height:22px}#skills #skB{width:46px}#combatControls button{width:50px;height:50px}#combatControls #combatAuto{width:46px;height:46px}}
 @media(orientation:portrait) and (max-height:650px){#skills{grid-template-columns:repeat(2,45px);gap:5px}#skills .sk{width:45px;height:45px}#skills .sk svg{width:22px;height:22px}#skills #skB{width:45px}#game #scrollB,#game #potionB{right:calc(114px + var(--sr))}}
+#skB{white-space:nowrap;padding:0}@media(max-height:520px),(orientation:portrait) and (max-height:650px){#skills #skB{font-size:10px;letter-spacing:-.3px}#skills #skB>svg{width:11px;height:11px;margin-right:1px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
