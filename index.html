@@ -603,7 +603,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.35</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.36</span></footer>
       </section>
     </div>
   </div>
@@ -6300,7 +6300,7 @@ const MODEL_FACTORY = {
     const gait=(L,p,w,out,run=0,stride=1.45,direction=1)=>{
       const stance=stanceFor(run),phase=gaitPhase(p),q=(phase-stance)/(1-stance),swing=phase>=stance;
       // DGR_RUN_DETAIL35: match planted-foot sweep to actual ground displacement.
-      const r=sm(.28,.9,run),moveW=sm(.025,.40,w),A=Math.min(lerp(.53,.63,r),stride*stance*.5*lerp(1,1.24+.045*clamp(Math.abs(runLean)/.145,0,1),r))*moveW;
+      const r=sm(.28,.9,run),moveW=sm(.025,.40,w),A=Math.min(lerp(.53,.63,r),stride*stance*.5*lerp(1,1.24+.09*clamp(Math.abs(runLean)/.230,0,1),r))*moveW;
       const z=.074+A*direction*(swing?2*sm(0,1,q)-1:1-2*phase/stance);
       const liftPhase=lerp(q,Math.pow(Math.max(0,q),.84),r);
       const swingLift=swing?Math.pow(Math.max(0,Math.sin(Math.PI*liftPhase)),1.20)*lerp(.15,.255,run)*moveW:0;
@@ -6713,10 +6713,10 @@ const MODEL_FACTORY = {
           // DGR_HERO_RUN_CENTER_V35: retain standing/walking and all combat poses, but use a balanced runner's spine.
           if((K||M||A)&&free&&s.hurt<.25){
             const r=sm(.32,.91,run)*mv;
-            // DGR_RUN_ANKLE_LEAN35: the main inclination comes from the whole
+            // DGR_RUN_ANKLE_LEAN36: the main inclination comes from the whole
             // body around the foot level, not from bending forward at the waist.
             upper.rotation.x=lerp(upper.rotation.x,.042*walkDirection+.009*Math.cos(ph*2),r);
-            head.rotation.x=lerp(head.rotation.x,-.145*walkDirection-.014*Math.cos(ph*2),r);
+            head.rotation.x=lerp(head.rotation.x,-.230*walkDirection-.014*Math.cos(ph*2),r);
             const armWave=Math.cos(ph-.18)*walkDirection,armAmp=K?.40:M?.42:.47;
             const stowed=sm(.64,.98,stowBlend),wr=stowed*r;
             AR.sh.rotation.x=lerp(AR.sh.rotation.x,-.095-armAmp*armWave,wr);
@@ -6846,7 +6846,7 @@ const MODEL_FACTORY = {
         }
         // A modest acceleration-like inclination through the pelvis, legs and
         // torso. Heading changes and backward running use the actual gait direction.
-        const leanGoal=free&&s.hurt<.25?sm(.32,.91,run)*mv*(.145+.006*Math.cos(ph*2))*walkDirection:0;
+        const leanGoal=free&&s.hurt<.25?sm(.32,.91,run)*mv*(.230+.006*Math.cos(ph*2))*walkDirection:0;
         runLean=lerp(runLean,leanGoal,damp(24,dt));
         body.rotation.order='YXZ';
         body.rotation.x=runLean;
@@ -7824,7 +7824,7 @@ const MER = (() => {
 })();
 // DGR_FIELD_MERCHANT_V2 — neutral, separately managed from enemy AI and reward tables.
 const fieldMerchant=merchant.clone(true);fieldMerchant.visible=false;scene.add(fieldMerchant);
-const FIELD_VISIT_INTERVAL=180,FIELD_VISIT_DURATION=60,FIELD_COMBAT_GRACE=15;
+const FIELD_VISIT_INTERVAL=180,FIELD_VISIT_DURATION=120,FIELD_COMBAT_GRACE=15;
 // Equivalent to the top-region Lv505 king's maximum HP.
 const FIELD_MERCHANT={zone:null,wait:FIELD_VISIT_INTERVAL,remaining:0,x:0,z:0,entity:null,heading:0,turn:0,stride:0,walking:false};
 function fieldMerchantPose(M,dt){
