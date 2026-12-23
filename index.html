@@ -603,7 +603,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.34</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.35</span></footer>
       </section>
     </div>
   </div>
@@ -6281,6 +6281,7 @@ const MODEL_FACTORY = {
     const damp=(rate,dt)=>1-Math.exp(-rate*Math.max(0,dt));
     const TAU=Math.PI*2;
     let footMove=0,groundBlend=0,prevMotionFace=null,runBlend=0,walkYaw=0,walkDirection=1;
+    let runCenterY=0,runCenterZ=0,runLean=0;
     const footPose={left:[0,0],right:[0,0]};
     // Analytic sagittal two-link solver, including existing hip nonuniform adult scaling.
     const legSolve=(L,y,z,out)=>{
@@ -6298,10 +6299,13 @@ const MODEL_FACTORY = {
     const stanceFor=run=>lerp(.61,.40,run);
     const gait=(L,p,w,out,run=0,stride=1.45,direction=1)=>{
       const stance=stanceFor(run),phase=gaitPhase(p),q=(phase-stance)/(1-stance),swing=phase>=stance;
-      const moveW=sm(.025,.40,w),A=Math.min(.53,stride*stance*.5)*moveW;
+      // DGR_RUN_DETAIL35: match planted-foot sweep to actual ground displacement.
+      const r=sm(.28,.9,run),moveW=sm(.025,.40,w),A=Math.min(lerp(.53,.63,r),stride*stance*.5*lerp(1,1.24+.045*clamp(Math.abs(runLean)/.145,0,1),r))*moveW;
       const z=.074+A*direction*(swing?2*sm(0,1,q)-1:1-2*phase/stance);
-      const swingLift=swing?Math.pow(Math.max(0,Math.sin(Math.PI*q)),1.20)*lerp(.15,.29,run)*moveW:0;
-      const compression=!swing?Math.sin(Math.PI*clamp(phase/stance,0,1))*.027*moveW:0;
+      const liftPhase=lerp(q,Math.pow(Math.max(0,q),.84),r);
+      const swingLift=swing?Math.pow(Math.max(0,Math.sin(Math.PI*liftPhase)),1.20)*lerp(.15,.255,run)*moveW:0;
+      const load=clamp(phase/stance,0,1), loadPhase=lerp(load,Math.pow(load,.78),r);
+      const compression=!swing?Math.sin(Math.PI*loadPhase)*lerp(.027,.038,r)*moveW:0;
       const y=-(.315+.382)*L.hip.scale.y+lerp(.060,.103,run)*moveW+swingLift+compression;
       legSolve(L,y,z,out);return !swing;
     };
@@ -6552,8 +6556,8 @@ const MODEL_FACTORY = {
         const breathe = Math.sin(s.t * 2.4);
         const airborne=walking&&!leftStance&&!rightStance;
         const cyc=((ph/TAU)% .5+.5)%.5,flight=airborne?Math.sin(Math.PI*clamp((cyc-stanceFor(run))/Math.max(.001,.5-stanceFor(run)),0,1)):0;
-        body.position.y = -.042*mv + .020*Math.cos(ph*2)*mv + .105*run*flight*mv + breathe*.009*(1-mv);   // 발이 땅에 닿을 때 살짝 내려앉음
-        body.rotation.z = Math.sin(ph) * .035 * mv; body.rotation.y = -Math.sin(ph) * lerp(.07,.13,run) * mv;
+        body.position.y = -.042*mv + .020*Math.cos(ph*2)*mv + .080*run*flight*mv + breathe*.009*(1-mv);   // 발이 땅에 닿을 때 살짝 내려앉음
+        body.rotation.z = Math.sin(ph) * lerp(.035,.023,run) * mv; body.rotation.y = -Math.sin(ph) * lerp(.07,.105,run) * mv;
         const gaitBodyY=body.position.y,gaitBodyZ=body.rotation.z,gaitBodyYaw=body.rotation.y;
         // Snapshot the exact procedural gait before any attack or skill can write leg joints.
         const gaitLX=lerp(0,footPose.left[0],moveW),gaitRX=lerp(0,footPose.right[0],moveW),
@@ -6706,6 +6710,20 @@ const MODEL_FACTORY = {
             else if(M){AR.sh.rotation.x=lerp(AR.sh.rotation.x,-.18-sw*.28,k);AR.el.rotation.x=lerp(AR.el.rotation.x,-.59,k);}
           }
           upper.rotation.y=0;upper.rotation.x=lerp(.15,.31,run)*mv;   // 달릴 때 몸을 앞으로 숙임
+          // DGR_HERO_RUN_CENTER_V35: retain standing/walking and all combat poses, but use a balanced runner's spine.
+          if((K||M||A)&&free&&s.hurt<.25){
+            const r=sm(.32,.91,run)*mv;
+            // DGR_RUN_ANKLE_LEAN35: the main inclination comes from the whole
+            // body around the foot level, not from bending forward at the waist.
+            upper.rotation.x=lerp(upper.rotation.x,.042*walkDirection+.009*Math.cos(ph*2),r);
+            head.rotation.x=lerp(head.rotation.x,-.145*walkDirection-.014*Math.cos(ph*2),r);
+            const armWave=Math.cos(ph-.18)*walkDirection,armAmp=K?.40:M?.42:.47;
+            const stowed=sm(.64,.98,stowBlend),wr=stowed*r;
+            AR.sh.rotation.x=lerp(AR.sh.rotation.x,-.095-armAmp*armWave,wr);
+            AL.sh.rotation.x=lerp(AL.sh.rotation.x,-.095+armAmp*armWave,wr);
+            AR.el.rotation.x=lerp(AR.el.rotation.x,-.67-.19*armWave,wr);
+            AL.el.rotation.x=lerp(AL.el.rotation.x,-.67+.19*armWave,wr);
+          }
           swRot=lerp(swRot,Math.PI/2,damp(14,dt));
           wT=lerp(wT,0,damp(14,dt));bowZ=lerp(bowZ,0,damp(18,dt));zL=lerp(zL,0,damp(20,dt));zR=lerp(zR,0,damp(20,dt));nockK=0;
           if(!s.dead)pose.position.y=lerp(pose.position.y,0,damp(20,dt));
@@ -6792,7 +6810,7 @@ const MODEL_FACTORY = {
         // 공격할 때 무게를 앞발로 실음 (궁수는 버티고 서서 쏨)
         if (s.atk >= 0 && !s.legsSet && cls !== 'archer' && !s.dead) { const ak = Math.sin(Math.min(1, s.atk) * Math.PI); body.position.y -= .05 * ak; upper.rotation.x += .08 * ak; }
         // 걸을 때 상체를 살짝 비틀고, 모든 관절은 부드럽게 이어서 움직임 (딱딱 끊기지 않게)
-        upper.rotation.y += Math.sin(ph) * lerp(.14,.24,run) * mv * (s.atk >= 0 ? 0 : 1); head.rotation.y -= Math.sin(ph) * lerp(.08,.14,run) * mv;
+        upper.rotation.y += Math.sin(ph) * lerp(.14,.195,run) * mv * (s.atk >= 0 ? 0 : 1); head.rotation.y -= Math.sin(ph) * lerp(.08,free?.112:.14,run) * mv;
         // DGR_MOVE_ATTACK_LAYER_V1: moving legs, pelvis bob, boot contacts and ankles remain
         // on the same gait cycle during every basic combo and job skill. Upper-body attacks stay intact.
         if(gaitLayer>0){
@@ -6816,12 +6834,28 @@ const MODEL_FACTORY = {
         for (let i = 0; i < JOINTS.length; i++) { const j = JOINTS[i], q = jPrev[i]; if (!q.init) { q.x = j.rotation.x; q.y = j.rotation.y; q.z = j.rotation.z; q.init = 1; continue; }
           const kS = 1 - Math.exp(-dt * (i>=6&&gaitLayer>.02?lerp(20,36,run):i === 1 ? base * .45 : i === 0 ? base * .7 : base));
           q.x += (j.rotation.x - q.x) * kS; q.y += (j.rotation.y - q.y) * kS; q.z += (j.rotation.z - q.z) * kS; j.rotation.set(q.x, q.y, q.z); }
+        // The three adult rigs' upper-group pivot is near ground level, not the waist.
+        // During running only, compensate its pitch about the belt to prevent
+        // the torso sliding forward away from the pelvis and leaving hips behind.
+        if(K||M||A){
+          const k=free&&s.hurt<.25?sm(.32,.91,run)*mv:0;
+          const tilt=upper.rotation.x, pivot=LL.hip.position.y-.21;
+          runCenterY=lerp(runCenterY,k*pivot*(1-Math.cos(tilt)),damp(24,dt));
+          runCenterZ=lerp(runCenterZ,-k*pivot*Math.sin(tilt),damp(24,dt));
+          upper.position.y=.21+runCenterY;upper.position.z=runCenterZ;
+        }
+        // A modest acceleration-like inclination through the pelvis, legs and
+        // torso. Heading changes and backward running use the actual gait direction.
+        const leanGoal=free&&s.hurt<.25?sm(.32,.91,run)*mv*(.145+.006*Math.cos(ph*2))*walkDirection:0;
+        runLean=lerp(runLean,leanGoal,damp(24,dt));
+        body.rotation.order='YXZ';
+        body.rotation.x=runLean;
         // Keep the loaded foot nearly flat; smoothly articulate heel strike and toe-off. 
         for(const [L,phase] of [[LL,ph/TAU],[LR,ph/TAU+.5]])if(L.ankle){
           let desired=0,weight=0;
           if(walking&&s.hurt<.35){desired=footPitch(phase,run)*moveW*walkDirection;weight=moveW;}
           else if(!s.dead&&s.atk>=0){desired=0;weight=.82;}
-          const target=clamp(desired-L.hip.rotation.x-L.knee.rotation.x,-1.02,.74)*weight;
+          const target=clamp(desired-L.hip.rotation.x-L.knee.rotation.x-runLean,-1.02,.74)*weight;
           L.ankle.rotation.x=lerp(L.ankle.rotation.x,target,damp(walking?45:28,dt));
         }
         const footOn=walking&&s.hurt<.25,footFloor=.025;
@@ -6830,6 +6864,12 @@ const MODEL_FACTORY = {
         const groundTarget=footOn&&(leftStance||rightStance||run<.3)?clamp(footFloor-low-body.position.y,-.13,.10)*Math.min(1,mv*3):0;
         groundBlend=lerp(groundBlend,groundTarget,damp(30,dt));body.position.y+=groundBlend;
         if(footOn&&(leftStance||rightStance)&&moveW>.6&&low+body.position.y<-.020)body.position.y+=Math.min(.12,-.020-low-body.position.y);
+        // Both actual sole planes stay clear of the floor during the leaned run.
+        // This corrects subpixel residual toe/heel overlap without changing travel.
+        if(footOn&&Math.abs(runLean)>.001){
+          const soleLow=Math.min(solveSoleY(LL),solveSoleY(LR))+body.position.y;
+          if(soleLow<.002)body.position.y+=.002-soleLow;
+        }
         // Ground the caster during base and special attacks after joint smoothing.
         if(M){
           const casting=!s.dead&&s.hurt<.4&&(s.atk>=0||s.pose||motionKeys)&&gaitLayer<.98;
