@@ -591,7 +591,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.30</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.31</span></footer>
       </section>
     </div>
   </div>
@@ -7750,10 +7750,19 @@ const savedDefault=()=>({level:1,exp:0,gold:0,kills:0,ua:0,uh:0,ur:0,job:null,ti
 const checkpointKey=c=>'dgr-save-safe-v1-'+c,journalKey=c=>'dgr-save-history-v1-'+c;
 let saveBaseline=null,saveBlocked=false,saveBlockKind='',saveBootCandidate=null;
 const plainSave=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype;
+// Optional, per-character resume checkpoint. Old saves keep their original schema and items.
+function validResume(r){
+ return plainSave(r)&&Object.keys(r).length===6&&['town','field','dungeonExit'].includes(r.mode)&&Number.isInteger(r.zone)&&r.zone>=0&&r.zone<BIOMES.length&&
+  [r.x,r.z].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=HALF)&&
+  typeof r.hp==='number'&&Number.isFinite(r.hp)&&r.hp>=1&&r.hp<=Number.MAX_SAFE_INTEGER&&
+  typeof r.face==='number'&&Number.isFinite(r.face)&&Math.abs(r.face)<=Math.PI;
+}
+let captureResume=null,resumeSuspended=false;
 function parseSaveRaw(raw){
  if(raw===null)return {};
  const s=JSON.parse(raw);
  if(!plainSave(s))throw new Error('저장 기록 형식 오류');
+ if(Object.hasOwn(s,'resume')&&!validResume(s.resume))delete s.resume;
  if(!dgrValidPotionState(s)||!dgrValidJobResetState(s))throw new Error('소모품 저장 형식 오류');
  for(const it of [...(Array.isArray(s.inv)?s.inv:[]),...Object.values(s.eq||{}),...(Array.isArray(s.pendingLoot)?s.pendingLoot:[]),...(Array.isArray(s.shop)?s.shop:[])])if(it&&typeof it==='object'&&(!dgrValidRelic(it)||!dgrValidAffixes(it)))throw new Error('장비 저장 형식 오류');
  if(Array.isArray(s.shop)&&s.shop.some(it=>it?.u))throw new Error('상점 고유 장비 오류');
@@ -7945,8 +7954,10 @@ function saveCurrent(){
  if(saveBlocked)return false;
  if(fieldBossRewardBatch)return true; // one final commit for field boss rewards
  try{
-  const key=saveKey(CUR),current=localStorage.getItem(key),next=JSON.stringify(S);
+  const key=saveKey(CUR),current=localStorage.getItem(key);
   if(current!==saveBaseline){saveGuardShow('다른 게임 탭이나 이전 버전에서 이 캐릭터 저장이 바뀌었어요. 현재 화면의 기록을 덮어쓰지 않았습니다. 필요한 백업을 저장하고 다른 탭을 닫은 뒤 새로고침해 주세요.');return false;}
+  if(captureResume&&!resumeSuspended)captureResume();
+  const next=JSON.stringify(S);
   if(current!==next){
    if(current!==null&&inventorySignature(parseSaveRaw(current))!==inventorySignature(S))rememberSave(CUR,current);
    localStorage.setItem(key,next);saveBaseline=next;
@@ -8520,13 +8531,13 @@ const dgrWakeLock=(()=>{
  return {sync,toggle,draw};
 })();
 
-function startGame() { if (started||saveBlocked) return; if(!characterNameFor()){openCharacterName();return;} started = true; dgrWakeLock.sync(); $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('potionB').style.display = 'block';drawPotion(true); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
+function startGame() { if (started||saveBlocked) return; if(!characterNameFor()){openCharacterName();return;} restoreResume(); started = true; saveCurrent(); dgrWakeLock.sync(); $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('potionB').style.display = 'block';drawPotion(true); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
-addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
+addEventListener('keydown', e => { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if(started&&gameplayMenuOpen())return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
 const game = $('game');
 game.addEventListener('pointerdown', e => {
-  if (e.target.closest('.up') || !started || paused) return;
+  if (e.target.closest('.up') || !started || paused || gameplayMenuOpen()) return;
   if (input.pid !== null) return;
   input.pid = e.pointerId; input.ox = e.clientX; input.oy = e.clientY; input.x = input.z = 0;
   joy.style.display = 'block'; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; knob.style.transform = '';
@@ -8874,6 +8885,7 @@ function hurtPlayer(dmg, from, kb = 5) {
   popup('-' + dmg, 'hurt', player.pos.x, 2.1, player.pos.z, .8, 28);
   if (player.hp <= 0) {
     player.hp = 0; player.dead = 1e-3; player.deadT = 2.4; player.swing = -1;
+    closeMenus();
     disengageEnemies();
     if (!inDungeon && !inTown) deathPenalty();
   }
@@ -9647,7 +9659,7 @@ function updatePlayer(dt) {
     if (keys.KeyW || keys.ArrowUp) iz -= 1; if (keys.KeyS || keys.ArrowDown) iz += 1;
     for (const k in keys) { if (keys[k] === 2) keys[k] = 1; else if (keys[k] === -1) keys[k] = false; }
     let m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; m = 1; }
-    if (!started) { ix = iz = m = 0; }
+    if (!started || gameplayMenuOpen()) { ix = iz = m = 0; }
     P.move = lerp(P.move, m, 1 - Math.exp(-dt * 14));
     const spd = 4.3 * stat.move() * (BUF.spd > 0 ? 1.4 : 1) * (P.webT > 0 ? .45 : 1);   // 거미줄에 걸리면 느려짐
     P.pos.x += ix * spd * dt + P.kb.x * dt; P.pos.z += iz * spd * dt + P.kb.z * dt;
@@ -10436,15 +10448,16 @@ function enterTown(instant) {
     twStash = enemies.splice(0); twStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
     tiles.forEach(t => t.visible = false); butterflies.forEach(b => b.g.visible = false);
     chests.forEach(c => c.m.g.visible = false); dungeons.forEach(o => o.m.g.visible = false); retP.g.visible = false;
-    townG.visible = true; camp.visible = true; townP.g.visible = true; inTown = true; townArm = false;
+    townG.visible = true; camp.visible = true; townP.g.visible = true; inTown = true; townArm = false;paidRecallPending=false;
     renderer.setClearColor(0x16220f, 1); hemi.color.setHex(0xffeccc); hemi.groundColor.setHex(0x3a4a22); hemi.intensity = 1.5; sun.color.setHex(0xffdcab); sun.intensity = 2.4;
     player.pos.set(TC, 0, TC + 3.2); player.kb.set(0, 0, 0); player.face = 0; camT.copy(player.pos);
+    if(started)saveCurrent();
   };
   if (instant) go(); else fade(go);
 }
-function leaveTown() {
+function leaveTown(instant=false,resume=null) {
   if (!inTown) return;
-  fade(() => {
+  const go=()=>{
     applyBiome(zoneNow());
     enemies.push(...twStash); twStash = [];
     enemies.forEach(e => { e.alive = true; e.dying = 0; e.h.root.visible = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); });
@@ -10453,9 +10466,11 @@ function leaveTown() {
     chests.forEach(c => c.m.g.visible = c.state !== 'gone'); dungeons.forEach(o => o.m.g.visible = true);
     townG.visible = false; camp.visible = false; townP.g.visible = false; inTown = false; retArm = false;
     restoreLights();
-    const P = player; P.pos.set(tileOf(P.pos.x), 0, tileOf(P.pos.z) + 2.6); P.kb.set(0, 0, 0); P.face = 0; camT.copy(P.pos);
+    const P = player;
+    P.pos.set(tileOf(P.pos.x)+(resume?resume.x:0),0,tileOf(P.pos.z)+(resume?resume.z:2.6));P.kb.set(0,0,0);P.face=resume?resume.face:0;collide(P.pos,P.r);camT.copy(P.pos);
     message('사냥터: ' + BIO.name, 'lv', 2.2); refreshHud(true);
-  });
+  };
+  if(instant)go();else fade(go);
 }
 function updateTown(dt) {
   const P = player, spin = q => { q.swirl.rotation.z -= dt * 3.2; q.floor.scale.setScalar(1 + Math.sin(time * 3) * .06); };
@@ -10470,7 +10485,7 @@ function updateTown(dt) {
   if (recallT > 0) {   // 귀환 주문서: 1초 동안 빛이 감싸고 마을로
     if (performance.now() >= recallT) recallT = -1;
     for (let j = 0; j < 3; j++) glow.spawn({ x: P.pos.x + rand(-.6, .6), y: rand(.1, 2), z: P.pos.z + rand(-.6, .6), vy: rand(1.5, 3), g: 0, s: rand(.06, .1), life: .5, col: j % 2 ? 0x5fd0ff : 0xffffff });
-    if (P.dead) { recallT = 0; $('scrollB').classList.remove('cast'); }
+    if (P.dead) { recallT = 0;paidRecallPending=false; $('scrollB').classList.remove('cast'); }
     else if (recallT < 0) { recallT = 0; $('scrollB').classList.remove('cast'); if (inDungeon) leaveDungeon(true); enterTown(); }
   }
 }
@@ -10502,9 +10517,8 @@ function dgrPotionUse(manual=false){
  const count=S.potions,oldAt=S.potionReadyAt,hp=player.hp;
  const healed=Math.min(stat.maxHp()-hp,potionHeal());
  if(!(healed>0))return false;
- S.potions=count-1;S.potionReadyAt=Date.now()+DGR_POTION_CD;
- if(!saveCurrent()){S.potions=count;S.potionReadyAt=oldAt;return false;}
- player.hp=Math.min(stat.maxHp(),hp+healed);
+ S.potions=count-1;S.potionReadyAt=Date.now()+DGR_POTION_CD;player.hp=Math.min(stat.maxHp(),hp+healed);
+ if(!saveCurrent()){S.potions=count;S.potionReadyAt=oldAt;player.hp=hp;return false;}
  popup(`${ICON.heartG}+${Math.ceil(healed)}`,'heal',player.pos.x+.3,2,player.pos.z,.9,34);flashG(.3);
  drawPotion(true);return true;
 }
@@ -10557,14 +10571,14 @@ $('potionThresholds').addEventListener('click',e=>{
  if(dgrSetPotionAuto(n)){closeMenus();$('xpw').focus();message(n?'자동 물약: HP '+n+'% 이하':'자동 물약: 꺼짐','info',1.4);}
 });
 // 귀환 주문서 (상점에서 삼, 처음 3장)
-const SCROLL_PRICE = 30; let recallT = 0;
+const SCROLL_PRICE = 30; let recallT = 0,paidRecallPending=false;
 if (!Number.isInteger(S.scroll)) S.scroll = 3;
 function drawScroll() { $('scrollN').textContent = S.scroll; }
 function useScroll() {
   if (!started || player.dead || recallT > 0 || fadeBusy) return;
   if (inTown) { message('이미 마을이에요', 'info', 1.4); return; }
   if (S.scroll <= 0) { message('귀환 주문서가 없어요. 필드에 등장하는 잡상인 또는 캠프 상점을 이용하세요', 'info', 2); return; }
-  S.scroll--; drawScroll(); recallT = performance.now() + 1000; $('scrollB').classList.add('cast'); SFX.wind(); column(player.pos.x, player.pos.z, 0x5fd0ff, .5);
+  if(!canChangeSave())return;S.scroll--;recallT=performance.now()+1000;paidRecallPending=true;if(!saveCurrent()){S.scroll++;recallT=0;paidRecallPending=false;return;}drawScroll(); $('scrollB').classList.add('cast'); SFX.wind(); column(player.pos.x, player.pos.z, 0x5fd0ff, .5);
 }
 $('scrollB').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audioOn(); useScroll(); });
 function updateDungeons(dt) {
@@ -10709,7 +10723,7 @@ function frame() {
   const real = Math.min(clock.getDelta(), .05);
   let dt = real;
   if (hitstop > 0) { hitstop -= real; dt = 0; }
-  if (paused||saveBlocked) dt = 0;
+  if (paused||saveBlocked||!started) dt = 0;
   time += dt;
 
   if (dt > 0) {
@@ -10723,6 +10737,7 @@ function frame() {
     debris.update(dt); glow.update(dt); updateFx(dt); updateJobVfx(dt);
   }
   if(!paused&&!saveBlocked)updateFieldMerchant(real);
+  if(started&&!saveBlocked){updateLiveMenus(real);saveT+=real;if(saveT>=2){saveT=0;saveCurrent();}}
   U_TIME.value = time;
   updateButterflies(time);
   // 모닥불 연기 · 떨어지는 나뭇잎 · 떠다니는 꽃가루
@@ -10793,9 +10808,30 @@ frame();
 /* ───────── 메인 화면 · 옵션 · 개발자 모드 ───────── */
 const panels = ['opt', 'pw', 'dev', 'rs', 'inv', 'shop', 'zones', 'skw','rankPanel','jobResetPanel','potionPanel'];
 const menuOpen = () => panels.some(id => $(id).style.display === 'flex') || $('start').style.display !== 'none' && !started;
-let pausedByMenu = false;
-function show(id) { panels.forEach(k => $(k).style.display = k === id ? 'flex' : 'none'); if (started && id) { paused = true; pausedByMenu = true; } }
-function closeMenus() { panels.forEach(k => $(k).style.display = 'none'); $('invPop').classList.remove('on'); if (pausedByMenu && $('job').style.display !== 'flex') { paused = false; pausedByMenu = false; } }
+// DGR_LIVE_MENUS_V1 — ordinary UI never owns or releases the simulation pause.
+function clearMenuInput(){
+ input.pid=null;input.x=input.z=0;joy.style.display='none';
+ for(const k in keys)delete keys[k];
+}
+function show(id) {
+ if(started&&(player.dead||fadeBusy||$('job').style.display==='flex'))return;
+ panels.forEach(k=>$(k).style.display=k===id?'flex':'none');
+ if(started&&id)clearMenuInput();
+ if(id!=='inv')$('invPop').classList.remove('on');
+}
+function closeMenus(){panels.forEach(k=>$(k).style.display='none');$('invPop').classList.remove('on');clearMenuInput();}
+function gameplayMenuOpen(){return started&&(menuOpen()||$('job').style.display==='flex'||!!document.querySelector('dialog[open]'));}
+let liveMenuTimer=0,liveBagKey='';
+function updateLiveMenus(real){
+ if(!started)return;
+ if($('shop').style.display==='flex'&&!shopAccess()){closeMenus();message('상인과 멀어져 상점이 닫혔어요.','info',2);return;}
+ if($('inv').style.display!=='flex'){liveBagKey='';liveMenuTimer=0;return;}
+ liveMenuTimer-=real;if(liveMenuTimer>0)return;liveMenuTimer=.4;
+ // Keep a detail panel stable while reading. New loot appears as soon as it closes.
+ if(selIt)return;
+ const key=JSON.stringify([S.level,S.gold,S.ua,S.uh,S.ur,S.inv,S.eq,S.pendingLoot.length,shopNear,S.job]);
+ if(key!==liveBagKey){liveBagKey=key;drawInv();}
+}
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
 function drawOpt() { $('potionAuto').value=String(S.potionAuto||0); $('oRename').disabled=!characterNameFor();tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; bgm.draw(); dgrWakeLock.draw(); }
 function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
@@ -11182,7 +11218,7 @@ ${cmp}${cur?dgrAffixCompare(it,cur):''}${critPreview}
 }
 function invAct(a) {
   const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
-  if(a!=='close'&&!canChangeSave())return;
+  if(a!=='close'&&(player.dead||fadeBusy||!canChangeSave()))return;
   if((a==='on'&&f.eq)||(a==='off'&&!f.eq)||(a==='sell'&&(f.eq||!shopNear||!shopAccess()))||(a==='enc'&&it.e>=MAX_ENC))return;
   if (a === 'close') { selIt = null; drawInv(); return; }
   if (a === 'on') { const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); selIt = null; }
@@ -11405,7 +11441,7 @@ function drawZones() {
   $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : inTown ? '고른 사냥터로 바로 나가요' : '다른 사냥터를 선택할 수 있어요';
 }
 function goZone(i) {
-  if (inDungeon || (!inTown && i === zoneNow())) { closeMenus(); return; }
+  if (player.dead||fadeBusy||inDungeon || (!inTown && i === zoneNow())) { closeMenus(); return; }
   closeMenus();
   if (inTown) { S.zone = i; leaveTown(); return; }   // 베이스캠프에서는 고른 사냥터로 바로 나감
   fade(() => {
@@ -11440,7 +11476,7 @@ const DIGINI_BACKUP=(()=>{
  const need=(v,m)=>{if(!v)throw new Error(m);};
  const uint=(n,max=Number.MAX_SAFE_INTEGER,min=0)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  const finite=(n,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
- const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes characterName nameChanges potions potionReadyAt potionAuto shopExpansion bossRuns bossClock jobResetScroll jobResetPending'.split(' '));
+ const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes characterName nameChanges potions potionReadyAt potionAuto shopExpansion bossRuns bossClock jobResetScroll jobResetPending resume'.split(' '));
  const itemKeys=new Set(['id','s','g','lv','e','op','u']);
  const only=(o,keys)=>rec(o)&&Object.keys(o).every(k=>keys.has(k));
  const copy=v=>JSON.parse(JSON.stringify(v));
@@ -11456,6 +11492,7 @@ const DIGINI_BACKUP=(()=>{
  function state(v,c){
   need(only(v,stateKeys),'지원하지 않는 캐릭터 저장 항목이 있어요.');
   need(dgrValidPotionState(v)&&dgrValidJobResetState(v),'소모품 정보가 올바르지 않아요.');
+  if(own(v,'resume'))need(validResume(v.resume),'재접속 위치 기록이 올바르지 않아요.');
   need(uint(v.level,MAX_LV,1),'캐릭터 레벨이 올바르지 않아요.');
   for(const k of ['exp','gold','kills','ua','uh','ur','scroll','shopLv'])if(own(v,k))need(uint(v[k]),'숫자 기록이 올바르지 않아요: '+k);
   for(const k of ['snd','auto'])if(own(v,k))need(typeof v[k]==='boolean','옵션 기록이 올바르지 않아요.');
@@ -11560,16 +11597,16 @@ tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
   if(!saveCurrent())return;const keep = { snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() };if(characterNameFor())keep.characterName=characterNameFor();keep.nameChanges=nameChangeCount(); for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0, scroll: 3, potions:DGR_POTION_START,potionReadyAt:0,potionAuto:50,sk: [0, 0, 0, 0, 0], skOff: [],pendingLoot:[] }, keep);
-  saveCurrent();
+  resumeSuspended=true;try{saveCurrent();}finally{resumeSuspended=false;}
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
   setHeroLook(lookNow()); buildSkillBar(); applyBiome(zoneNow());
-  player.hp = stat.maxHp(); if (inDungeon) leaveDungeon(true); enterTown(true);
+  player.hp = stat.maxHp(); if (inDungeon) leaveDungeon(true); enterTown(true); saveCurrent();
   enemies.forEach(e => { if (e.alive) { setLevel(e); e.hp = e.maxHp; } }); holdKing();
   closeMenus(); drawCls(); refreshHud(true); message(C().n + ' 캐릭터를 처음부터 시작해요', 'lv', 2);
 });
 tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
   if(!canChangeSave())return;collectOrbs();clearLoot(true);if(!saveCurrent())return;
-  closeMenus(); started = false; dgrWakeLock.sync(); input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
+  closeMenus(); started = false; resetFieldMerchant(); if(inDungeon)leaveDungeon(true); enterTown(true); dgrWakeLock.sync(); input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   for (const k in keys) keys[k] = false;
   $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('bag').style.display = 'none'; $('scrollB').style.display = 'none'; $('potionB').style.display = 'none'; $('skB').style.display = 'none'; $('shopB').style.display = 'none'; $('mini').style.display = 'none';
 });
@@ -11601,7 +11638,32 @@ tap('dJob', () => { if (!hasJob()&&topLv()>=50) {closeMenus();setTimeout(openJob
 if (location.hash === '#test100' && S.level < 99) { S.level = 99; S.exp = stat.need() - 3; S.gold += 2000; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 if (location.hash === '#test' && S.level < 49) { S.level = 49; S.exp = stat.need() - 3; S.gold += 500; player.hp = stat.maxHp(); enemies.forEach(e => { setLevel(e); e.hp = e.maxHp; }); }
 applyBiome(zoneNow()); buildSkillBar(); refreshHud(true); holdKing();
-enterTown(true);   // 처음에는 베이스캠프에서 시작
+enterTown(true); // title backdrop only; actual saved position is restored on Start
+function makeResume(){
+ if(!started)return null;
+ const P=player,zone=zoneNow(),dead=!!P.dead||P.hp<=0,paidRecall=recallT>0||paidRecallPending;
+ let mode,x,z,hp,face;
+ if(dead||paidRecall){mode='town';x=0;z=3.2;hp=dead?1:P.hp;face=0;}
+ else if(inDungeon){mode='dungeonExit';x=wrapD(inDungeon.wx??inDungeon.x);z=wrapD((inDungeon.wz??inDungeon.z)+1.8);hp=P.hp;face=0;}
+ else {mode=inTown?'town':'field';x=wrapD(P.pos.x);z=wrapD(P.pos.z);hp=P.hp;face=Math.atan2(Math.sin(P.face),Math.cos(P.face));}
+ const r={mode,zone,x,z,hp:Math.max(1,hp),face};
+ return validResume(r)?r:null;
+}
+captureResume=()=>{const r=makeResume();if(r)S.resume=r;};
+function restoreResume(){
+ const r=validResume(S.resume)?S.resume:null;
+ const P=player;P.dead=0;P.deadT=0;P.swing=-1;P.target=null;P.kb.set(0,0,0);P.regenT=0;recallT=0;paidRecallPending=false;$('scrollB').classList.remove('cast');
+ if(!r){P.hp=stat.maxHp();return;}
+ S.zone=r.zone;P.hp=Math.max(1,Math.min(stat.maxHp(),r.hp));
+ if(r.mode==='field'||r.mode==='dungeonExit'){
+  leaveTown(true,r);
+  if(r.mode==='dungeonExit')message('던전은 종료되어 입구에서 이어서 시작합니다.','info',3);
+  else message('마지막 사냥터 위치에서 이어서 시작합니다.','info',2.5);
+ }else{
+  P.pos.set(TC+r.x,0,TC+r.z);P.face=r.face;collide(P.pos,P.r);camT.copy(P.pos);
+ }
+}
+
 // 좀비 3D 모델 불러오기 (못 불러오면 원래 상자 좀비 그대로)
 const USE_ZGLB = true;   // 보내 주신 좀비 모델 (assets/zombie-3d.glb)
 if (USE_ZGLB || window.__ZGLB) MODEL_FACTORY.loadGLB(window.__ZGLB || 'assets/zombie-3d.glb').then(g => {
