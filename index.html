@@ -635,6 +635,25 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .zOvGlyph{width:8px;height:8px;border:1px solid #171410;display:inline-block;flex:none}.zOvplayer,.zOvportal{border-radius:50%}.zOvdungeon{transform:rotate(45deg)}.zOvboss{clip-path:polygon(50% 0,100% 100%,0 100%)}
 @media(max-height:470px){#zones #zOverview{padding:5px 8px 6px}#zOverviewCanvas{width:142px}#zOverviewTitle{padding-bottom:3px;font-size:13px}#zOverview .zOvBody{padding-top:4px}}
 
+
+/* DGR_HUD_MAP_LAYOUT46 — display only, preserves values and gameplay. */
+#xpb{position:relative;min-width:0;height:19px;overflow:hidden;background:#241e11}
+#xpf{position:absolute;inset:0 auto 0 0;opacity:.82}
+.dgrXpReadout{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 6px;font:800 11px/1 system-ui,sans-serif;color:#ffedba;text-shadow:-1px 0 #33230d,1px 0 #33230d,0 -1px #33230d,0 1px #33230d;white-space:nowrap;font-variant-numeric:tabular-nums}
+#dgrXpKills{display:inline-flex;align-items:center;gap:3px;flex:none;color:#ffefcb}
+#icK{display:flex;align-items:center}#icK svg{width:12px;height:12px}
+#xpt{min-width:0;font-size:inherit;color:#fff3ca;text-align:right;flex:none}
+#dgrBagCurrency{display:flex;justify-content:center;align-items:center;gap:5px;padding:5px 6px;background:#291e13;border:1px solid #755633;border-radius:4px;color:#ffe4a3;font-size:14px;line-height:1.2}
+#dgrBagCurrency #icG{display:flex}#dgrBagCurrency svg{width:15px;height:15px}
+#dgrBagCurrency .dgrCoinUnit{margin-left:0}
+#zones.panel.dgrPopup>.dgrPopupBody{overflow:hidden;overflow:clip;gap:7px;padding-top:7px;padding-bottom:8px;touch-action:auto}
+#zones #zMsg{margin:0;line-height:1.25;font-size:11px}
+#zones #zOverview{flex:none}
+#zones #zList{display:flex;flex:1 1 0;min-height:0;width:min(100%,420px);gap:6px;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 4px 3px;box-sizing:border-box}
+#zones #zList .zr{flex:none;width:100%;box-sizing:border-box}
+@media(max-height:470px){#zones.panel.dgrPopup>.dgrPopupBody{gap:4px;padding-top:4px;padding-bottom:4px}#zones #zOverviewCanvas{width:clamp(78px,30vh,132px);max-height:calc(100vh - 193px);object-fit:contain;aspect-ratio:244/220}#zones #zOverviewLegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;margin-top:1px}#zones #zOverview .zOvInfo{gap:2px}#zones #zOverviewHint{line-height:1.2}#zones #zOverviewTitle{font-size:12px}#zones .zOvLegendItem{font-size:10px}}
+@media(max-width:374px){.dgrXpReadout{font-size:9px;padding:0 3px;gap:3px}#icK svg{width:10px;height:10px}#xpbar{gap:4px;font-size:10px}#dgrXmasXP{font-size:9px}}
+#dgrDevBadge{position:absolute;left:calc(10px + var(--sl));bottom:calc(env(safe-area-inset-bottom) + 31px);z-index:12;max-width:55vw;padding:6px 9px;border:1px solid #cbad6a;border-radius:5px;background:#342c19;color:#ffe1a0;font:800 11px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#dgrDevBadge[hidden]{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -648,9 +667,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="hud">
     <div id="lv" class="pn o"><small id="jobN">견습</small><b id="lvN">1</b></div>
     <button id="xpw" type="button" class="pn o" aria-label="자동 물약 설정" aria-haspopup="dialog"><span id="hpr"><b>HP</b><span id="hpb"><i id="hpf"></i></span><span id="hpt">0</span></span><span id="hprAuto">자동 물약 50% · 설정</span></button>
-    <div class="pn chip o"><span id="icK"></span><b id="kN">0</b></div>
-    <div class="pn chip o"><span id="icG"></span><b id="gN">0</b><span class="dgrCoinUnit" aria-hidden="true">디르</span></div>
   </div>
+  <button id="dgrDevBadge" type="button" hidden title="테스트 종료 (기존 저장 복귀)">테스트 · 디르 ∞ · 저장 안 됨</button>
   <div id="dgrXmasBanner" hidden role="status" aria-live="polite">🎄 크리스마스 이벤트 · 경험치 2배</div>
   <canvas id="mini"></canvas>
   <button id="dgrBossStatus" type="button" hidden>보스 출현 가능</button>
@@ -664,7 +682,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   </div>
   <div id="skills"><button id="skB" class="o" type="button">스킬<i id="skBn">0</i></button></div>
   <div id="combatControls" role="group" aria-label="전투 조작"><button id="combatAuto" type="button" aria-pressed="true">AUTO<br><small>ON</small></button><button id="combatAttack" type="button" aria-label="기본 공격"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 3l3 1-2 6-13 14-5-5 14-14z" fill="#d9e4e9" stroke="#42352a" stroke-width="1.5"/><path d="M26 5L12 21" stroke="#fff5cc" stroke-width="1.4"/><path d="M5 17l10 10-3 3L2 20z" fill="#d4a45c" stroke="#624325" stroke-width="1.3"/><path d="M7 23l4 4-5 5-4-4z" fill="#785136"/></svg><span>공격</span></button></div>
-  <div id="xpbar" class="o"><b>EXP</b><span id="dgrXmasXP" hidden title="12월 24~25일 한국시간 경험치 2배">🎄 ×2</span><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
+  <div id="xpbar" class="o"><b>EXP</b><span id="dgrXmasXP" hidden title="12월 24~25일 한국시간 경험치 2배">🎄 ×2</span><div id="xpb"><i id="xpf"></i><div class="dgrXpReadout"><span id="dgrXpKills" title="총 몬스터 사냥 수" aria-label="총 몬스터 사냥 수"><span id="icK" aria-hidden="true"></span><span id="kN">0</span></span><span id="xpt">0 / 35</span></div></div></div>
   <div id="msg" class="o"></div>
   <div id="job"><h2 class="o" id="jobT">전직 선택</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
   <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
@@ -691,7 +709,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.45</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.46</span></footer>
       </section>
     </div>
   </div>
@@ -838,7 +856,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="row o"><span>무적</span><button id="dGod" class="tg" type="button"></button></div>
     <div class="row o"><span>스킬 대기시간 없음</span><button id="dCd" class="tg" type="button"></button></div>
     <div class="row o"><span>전체 스킬 활성화</span><button id="dAll" class="tg" type="button"></button></div>
-    <div class="row o"><span>디르</span><span class="bt"><button id="dGold" type="button">+10000</button></span></div>
+    <div class="row o"><span>디르</span><span class="bt"><button id="dGold" type="button">무한 디르 테스트</button></span></div>
     <div class="row o col"><span>지역 바꾸기</span><span class="bt" id="dBio"></span></div>
     <div class="row o col"><span>바로 가기</span><span class="bt" id="dGo"></span></div>
     <div class="row o"><span>던전</span><span class="bt"><button id="dDun" type="button">바로 생성</button></span></div>
@@ -849,6 +867,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   <div id="inv" class="panel dgrPopup">
     <header class="dgrPopupHeader"><h2 class="o">가방</h2><button class="dgrPopupClose" type="button" aria-label="가방 닫기" title="가방 닫기" id="invClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
     <div class="dgrPopupBody">
+    <div id="dgrBagCurrency" class="ist o"><span id="icG" aria-hidden="true"></span><b id="gN">0</b><span class="dgrCoinUnit" aria-hidden="true">디르</span></div>
     <div id="invS" class="ist o"></div>
     <div class="ist o">착용 중인 장비</div>
     <div id="invE" class="eqg"></div>
@@ -880,7 +899,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
         <div class="zOvInfo"><strong id="zOverviewPosition">현재 위치</strong><small id="zOverviewHint"></small><div id="zOverviewLegend" aria-label="지도 표시 안내"></div></div>
       </div>
     </section>
-    <div id="zList" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div id="zList" role="region" aria-label="사냥터 목록" tabindex="0"></div>
     
     </div>
   </div>
@@ -8330,6 +8349,11 @@ const slotIdFor=()=>{const bytes=new Uint8Array(16);crypto.getRandomValues(bytes
 function slotDescriptor(s){return !!s&&validSlotId(s.id)&&SLOT_CLASSES.includes(s.cls)&&validGender(s.gender)&&(!SLOT_CLASSES.includes(s.id)||s.id===s.cls);}
 function validSlotList(a){return Array.isArray(a)&&a.length===SLOT_LIMIT&&a.every(x=>x===null||slotDescriptor(x))&&new Set(a.filter(Boolean).map(x=>x.id)).size===a.filter(Boolean).length;}
 let slotManifestRaw=null,slotInitError='',slots=Array(SLOT_LIMIT).fill(null),activeId=null,slotNavigation=false,slotBooting=true;
+// DGR_DEV_WALLET_SANDBOX46 — unlocked testing session only; ALL state writes remain disabled until reload.
+let dgrDevSandbox=false;
+const dgrPayCost=price=>dgrDevSandbox?0:price;
+const dgrWalletText=()=>dgrDevSandbox?'∞':String(S.gold);
+
 function readSlotState(id){try{const r=localStorage.getItem(saveKey(id));return r===null?null:JSON.parse(r);}catch(_){return null;}}
 function insertRecoveredSlot(a,d){if(a.some(x=>x?.id===d.id))return;const i=a.indexOf(null);if(i<0)throw Error('보호할 캐릭터 기록이 5개보다 많아요. 저장을 변경하지 않았습니다.');a[i]=d;}
 function loadSlotManifest(){
@@ -8425,6 +8449,7 @@ const C=()=>CLS[CUR];
 const SAVE_CLASSES=SLOT_CLASSES;
 function slotRawMatches(){return localStorage.getItem(SLOT_MANIFEST_KEY)===slotManifestRaw;}
 function writeSlotTransaction(changes){
+ if(dgrDevSandbox)throw Error("테스트 모드에서는 캐릭터 저장을 변경할 수 없어요.");
  const previous=new Map();for(const key of changes.keys())previous.set(key,localStorage.getItem(key));
  if(!slotRawMatches())throw Error('다른 창에서 캐릭터 목록이 변경됐어요. 새로고침해 주세요.');
  const written=[];
@@ -8575,6 +8600,7 @@ function saveGuardShow(text,kind='conflict'){
 }
 function saveGuardHide(){saveBlocked=false;saveBlockKind='';const box=$('saveGuardOverlay');if(box)box.hidden=true;}
 function rememberSave(c,raw){
+ if(dgrDevSandbox)return;
  if(typeof raw!=='string'||raw.length>350000)return;
  try{
   parseSaveRaw(raw);
@@ -8584,6 +8610,7 @@ function rememberSave(c,raw){
  }catch(_){/* canonical remains authoritative even when recovery storage is full */}
 }
 function protectSave(c,raw,force=false){
+ if(dgrDevSandbox)return;
  if(typeof raw!=='string')return;
  try{
   const previous=readCheckpoint(c),current=parseSaveRaw(raw);
@@ -8661,6 +8688,7 @@ function readPendingRename(c=CUR){
 }
 function clearPendingRename(c){if(!rankPrimary())return;try{localStorage.removeItem(renameKey(c));}catch(_){}}
 function commitCharacterRename(name,previous,count,fee){
+ if(dgrDevSandbox)return false;
  if(characterNameFor()!==previous||nameChangeCount()!==count||S.gold<fee||!canChangeSave())return false;
  const had=Object.hasOwn(S,'nameChanges'),old=S.nameChanges,oldGold=S.gold;
  S.characterName=name;S.nameChanges=count+1;S.gold-=fee;
@@ -8681,6 +8709,7 @@ function updateRenameUI(){
  $('dgrRenameConsent').disabled=renameBusy;$('dgrRenameFeeAgree').disabled=renameBusy;
 }
 async function openCharacterRename(){
+ if(dgrDevSandbox)return;
  if(saveBlocked||!characterNameFor()||renameBusy)return;
  const box=$('dgrRenameDialog');if(box.open)return;
  const seq=++renameOpenSeq,c=CUR;renameContext=null;
@@ -8742,6 +8771,7 @@ async function submitCharacterRename(){
 
 let fieldBossRewardBatch=false;
 function saveCurrent(){
+ if(dgrDevSandbox)return !saveBlocked&&!slotInitError&&!!activeId; // never serialize a test state
  if(slotNavigation)return true;
  if(saveBlocked||slotInitError)return false;
  if(slotBooting||!activeId)return true;
@@ -8761,6 +8791,7 @@ function saveCurrent(){
 }
 function canChangeSave(){if(saveBlocked||slotInitError||!activeId)return false;try{return localStorage.getItem(saveKey(activeId))===saveBaseline||saveCurrent();}catch(_){return saveCurrent();}}
 function exportProtected(c,prior=false){
+ if(dgrDevSandbox)return false;
  try{
   let record=readCheckpoint(c);
   if(prior){const list=JSON.parse(localStorage.getItem(journalKey(c))||'[]');record=Array.isArray(list)?list.find(x=>plainSave(x)&&typeof x.raw==='string'):null;}
@@ -8873,9 +8904,9 @@ function encPreview(it){
 function commitEnhance(it,rng=Math.random){
  if(!canChangeSave())return {ok:false,reason:'save'};
  if(!Number.isInteger(it.e)||it.e<0||it.e>=MAX_ENC)return {ok:false,reason:'max'};
- const gold=S.gold,old=it.e,cost=encCost(it);if(gold<cost)return {ok:false,reason:'gold'};
+ const gold=S.gold,old=it.e,cost=encCost(it);if(gold<dgrPayCost(cost))return {ok:false,reason:'gold'};
  const won=rng()<ENC_RATE[old],next=won?old+1:encFailureLevel(old);
- S.gold=gold-cost;it.e=next;
+ S.gold=gold-dgrPayCost(cost);it.e=next;
  if(!saveCurrent()){S.gold=gold;it.e=old;return {ok:false,reason:'save'};}
  return {ok:true,won,old,next,cost};
 }
@@ -9472,8 +9503,8 @@ UP.forEach(u => {
   el.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); startGame();
     const c = cost[u.k]();
-    if (S.gold < c) { popup('디르이 부족해요', 'hurt', player.pos.x, 2.3, player.pos.z, .8, 18); return; }
-    S.gold -= c; u.apply(); SFX.up(); flashG(.55);
+    if (S.gold < dgrPayCost(c)) { popup('디르이 부족해요', 'hurt', player.pos.x, 2.3, player.pos.z, .8, 18); return; }
+    S.gold -= dgrPayCost(c); u.apply(); SFX.up(); flashG(.55);
     popup(u.label, 'heal', player.pos.x, 2.4, player.pos.z, 1, 30);
     for (let i = 0; i < 14; i++) glow.spawn({ x: player.pos.x + rand(-.5, .5), y: rand(.2, 1.4), z: player.pos.z + rand(-.5, .5), vy: rand(2, 4), g: 0, s: rand(.06, .12), life: rand(.5, .9), col: 0x8dff7e });
     refreshHud(true);
@@ -9486,9 +9517,9 @@ function refreshHud(force) {
   const need = stat.need();
   const key = [CUR, hero.look, S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto,S.inv.length,S.pendingLoot.length,Object.keys(S.eq).length].join();
   if (key === hudKey && !force) return; hudKey = key;
-  $('lvN').textContent = S.level; $('jobN').textContent = hasJob() ? JOBS[S.job].names[0] : C().n; $('kN').textContent = S.kills; $('gN').textContent = S.gold;$('gN').parentNode.setAttribute('aria-label',S.gold+' 디르');
+  $('lvN').textContent = S.level; $('jobN').textContent = hasJob() ? JOBS[S.job].names[0] : C().n; $('kN').textContent = S.kills;$('dgrXpKills').setAttribute('aria-label','총 몬스터 사냥 수 '+S.kills); $('gN').textContent = dgrWalletText();$('gN').parentNode.setAttribute('aria-label',dgrWalletText()+' 디르');
   const mx = S.level >= MAX_LV; $('xpf').style.width = (mx ? 100 : 100 * S.exp / need) + '%'; $('xpt').textContent = mx ? 'MAX' : `${S.exp} / ${need} (${(100 * S.exp / need).toFixed(1)}%)`;
-  UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c+' 디르'; u.el.classList.toggle('ok', S.gold >= c); });
+  UP.forEach(u => { const c = cost[u.k](); u.v.textContent = u.val(); u.c.textContent = c+' 디르'; u.el.classList.toggle('ok', S.gold >= dgrPayCost(c)); });
   saveCurrent();
 }
 refreshHud(true);
@@ -11594,14 +11625,14 @@ function dgrPotionBuy(qty){
  if(![1,10,100].includes(qty)||!shopAccess()||!shopNear||player.dead||$('shop').style.display!=='flex'||dgrStockTab!=='items'||fieldBossRewardBatch||!canChangeSave())return false;
  const cost=potionPrice()*qty,count=S.potions||0,oldGold=S.gold;
  if(count+qty>DGR_POTION_CAP){$('shopMsg').textContent='보유 한도를 넘을 수 없어요.';return false;}
- if(oldGold<cost){$('shopMsg').textContent='디르이 부족해요';return false;}
- S.gold=oldGold-cost;S.potions=count+qty;
+ if(oldGold<dgrPayCost(cost)){$('shopMsg').textContent='디르이 부족해요';return false;}
+ S.gold=oldGold-dgrPayCost(cost);S.potions=count+qty;
  if(!saveCurrent()){S.gold=oldGold;S.potions=count;return false;}
  SFX.coin();refreshHud(true);drawPotion(true);drawShop();$('shopMsg').textContent='회복 물약 '+qty+'개 구매 · '+cost+'디르';return true;
 }
 function dgrPotionShopRow(){
  const count=S.potions||0,price=potionPrice();
- return `<div class="shr dgrPotionBuy"><div class="ihd">${DGR_POTION_ICON}<div><h3 style="color:#ff9e8c">회복 물약</h3><p>HP ${potionHeal()} 회복 · 3초 재사용<br>보유 ${count} / ${DGR_POTION_CAP} · 1개 ${price}디르</p></div></div><div class="dgrPotionQuant">${[1,10,100].map(n=>`<button type="button" class="g" data-potion-buy="${n}" ${S.gold<price*n||count+n>DGR_POTION_CAP?'disabled':''}>×${n}<br><small>${price*n}디르</small></button>`).join('')}</div></div>`;
+ return `<div class="shr dgrPotionBuy"><div class="ihd">${DGR_POTION_ICON}<div><h3 style="color:#ff9e8c">회복 물약</h3><p>HP ${potionHeal()} 회복 · 3초 재사용<br>보유 ${count} / ${DGR_POTION_CAP} · 1개 ${price}디르</p></div></div><div class="dgrPotionQuant">${[1,10,100].map(n=>`<button type="button" class="g" data-potion-buy="${n}" ${S.gold<dgrPayCost(price*n)||count+n>DGR_POTION_CAP?'disabled':''}>×${n}<br><small>${price*n}디르</small></button>`).join('')}</div></div>`;
 }
 $('potionB').addEventListener('pointerdown',e=>{e.stopPropagation();});
 $('potionB').addEventListener('click',e=>{e.stopPropagation();audioOn();dgrPotionUse(true);});
@@ -11953,7 +11984,7 @@ function clearMenuInput(){
 function show(id) {
  if(started&&(player.dead||fadeBusy||$('job').style.display==='flex'))return;
  panels.forEach(k=>$(k).style.display=k===id?'flex':'none');
- if(id==='zones')$('zones').querySelector('.dgrPopupBody').scrollTop=0;
+ if(id==='zones'){$('zones').querySelector('.dgrPopupBody').scrollTop=0;$('zList').scrollTop=0;}
  if(started&&id)clearMenuInput();
  if(id!=='inv'){$('invPop').classList.remove('on');dgrCloseDiscardDraft();}
 }
@@ -11971,8 +12002,8 @@ function updateLiveMenus(real){
  if(key!==liveBagKey){liveBagKey=key;drawInv();}
 }
 const tg = (el, on, a = '켜짐', b = '꺼짐') => { el.classList.toggle('on', !!on); el.textContent = on ? a : b; };
-function drawOpt() { $('potionAuto').value=String(S.potionAuto||0); $('oRename').disabled=!characterNameFor();tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; bgm.draw(); dgrWakeLock.draw(); }
-function drawDev() { $('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
+function drawOpt() { $('potionAuto').value=String(S.potionAuto||0); $('oRename').disabled=dgrDevSandbox||!characterNameFor();tg($('oSnd'), S.snd !== false); $('oHome').style.display = started ? '' : 'none'; bgm.draw(); dgrWakeLock.draw(); }
+function drawDev() { $('dGold').textContent=dgrDevSandbox?'테스트 종료 (저장 안 됨)':'무한 디르 테스트';$('dLv').textContent = S.level; tg($('dGod'), DEV.god); tg($('dCd'), DEV.nocd); tg($('dAll'), DEV.allSk); }
 const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); audioOn(); fn(e); });
 [...panels, 'start'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
 $('gear').addEventListener('pointerdown', e => e.stopPropagation());
@@ -12081,7 +12112,7 @@ function makeRankLive(cfg){
 const DGR_RANKING=(()=>{
  const $r=id=>$(id),provider=makeRankLive(DGR_RANK_CONFIG);
  let filter=null,viewToken=0,authEpoch=0,visibilityEpoch=0,busy=false,me={registered:false},meAt=0,lastSubmit=0,lastMeAttempt=0,previousScore='',requestInFlight=false,meInFlight=false,sessionMissing=false;
- const rankDebug=()=>!!DEV.ok||!!DEV.god||!!DEV.nocd||!!DEV.allSk||location.hash.startsWith('#test');
+ const rankDebug=()=>dgrDevSandbox||!!DEV.ok||!!DEV.god||!!DEV.nocd||!!DEV.allSk||location.hash.startsWith('#test');
  const online=()=>navigator.onLine!==false&&!document.hidden;
  const localName=()=>{try{return typeof window.__DGR_CHARACTER_NAME==='function'?rankName(window.__DGR_CHARACTER_NAME()):'';}catch(_){return '';}};
  const registeredClass=(c=CUR)=>(Array.isArray(me.registered_classes)?me.registered_classes:[]).find(x=>x.class_key===c);
@@ -12413,7 +12444,8 @@ setInterval(drawBagDot, 800);
 function drawInv() {
   const crit = critPct(stat.crit()), critD=critPct(stat.critD()), mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 1000)/10, mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
-  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 캠프 회복 능력 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b> · ${ICON.coin}<b>${S.gold}</b> 디르`;
+  $('gN').textContent=dgrWalletText();$('dgrBagCurrency').setAttribute('aria-label',dgrWalletText()+' 디르');
+  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 캠프 회복 능력 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b>`;
   $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   dgrDrawJobResetBag();
   drawPotion();
@@ -12588,10 +12620,10 @@ function drawCostumes(){
  const equipped=currentCostumeId(), state=validCostumes(S.costumes)?S.costumes:emptyCostumes();
  $('shopG').textContent='';
  $('shopCostumes').innerHTML=
-  '<div class="dgrAdenIntro"><span class="dgrAdenGold">'+ICON.coin+' '+hwanNum(S.gold)+' 디르</span><span>현재 외형 <strong>'+(equipped?COSTUME_SETS[equipped].name:'기본 외형')+'</strong></span></div><div class="dgrAdenCards">'+
+  '<div class="dgrAdenIntro"><span class="dgrAdenGold">'+ICON.coin+' '+(dgrDevSandbox?'∞':hwanNum(S.gold))+' 디르</span><span>현재 외형 <strong>'+(equipped?COSTUME_SETS[equipped].name:'기본 외형')+'</strong></span></div><div class="dgrAdenCards">'+
   '<article class="dgrAdenCard'+(!equipped?' equipped':'')+'"><span class="art dgrAdenDefaultArt">기본</span><div><h3>기본 외형</h3><p>레벨 변신 외형만 표시</p></div><button type="button" data-cost-equip="default" '+(!equipped?'disabled':'')+'>'+(!equipped?'착용 중':'기본으로')+'</button></article>'+
   Object.entries(COSTUME_SETS).map(([id,co])=>{
-    const unlocked=state.owned.includes(id),on=id===equipped,afford=S.gold>=co.price;
+    const unlocked=state.owned.includes(id),on=id===equipped,afford=S.gold>=dgrPayCost(co.price);
     const button=unlocked
       ? '<button type="button" data-cost-equip="'+id+'" '+(on?'disabled':'')+'>'+(on?'착용 중':'착용하기')+'</button>'
       : '<button type="button" data-cost-buy="'+id+'" '+(afford?'':'disabled aria-label="'+co.name+' 구매에 디르 부족"')+'>'+(afford?'구매':'디르 부족')+'<span class="price">'+hwanNum(co.price)+' 디르</span></button>';
@@ -12604,9 +12636,9 @@ function actCostume(kind,id){
  const prev=S.costumes, gold=S.gold, hp=player.hp, action=kind==='buy';
  let next;
  if(action){
-  if(!isCostumeId(id)||state.owned.includes(id)||!Number.isSafeInteger(gold)||gold<COSTUME_SETS[id].price)return false;
+  if(!isCostumeId(id)||state.owned.includes(id)||!Number.isSafeInteger(gold)||gold<dgrPayCost(COSTUME_SETS[id].price))return false;
   next={owned:[...state.owned,id],equipped:state.equipped};
-  S.gold-=COSTUME_SETS[id].price;
+  S.gold-=dgrPayCost(COSTUME_SETS[id].price);
  } else {
   const isDefault=id==='default';
   if((!isDefault&&(!isCostumeId(id)||!state.owned.includes(id)))||state.equipped===(isDefault?null:id))return false;
@@ -12630,16 +12662,16 @@ let dgrJobResetPreview=null,dgrJobResetBusy=false;
 const dgrJobResetCount=()=>S.jobResetScroll||0;
 function dgrJobResetEligible(){return started&&inTown&&!inDungeon&&!fadeBusy&&!player.dead&&!saveBlocked&&hasJob()&&topLv()>=50&&!S.jobResetPending;}
 function dgrJobResetShopRow(){
- const n=dgrJobResetCount(),eligible=hasJob()&&topLv()>=50&&!S.jobResetPending,afford=S.gold>=DGR_JOB_RESET_PRICE;
+ const n=dgrJobResetCount(),eligible=hasJob()&&topLv()>=50&&!S.jobResetPending,afford=S.gold>=dgrPayCost(DGR_JOB_RESET_PRICE);
  const disabled=!eligible||n>=1||!afford;
  return '<div class="shr dgrFateShop"><div class="ihd">'+DGR_JOB_RESET_ART+'<div><h3 style="color:#e7ce91">운명의 전직 주문서</h3><p>같은 기본 직업의 전직 계열 재선택<br>사용한 스킬 포인트 전부 반환 · 1개 별도 보관</p></div></div><button type="button" data-job-reset-buy '+(disabled?'disabled':'')+'>'+(n?'보유 중':!eligible?'전직 후 구매':!afford?'디르 부족':'구매')+'<small>50,000 디르</small></button></div>';
 }
 function dgrBuyJobReset(){
- if(dgrJobResetBusy||!dgrJobResetEligible()||!shopNear||$('shop').style.display!=='flex'||dgrStockTab!=='items'||!canChangeSave()||dgrJobResetCount()!==0||!Number.isSafeInteger(S.gold)||S.gold<DGR_JOB_RESET_PRICE)return false;
+ if(dgrJobResetBusy||!dgrJobResetEligible()||!shopNear||$('shop').style.display!=='flex'||dgrStockTab!=='items'||!canChangeSave()||dgrJobResetCount()!==0||!Number.isSafeInteger(S.gold)||S.gold<dgrPayCost(DGR_JOB_RESET_PRICE))return false;
  const gold=S.gold,had=Object.hasOwn(S,'jobResetScroll'),old=S.jobResetScroll;
  dgrJobResetBusy=true;
  try{
-  S.gold-=DGR_JOB_RESET_PRICE;S.jobResetScroll=1;
+  S.gold-=dgrPayCost(DGR_JOB_RESET_PRICE);S.jobResetScroll=1;
   if(!saveCurrent()){S.gold=gold;if(had)S.jobResetScroll=old;else delete S.jobResetScroll;return false;}
   SFX.coin();refreshHud(true);drawShop();$('shopMsg').textContent='운명의 전직 주문서를 샀어요. 가방에서 사용할 수 있어요.';return true;
  }finally{dgrJobResetBusy=false;}
@@ -12687,8 +12719,8 @@ function dgrConsumeJobReset(){
 function drawShop() {
   if(dgrStockTab==='costumes'&&inTown){drawCostumes();return;}
   if(inTown)stockShop();
-  $('shopG').innerHTML = `${ICON.coin}<b>${S.gold}</b> 디르 · 가방 ${S.inv.length} / ${BAG_MAX}<br>${inTown?Math.floor(S.level / 10) * 10 + 10+'레벨이 되면 새 물건이 들어와요':'이요한의 여행 상점 · 귀환 주문서와 회복 물약 보급'}`;
-  $('shopL').innerHTML = dgrPotionShopRow()+(inTown?dgrJobResetShopRow():'')+`<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < SCROLL_PRICE ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 디르</button></div>` + (inTown?S.shop:[]).map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><p>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < buyPrice(it) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 디르</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+  $('shopG').innerHTML = `${ICON.coin}<b>${dgrWalletText()}</b> 디르 · 가방 ${S.inv.length} / ${BAG_MAX}<br>${inTown?Math.floor(S.level / 10) * 10 + 10+'레벨이 되면 새 물건이 들어와요':'이요한의 여행 상점 · 귀환 주문서와 회복 물약 보급'}`;
+  $('shopL').innerHTML = dgrPotionShopRow()+(inTown?dgrJobResetShopRow():'')+`<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < dgrPayCost(SCROLL_PRICE) ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 디르</button></div>` + (inTown?S.shop:[]).map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><p>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < dgrPayCost(buyPrice(it)) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 디르</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
   const tab=e.target.closest('button[data-stock-tab]');if(tab){e.stopPropagation();chooseShopTab(tab.dataset.stockTab);return;}
@@ -12697,12 +12729,12 @@ $('shop').addEventListener('click', e => {
   const p=e.target.closest('button[data-potion-buy]');if(p){e.stopPropagation();audioOn();if(!p.disabled)dgrPotionBuy(Number(p.dataset.potionBuy));return;}
   const jr=e.target.closest('button[data-job-reset-buy]');if(jr){e.stopPropagation();audioOn();if(!jr.disabled)dgrBuyJobReset();return;}
   if(!shopAccess()||!canChangeSave())return;const sc = e.target.closest('button[data-sc]');
-  if (sc) { e.stopPropagation(); audioOn(); if (S.gold < SCROLL_PRICE) { $('shopMsg').textContent = '디르이 부족해요'; return; } const oldGold=S.gold,oldScroll=S.scroll; S.gold -= SCROLL_PRICE; S.scroll++; if(!saveCurrent()){S.gold=oldGold;S.scroll=oldScroll;return;} SFX.coin(); $('shopMsg').textContent = '귀환 주문서를 샀어요'; refreshHud(true); drawScroll(); drawShop(); return; }
+  if (sc) { e.stopPropagation(); audioOn(); if (S.gold < dgrPayCost(SCROLL_PRICE)) { $('shopMsg').textContent = '디르이 부족해요'; return; } const oldGold=S.gold,oldScroll=S.scroll; S.gold -= dgrPayCost(SCROLL_PRICE); S.scroll++; if(!saveCurrent()){S.gold=oldGold;S.scroll=oldScroll;return;} SFX.coin(); $('shopMsg').textContent = '귀환 주문서를 샀어요'; refreshHud(true); drawScroll(); drawShop(); return; }
   const b = e.target.closest('button[data-b]'); if (!b||!inTown) return; e.stopPropagation(); audioOn();
   const i = +b.dataset.b, it = S.shop[i]; if (!it) return; const pr = buyPrice(it);
-  if (S.gold < pr) { $('shopMsg').textContent = '디르이 부족해요'; return; }
+  if (S.gold < dgrPayCost(pr)) { $('shopMsg').textContent = '디르이 부족해요'; return; }
   if (S.inv.length >= BAG_MAX) { $('shopMsg').textContent = '가방이 가득 찼어요'; return; }
-  S.gold -= pr; S.shop.splice(i, 1); S.inv.push(it); SFX.coin(); $('shopMsg').textContent = itemName(it) + '을(를) 샀어요. 가방에서 착용하세요'; refreshHud(true); drawShop();
+  S.gold -= dgrPayCost(pr); S.shop.splice(i, 1); S.inv.push(it); SFX.coin(); $('shopMsg').textContent = itemName(it) + '을(를) 샀어요. 가방에서 착용하세요'; refreshHud(true); drawShop();
 });
 function openShop() { if(!shopAccess())return;  $('shopCostumesTab').disabled=!inTown; chooseShopTab('items'); show('shop'); }
 tap('shopB', openShop);
@@ -12846,6 +12878,7 @@ const DIGINI_BACKUP=(()=>{
   return {format,version:2,createdAt:data.createdAt,selectedSlot,representativeSlot:repId,slots:slotOrder,preferences};
  }
  function snapshot(){
+  if(dgrDevSandbox)throw Error("테스트 모드에서는 백업할 수 없어요.");
   const records=slots.map(d=>{if(!d)return null;const v=d.id===activeId?copy(S):readSlotState(d.id);if(!v)throw Error('캐릭터 기록을 읽을 수 없습니다. 보호 파일을 확인해 주세요.');return {...d,state:v};});
   return validate({format,version:2,createdAt:new Date().toISOString(),selectedSlot:activeId,representativeSlot:representativeId,slots:records,preferences:{graphics:localStorage.getItem('dgr-graphics-v1')}});
  }
@@ -12870,6 +12903,7 @@ const DIGINI_BACKUP=(()=>{
   }catch(e){status('백업하지 못했어요. 게임 기록을 확인해 주세요. '+e.message,true);return false;}
  }
  async function inspect(file){
+  if(dgrDevSandbox)return;
   clear();const token=generation;if(!file)return;
   try{
    need(file.size>0&&file.size<=cap,'백업 파일은 8MB 이하여야 해요.');
@@ -12882,6 +12916,7 @@ const DIGINI_BACKUP=(()=>{
   }catch(e){if(token===generation)status('복원할 수 없어요. '+(e instanceof SyntaxError?'JSON 파일 형식을 확인해 주세요.':e.message),true);}
  }
  function restore(){
+  if(dgrDevSandbox)return;
   if(!pending||saveBlocked||slotInitError||slotNavigation)return;
   if(!restoreBaseline||[...restoreBaseline].some(([k,v])=>localStorage.getItem(k)!==v)){clear();status('복원 확인 중 저장이 바뀌었어요. 다른 탭을 닫고 파일을 다시 선택해 주세요.',true);return;}
   if(!saveCurrent())return;
@@ -12899,7 +12934,7 @@ const DIGINI_BACKUP=(()=>{
   }catch(e){status('복원에 실패했어요. 기존 저장 정보를 유지합니다. '+e.message,true);}
  }
  tap('dgrBackupExport',exportData);
- tap('dgrBackupImport',()=>{clear();$('dgrBackupFile').click();});
+ tap('dgrBackupImport',()=>{if(dgrDevSandbox)return;clear();$('dgrBackupFile').click();});
  $('dgrBackupFile').addEventListener('change',e=>inspect(e.target.files[0]));
  tap('dgrBackupCancel',()=>{clear();status('복원을 취소했어요. 기존 기록은 그대로예요.');});
  tap('dgrBackupApply',restore);
@@ -12913,9 +12948,10 @@ tap('saveGuardMemory',()=>{$('saveGuardStatus').textContent=DIGINI_BACKUP.export
 tap('saveGuardProtected',()=>{$('saveGuardStatus').textContent=exportProtected(activeId)?'보호 기록을 파일로 저장했어요.':'보호 기록을 저장하지 못했어요.';});
 tap('dgrBackupRecent',()=>{const ok=exportProtected(activeId,true);$('dgrBackupStatus').textContent=ok?'직전 장비 변경 전 기록을 파일로 저장했어요.':'아직 직전 보호 기록이 없어요.';});
 
-tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 디르, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
+tap('oReset', () => { if(dgrDevSandbox)return;$('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 디르, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
 tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
+  if(dgrDevSandbox)return;
   if(!saveCurrent())return;clearLoot();const keep = { characterClass:CUR,characterGender:activeGender(),snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() };if(characterNameFor())keep.characterName=characterNameFor();keep.nameChanges=nameChangeCount(); for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0, scroll: 3, potions:DGR_POTION_START,potionReadyAt:0,potionAuto:50,sk: [0, 0, 0, 0, 0], skOff: [],pendingLoot:[] }, keep);
   resumeSuspended=true;try{saveCurrent();}finally{resumeSuspended=false;}
@@ -12926,6 +12962,7 @@ tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
   closeMenus(); drawCls(); refreshHud(true); message(C().n + ' 캐릭터를 처음부터 시작해요', 'lv', 2);
 });
 tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
+  if(dgrDevSandbox){dgrExitSandbox();return;}
   if(!canChangeSave())return;collectOrbs();if(!saveCurrent())return;clearLoot();
   closeMenus(); started = false; $('combatControls').style.display='none'; resetFieldMerchant(); if(inDungeon)leaveDungeon(true); enterTown(true); dgrWakeLock.sync(); input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   for (const k in keys) keys[k] = false;
@@ -12941,7 +12978,22 @@ tap('dGod', () => { DEV.god = !DEV.god; drawDev(); });
 tap('dAll', () => { DEV.allSk = !DEV.allSk; buildSkillBar(); drawDev(); });
 tap('dCd', () => { DEV.nocd = !DEV.nocd; if (DEV.nocd) for (const k in skCd) skCd[k] = 0; drawDev(); });
 tap('dDun', () => { const d = spawnDungeon(true); if (d) { player.pos.set(nearV(d.x, player.pos.x), 0, nearV(d.z, player.pos.z) + 3); camT.copy(player.pos); } closeMenus(); });
-tap('dGold', () => { S.gold += 10000; refreshHud(true); });
+function dgrExitSandbox(){
+ if(!dgrDevSandbox)return;
+ if(!confirm('테스트에서 얻은 장비와 진행 상황은 저장되지 않습니다. 기존 캐릭터 기록으로 돌아갈까요?'))return;
+ // Keep sandbox flag set across pagehide/visibilitychange; never commit this state.
+ location.reload();
+}
+function dgrStartSandbox(){
+ if(dgrDevSandbox){dgrExitSandbox();return;}
+ if(!DEV.ok||!started||saveBlocked||slotNavigation||renameBusy||$('dgrRenameDialog').open||!canChangeSave())return;
+ if(!confirm('무한 디르 테스트를 시작할까요? 지금까지의 기록을 저장한 후, 테스트 중 얻은 장비·레벨·디르는 저장하지 않습니다. 테스트 종료 또는 새로고침하면 기존 기록으로 돌아갑니다.'))return;
+ if(!saveCurrent())return;
+ dgrDevSandbox=true;
+ for(const id of ['oRename','oReset','dgrBackupExport','dgrBackupImport','dgrBackupRecent','dgrBackupApply']){const e=$(id);if(e)e.disabled=true;}
+ $('dgrDevBadge').hidden=false;drawDev();refreshHud(true);
+}
+tap('dGold',dgrStartSandbox);tap('dgrDevBadge',dgrExitSandbox);
 function devLevel(L) {
   const before = biomeFor(S.level);
   S.maxLv=Math.max(S.maxLv||0,S.level);bumpBest(); S.level = clamp(L, 1, MAX_LV); S.maxLv=Math.max(S.maxLv,S.level);S.exp = 0; bumpBest();fixJob();   // 레벨을 낮춰도 스킬 특화와 변신은 그대로
