@@ -605,6 +605,9 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 @media(orientation:landscape) and (max-width:680px){#start .slotMeta{grid-template-columns:10px minmax(0,1fr) 8px;gap:1px}#start .slotMeta .slotRepBadge{font-size:8px;padding:2px 2px}#start .slotMeta .slotIndex,#start .slotSelectionMark{font-size:8px}}
 #dgrXmasBanner{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);max-width:calc(100% - 230px - var(--sl) - var(--sr));box-sizing:border-box;border:1px solid #dfae57;background:linear-gradient(100deg,#163b2b,#274d37 50%,#163b2b);box-shadow:0 2px 4px #0009,inset 0 0 0 1px #fff1b126;color:#fff0bf;text-align:center;text-shadow:0 1px 2px #000;font:900 12px/1.25 system-ui,sans-serif;padding:6px 10px;border-radius:5px;pointer-events:none;z-index:7;word-break:keep-all}
 #dgrXmasBanner[hidden]{display:none!important}
+#merchantTalk{position:absolute;left:0;top:0;max-width:min(190px,48vw);box-sizing:border-box;padding:6px 9px;background:#272016ef;color:#fff0cc;border:1px solid #d4ac68;border-radius:6px;font:800 11px/1.35 system-ui,sans-serif;text-align:center;word-break:keep-all;box-shadow:0 2px 4px #0007;pointer-events:none}
+#merchantTalk[hidden]{display:none!important}
+#merchantTalk::after{content:"";position:absolute;left:calc(50% - 4px);top:100%;border:4px solid transparent;border-top-color:#d4ac68}
 @media(max-width:520px){#dgrXmasBanner{font-size:10px;max-width:none;left:calc(104px + var(--sl));right:calc(108px + var(--sr));transform:none;padding:4px 3px;top:calc(env(safe-area-inset-top) + 61px)}}
 #dgrXmasXP{white-space:nowrap;color:#ffd787;font-size:10px;font-weight:900;flex:none}#dgrXmasXP[hidden]{display:none!important}#invSellRare{margin-top:6px;color:#a5dbff}#invSellRare[hidden]{display:none!important}
 </style>
@@ -613,7 +616,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 <body>
 <div id="game">
   <canvas id="cv"></canvas>
-  <div id="labels"><div id="tname"></div><div id="merchantName" hidden>잡상인 이요한</div></div>
+  <div id="labels"><div id="tname"></div><div id="merchantName" hidden>잡상인 이요한</div><div id="merchantTalk" hidden role="status" aria-live="polite"></div></div>
   <div id="vigR" class="vig"></div>
   <div id="vigG" class="vig"></div>
   <div id="fade"></div>
@@ -663,7 +666,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.41</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.42</span></footer>
       </section>
     </div>
   </div>
@@ -6494,13 +6497,14 @@ const MODEL_FACTORY = {
       strEnd.set(strX,y,0);strDir.set(xmid,ymid,zmid).sub(strEnd);const len=strDir.length();
       o.position.copy(strEnd).addScaledVector(strDir,.5);o.scale.y=Math.max(.001,len);o.quaternion.setFromUnitVectors(strYAxis,strDir.normalize());
     };
-    const armIK=(arm,target,weight,side)=>{
+    const armIK=(arm,target,weight,side,bowElbow=false)=>{
       if(weight<.002)return;
       // target in world space -> upper local; two-bone IK with elbow pole pointing out from torso.
       upper.worldToLocal(tmpV.copy(target));armD.copy(tmpV).sub(arm.sh.position);
       const a=-arm.el.position.y,b=Math.hypot(.243,.050),dist=Math.max(.001,armD.length());armD.multiplyScalar(1/dist);
       const d=clamp(dist,Math.abs(a-b)+.018,a+b-.008),along=(a*a-b*b+d*d)/(2*d),height=Math.sqrt(Math.max(0,a*a-along*along));
-      pole.set(side,side===-1?.60:-.26,side===-1?.80:-.25).addScaledVector(armD,-pole.dot(armD));
+      if(bowElbow&&side===-1)pole.set(-1,.34,.22);else pole.set(side,side===-1?.60:-.26,side===-1?.80:-.25);
+      pole.addScaledVector(armD,-pole.dot(armD));
       if(pole.lengthSq()<.001)pole.set(0,-1,0).addScaledVector(armD,armD.y);
       pole.normalize();elbowV.copy(armD).multiplyScalar(along).addScaledVector(pole,height);
       qWork.setFromUnitVectors(baseHand,tmpV.copy(elbowV).normalize());
@@ -6509,8 +6513,64 @@ const MODEL_FACTORY = {
       arm.sh.quaternion.slerp(qWork,weight);arm.el.quaternion.slerp(qEl,weight);
       arm.sh.updateWorldMatrix(true,true);
     };
+    /* DGR_BOW_ANCHOR_V42: coordinated decorative bow animation only. */
+    const cheek42=new THREE.Vector3(),palm42=new THREE.Vector3(),release42=new THREE.Vector3();
+    let releaseBlend42=0,prevCatch42=false,draw42=0;
+    const bowVisual42=(dt,s,skillKeys)=>{
+      const a=s.atk,c=s.combo||0,base=a>=0&&!skillKeys&&!s.dead;
+      const first=c===1?.35:.45,last=c===3?.45+.16/.55:first;
+      const st=c===3&&a>=first?first:0,end=st?last:first,len=end-st;
+      const skill=!!skillKeys&&!s.dead,poseAim=s.pose==='aim'&&!s.dead;
+      const hold=base?sm(0,.12,a)*(1-sm(last+.045,Math.min(1,last+.28),a)):
+        skill?clamp(rigWeightForBow,0,1):poseAim?Math.sin(clamp(s.poseT,0,1)*Math.PI):0;
+      const catching=base?a<end:skill?nockK>.05:poseAim;
+      const goal=base&&a<end?sm(st+len*.17,st+len*.83,a):skill||poseAim?clamp(nockK,0,1):0;
+      const drawIntent=base&&a>=end&&a<last+.09?1:goal;
+      bowBlend=lerp(bowBlend,s.dead?0:hold,damp(hold>bowBlend?52:24,dt));
+      draw42=lerp(draw42,drawIntent,damp(48,dt));
+      stringDraw=lerp(stringDraw,catching?goal:0,damp(catching?52:95,dt));
+      // Attach animation to the actual moving head to avoid an isolated world target.
+      cheek42.set(-.102,.119,.132);head.localToWorld(cheek42);root.worldToLocal(cheek42);
+      cheek42.x=clamp(cheek42.x,-.155,.035);cheek42.z=clamp(cheek42.z,.035,.195);
+      const rest=strX-bowGripX,full=.440,reach0=Math.min(full-.028,rest+.13),reach=lerp(reach0,full,draw42);
+      if(bowBlend>.002){
+        bowTarget.set(cheek42.x,cheek42.y-.014,cheek42.z+reach);root.localToWorld(bowTarget);
+        armIK(AL,bowTarget,bowBlend,1,true);
+      }
+      const f=root.rotation.y,cy=f+.11;
+      carryX.set(-Math.sin(cy),0,-Math.cos(cy));
+      carryY.set(Math.cos(cy)*-.10,1,-Math.sin(cy)*-.10).normalize();
+      carryZ.crossVectors(carryX,carryY).normalize();
+      mBasis.makeBasis(carryX,carryY,carryZ);carryQ.setFromRotationMatrix(mBasis);
+      vAimX.set(-Math.sin(f),0,-Math.cos(f));vAimZ.crossVectors(vAimX,vAimY).normalize();
+      mBasis.makeBasis(vAimX,vAimY,vAimZ);aimQ.setFromRotationMatrix(mBasis);
+      if(!s.dead&&s.hurt<.5){carryQ.slerp(aimQ,bowBlend);sword.parent.getWorldQuaternion(parentQ).invert();sword.quaternion.copy(carryQ).premultiply(parentQ);}
+      tmpV.set(bowGripX,0,0).applyQuaternion(sword.quaternion);sword.position.copy(bowGrip).sub(tmpV);sword.updateWorldMatrix(true,true);
+      const targetX=strX+Math.max(.045,full-rest)*stringDraw;
+      stringMid.set(targetX,0,0);handTarget.copy(stringMid);sword.localToWorld(handTarget);
+      const cw=catching?bowBlend*(base?sm(st,st+len*.23,a):skill?sm(.02,.22,nockK):1):0;
+      if(catching&&cw>.001){releaseBlend42=0;armIK(AR,handTarget,cw,-1,true);}
+      else if(prevCatch42&&!s.dead){release42.copy(palm42);releaseBlend42=1;}
+      if(!catching&&releaseBlend42>.005&&bowBlend>.01&&!s.dead){
+        // Short visual follow-through along the model's line, not a large lateral swing.
+        followTarget.copy(release42);followTarget.z-=.065*(1-releaseBlend42);
+        root.localToWorld(followTarget);armIK(AR,followTarget,bowBlend*releaseBlend42,-1,true);
+        releaseBlend42*=Math.exp(-dt*11);
+      }
+      palm42.set(0,-.244,.048);AR.el.localToWorld(palm42);root.worldToLocal(palm42);
+      let hx=targetX,hy=0,hz=0;
+      if(cw>.001){
+        tmpV.copy(palm42);root.localToWorld(tmpV);sword.worldToLocal(tmpV);
+        const connected=cw>.60&&tmpV.distanceTo(stringMid)<.10&&!s.dead;
+        if(connected){hx=tmpV.x;hy=tmpV.y;hz=tmpV.z;}
+        nock.visible=connected&&(base?a>=st+len*.18:skill||poseAim);
+      }else nock.visible=false;
+      stringLine(bowStr,strHalf,hx,hy,hz);stringLine(bowStr2,-strHalf,hx,hy,hz);nock.position.set(hx,hy,hz);
+      prevCatch42=catching&&cw>.60;
+    };
     const bowAim=(dt,s,skillKeys,baseKeys)=>{
       if(!hasBow)return;
+      if(branch!=='spirit'){bowVisual42(dt,s,skillKeys);return;}
       const a=s.atk,c=s.combo||0,base=(!branch||branch==='ranger')&&!skillKeys&&a>=0&&!s.dead;
       const rel=c===1?.35:.45,second=.45+.16/.55,st=c===3&&a>=rel?rel:0,end=st?second:rel;
       // DGR_ELF_MOTION_V5: one continuous visual phrase, without changing attack timestamps.
@@ -6867,12 +6927,26 @@ const MODEL_FACTORY = {
             // body around the foot level, not from bending forward at the waist.
             upper.rotation.x=lerp(upper.rotation.x,.042*walkDirection+.009*Math.cos(ph*2),r);
             head.rotation.x=lerp(head.rotation.x,-.230*walkDirection-.014*Math.cos(ph*2),r);
-            const armWave=Math.cos(ph-.18)*walkDirection,armAmp=K?.40:M?.42:.47;
-            const stowed=sm(.64,.98,stowBlend),wr=stowed*r;
-            AR.sh.rotation.x=lerp(AR.sh.rotation.x,-.095-armAmp*armWave,wr);
-            AL.sh.rotation.x=lerp(AL.sh.rotation.x,-.095+armAmp*armWave,wr);
-            AR.el.rotation.x=lerp(AR.el.rotation.x,-.67-.19*armWave,wr);
-            AL.el.rotation.x=lerp(AL.el.rotation.x,-.67+.19*armWave,wr);
+            // DGR_CONTRALATERAL_GAIT42: LL and AR both have negative X anchors;
+            // LR and AL both have positive X anchors. Match wrist swing to the
+            // OPPOSITE foot's actual asymmetric stance/swing phase, not a raw sine.
+            const sweep=p=>{const f=gaitPhase(p),st=stanceFor(run);
+              return f<st?1-2*f/st:2*sm(0,1,(f-st)/(1-st))-1;};
+            const wave=(sweep(ph/TAU)-sweep(ph/TAU+.5))*.5*walkDirection;
+            const k=sm(.015,.22,mv),amp=lerp(.30,K?.43:M?.45:.48,run)*mv;
+            const bend=lerp(.22,.40,run)*mv,elbow=lerp(.08,.15,run)*mv;
+            // A positive wave means the negative-X foot is forward. The
+            // negative-X arm swings rearward (+X rotation), positive-X arm forward.
+            let rs=-.12+amp*wave,ls=-.10-amp*wave,
+                re=-.25-bend+elbow*wave,le=-.30-bend-elbow*wave;
+            const held=1-sm(.12,.96,stowBlend),carry=held*mv;
+            if(K){rs=lerp(rs,.09+.19*wave,carry);re=lerp(re,-.68+.07*wave,carry);}
+            else if(A){ls=lerp(ls,-.20-.17*wave,carry);le=lerp(le,-.68-.07*wave,carry);}
+            else if(M){rs=lerp(rs,-.14+.18*wave,carry);re=lerp(re,-.59+.07*wave,carry);}
+            AR.sh.rotation.x=lerp(AR.sh.rotation.x,rs,k);
+            AL.sh.rotation.x=lerp(AL.sh.rotation.x,ls,k);
+            AR.el.rotation.x=lerp(AR.el.rotation.x,re,k);
+            AL.el.rotation.x=lerp(AL.el.rotation.x,le,k);
           }
           swRot=lerp(swRot,Math.PI/2,damp(14,dt));
           wT=lerp(wT,0,damp(14,dt));bowZ=lerp(bowZ,0,damp(18,dt));zL=lerp(zL,0,damp(20,dt));zR=lerp(zR,0,damp(20,dt));nockK=0;
@@ -6925,6 +6999,28 @@ const MODEL_FACTORY = {
           }
           if(branch==='gunner'){launcherLift=m[19];gunHold=k;gunPulse=clamp((launcherLift-.035)*4,0,1)*k;nockK=0;bowZ=0;}
           if(k>.18)s.legsSet=1;
+        }
+        /* DGR_BOW_ANCHOR_V42: compact FK seed prevents the old wide-arm silhouette.
+           The independent move/attack leg layer below still determines the moving feet. */
+        if(hasBow&&branch!=='spirit'){
+          const aa=s.atk,cc=s.combo||0,rel=cc===1?.35:.45,final=cc===3?.45+.16/.55:rel;
+          const st=cc===3&&aa>=rel?rel:0,end=st?final:rel;
+          const basic=aa>=0&&!skillKeys&&!s.dead,aimPose=s.pose==='aim'&&!s.dead;
+          const env=basic?sm(0,.12,aa)*(1-sm(final+.045,Math.min(1,final+.28),aa)):skillKeys?rigWeight:aimPose?Math.sin(clamp(s.poseT,0,1)*Math.PI):0;
+          const pull=basic?aa<end?sm(st+(end-st)*.17,st+(end-st)*.83,aa):1:clamp(nockK,0,1);
+          const standing=(s.move||0)<.015&&(!Number.isFinite(s.travel)||s.travel<dt*.02);
+          LL.hip.rotation.z=standing?-.10*env*(1-gaitLayer):0;LR.hip.rotation.z=standing?.10*env*(1-gaitLayer):0;
+          if((basic||skillKeys||aimPose)&&!s.dead){
+            upper.rotation.y=-(.45+.38*pull)*env;
+            upper.rotation.x=lerp(upper.rotation.x,cc===2?.08:-.025,.78*env);
+            s.headY=-upper.rotation.y*.94;
+            AL.sh.rotation.x=-.20-.34*env;AL.sh.rotation.y=0;AL.el.rotation.x=-.30-.30*env;
+            AR.sh.rotation.x=-.18-.40*env;AR.sh.rotation.y=0;AR.el.rotation.x=-.30-.62*env;
+            zL=.075*env;zR=-.075*env;
+            if(basic&&standing){LL.hip.rotation.x=-.075*env;LR.hip.rotation.x=.045*env;
+              LL.knee.rotation.x=.09*env;LR.knee.rotation.x=.08*env;
+              pose.position.y=-.025*env;pose.position.x=.013*env;s.legsSet=1;}
+          }
         }
         // 가만히 서 있으면 가끔 검을 한 바퀴 돌리며 자세 잡기
         if (mv < .05 && s.atk < 0 && !s.pose && !motionKeys && !s.dead && cls !== 'archer') { idleT += dt; if (idleT > 6.5 && flour < 0) { flour = 0; idleT = 0; } } else { idleT = 0; flour = -1; }
@@ -7039,7 +7135,7 @@ const MODEL_FACTORY = {
             const down=(c===2&&s.atk>=0&&!skillKeys) ? .06 : 0;
             gunGripTarget.set(lerp(.20,.055,k),lerp(.88,1.16-down,k),lerp(.15,.36-.056*gunPulse,k));
             upper.localToWorld(gunGripTarget);
-            armIK(AL,gunGripTarget,.38+.62*k,1);
+            armIK(AL,gunGripTarget,(.38+.62*k)*(free?1-sm(.015,.22,mv)*sm(.64,.98,stowBlend):1),1);
             // An upright gemstone caster, angled downward when carried, briefly tilted on firing.
             const f=root.rotation.y,lift=lerp(-.32,launcherLift+.16*gunPulse,k);
             vAimX.set(-Math.sin(f),-lift,-Math.cos(f)).normalize();
@@ -7976,35 +8072,38 @@ const MER = (() => {
 const fieldMerchant=merchant.clone(true);fieldMerchant.visible=false;scene.add(fieldMerchant);
 const FIELD_VISIT_INTERVAL=180,FIELD_VISIT_DURATION=120,FIELD_COMBAT_GRACE=15;
 // Equivalent to the top-region Lv505 king's maximum HP.
-const FIELD_MERCHANT={zone:null,wait:FIELD_VISIT_INTERVAL,remaining:0,x:0,z:0,entity:null,heading:0,turn:0,stride:0,walking:false};
+const FIELD_MERCHANT={zone:null,wait:FIELD_VISIT_INTERVAL,remaining:0,x:0,z:0,entity:null,heading:0,turn:0,stride:0,walking:false,fleeT:0,running:false,talkUntil:0,talkAt:-Infinity,talkLast:-1,talkText:""};
 function fieldMerchantPose(M,dt){
  const body=fieldMerchant.getObjectByName('merchantBody');
  if(!body)return;
  const a=body.getObjectByName('merchantLegL'),b=body.getObjectByName('merchantLegR'),l=body.getObjectByName('merchantArmL'),r=body.getObjectByName('merchantArmR');
- if(M.walking)M.stride+=dt*9;
- const sway=M.walking?Math.sin(M.stride)*.75:0,k=Math.min(1,dt*12);
+ if(M.walking)M.stride+=dt*(M.running?13:9);
+ const sway=M.walking?Math.sin(M.stride)*(M.running?.98:.75):0,k=Math.min(1,dt*12);
  a.rotation.x+= (sway-a.rotation.x)*k;b.rotation.x+=(-sway-b.rotation.x)*k;
  l.rotation.x+=(-.47-sway*.33-l.rotation.x)*k;r.rotation.x+=(-.08+sway*.62-r.rotation.x)*k;
- body.rotation.x+=((M.walking?.12:0)-body.rotation.x)*k;
- body.position.y+=((M.walking?Math.abs(Math.sin(M.stride))*.055:0)-body.position.y)*k;
+ body.rotation.x+=((M.running?.26:M.walking?.12:0)-body.rotation.x)*k;
+ body.position.y+=((M.walking?Math.abs(Math.sin(M.stride))*(M.running?.08:.055):0)-body.position.y)*k;
 }
 function fieldMerchantClear(x,z){
  return hotClear(x,z,.84)&&!dungeons.some(o=>wHyp(x-o.x,z-o.z)<2)&&!chests.some(o=>wHyp(x-o.x,z-o.z)<1.1)&&!enemies.some(e=>e.alive&&wHyp(x-e.pos.x,z-e.pos.z)<e.r+.72);
 }
 function roamFieldMerchant(M,dt){
  const near=fieldMerchantDistance()<2.4;
- M.walking=false;
- if(!near){
-   M.turn-=dt;if(M.turn<=0){M.heading=rand(-Math.PI,Math.PI);M.turn=rand(2,5);}
-   const step=2.35*dt;
-   for(const off of [0,.65,-.65,1.3,-1.3,2.1,-2.1,Math.PI]){
+ M.fleeT=Math.max(0,(M.fleeT||0)-dt);const flee=M.fleeT>0;
+ M.walking=false;M.running=false;
+ if(flee||!near){
+   M.turn-=dt;
+   if(flee){const dx=wrapD(M.x-player.pos.x),dz=wrapD(M.z-player.pos.z);if(Math.hypot(dx,dz)>.02)M.heading=Math.atan2(dx,dz);}
+   else if(M.turn<=0){M.heading=rand(-Math.PI,Math.PI);M.turn=rand(2,5);}
+   const step=(flee?3.7:2.35)*dt;
+   for(const off of (flee?[0,.45,-.45,.9,-.9,1.45,-1.45]:[0,.65,-.65,1.3,-1.3,2.1,-2.1,Math.PI])){
      const h=M.heading+off,x=wrapD(M.x+Math.sin(h)*step),z=wrapD(M.z+Math.cos(h)*step);
      if(!fieldMerchantClear(x,z)||Math.abs(GH(x,z)-GH(M.x,M.z))>.23)continue;
-     M.x=x;M.z=z;M.heading=h;M.walking=true;break;
+     M.x=x;M.z=z;M.heading=h;M.walking=true;M.running=flee;break;
    }
    if(!M.walking)M.turn=0;
  }
- return near;
+ return near&&!flee;
 }
 function fieldMerchantContext(){return started&&!inTown&&!inDungeon&&!player.dead&&!fadeBusy&&recallT<=0;}
 function fieldMerchantActive(){return fieldMerchantContext()&&FIELD_MERCHANT.zone===zoneNow()&&FIELD_MERCHANT.remaining>0&&!!FIELD_MERCHANT.entity?.alive;}
@@ -8012,7 +8111,7 @@ function fieldMerchantDistance(){return wHyp(player.pos.x-FIELD_MERCHANT.x,playe
 function shopAccess(){
  if(!started||player.dead||fadeBusy||recallT>0)return false;
  if(inTown)return wHyp(player.pos.x-SHOP_P[0],player.pos.z-SHOP_P[1])<2.4;
- return fieldMerchantActive()&&fieldMerchantDistance()<2.4;
+ return !combatAuto&&fieldMerchantActive()&&FIELD_MERCHANT.fleeT<=0&&fieldMerchantDistance()<2.4;
 }
 function fieldMerchantSpot(){
  // Uniform random positions throughout one map tile; no player/scroll bias.
@@ -8032,7 +8131,7 @@ function fieldMerchantSpot(){
 function endFieldMerchant(){
  const M=FIELD_MERCHANT;
  if(M.entity){M.entity.alive=false;M.entity.state='dead';if(player.target===M.entity)player.target=null;}
- M.entity=null;M.walking=false;M.remaining=0;fieldMerchant.visible=false;
+ M.entity=null;M.walking=false;M.running=false;M.fleeT=0;M.remaining=0;M.talkUntil=0;M.talkText="";const talk=$("merchantTalk");if(talk)talk.hidden=true;fieldMerchant.visible=false;
 }
 function resetFieldMerchant(){endFieldMerchant();FIELD_MERCHANT.zone=null;FIELD_MERCHANT.wait=FIELD_VISIT_INTERVAL;}
 function positionFieldMerchant(){
@@ -8059,15 +8158,37 @@ function updateFieldMerchant(dt){
  const p=fieldMerchantSpot();
  if(!p){M.wait=1;return;}
  const hp=Math.round(ROLES.boss.hp*1.6*(1+.15*(MAX_LV+5-1))*1.5);
- M.x=p.x;M.z=p.z;M.remaining=FIELD_VISIT_DURATION;M.wait=FIELD_VISIT_INTERVAL;M.heading=rand(-Math.PI,Math.PI);M.turn=rand(2,5);M.stride=0;M.walking=false;
+ M.x=p.x;M.z=p.z;M.remaining=FIELD_VISIT_DURATION;M.wait=FIELD_VISIT_INTERVAL;M.heading=rand(-Math.PI,Math.PI);M.turn=rand(2,5);M.stride=0;M.walking=false;M.running=false;M.fleeT=0;M.talkUntil=0;M.talkAt=-Infinity;M.talkLast=-1;M.talkText="";
  M.entity={fieldMerchant:true,alive:true,state:'idle',pos:new THREE.Vector3(),r:.68,face:0,lvl:MAX_LV,maxHp:hp,hp,K:{name:'잡상인 이요한',scale:1,boss:false},stage:0,h:{height:MER.headTop,root:fieldMerchant},lastImmune:-Infinity};
  positionFieldMerchant();fieldMerchant.visible=true;
 
 }
 function merchantTarget(){const M=FIELD_MERCHANT;return fieldMerchantActive()?M.entity:null;}
-function combatTargets(){const e=merchantTarget();return e?[...enemies,e]:enemies;}
-function merchantHit(e,dmg,crit){
- if(e!==merchantTarget()||!e.alive||!Number.isFinite(dmg)||dmg<=0)return false;
+// AUTO targets merchant only while enabled; a deliberate basic attack may opt in for that swing/shot.
+function combatTargets(manualMerchant=false){const e=(combatAuto||manualMerchant)?merchantTarget():null;return e?[...enemies,e]:enemies;}
+// Separate flavor dialogue; no damage, movement, reward or save changes.
+const MERCHANT_TALK42=['아이고 손님, 물건은 안 사고 왜 때려요!','할인해 드릴 테니 살려주세요!','저는 잡상인이지 몬스터가 아니라고요!','장사하기 참 힘드네요!','이러면 오늘 장사 못 해요!','손님, 계산은 주먹 말고 디르로요!','제 가방은 팔아도 제 체력은 못 팔아요!','손님, 그 무기는 구매하신 거잖아요!','나 기억 안 나십니까? 나 총무과장 이요한입니다.'];
+function merchantSayOnHit(now=performance.now()){
+ const M=FIELD_MERCHANT;if(now-M.talkAt<4800)return false;
+ const count=MERCHANT_TALK42.length;let i=Math.floor(Math.random()*(count-(M.talkLast>=0?1:0)));
+ if(M.talkLast>=0&&i>=M.talkLast)i++;
+ M.talkAt=now;M.talkLast=i;M.talkText=MERCHANT_TALK42[i];M.talkUntil=now+2500;
+ const el=$('merchantTalk');if(el)el.textContent=M.talkText;return true;
+}
+function drawMerchantTalk(){
+ const el=$('merchantTalk'),M=FIELD_MERCHANT;
+ if(!el||!fieldMerchantActive()||performance.now()>=M.talkUntil||shopAccess()){if(el)el.hidden=true;return;}
+ const [x,y,on]=toScreen(M.entity.pos.x,MER.headTop+.9,M.entity.pos.z);
+ if(!on||x<28||x>cssW-28||y<36||y>cssH-12){el.hidden=true;return;}
+ el.hidden=false;
+ const w=el.offsetWidth,h=el.offsetHeight;
+ // Keep bubbles away from the top status/HUD and bottom controls; omit when too near an edge.
+ if(y-h<96||x-w/2<8||x+w/2>cssW-8){el.hidden=true;return;}
+ el.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0) translate(-50%,-100%)`;
+}
+function merchantHit(e,dmg,crit,manualMerchant=false){
+ if((!combatAuto&&!manualMerchant)||e!==merchantTarget()||!e.alive||!Number.isFinite(dmg)||dmg<=0)return false;
+ FIELD_MERCHANT.fleeT=Math.max(FIELD_MERCHANT.fleeT,combatAuto?2.6:1.6);merchantSayOnHit();
  if(S.level<MAX_LV){
   const now=performance.now();if(now-e.lastImmune>900){e.lastImmune=now;popup('면역','info',e.pos.x,MER.headTop+.6,e.pos.z,.7,20);}
   return false;
@@ -9145,7 +9266,11 @@ function syncCombatUI(){
 function clearAttackInput(){attackHeld=false;attackQueue=0;attackPointer=null;$('combatAttack').classList.remove('held');}
 function manualAttackRequested(dt){const active=attackHeld||attackQueue>0;attackQueue=Math.max(0,attackQueue-dt);return active;}
 function canManualAttack(){return started&&!paused&&!player.dead&&!saveBlocked&&!gameplayMenuOpen()&&!fadeBusy&&recallT<=0;}
-function setCombatAuto(v){combatAuto=!!v;try{localStorage.setItem('dgr-auto-combat',combatAuto?'on':'off');}catch(_){}syncCombatUI();buildSkillBar();}
+function setCombatAuto(v){
+ combatAuto=!!v;
+ if(!combatAuto){FIELD_MERCHANT.fleeT=0;FIELD_MERCHANT.running=false;FIELD_MERCHANT.turn=0;if(player.target?.fieldMerchant){player.target=null;player.merchantManual=false;}clearAttackInput();}
+ try{localStorage.setItem('dgr-auto-combat',combatAuto?'on':'off');}catch(_){}syncCombatUI();buildSkillBar();
+}
 const attackControl=$('combatAttack');
 attackControl.addEventListener('pointerdown',e=>{e.stopPropagation();if(!canManualAttack())return;audioOn();attackHeld=true;attackQueue=.35;attackPointer=e.pointerId;attackControl.classList.add('held');try{attackControl.setPointerCapture(e.pointerId);}catch(_){}});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])attackControl.addEventListener(ev,e=>{e.stopPropagation();if(e.pointerId===attackPointer){attackHeld=false;attackPointer=null;attackControl.classList.remove('held');if(ev!=='pointerup')attackQueue=0;}});
@@ -9254,10 +9379,10 @@ function message(t, cls, dur = 1.4) { const m = $('msg'); m.textContent = t; m.c
 const tmp = new THREE.Vector3();
 let tgtE = null, tgtUntil = 0;   // 지금 치고 있는 몬스터 (이름 표시)
 // Raw hit application never rerolls or multiplies damage; use playerHit for all player sources.
-function playerHit(e,base,from,heavy=false){
+function playerHit(e,base,from,heavy=false,manualMerchant=false){
   if(!e.alive)return null;
   const roll=playerDamageRoll(base);
-  if(e.fieldMerchant)return merchantHit(e,roll.damage,roll.critical)?roll:null;
+  if(e.fieldMerchant)return merchantHit(e,roll.damage,roll.critical,manualMerchant)?roll:null;
   hitEnemy(e,roll.damage,roll.critical,from,heavy);return roll;
 }
 let critTextAt=-Infinity,critSoundAt=-Infinity;
@@ -9306,6 +9431,8 @@ function killEnemy(e, dir) {
 /* DGR_XMAS_2026 — only 2026-12-24/25 KST; no persistent state. */
 const DGR_XMAS_START=Date.UTC(2026,11,23,15),DGR_XMAS_END=Date.UTC(2026,11,25,15);
 const dgrChristmasActive=(now=Date.now())=>now>=DGR_XMAS_START&&now<DGR_XMAS_END;
+const DGR_XMAS_DECOR_END=Date.UTC(2026,11,31,15);
+const dgrChristmasDecorActive=(now=Date.now())=>now>=DGR_XMAS_START&&now<DGR_XMAS_DECOR_END;
 const dgrChristmasXP=(xp,now=Date.now())=>dgrChristmasActive(now)?xp*2:xp;
 const HUNT_EXP_CURVE = [[1,100],[20,100],[50,100],[100,121],[200,144],[400,187],[500,205]];
 function huntExpRate(level) {
@@ -9655,7 +9782,7 @@ const skillList = () => DEV.allSk ? [...new Set([...slotIds(), ...(hasJob() ? []
 let curSkMul = 1;   // 지금 쓰는 스킬의 위력 배수 (스킬 레벨 · 특화 단계)
 const glowCol = () => hasJob() ? JOBS[S.job].pal.glow : { knight: 0xff3a1a, archer: 0x9dff6a, mage: 0xb07aff }[CUR];
 function nearest(maxD, from = player.pos) {
-  const mt=merchantTarget();if(mt&&Math.hypot(mt.pos.x-from.x,mt.pos.z-from.z)-mt.r<maxD)return mt;
+  const mt=combatAuto?merchantTarget():null;if(mt&&Math.hypot(mt.pos.x-from.x,mt.pos.z-from.z)-mt.r<maxD)return mt;
   let best = null, bd = 1e9;
   for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - from.x, cz - from.z) - e.r; if (d < bd && d < maxD) { bd = d; best = e; } }
   return best;
@@ -9694,11 +9821,11 @@ function shot(o) {
   if (o.size) m.scale.setScalar(o.size);
   const fw = o.fwd || .45; m.position.set(P.pos.x + Math.sin(a) * fw, (o.y || 1.05) + GH(P.pos.x, P.pos.z), P.pos.z + Math.cos(a) * fw); m.rotation.y = a; scene.add(m);
   const sp = o.speed || 20;
-  projs.push({ kind: 'shot', sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy, noRing: o.noRing });
+  projs.push({ kind: 'shot', sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy, noRing: o.noRing,merchantManual:!!o.merchantManual });
 }
 function shotHit(q, e) {
   const P = player, x = q.m.position.x, z = q.m.position.z;
-  playerHit(e, stat.atk() * q.mul * curSkMul, P.pos, q.heavy);
+  playerHit(e, stat.atk() * q.mul * curSkMul, P.pos, q.heavy,q.merchantManual);
   if (q.stun && e.alive) e.stun = Math.max(e.stun || 0, q.stun);
   if (q.splash) {
     hitArea(x, z, q.splash, q.mul * .6, { skip: q.hit, stun: q.stun });
@@ -9707,11 +9834,11 @@ function shotHit(q, e) {
     if (q.mul >= 2) { shake = Math.max(shake, .4); SFX.slam(); }
   } else for (let j = 0; j < 5; j++) glow.spawn({ x, y: .9, z, vx: rand(-2, 2), vy: rand(1, 3), vz: rand(-2, 2), g: 8, s: rand(.05, .09), life: .25, col: q.trail });
 }
-function fireBasic(t, c = 0) {
+function fireBasic(t, c = 0, merchantManual=false) {
   const P = player;
   if (CUR === 'archer') {
     // 기본 공격은 흰 화살 한 발씩, 화려한 효과 없이 (효과는 스킬에서만)
-    const W = { col: 0xffffff, trail: 0xffffff }, B = .96;   // 궁수 기본 공격 데미지 (처음의 96%)
+    const W = { col: 0xffffff, trail: 0xffffff,merchantManual }, B = .96;   // 궁수 기본 공격 데미지 (처음의 96%)
     if (c === 1) shot({ ...W, target: t, speed: 32, range: 10, mul: .8 * B, y: 1.2, fwd: .6 });                                   // 빠른 쏘기
     else if (c === 2) shot({ ...W, target: t, size: 1.25, speed: 30, range: 11, mul: 1.6 * B, y: .95, fwd: .6, heavy: true });   // 무릎 꿇고 강하게
     else if (c === 3) { shot({ ...W, target: t, speed: 28, range: 10, mul: .75 * B, y: 1.3, fwd: .6 }); later(.16, () => { if (t.alive) {shot({ ...W, target: t, speed: 28, range: 10, mul: .75 * B, y: 1.3, fwd: .6 });if(S.job==='gunner')SFX.gun(false);else SFX.arrow(false);} }); }   // 두 발
@@ -9720,7 +9847,7 @@ function fireBasic(t, c = 0) {
     return;
   }
   // 마법사 기본 공격: 둥근 구체를 앞으로 쏨 (반원·원 효과 없이. 화려한 효과는 스킬에서만)
-  const col = glowCol(), O = { target: t, kind: 'orb', col, y: 1.3, fwd: .75, noRing: true }, B = .6;   // 마법사 기본 공격 데미지 (처음의 60%)
+  const col = glowCol(), O = { target: t, kind: 'orb', col, y: 1.3, fwd: .75, noRing: true,merchantManual }, B = .6;   // 마법사 기본 공격 데미지 (처음의 60%)
   if (c === 1) shot({ ...O, speed: 20, range: 9, splash: 1, mul: .9 * B });                       // 빠르게
   else if (c === 2) { shot({ ...O, size: 1.7, speed: 13, range: 9, splash: 1.5, mul: 1.5 * B, heavy: true }); shake = Math.max(shake, .12); }   // 크게
   else if (c === 3) { shot({ ...O, speed: 16, range: 9, splash: .9, mul: .7 * B }); later(.2, () => { if (t.alive) {shot({ ...O, speed: 16, range: 9, splash: .9, mul: .7 * B });SFX.orb(false);} }); }   // 두 번
@@ -10132,10 +10259,11 @@ function updateSkills(dt) {
       for (let j = 0; j < 2; j++) glow.spawn({ x: q.m.position.x + rand(-.4, .4), y: .8 + rand(-.2, .2), z: q.m.position.z + rand(-.4, .4), vy: rand(.5, 1.5), g: 0, s: rand(.08, .14), life: .35, col: Math.random() < .5 ? 0xff7a2a : 0xffd04a });
       hitArea(q.m.position.x, q.m.position.z, 1.1, 2.5, { skip: q.hit, from: P.pos });
     } else if (q.kind === 'shot') {
+      if(q.tg?.fieldMerchant&&!combatAuto&&!q.merchantManual)q.tg=null;
       if (q.tg && q.tg.alive && !q.pierce) { const [cx, cz] = ctr(q.tg); tmp.set(cx - q.m.position.x, 0, cz - q.m.position.z); const d = tmp.length(); if (d > .01) q.v.copy(tmp.multiplyScalar(q.sp / d)); }
       { const g0 = GH(q.m.position.x, q.m.position.z); q.m.position.addScaledVector(q.v, dt); q.m.position.y += GH(q.m.position.x, q.m.position.z) - g0; } q.m.rotation.y = Math.atan2(q.v.x, q.v.z); if (q.sk === 'orb') q.m.rotation.x += dt * 9;
       if (Math.random() < (q.sk === 'orb' ? .9 : .6)) glow.spawn({ abs: 1, x: q.m.position.x, y: q.m.position.y, z: q.m.position.z, g: 0, s: (q.sk === 'orb' ? rand(.08, .13) : .05) * q.m.scale.x, life: .18, col: q.trail });
-      for (const e of combatTargets()) { if (!e.alive || q.hit.has(e)) continue; const [cx, cz] = ctr(e); if (Math.hypot(cx - q.m.position.x, cz - q.m.position.z) < e.r + .35) { q.hit.add(e); shotHit(q, e); if (!q.pierce) { q.t = q.dur; break; } } }
+      for (const e of combatTargets(q.merchantManual)) { if (!e.alive || q.hit.has(e)) continue; const [cx, cz] = ctr(e); if (Math.hypot(cx - q.m.position.x, cz - q.m.position.z) < e.r + .35) { q.hit.add(e); shotHit(q, e); if (!q.pierce) { q.t = q.dur; break; } } }
     } else if (q.kind === 'fall') { q.m.position.y = lerp(q.y0, .1, k); if (k >= 1) for (let j = 0; j < 3; j++) debris.spawn({ x: q.m.position.x, y: .1, z: q.m.position.z, vx: rand(-1, 1), vy: rand(1, 2), vz: rand(-1, 1), s: .06, life: .4, col: 0x7a5933 }); }
     else if (q.kind === 'col') { q.m.material.opacity = .95 * (1 - k); q.m.scale.set(1 - k * .7, 1, 1 - k * .7); }
     else if (q.kind === 'streak') { q.m.material.opacity = .9 * (1 - k); q.m.scale.y = q.m.scale.z = 1 - k * .5; q.m.position.x += dt * .8; }
@@ -10332,12 +10460,12 @@ function updatePlayer(dt) {
     P.atkCd -= dt;
     let best = null, bd = 1e9;
     for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - P.pos.x, cz - P.pos.z) - e.r; if (d < bd) { bd = d; best = e; } }
-    const mt=merchantTarget();
-    if(mt){const d=Math.hypot(mt.pos.x-P.pos.x,mt.pos.z-P.pos.z)-mt.r;if(d<C().range){best=mt;bd=d;}}
     const RANGE = C().range, RANGED = CUR !== 'knight';
     const manual=manualAttackRequested(dt)&&canManualAttack();
+    const mt=(combatAuto||manual)?merchantTarget():null;
+    if(mt){const d=Math.hypot(mt.pos.x-P.pos.x,mt.pos.z-P.pos.z)-mt.r;if(d<RANGE){best=mt;bd=d;}}
     if ((combatAuto||manual) && (best&&bd<RANGE||manual) && P.atkCd <= 0 && P.swing < 0 && started && P.dashT <= 0 && P.bladeN <= 0) {
-      attackQueue=0;P.swing = 0; P.swingHit = false; P.target = best&&bd<RANGE?best:null;
+      attackQueue=0;P.swing = 0; P.swingHit = false; P.target = best&&bd<RANGE?best:null;P.merchantManual=!!(manual&&P.target?.fieldMerchant);
       // 공격 동작이 돌아가며 바뀜: 기사 5단(베기·베기·찌르기·회전베기·내려찍기), 궁수·마법사 4가지
       if (RANGED) { P.combo = P.comboT > 0 ? (P.combo + 1) % 4 : 0; P.comboT = 2.6; P.atkCd = (P.combo >= 2 ? .74 : .62) * (CUR === 'archer' ? 2 : 1) / stat.spd(); }   // 궁수 기본 화살은 2배 느리게
       else { P.combo = P.comboT > 0 ? (P.combo + 1) % 5 : 0; P.comboT = 1.1;
@@ -10353,7 +10481,7 @@ function updatePlayer(dt) {
         const f = P.face, hx = P.pos.x + Math.sin(f) * .38 + Math.cos(f) * .22, hz = P.pos.z + Math.cos(f) * .38 - Math.sin(f) * .22;
         glow.spawn({ x: hx + rand(-.08, .08), y: 1.2 + rand(-.08, .08), z: hz + rand(-.08, .08), vy: rand(-.2, .3), g: 0, s: rand(.05, .09), life: .2, col: Math.random() < .5 ? glowCol() : 0xffffff });
       }
-      if (RANGED && !P.swingHit && P.swing >= (CUR === 'archer' && P.combo === 1 ? .35 : .45)) { P.swingHit = true; if (P.target && P.target.alive) fireBasic(P.target, P.combo); }
+      if (RANGED && !P.swingHit && P.swing >= (CUR === 'archer' && P.combo === 1 ? .35 : .45)) { P.swingHit = true; if (P.target && P.target.alive) fireBasic(P.target, P.combo,P.merchantManual); }
       else if (!RANGED && !P.swingHit && P.swing >= .42) {   // 칼 휘두르기 효과(반원·원)는 기사만
         P.swingHit = true;
         const flip = P.combo === 1 ? Math.PI : 0;
@@ -10363,16 +10491,16 @@ function updatePlayer(dt) {
           for (let i = 0; i < 10; i++) debris.spawn({ x: P.pos.x + Math.sin(P.face) * 1.1, y: .1, z: P.pos.z + Math.cos(P.face) * 1.1, vx: rand(-2.5, 2.5), vy: rand(2, 4.5), vz: rand(-2.5, 2.5), s: rand(.07, .13), life: .8, col: 0x7a5933 }); }
         else { addFx(slashGeo, 0xfff3c4, P.pos.x, .95, P.pos.z, P.face, .17, .8, 1.12, .75, flip); addFx(slashGeo2, 0x8fd8ff, P.pos.x, .97, P.pos.z, P.face, .22, .9, 1.2, .5, flip); }
         const fx = Math.sin(P.face), fz = Math.cos(P.face);
-        for (const e of combatTargets()) {
+        for (const e of combatTargets(P.merchantManual)) {
           if (!e.alive) continue;
           const [cx, cz] = ctr(e), dx = cx - P.pos.x, dz = cz - P.pos.z, d = Math.hypot(dx, dz);
           if (d - e.r > RANGE + (P.combo === 2 ? .9 : P.combo === 3 ? .6 : .35)) continue;
           if (P.combo !== 3 && e !== P.target && (dx * fx + dz * fz) / (d || 1) < (P.combo === 2 ? .7 : .2)) continue;   // 회전베기는 사방, 찌르기는 앞쪽 좁게
           const mul = [1, 1, 1.25, 1.2, 1.5][P.combo];
-          playerHit(e, stat.atk() * mul, P.pos, P.combo >= 3);
+          playerHit(e, stat.atk() * mul, P.pos, P.combo >= 3,P.merchantManual);
         }
       }
-      if (P.swing >= 1) P.swing = -1;
+      if (P.swing >= 1) {P.swing = -1;P.merchantManual=false;}
     }
     // 자연 회복은 캠프에서만. 사냥터와 던전의 자동 물약도 반드시 소모품을 소비한다.
     dgrPotionTick(dt);
@@ -11460,9 +11588,9 @@ function syncChristmas(){
  const active=dgrChristmasActive();
  const badge=$('dgrXmasXP');if(badge)badge.hidden=!active||!started;
  const banner=$('dgrXmasBanner');if(banner&&banner.hidden===(active&&started))banner.hidden=!(active&&started);
- if(active)DGR_XMAS_CLOCK.value=performance.now()/1000;
+ const decor=dgrChristmasDecorActive();if(decor)DGR_XMAS_CLOCK.value=performance.now()/1000;
  const k=bioIdx===0?'pine':FIELD_ART[bioIdx]?.k;
- const enabled=active&&started&&!inTown&&!inDungeon&&!indoorFieldKind(bioIdx)&&['pine','broad','palm','bamboo'].includes(k);
+ const enabled=decor&&started&&!inTown&&!inDungeon&&!indoorFieldKind(bioIdx)&&['pine','broad','palm','bamboo'].includes(k);
  const key=enabled?String(bioIdx):'';
  if(key===dgrXmasDecorState)return;disposeChristmasTrees();dgrXmasDecorState=key;
  if(enabled)buildChristmasTrees(k);
@@ -11527,7 +11655,7 @@ function frame() {
   if (started && ((inTown && camp.visible && merchant.visible)||fieldMerchantActive())) {
     const wx=inTown?camp.position.x+merchant.position.x:FIELD_MERCHANT.entity.pos.x,wz=inTown?camp.position.z+merchant.position.z:FIELD_MERCHANT.entity.pos.z;
     const [mx,my,on]=toScreen(wx,MER.headTop+(inTown?-GH(wx,wz):0),wz);
-    merchantName.hidden=!(on && shopAccess() && mx>44 && mx<cssW-44 && my>20 && my<cssH-8);
+    merchantName.hidden=!(on && (inTown?shopAccess():fieldMerchantDistance()<4) && mx>44 && mx<cssW-44 && my>20 && my<cssH-8);
     if (!merchantName.hidden) merchantName.style.transform=`translate3d(${mx}px,${my}px,0) translate(-50%,-100%)`;
     if(on&&shopAccess()&&mx>0&&mx<cssW&&my>0&&my<cssH&&!paused&&!saveBlocked){
       const btn=$('shopB');if(btn.style.display!=='block')btn.style.display='block';
@@ -11536,7 +11664,7 @@ function frame() {
       btn.style.transform=`translate3d(${bx}px,${by}px,0) translate(-50%,-50%)`;shopShown=true;
     }
   } else merchantName.hidden=true;
-  if(!shopShown&&$('shopB').style.display!=='none')$('shopB').style.display='none';
+  if(!shopShown&&$('shopB').style.display!=='none')$('shopB').style.display='none';drawMerchantTalk();
   // HP 바
   placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);
   for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, false);   // 몬스터 체력은 완전히 비공개 (게이지·숫자 모두 숨김)
