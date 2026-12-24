@@ -1031,9 +1031,9 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #game #dgrItemConfirm button:focus-visible{outline:2px solid #edcf87;outline-offset:1px}
 
 /* DGR_HALL_WALK_ATLAS: CSS playback of actual 12-frame saved-hero walk, not a separate WebGL renderer. */
-#start .dgrSelectedWalk{height:100%;aspect-ratio:4/5;max-width:100%;margin:0 auto;background-repeat:no-repeat;background-size:1200% 100%;background-position:0 50%;image-rendering:auto;filter:drop-shadow(0 3px 3px #080b07) drop-shadow(0 0 7px #d6b47230);animation:dgrHallWalk var(--dgr-walk-cycle,.72s) steps(12,end) infinite}
+#start .dgrSelectedWalk{height:100%;aspect-ratio:1;max-width:100%;margin:0 auto;background-repeat:no-repeat;background-size:3600% 100%;background-position:0 50%;image-rendering:auto;filter:drop-shadow(0 3px 3px #080b07) drop-shadow(0 0 7px #d6b47230);animation:dgrHallWalk var(--dgr-walk-cycle,2.4s) steps(36,end) infinite}
 #start .dgrSelectedWalk[hidden]{display:none}
-@keyframes dgrHallWalk{from{background-position:0% 50%}to{background-position:109.090909% 50%}}
+@keyframes dgrHallWalk{from{background-position:0% 50%}to{background-position:102.857142857% 50%}}
 @media(prefers-reduced-motion:reduce){#start .dgrSelectedWalk{animation:none}}
 
 /* DGR_HUD_EQUIPPED_PANEL — exact original equipped nodes in a separate view, no duplicated inventory. */
@@ -1260,6 +1260,154 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
  #game #start .titlePickHeading small{font-size:10px}
 }
 
+/* DGR_COMBAT_RADIAL_V52 — circular skill controls; existing attack artwork/size unchanged. */
+#game>:is(#skills,#combatControls){
+ right:calc(9px + var(--sr));bottom:calc(env(safe-area-inset-bottom) + 29px);
+ width:240px;height:184px;pointer-events:none;direction:ltr;
+ --dgr-attack-half:28px;--dgr-auto-half:25px;--dgr-skill-half:23px
+}
+#game>#skills{display:block;grid-template-columns:none;gap:0}
+#game>#skills>.sk,#game>#combatControls>button{pointer-events:auto;position:absolute;margin:0}
+#game>#combatControls>#combatAttack{
+ left:calc(155px - var(--dgr-attack-half));top:calc(131px - var(--dgr-attack-half))
+}
+#game>#combatControls>#combatAuto{
+ left:calc(75px - var(--dgr-auto-half));top:calc(141px - var(--dgr-auto-half))
+}
+#game>#skills>.sk{
+ width:46px;height:46px;border-radius:50%;
+ background:radial-gradient(ellipse at 42% 28%,#4c5141,#1c271f 74%);
+ border:2px solid #85714b;box-shadow:inset 0 0 0 1px #c9a96d,0 2px 3px #070c08b0;
+ left:calc(var(--dgr-sx) - var(--dgr-skill-half));top:calc(var(--dgr-sy) - var(--dgr-skill-half));
+ font-size:9px
+}
+#game>#skills>.sk[data-slot-index="0"]{--dgr-sx:65px;--dgr-sy:82px}
+#game>#skills>.sk[data-slot-index="1"]{--dgr-sx:102px;--dgr-sy:31px}
+#game>#skills>.sk[data-slot-index="2"]{--dgr-sx:162px;--dgr-sy:26px}
+#game>#skills>.sk[data-slot-index="3"]{--dgr-sx:215px;--dgr-sy:55px}
+#game>#skills>.sk[data-slot-index="4"]{--dgr-sx:216px;--dgr-sy:117px}
+#game>#skills>.sk::before{background:none;opacity:1;inset:1px;border-radius:50%;box-shadow:inset 0 0 0 1px #cbb27980}
+#game>#skills>.sk>svg.dgrPaintedSkill{inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);border-radius:50%}
+#game>#skills>.sk>span{left:3px;right:3px;bottom:4px;font-size:8px;line-height:1.03;padding:2px 1px 1px}
+#game>#skills>.sk .lv{left:6px;top:3px;font-size:8px}
+#game>#skills>.sk .au{right:4px;top:3px;font-size:7px}
+#game>#skills>.sk:disabled{opacity:1;cursor:default;filter:none;background:radial-gradient(ellipse,#3b3b35,#171b1a 75%);border-color:#706e63;box-shadow:inset 0 0 0 1px #9a8e7566,0 2px 3px #070c0890}
+#game>#skills>.sk:disabled>svg{filter:saturate(.25) brightness(.50)}
+#game>#skills>.sk:disabled>span:not(.dgrSkillLock){color:#d2cbbe}
+#game>#skills>.sk:disabled .lv{background:#201d19;color:#e4d9be}
+#game>#skills>.sk:disabled:active{transform:none;filter:none}
+#game>#skills>.sk:disabled .au{display:none}
+#game>#skills>.sk:disabled .dgrSkillLock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:16px;z-index:6;text-shadow:0 1px 3px #000;line-height:1;pointer-events:none}
+#game>#skB{
+ position:absolute;right:calc(10px + var(--sr));top:calc(50% - 116px);width:46px;height:30px;white-space:nowrap;
+ background:linear-gradient(145deg,#574936,#262f24 62%,#1b241d);border-color:#9a8053;
+ box-shadow:inset 0 0 0 1px #242c20,0 2px 3px #070d09;color:#f2dfb9;font-size:10px;letter-spacing:-.3px
+}
+#game>#skB.has{border-color:#e0be7c;box-shadow:inset 0 0 0 1px #8d744c,0 0 3px #dbc18a77}
+#game>#skB>svg.dgrPaintedControl{border-radius:2px;vertical-align:-2px;width:12px;height:12px;margin-right:1px}
+@media(orientation:landscape) and (max-height:520px){
+ #game>:is(#skills,#combatControls){--dgr-attack-half:25px;--dgr-auto-half:23px}
+ #game>#skB{left:calc(64px + var(--sl));right:auto;top:calc(env(safe-area-inset-top) + 128px)}
+}
+@media(orientation:portrait) and (max-height:650px){
+ #game>#skB{right:calc(114px + var(--sr))}
+}
+@media(orientation:portrait) and (max-height:480px){
+ #game>#skB{top:calc(50% - 59px)}
+}
+
+/* DGR_CREATION_VISIBLE_ACTIONS_V52 — viewport-safe modal with independent scroll body and always visible buttons. */
+html:has(#slotCreateDialog[open]),body:has(#slotCreateDialog[open]),#game:has(#slotCreateDialog[open]){touch-action:pan-y}
+#game #slotCreateDialog[open]{position:fixed;display:flex;flex-direction:column;inset:0;top:var(--dgr-create-vv-top,0px);bottom:auto;margin-block:calc(8px + env(safe-area-inset-top,0px));margin-inline:auto;width:min(570px,calc(100vw - var(--sl) - var(--sr) - 16px));max-width:570px;height:auto;max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px);max-height:calc(var(--dgr-create-vv-height,100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px);padding:0;overflow:hidden;min-height:0;touch-action:pan-y}
+#game #slotCreateDialog[open] #slotCreateForm{display:flex;flex-direction:column;min-height:0;max-height:inherit;width:100%;padding:0;overflow:hidden}
+#game #slotCreateDialog[open] h2{flex:0 0 auto;padding:12px 14px 8px;margin:0;font-size:clamp(17px,4.8vw,20px);line-height:1.2}
+#game #slotCreateDialog .slotCreateBody{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:5px 15px 10px;flex:1 1 auto}
+#game #slotCreateDialog .slotCreateActions{flex:0 0 auto;gap:8px;margin:0;padding:8px 15px calc(11px + env(safe-area-inset-bottom,0px));background:linear-gradient(#242c22,#1a241d);border-top:1px solid #846a3f;position:relative;z-index:8}
+#game #slotCreateDialog .slotCreateActions button{min-height:44px;font-size:14px;padding:8px;line-height:1.15}
+#game #slotCreateDialog .slotCreateGrid{gap:10px;grid-template-columns:minmax(84px,.7fr) minmax(0,1.3fr)}
+#game #slotCreateDialog .slotPreview{min-height:0;padding:6px;gap:3px}
+#game #slotCreateDialog #slotCreateArt{height:clamp(80px,26vh,155px);max-width:100%;object-fit:contain}
+#game #slotCreateDialog #slotCreateName{font-size:16px;min-height:40px;touch-action:manipulation;-webkit-user-select:text;user-select:text}
+#game #slotCreateDialog .slotChoices button{min-height:38px;padding:6px 3px;font-size:12px}
+#game #slotCreateDialog .slotForm label{margin-top:7px}
+#game #slotCreateDialog .slotNote{margin:9px 0 3px;line-height:1.4}
+@media(max-width:360px){#game #slotCreateDialog .slotCreateBody{padding-inline:10px}#game #slotCreateDialog .slotCreateGrid{gap:7px;grid-template-columns:minmax(74px,.6fr) minmax(0,1.4fr)}#game #slotCreateDialog .slotChoices{gap:3px}#game #slotCreateDialog .slotChoices button{font-size:11px;padding-inline:2px}#game #slotCreateDialog .slotCreateActions{padding-inline:10px}}
+@media(orientation:landscape) and (max-height:450px){#game #slotCreateDialog .slotCreateBody{padding-block:2px 5px}#game #slotCreateDialog #slotCreateArt{height:clamp(65px,25vh,105px)}#game #slotCreateDialog .slotCreateGrid{gap:10px}#game #slotCreateDialog .slotCreateActions{padding-block:5px 8px}#game #slotCreateDialog h2{padding:9px 12px 5px}#game #slotCreateDialog .slotChoices button{min-height:32px}#game #slotCreateDialog .slotNote{margin:5px 0 2px}}
+/* DGR_BAG_CONTENT_FIT_V52 — preserve the right-hand landscape dock; every item cell reachable. */
+html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#game:has(#inv[style*="display: flex"]),html:has(#invPop.on),body:has(#invPop.on){touch-action:pan-y}
+#game #inv.panel.dgrPopup{touch-action:pan-y;min-height:0;min-width:0}
+#game #inv.panel.dgrPopup>.dgrPopupBody{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:100%;margin-bottom:16px;padding:8px clamp(9px,2vw,15px) 12px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+#game #inv.panel.dgrPopup>.dgrPopupBody>*{flex:none;max-width:100%;min-width:0}
+#game #inv #invG,#game #inv #invE{width:100%;max-width:100%;min-width:0;padding:2px;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-content:start;grid-auto-rows:auto}
+#game #inv #invE{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#game #inv #invG .ic2,#game #inv #invE .ic2{width:100%;min-width:0;height:auto;min-height:76px;padding:6px 3px 10px;overflow:hidden;justify-content:flex-start;touch-action:pan-y;flex:none}
+#game #inv #invG .ic2 .dgrItemIcon,#game #inv #invE .ic2 .dgrItemIcon{max-width:100%;height:auto;aspect-ratio:1;flex:none;margin:0 auto 3px}
+#game #inv #invG .dgrGearName,#game #inv #invE .dgrGearName{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.2;margin:0;font-size:10px}
+#game #inv .dgrGearTags{display:flex;flex-wrap:wrap;gap:2px;max-width:100%;width:100%;justify-content:center;flex:none}
+#game #inv .dgrGearTags>span{max-width:100%;min-width:0;font-size:9px;padding:2px;line-height:1.1}
+#game #inv .dgrBagToolbar{max-width:100%;min-width:0;flex-wrap:wrap;gap:4px}
+#game #inv .dgrBagToolbar .ist{flex:1 1 68px;min-width:0;overflow-wrap:anywhere}
+#game #inv .dgrBagToolbar button{max-width:100%;font-size:11px;padding-inline:6px}
+#game #invPop #invD{width:min(360px,calc(100vw - var(--sl) - var(--sr) - 16px));max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 14px);min-width:0;overflow:hidden;touch-action:pan-y}
+#game #invPop #invD>.dgrPopupBody{min-width:0;min-height:0;max-width:100%;width:100%;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-gutter:stable;margin-bottom:14px;padding:8px 12px 12px;-webkit-overflow-scrolling:touch}
+#game #invPop #invD .ibt{position:static;display:flex;flex-wrap:wrap;max-width:100%;width:100%;gap:5px;overflow:visible}
+#game #invPop #invD .ibt button{max-width:100%;white-space:normal;overflow-wrap:anywhere;height:auto;min-height:42px}
+@media(orientation:portrait) and (max-width:370px){#game #inv #invG{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-width:740px){#game #inv #invG{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* The painted frame is decorative: place it behind all actual labels and controls, never over them. */
+#game #slotCreateDialog::after,#game #inv.panel.dgrPopup::after,#game #invPop #invD::after{z-index:0}
+#game #slotCreateDialog[open] #slotCreateForm{position:relative;z-index:8;padding:5px 8px 8px}
+#game #slotCreateDialog[open] h2{padding-top:15px}
+#game #slotCreateDialog .slotCreateActions{background:linear-gradient(#242c22e8,#1a241de8);padding-bottom:10px}
+#game #inv.panel.dgrPopup>.dgrPopupHeader,#game #inv.panel.dgrPopup>.dgrPopupBody,#game #invPop #invD>.dgrPopupHeader,#game #invPop #invD>.dgrPopupBody{position:relative;z-index:2}
+#game #inv.panel.dgrPopup>.dgrPopupBody,#game #invPop #invD>.dgrPopupBody{padding-bottom:14px}
+/* DGR_ATTACK_BUTTON_FIT_V52 — maintain approved circular footprint; artwork fills the button and label overlays it. */
+#game #combatControls #combatAttack{position:relative;overflow:hidden;gap:0;padding:0;isolation:isolate}
+#game #combatControls #combatAttack>svg,#game #combatControls #combatAttack>svg.dgrPaintedControl{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);border-radius:50%;overflow:hidden;display:block;flex:none;pointer-events:none;filter:none;margin:0}
+#game #combatControls #combatAttack>svg image{image-rendering:auto}
+#game #combatControls #combatAttack::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 1px #d7bd82,inset 0 -8px 9px #080a0bb8;z-index:1}
+#game #combatControls #combatAttack>span{position:absolute;left:2px;right:2px;bottom:5px;text-align:center;z-index:2;font-size:clamp(10px,2.8vw,11px);font-weight:950;line-height:1.1;color:#fff5cf;text-shadow:0 1px 2px #000,1px 0 #000,-1px 0 #000,0 -1px #000;pointer-events:none}
+
+
+/* DGR_RADIAL_ATTACK_POSITION — combine absolute radial placement with full-bleed attack art. */
+#game>#combatControls>#combatAttack{position:absolute}
+/* DGR_COMBAT_COMPACT_V54 — attack size/center unchanged, smaller circles and right-hand utility cluster. */
+#game#game>#combatControls>#combatAttack{
+ position:absolute;left:calc(155px - var(--dgr-attack-half));top:calc(131px - var(--dgr-attack-half))
+}
+#game#game>#combatControls>#combatAuto{position:absolute;left:calc(94px - var(--dgr-auto-half));top:calc(145px - var(--dgr-auto-half))}
+#game#game>:is(#skills,#combatControls){--dgr-skill-half:20px}
+#game#game>#skills>.sk{width:40px;height:40px}
+#game#game>#skills>.sk[data-slot-index="0"]{--dgr-sx:82px;--dgr-sy:92px}
+#game#game>#skills>.sk[data-slot-index="1"]{--dgr-sx:109px;--dgr-sy:47px}
+#game#game>#skills>.sk[data-slot-index="2"]{--dgr-sx:155px;--dgr-sy:42px}
+#game#game>#skills>.sk[data-slot-index="3"]{--dgr-sx:200px;--dgr-sy:55px}
+#game#game>#skills>.sk[data-slot-index="4"]{--dgr-sx:219px;--dgr-sy:106px}
+#game#game>#skills>.sk>span:not(.dgrSkillLock){font-size:7px;bottom:3px;left:2px;right:2px}
+#game#game>#skills>.sk .lv{left:4px;top:2px;font-size:7px}
+#game#game>#skills>.sk .au{right:3px;top:2px;font-size:6px}
+#game#game>#skills>.sk:disabled .dgrSkillLock{font-size:14px}
+@media(orientation:landscape) and (max-height:520px){
+ #game#game>:is(#skills,#combatControls){--dgr-skill-half:18px}
+ #game#game>#skills>.sk{width:36px;height:36px}
+ #game#game>#combatControls>#combatAuto{left:calc(96px - var(--dgr-auto-half));top:calc(141px - var(--dgr-auto-half))}
+ #game#game>#skills>.sk[data-slot-index="0"]{--dgr-sx:89px;--dgr-sy:96px}
+ #game#game>#skills>.sk[data-slot-index="1"]{--dgr-sx:110px;--dgr-sy:54px}
+ #game#game>#skills>.sk[data-slot-index="2"]{--dgr-sx:152px;--dgr-sy:47px}
+ #game#game>#skills>.sk[data-slot-index="3"]{--dgr-sx:194px;--dgr-sy:59px}
+ #game#game>#skills>.sk[data-slot-index="4"]{--dgr-sx:211px;--dgr-sy:103px}
+ #game#game>#skills>.sk:disabled .dgrSkillLock{font-size:12px}
+ #game#game>#bag{left:auto;right:calc(10px + var(--sr));top:calc(env(safe-area-inset-top) + 4px);transform:none}
+ #game#game>#skB{left:auto;right:calc(110px + var(--sr));top:calc(env(safe-area-inset-top) + 70px)}
+ #game#game>#potionB{left:auto;right:calc(110px + var(--sr));top:calc(env(safe-area-inset-top) + 106px)}
+ #game#game>#scrollB{left:auto;right:calc(162px + var(--sr));top:calc(env(safe-area-inset-top) + 106px)}
+}
+@media(orientation:landscape) and (max-height:350px){
+ #game#game>:is(#skills,#combatControls){right:calc(79px + var(--sr))}
+ #game#game>#skB{top:calc(env(safe-area-inset-top)  + 54px)}
+ #game#game>:is(#potionB,#scrollB){top:calc(env(safe-area-inset-top)  + 90px)}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1285,7 +1433,8 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <button id="uH" class="up o" type="button"><span class="ic"></span><span>최대체력</span><span class="v"></span><span class="c"><i></i><b></b></span></button>
     <button id="uR" class="up o" type="button"><span class="ic"></span><span>캠프 회복속도</span><span class="v"></span><span class="c"><i></i><b></b></span></button>
   </div>
-  <div id="skills"><button id="skB" class="o" type="button">스킬<i id="skBn">0</i></button></div>
+  <div id="skills" role="group" aria-label="스킬 실행"></div>
+  <button id="skB" class="o" type="button" aria-label="전체 스킬 보기">스킬<i id="skBn">0</i></button>
   <div id="combatControls" role="group" aria-label="전투 조작"><button id="combatAuto" type="button" aria-pressed="true"><span>AUTO</span><small>ON</small></button><button id="combatAttack" type="button" aria-label="기본 공격"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 3l3 1-2 6-13 14-5-5 14-14z" fill="#d9e4e9" stroke="#42352a" stroke-width="1.5"/><path d="M26 5L12 21" stroke="#fff5cc" stroke-width="1.4"/><path d="M5 17l10 10-3 3L2 20z" fill="#d4a45c" stroke="#624325" stroke-width="1.3"/><path d="M7 23l4 4-5 5-4-4z" fill="#785136"/></svg><span>공격</span></button></div>
   <div id="xpbar" class="o"><b>EXP</b><span id="dgrXmasXP" hidden title="12월 24~25일 한국시간 경험치 2배">🎄 ×2</span><div id="xpb"><i id="xpf"></i><div class="dgrXpReadout"><span id="dgrXpKills" title="총 몬스터 사냥 수" aria-label="총 몬스터 사냥 수"><span id="icK" aria-hidden="true"></span><span id="kN">0</span></span><span id="xpt">0 / 35</span></div></div></div>
   <div id="msg" class="o"></div>
@@ -1320,14 +1469,14 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.53</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.54</a></footer>
       </section>
     </div>
   </div>
     <dialog id="slotCreateDialog" aria-labelledby="slotCreateTitle">
     <form id="slotCreateForm" novalidate>
       <h2 id="slotCreateTitle">새 캐릭터 생성</h2>
-      <div class="slotCreateGrid">
+      <div class="slotCreateBody"><div class="slotCreateGrid">
         <div class="slotPreview"><img id="slotCreateArt" alt="" draggable="false"><div id="slotCreateIcon" hidden></div><b id="slotCreateClass"></b><small id="slotCreateRole"></small></div>
         <div class="slotForm">
           <label>직업 선택</label><div class="slotChoices"><button type="button" data-create-class="knight">기사</button><button type="button" data-create-class="archer">요정</button><button type="button" data-create-class="mage">마법사</button></div>
@@ -1336,7 +1485,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <p id="slotCreateError" role="status" aria-live="polite"></p>
         </div>
       </div>
-      <p class="slotNote">새 캐릭터의 아이템, 레벨, 직업 기록은 독립적으로 저장됩니다.</p>
+      <p class="slotNote">새 캐릭터의 아이템, 레벨, 직업 기록은 독립적으로 저장됩니다.</p></div>
       <div class="slotCreateActions"><button id="slotCreateCancel" type="button">취소</button><button type="submit">캐릭터 생성</button></div>
     </form>
   </dialog>
@@ -10799,13 +10948,13 @@ const dgrWakeLock=(()=>{
  return {sync,toggle,draw};
 })();
 
-function startGame() { if($('start').dataset.titleStage==='splash')return; if(activateTitleSlot('start'))return; if (started||saveBlocked||!activeId||slotNavigation) return; if(!characterNameFor()){openCharacterName();return;} restoreResume(); started = true; $('combatControls').style.display='flex';syncCombatUI(); saveCurrent(); dgrWakeLock.sync(); $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('potionB').style.display = 'block';drawPotion(true); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
+function startGame() { if($('start').dataset.titleStage==='splash')return; if(activateTitleSlot('start'))return; if (started||saveBlocked||!activeId||slotNavigation) return; if(!characterNameFor()){openCharacterName();return;} restoreResume(); dgrTitlePortraitToken++;dgrTitlePortraitDispose?.(); started = true; $('combatControls').style.display='flex';syncCombatUI(); saveCurrent(); dgrWakeLock.sync(); $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('potionB').style.display = 'block';drawPotion(true); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
 addEventListener('keydown', e => { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if(started&&gameplayMenuOpen())return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
 const game = $('game');
 game.addEventListener('pointerdown', e => {
-  if (e.target.closest('.up') || !started || paused || gameplayMenuOpen()) return;
+  if (e.target.closest('.up,#skills,#combatControls,#skB') || !started || paused || gameplayMenuOpen()) return;
   if (input.pid !== null) return;
   input.pid = e.pointerId; input.ox = e.clientX; input.oy = e.clientY; input.x = input.z = 0;
   joy.style.display = 'block'; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; knob.style.transform = '';
@@ -12160,13 +12309,21 @@ function buildSkillBar() {
   dgrDrawPaintedControls();
   skBtns.forEach(b => b.el.remove()); skBtns = [];
   fixSk();
-  skillList().forEach(id => {
+  const available=new Set(skillList());
+  slotIds().forEach((id,i) => {
+    const unlocked=available.has(id);
     const el = document.createElement('button'); el.type = 'button'; el.className = 'sk o';
     el.innerHTML = SKI[id] + `<span>${SK[id].n.split(' ').pop()}</span><div class="cd"></div><div class="cn"></div><b class="lv">${skLv(id)}</b><b class="au">${combatAuto&&S.auto&&!skOffId(id) ? 'AUTO' : ''}</b>`;
     // 전투 버튼은 수동 발동만, 자동 사용 설정은 스킬 창에서만 변경.
-    el.dataset.skill=id;el.setAttribute('aria-label',SK[id].n+' 직접 사용');
+    el.dataset.skill=id;el.dataset.slotIndex=String(i);el.disabled=!unlocked;
+    el.setAttribute('aria-label',SK[id].n+(unlocked?' 직접 사용':topLv()<skReq(i)?' Lv '+skReq(i)+' 해금':' 배우지 않음'));
+    if(!unlocked){
+      el.setAttribute('aria-disabled','true');el.querySelector('.lv').textContent=topLv()<skReq(i)?'Lv'+skReq(i):'미습득';
+      el.querySelector('.au').textContent='';
+      el.insertAdjacentHTML('beforeend','<span class="dgrSkillLock" aria-hidden="true" style="background:none;right:auto;bottom:auto;padding:0">🔒</span>');
+    }
     el.addEventListener('pointerdown', e=>e.stopPropagation());
-    el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(saveBlocked||!started)return;audioOn();castSkill(id);});
+    el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(saveBlocked||!started||el.disabled||!skillList().includes(id))return;audioOn();castSkill(id);});
     el.classList.toggle('off', !combatAuto||!S.auto||skOffId(id));
     skBox.appendChild(el); skBtns.push({ id, el, cd: el.querySelector('.cd'), cn: el.querySelector('.cn'), last: -1 });
   });
@@ -12174,6 +12331,7 @@ function buildSkillBar() {
 }
 function drawSkillBar() {
   for (const b of skBtns) {
+    if(b.el.disabled){b.cd.style.height='0%';b.cn.textContent='';b.el.classList.remove('ready');continue;}
     const left = dgrSkillCdLeft(b.id), full = dgrSkillCdFull(b.id), v = Math.ceil(left);
     b.cd.style.height = Math.min(100,100 * left / full) + '%';
     if (v !== b.last) { b.last = v; b.cn.textContent = v > 0 ? v : ''; b.el.classList.toggle('ready', v === 0); }
@@ -13606,8 +13764,8 @@ function frame() {
   if(dgrRankTick)dgrRankTick(real);
   fieldMerchant.visible=fieldMerchantActive();
   syncChristmas();
-  renderer.setRenderTarget(rt); renderer.render(scene, cam);
-  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  if(started||$('start').dataset.titleStage!=='selection'){renderer.setRenderTarget(rt); renderer.render(scene, cam);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);}
 
   // Merchant label and shop action track the same projected NPC, not the HUD.
   let shopShown=false;
@@ -13987,20 +14145,29 @@ function savedBranch(id){const d=slots.find(x=>x?.id===id),v=slotState(id);const
 function savedLv(id){return slotState(id)?.level||1;}
 function slotArt(cls,gender){return gender==='male'?(typeof TITLE_HERO_ART_MALE!=='undefined'&&TITLE_HERO_ART_MALE[cls]||null):TITLE_HERO_ART[cls];}
 const genderLabel=g=>g==='male'?'남성':'여성';
-// DGR_HALL_REAL_MODEL: cache a short, natural walk-in-place atlas from the exact saved hero rig.
-// One existing renderer, offscreen target, no gameplay animation/camera mutations.
+// DGR_HALL_COMBAT_V52: exact saved rig, a finite two-attack presentation loop; no gameplay or save writes.
 const dgrTitlePortraitCache=new Map();let dgrTitlePortraitToken=0,dgrTitlePortraitDispose=null;
+const DGR_TITLE_FRAMES=36,DGR_TITLE_FPS=15,DGR_TITLE_CYCLE=DGR_TITLE_FRAMES/DGR_TITLE_FPS;
+function dgrTitleAttackState(cls,t){
+ const spans=cls==='archer'?[.42,.30]:cls==='mage'?[.55,.55]:[.26,.26];
+ const starts=[.20,1.32];let atk=-1,combo=0;
+ for(let i=0;i<2;i++)if(t>=starts[i]&&t<starts[i]+spans[i]){atk=(t-starts[i])/spans[i];combo=i;break;}
+ return {atk,combo};
+}
 function dgrTitlePortrait(d,v,img,fallback){
  const token=++dgrTitlePortraitToken;dgrTitlePortraitDispose?.();dgrTitlePortraitDispose=null;
  const walk=$('dgrSelectedWalk');walk.hidden=true;walk.style.backgroundImage='';img.removeAttribute('data-live-portrait');img.hidden=!fallback;if(!d||!fallback)return;
- const look=clamp(Math.max(lookFor(v?.level||1),lookFor(v?.maxLv||0),Math.trunc(Number(v?.bestLook)||0)),0,10),branch=normalizedJob(v?.job,d.cls),weapon=v?.eq?.weapon?.wt==='gunlong'?'gunlong':'gun';
- const key=[d.cls,d.gender,look,branch||'',weapon,v?.eq?.weapon?.g??''].join(':');
- const active=()=>token===dgrTitlePortraitToken&&!started&&!glLost&&document.querySelector('#start').style.display!=='none';
- const put=uri=>{if(active()){walk.style.backgroundImage='url("'+uri+'")';walk.hidden=false;img.hidden=true;img.dataset.livePortrait='1';}};
+ const look=clamp(Math.max(lookFor(v?.level||1),lookFor(v?.maxLv||0),Math.trunc(Number(v?.bestLook)||0)),0,10),branch=normalizedJob(v?.job,d.cls);
+ const equipped=v?.eq?.weapon,compatible=equipped&&dgrCanEquip(equipped,d.cls,v?.job),weapon=compatible&&equipped.wt==='gunlong'?'gunlong':'gun',grade=compatible?equipped.g:undefined;
+ const key=[d.cls,d.gender,look,branch||'',weapon,grade??''].join(':');
+ const active=()=>token===dgrTitlePortraitToken&&!started&&!glLost&&!document.hidden&&$('start').dataset.titleStage==='selection'&&$('start').style.display!=='none';
+ const put=uri=>{if(active()){walk.style.setProperty('--dgr-walk-cycle',DGR_TITLE_CYCLE.toFixed(3)+'s');walk.style.backgroundImage='url("'+uri+'")';walk.hidden=false;img.hidden=true;img.dataset.livePortrait='1';}};
+ if(!active())return;
  if(dgrTitlePortraitCache.has(key)){put(dgrTitlePortraitCache.get(key));return;}
  setTimeout(()=>{
   if(!active())return;
-  const w=320,h=400,N=12,speed=1.7,moving=.50,actual=moving*Math.min(1,speed/(moving*4.3)),stride=1.45*(.74+.26*actual),cycle=stride/speed,dt=cycle/N;
+  // Width 224 x 36 < 8192, a safe single atlas on mobile browsers. The display area remains much smaller.
+  const w=224,h=280,N=DGR_TITLE_FRAMES,sub=4,dt=1/60;
   let model=null,target=null,frame=0,raf=0,dead=false,t=0;
   const dispose=()=>{if(dead)return;dead=true;cancelAnimationFrame(raf);target?.dispose();model?.dispose();if(dgrTitlePortraitDispose===dispose)dgrTitlePortraitDispose=null;};
   dgrTitlePortraitDispose=dispose;
@@ -14009,40 +14176,52 @@ function dgrTitlePortrait(d,v,img,fallback){
    const keyLight=new THREE.DirectionalLight(0xffdfba,2.2);keyLight.position.set(-3,5,4);studio.add(keyLight);
    const fill=new THREE.DirectionalLight(0xc4ddf2,.75);fill.position.set(4,2,3);studio.add(fill);
    const rim=new THREE.DirectionalLight(0xf7dbac,1.0);rim.position.set(1,3,-4);studio.add(rim);
-   model=MODEL_FACTORY.hero(look,d.cls,branch,null,d.gender,weapon);studio.add(model.root);
-   const step=dT=>{t+=dT;model.update(dT,{t,weaponRarity:v?.eq?.weapon?.g,pose:null,poseT:0,motionSkill:null,motionAge:0,face:0,combo:0,move:moving,travel:speed*dT,travelX:0,travelZ:speed*dT,atk:-1,hurt:0,dead:0,wind:0,charge:false});model.root.updateMatrixWorld(true);};
-   // Warm the real gait's damped speed and stow interpolation before sampling.
-   for(let i=0;i<40;i++)step(1/30);
-   const bb=new THREE.Box3();model.root.traverse(o=>{if(!o.isMesh||!o.geometry)return;let a=o;while(a&&a!==studio){if(!a.visible)return;a=a.parent;}if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));});
-   if(bb.isEmpty())throw Error('empty walk model');
+   // Exact rig, no NPC, no gameplay player/physics/combat functions, no new WebGL context.
+   const make=()=>{model=MODEL_FACTORY.hero(look,d.cls,branch,null,d.gender,weapon);studio.add(model.root);t=0;};
+   const step=(clock,advance=true)=>{if(advance)t+=dt;const a=dgrTitleAttackState(d.cls,clock);model.update(dt,{t,weaponRarity:grade,pose:null,poseT:0,motionSkill:null,motionAge:0,face:0,combo:a.combo,move:0,travel:0,travelX:0,travelZ:0,atk:a.atk,hurt:0,dead:0,wind:0,charge:false,swingHit:false});model.root.updateMatrixWorld(true);};
+   const warm=()=>{for(let i=0;i<36;i++)step(-1);};
+   const bb=new THREE.Box3(),tmpBox=new THREE.Box3();
+   const measure=()=>model.root.traverse(o=>{if(!o.isMesh||!o.geometry)return;let a=o;while(a&&a!==studio){if(!a.visible)return;a=a.parent;}if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tmpBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);bb.union(tmpBox);});
+   // Include the full action silhouette, e.g. a two-handed greatsword sweep or drawn bow.
+   make();warm();measure();for(let f=1;f<N;f++){for(let q=1;q<=sub;q++)step(((f-1)*sub+q)*dt);measure();}
+   if(bb.isEmpty())throw Error('empty combat model');studio.remove(model.root);model.dispose();model=null;
    const center=bb.getCenter(new THREE.Vector3()),camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,30);
-   camera.position.copy(center).add(new THREE.Vector3(3.0,1.1,7.0));camera.lookAt(center);camera.updateMatrixWorld(true);
+   // Slightly stronger three-quarter view for readable grips and arm motion, without crouching the head.
+   camera.position.copy(center).add(new THREE.Vector3(3.5,1.0,7.0));camera.lookAt(center);camera.updateMatrixWorld(true);
    const points=[];for(const x of [bb.min.x,bb.max.x])for(const y of [bb.min.y,bb.max.y])for(const z of [bb.min.z,bb.max.z])points.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
-   const mx=Math.max(...points.map(p=>Math.abs(p.x))),my=Math.max(...points.map(p=>Math.abs(p.y))),span=Math.max(mx*h/w,my)*1.17;
+   const mx=Math.max(...points.map(p=>Math.abs(p.x))),my=Math.max(...points.map(p=>Math.abs(p.y))),span=Math.max(mx*h/w,my)*1.09;
    camera.left=-span*w/h;camera.right=span*w/h;camera.top=span;camera.bottom=-span;camera.updateProjectionMatrix();
+   make();warm();
+   // Common title body scale is anchored to the approved Berserker portrait, not the weapon's silhouette.
+   const feet=new THREE.Vector3(0,0,0).project(camera),crown=new THREE.Vector3(0,model.height,0).project(camera),footX=(feet.x*.5+.5)*w;
+   let bodyTop=Infinity,bodyBottom=-Infinity;const bodyPoint=new THREE.Vector3();
+   model.root.traverse(o=>{if(!o.isMesh||!o.geometry||!o.material)return;let a=o;while(a&&a!==studio){if(!a.visible||a===model.sword||a.name==='DGR_BACK_WEAPON'||a.name==='DGR_WEAPON_RARITY_ARCS_V1')return;a=a.parent;}const mats=Array.isArray(o.material)?o.material:[o.material];if(mats.every(m=>m.transparent||m.opacity<.65))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){bodyPoint.set(x,y,z).applyMatrix4(o.matrixWorld).project(camera);const py=(.5-bodyPoint.y*.5)*h;bodyTop=Math.min(bodyTop,py);bodyBottom=Math.max(bodyBottom,py);}});
+   const bodyMeasured=Number.isFinite(bodyTop)&&bodyBottom>bodyTop,footY=bodyMeasured?bodyBottom:(.5-feet.y*.5)*h,rawBodyHeight=bodyMeasured?bodyBottom-bodyTop:Math.abs(crown.y-feet.y)*h*.5;
    target=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,depthBuffer:true});target.texture.colorSpace=THREE.SRGBColorSpace;
    const atlas=document.createElement('canvas');atlas.width=w*N;atlas.height=h;const ctx=atlas.getContext('2d'),data=new Uint8Array(w*h*4),out=ctx.createImageData(w,h);
-   const first=document.createElement('canvas');first.width=w;first.height=h;
+   let minX=w,minY=h,maxX=-1,maxY=-1;
    const renderOne=()=>{
     if(!active()||dead){dispose();return;}
     const priorTarget=renderer.getRenderTarget(),priorColor=renderer.getClearColor(new THREE.Color()),priorAlpha=renderer.getClearAlpha(),priorShadow=renderer.shadowMap.enabled;
     try{
-     if(frame>0)step(dt);renderer.shadowMap.enabled=false;renderer.setClearColor(0,0);renderer.setRenderTarget(target);renderer.clear();renderer.render(studio,camera);
+     if(frame>0)for(let q=1;q<=sub;q++)step(((frame-1)*sub+q)*dt);
+     renderer.shadowMap.enabled=false;renderer.setClearColor(0,0);renderer.setRenderTarget(target);renderer.clear();renderer.render(studio,camera);
      renderer.readRenderTargetPixels(target,0,0,w,h,data);
      for(let y=0;y<h;y++)out.data.set(data.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);
-     if(!data.some((x,i)=>i%4===3&&x>0))throw Error('empty walk portrait pixels');
-     ctx.putImageData(out,frame*w,0);
-     if(frame===0){first.getContext('2d').putImageData(out,0,0);if(active()){img.src=first.toDataURL('image/png');img.dataset.livePortrait='1';}}
+     if(!data.some((x,i)=>i%4===3&&x>0))throw Error('empty combat portrait pixels');ctx.putImageData(out,frame*w,0);
+     // Frame all visible pixels consistently; a large transparent rig bound must not shrink the hero.
+     for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(out.data[(yy*w+xx)*4+3]>24){minX=Math.min(minX,xx);minY=Math.min(minY,yy);maxX=Math.max(maxX,xx);maxY=Math.max(maxY,yy);}
      frame++;
     }catch(_){dispose();return;}
     finally{renderer.setRenderTarget(priorTarget);renderer.setClearColor(priorColor,priorAlpha);renderer.shadowMap.enabled=priorShadow;}
     if(frame<N){raf=requestAnimationFrame(renderOne);return;}
-    try{const uri=atlas.toDataURL('image/webp',.87);dgrTitlePortraitCache.set(key,uri);if(dgrTitlePortraitCache.size>6)dgrTitlePortraitCache.delete(dgrTitlePortraitCache.keys().next().value);walk.style.setProperty('--dgr-walk-cycle',cycle.toFixed(3)+'s');put(uri);}finally{dispose();}
+    try{if(maxX<0||maxY<0)throw Error('empty action frame');const safeSize=Math.ceil(Math.max(maxX-minX+1,maxY-minY+1)*1.14),bodySize=Math.ceil(rawBodyHeight*w/94),size=Math.max(safeSize,bodySize);const margin=Math.max(2,Math.floor(size*.035)),sx=Math.floor(clamp(footX-size*.5,maxX+margin-size,minX-margin)),sy=Math.floor(clamp(footY-size*174/w,maxY+margin-size,minY-margin));const ax=Math.max(0,sx),ay=Math.max(0,sy),aw=Math.min(w,sx+size)-ax,ah=Math.min(h,sy+size)-ay;const framed=document.createElement('canvas');framed.width=w*N;framed.height=w;const fc=framed.getContext('2d');fc.imageSmoothingEnabled=false;for(let i=0;i<N;i++)fc.drawImage(atlas,i*w+ax,ay,aw,ah,i*w+(ax-sx)*w/size,(ay-sy)*w/size,aw*w/size,ah*w/size);const uri=framed.toDataURL('image/webp',.90);dgrTitlePortraitCache.set(key,uri);if(dgrTitlePortraitCache.size>5)dgrTitlePortraitCache.delete(dgrTitlePortraitCache.keys().next().value);put(uri);}finally{dispose();}
    };
    raf=requestAnimationFrame(renderOne);
   }catch(_){dispose();}
  },25);
 }
+
 
 function drawCls(){
  const box=$('cls');box.replaceChildren();
@@ -14101,9 +14280,11 @@ function drawSlotCreator(){
  $('slotCreateIcon').hidden=!!art;$('slotCreateIcon').innerHTML=CLS_ICON[creationClass];
  $('slotCreateClass').textContent=CLS[creationClass].n+' · '+genderLabel(creationGender);$('slotCreateRole').textContent=TITLE_CLASS_ROLE[creationClass];
 }
+function dgrCreationViewport(){const dialog=$('slotCreateDialog'),vv=window.visualViewport;dialog.style.setProperty('--dgr-create-vv-height',(vv?.height||window.innerHeight)+'px');dialog.style.setProperty('--dgr-create-vv-top',(vv?.offsetTop||0)+'px');}
+window.visualViewport?.addEventListener('resize',dgrCreationViewport);window.visualViewport?.addEventListener('scroll',dgrCreationViewport);window.addEventListener('resize',dgrCreationViewport);
 function openSlotCreator(index){
  if(started||saveBlocked||slotInitError||slots[index]!==null||slotNavigation)return;
- creationIndex=index;creationClass='knight';creationGender='female';$('slotCreateTitle').textContent=(index+1)+'번 슬롯 · 캐릭터 생성';$('slotCreateName').value='';$('slotCreateError').textContent='';drawSlotCreator();$('slotCreateDialog').showModal();
+ creationIndex=index;creationClass='knight';creationGender='female';$('slotCreateTitle').textContent=(index+1)+'번 슬롯 · 캐릭터 생성';$('slotCreateName').value='';$('slotCreateError').textContent='';drawSlotCreator();dgrCreationViewport();$('slotCreateDialog').showModal();$('slotCreateDialog').querySelector('.slotCreateBody').scrollTop=0;
 }
 function createSlotFromUI(){
  const box=$('slotCreateDialog');if(!box.open||slotNavigation||started||saveBlocked)return;
@@ -14124,7 +14305,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 function dgrRevealSelection(focus=true){
- $('start').dataset.titleStage='selection';
+ $('start').dataset.titleStage='selection';drawSlotSelection();
  if(focus){const slot=$('cls').querySelector('.slotCard.on:not(:disabled),.slotCard:not(:disabled)');slot?.focus({preventScroll:true});}
 }
 $('dgrDiziriEnter').disabled=false;
