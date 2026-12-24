@@ -1208,6 +1208,58 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #game svg.dgrPaintedSkill image,#game svg.dgrPaintedControl image{image-rendering:auto}
 
 #start .startCredit .dgrVersionLink{color:#aeb5a3;border-left:1px solid #6b7568;padding-left:8px;text-decoration:none;cursor:pointer}#start .startCredit .dgrVersionLink:focus-visible{outline:1px solid #e5d8ae;outline-offset:2px}
+
+/* V51: portrait viewport and native scroll; original artwork and controls intact. */
+#start:not([data-title-stage="splash"]){overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#game :is(dialog[open],#invPop,#invD,#job,#saveGuardOverlay){touch-action:pan-y;overscroll-behavior:contain}
+#game :is(dialog[open],#invD>.dgrPopupBody,#job,#saveGuardOverlay){-webkit-overflow-scrolling:touch}
+#game dialog[open]{max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 20px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 20px);margin:auto;inset-block-start:env(safe-area-inset-top,0px);inset-block-end:env(safe-area-inset-bottom,0px)}
+@media(orientation:portrait){
+ #game #start:not([data-title-stage="splash"]){padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + var(--sr)) calc(12px + env(safe-area-inset-bottom,0px)) calc(8px + var(--sl));justify-content:flex-start}
+ #game #start .titleLayout{margin-block:auto;gap:8px;flex:none;min-height:0}
+ #game #start .titleBrand{flex:none;gap:1px}
+ #game #start .titleBrand h1{font-size:23px}
+ #game #start .dgrSelectedStage{height:clamp(94px,22dvh,205px)}
+ #game #start .dgrSelectedMeta{margin:-4px auto 0;min-height:35px;padding:5px 7px;gap:2px}
+ #game #start .titleSelection{flex:none;padding:12px 12px 10px;gap:5px}
+ #game #start .titlePickHeading{padding:1px 2px 5px;margin:0;font-size:14px}
+ #game #start #cls{gap:5px}
+ #game #start .slotCard{min-height:102px;gap:2px;padding-block:4px}
+ #game #start .slotCard .heroArt{height:50px}
+ #game #start .slotCard .classRecord{min-height:15px}
+ #game #start #clsP{padding:4px 6px;font-size:10px}
+ #game #start .slotRepActions{min-height:32px;gap:4px}
+ #game #start .menu{gap:4px}
+ #game #start .menu .mb,#game #start #bRank{padding:5px 2px;min-height:44px!important}
+ #game #start .startCredit{min-height:22px;gap:5px;line-height:1.3}
+ #game #inv.panel.dgrPopup{top:calc(8px + env(safe-area-inset-top,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));right:calc(8px + var(--sr));left:calc(8px + var(--sl));width:auto;max-width:420px;height:auto;max-height:none;transform:none;margin-inline:auto}
+ #game #inv.panel.dgrPopup>.dgrPopupBody{padding-inline:8px}
+ #game #inv .dgrBagToolbar{flex-wrap:wrap;gap:5px}
+ #game #inv .dgrBagToolbar .ist{min-width:72px}
+ #game #invPop #invD{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 18px);width:min(calc(100vw - var(--sl) - var(--sr) - 18px),360px)}
+ #game #invPop #invD>.dgrPopupBody{padding-inline:10px}
+ #game :is(#shop,#skw,#zones,#potionPanel,#jobResetPanel,#rs).panel.dgrPopup>.dgrPopupHeader{left:calc(8px + var(--sl));right:calc(8px + var(--sr));width:auto}
+ #game :is(#shop,#skw,#zones,#potionPanel,#jobResetPanel,#rs).panel.dgrPopup>.dgrPopupBody{left:calc(8px + var(--sl));right:calc(8px + var(--sr));padding-inline:8px}
+ #game #zones #zOverviewCanvas{width:clamp(83px,22vh,132px);max-height:calc(100dvh - 230px)}
+ #game #zones #zList{min-height:0}
+ #game #opt.panel.dgrPopup>.dgrPopupBody{padding-inline:10px}
+}
+@media(orientation:portrait) and (max-height:700px){
+ #game #start .titleLayout{gap:4px}
+ #game #start .titleBrand h1{font-size:20px}
+ #game #start .dgrSelectedStage{height:clamp(75px,17dvh,118px)}
+ #game #start .dgrSelectedMeta{min-height:30px}
+ #game #start .titleSelection{padding:9px 9px 8px;gap:4px}
+ #game #start .slotCard{min-height:91px;padding-block:3px}
+ #game #start .slotCard .heroArt{height:42px}
+ #game #start .slotCard .classRecord{min-height:12px}
+ #game #start .emptySlot{gap:3px}
+ #game #start .slotPlus{width:30px;height:30px;font-size:22px}
+ #game #start .slotRepActions{min-height:30px}
+ #game #start .titlePickHeading{font-size:13px}
+ #game #start .titlePickHeading small{font-size:10px}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1268,7 +1320,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.50</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.51</a></footer>
       </section>
     </div>
   </div>
@@ -10732,7 +10784,7 @@ game.addEventListener('pointermove', e => {
 });
 const endJoy = e => { if (e.pointerId !== input.pid) return; input.pid = null; input.x = input.z = 0; joy.style.display = 'none'; };
 game.addEventListener('pointerup', endJoy); game.addEventListener('pointercancel', endJoy); game.addEventListener('lostpointercapture', endJoy);
-document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('.panel'))) e.preventDefault(); }, { passive: false });   // 메뉴 창 안에서는 스크롤 허용
+document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('#start, .panel, #invPop, dialog[open], #job, #saveGuardOverlay'))) e.preventDefault(); }, { passive: false });   // 메뉴·선택창·대화상자에서는 기본 스크롤 허용
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 
