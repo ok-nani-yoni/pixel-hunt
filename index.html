@@ -691,7 +691,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.44</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.45</span></footer>
       </section>
     </div>
   </div>
@@ -6435,71 +6435,6 @@ const MODEL_FACTORY = {
     }
     // DGR_WEAPON_STOW_V1 — presentation only; damage, attack cadence and existing animation rig remain unchanged.
     const backWeapon=sword.clone(true);backWeapon.name="DGR_BACK_WEAPON";upper.add(backWeapon);backWeapon.visible=true;sword.visible=false;
-    /* DGR_EQUIP_GLOW_V1 — enhancement highlights on actual moving gear surfaces, visual only.
-       Lazily create one merged overlay per bone, no lights or extra global bloom. */
-    const gearGlowGroups=new Map(), gearGlowMaterials=new Map(), gearGlowSlots=['weapon','helm','armor','glove','boots','ring','necklace','earring','belt'];
-    const glowInv=new THREE.Matrix4(),glowTransform=new THREE.Matrix4(),glowVertex=new THREE.Vector3(),glowBounds=new THREE.Box3();
-    function gearGlowMaterial(slot){
-      let m=gearGlowMaterials.get(slot);
-      if(!m){m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:false,side:THREE.FrontSide});gearGlowMaterials.set(slot,m);}
-      return m;
-    }
-    const gearGlowParts=bone=>bone.children.filter(o=>o.isMesh&&o.visible&&o.geometry?.attributes?.position&&!o.userData.equipGlow);
-    function inGearBand(mesh,min,max){
-      if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
-      mesh.updateMatrix();glowBounds.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrix);
-      const center=(glowBounds.min.y+glowBounds.max.y)/2;return center>=min&&center<=max;
-    }
-    function gearGlowMesh(slot,bone,parts){
-      if(!parts.length)return null;root.updateMatrixWorld(true);
-      glowInv.copy(bone.matrixWorld).invert();const arr=[];
-      for(const part of parts){
-        glowTransform.multiplyMatrices(glowInv,part.matrixWorld);const a=part.geometry.attributes.position,idx=part.geometry.index,n=(idx||a).count;
-        for(let i=0;i<n;i++){glowVertex.fromBufferAttribute(a,idx?idx.getX(i):i).applyMatrix4(glowTransform);arr.push(glowVertex.x,glowVertex.y,glowVertex.z);}
-      }
-      if(!arr.length)return null;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));geo.computeBoundingSphere();OWN.add(geo);
-      const mesh=new THREE.Mesh(geo,gearGlowMaterial(slot));mesh.name='DGR_GLOW_'+slot;mesh.userData.equipGlow=slot;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=false;mesh.renderOrder=2;bone.add(mesh);return mesh;
-    }
-    function gearGlowAccent(slot,bone,x,y,z,rx,ry,rz,shape='gem'){
-      const geo=shape==='ring'?new THREE.TorusGeometry(1,.12,3,12):new THREE.OctahedronGeometry(1,0);OWN.add(geo);
-      const m=new THREE.Mesh(geo,gearGlowMaterial(slot));m.name='DGR_GLOW_'+slot;m.userData.equipGlow=slot;m.position.set(x,y,z);m.scale.set(rx,ry,rz);if(shape==='ring')m.rotation.x=Math.PI/2;
-      m.visible=false;m.renderOrder=2;m.castShadow=false;m.receiveShadow=false;bone.add(m);return m;
-    }
-    function gearGlowBuild(slot){
-      const items=[],add=m=>{if(m)items.push(m);},surf=(bone,parts=gearGlowParts(bone))=>add(gearGlowMesh(slot,bone,parts)),accent=(bone,...a)=>add(gearGlowAccent(slot,bone,...a));
-      if(slot==='boots'){surf(LL.ankle);surf(LR.ankle);}
-      else if(slot==='glove'){for(const g of [AL.el,AR.el])surf(g,gearGlowParts(g).filter(m=>inGearBand(m,-.208,-.075)));}
-      else if(slot==='armor'){surf(upper,gearGlowParts(upper).filter(m=>inGearBand(m,.88,1.235)));for(const g of [AL.sh,AR.sh])surf(g,gearGlowParts(g).filter(m=>inGearBand(m,-.14,.08)));}
-      else if(slot==='weapon'){
-        const parts=[];sword.traverse(m=>{if(!m.isMesh||m===core||m===bowStr||m.userData.equipGlow)return;let o=m;while(o&&o!==sword){if(o===nock)return;o=o.parent;}if(m.visible)parts.push(m);});
-        const active=gearGlowMesh(slot,sword,parts);add(active);
-        if(active){const stowed=new THREE.Mesh(active.geometry,active.material);stowed.name='DGR_GLOW_weapon';stowed.userData.equipGlow='weapon';stowed.castShadow=false;stowed.receiveShadow=false;stowed.renderOrder=2;stowed.visible=false;backWeapon.add(stowed);add(stowed);}
-      }
-      // These equipment types have no separately swappable geometry in the original model.
-      // Small localized fittings, on the actual head, hand and body anchors, preserve the face/cloth.
-      else if(slot==='helm'){accent(head,0,.245,0,.112,.009,.105,'ring');accent(head,0,.247,.111,.018,.025,.010);}
-      else if(slot==='ring'){accent(AL.el,.035,-.249,.061,.015,.009,.012,'ring');}
-      else if(slot==='necklace'){accent(upper,0,1.204,K?.235:A?.181:.172,.024,.037,.016);}
-      else if(slot==='earring'){for(const x of [-.113,.113])accent(head,x,.137,.029,.014,.029,.013);}
-      else if(slot==='belt'){accent(upper,0,.795,K?.215:A?.173:.175,.033,.027,.016);}
-      gearGlowGroups.set(slot,items);return items;
-    }
-    function setEquipmentGlow(eq,t,dead=false){
-      for(const slot of gearGlowSlots){
-        const it=eq?.[slot],equipped=it?.s===slot&&Number.isInteger(it.e)&&it.e>=0&&it.e<=10,level=equipped?it.e:0;
-        let list=gearGlowGroups.get(slot);if(equipped&&!dead&&!list)list=gearGlowBuild(slot);
-        if(!list)continue;const enabled=equipped&&!dead;
-        for(const m of list)if(m.visible!==enabled)m.visible=enabled;
-        if(!enabled)continue;
-        const mat=gearGlowMaterials.get(slot),phase=t*3.2+gearGlowSlots.indexOf(slot)*1.29;
-        const pulse=.5+.5*Math.sin(phase),flicker=.5+.5*Math.sin(phase*2.31+.4);
-        if(level===0){mat.color.setHex(0xdce9ee);mat.opacity=.012;}
-        else if(level<=3){mat.color.setHex(0xd6e7fa);mat.opacity=.025+.017*level;}
-        else if(level<=6){mat.color.setHex(0x8fd1f4);mat.opacity=.085+.019*(level-4);}
-        else if(level<=9){mat.color.setHex(0xffd17f);mat.opacity=.115+.019*(level-7)+.075*pulse;}
-        else {mat.color.setHex(0xffe4a4);mat.opacity=.185+.095*pulse+.04*flicker;}
-      }
-    }
     const backPos=new THREE.Vector3(),backQ=new THREE.Quaternion(),backScale=new THREE.Vector3(),unitScale=new THREE.Vector3(1,1,1),handMat=new THREE.Matrix4(),upperInv=new THREE.Matrix4(),handPos=new THREE.Vector3(),handQ=new THREE.Quaternion(),handScale=new THREE.Vector3(),gripWorld=new THREE.Vector3();
     let stowBlend=1,unsheathedHold=0;
     // All normal weapons travel along a diagonal across the back. Gunner fantasy wand is shorter and horizontal.
@@ -6835,10 +6770,74 @@ const MODEL_FACTORY = {
     const gunDir=branch==='gunner'?new THREE.Vector3():null, gunLocalForward=gunDir?.clone().set(-1,0,0);
     const JOINTS=[upper,head,AL.sh,AL.el,AR.sh,AR.el,LL.hip,LL.knee,LR.hip,LR.knee], jPrev=JOINTS.map(()=>({}));
     let mvS=0,ph=0,swRot=Math.PI/2,capeLag=0,capeLag2=0,prevFace=0,lookY=0,idleT=0,flour=-1,spinY=0;
+    // DGR_TRANSFORM_BODY_ARCS: fixed tiny mesh pool, deterministic appearance-only sparks.
+    const transformArcStyle='B';
+    const transformArcGroup=new THREE.Group();transformArcGroup.name='DGR_TRANSFORM_BODY_ARCS';root.add(transformArcGroup);
+    const arcGeo=new THREE.BoxGeometry(1,1,1);OWN.add(arcGeo);
+    const classArc=K?0xffbd68:A?0x9dec9f:0xc9a0ff,grade=clamp(L10,0,10);
+    const tint=transformArcStyle==='A'?0x63d8ff:transformArcStyle==='B'?classArc:grade>=6?0xffd786:0x9be3ff;
+    const arcCore=new THREE.MeshBasicMaterial({color:0xf8fdff,transparent:true,opacity:.92,depthWrite:false});
+    const arcRim=new THREE.MeshBasicMaterial({color:tint,transparent:true,opacity:.58,depthWrite:false});
+    const arcDot=new THREE.MeshBasicMaterial({color:tint,transparent:true,opacity:.72,depthWrite:false});
+    // Own these materials but do not put them in the damage-flash material map.
+    const arcLines=Array.from({length:3},()=>Array.from({length:4},()=>{
+      const rim=new THREE.Mesh(arcGeo,arcRim),core=new THREE.Mesh(arcGeo,arcCore);
+      rim.visible=core.visible=false;transformArcGroup.add(rim,core);return {rim,core};
+    }));
+    const arcSparks=Array.from({length:3},()=>{const m=new THREE.Mesh(arcGeo,arcDot);m.visible=false;transformArcGroup.add(m);return m;});
+    const arcP=new THREE.Vector3(),arcQ=new THREE.Vector3(),arcV=new THREE.Vector3(),arcUp=new THREE.Vector3(0,1,0),arcW=new THREE.Vector3();
+    const arcLocal=(node,x,y,z,v)=>{node.localToWorld(v.set(x,y,z));return transformArcGroup.worldToLocal(v);};
+    const arcHash=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x);};
+    const arcAnchors=[
+      [upper,-.28,1.24,.18, upper,-.13,.98,.20],
+      [upper,.28,1.24,.18, upper,.13,.98,.20],
+      [AR.sh,-.10,-.035,.087, AR.el,-.075,-.11,.075],
+      [AL.sh,.10,-.035,.087, AL.el,.075,-.11,.075],
+      [upper,-.25,1.20,-.21, upper,-.10,.91,-.20],
+      [upper,.25,1.20,-.21, upper,.10,.91,-.20],
+      [upper,-.23,.91,.17,upper,.13,.79,.18],
+      [upper,.23,.91,-.18,upper,-.13,.79,-.18]
+    ];
+    const arcNodes=Array.from({length:5},()=>new THREE.Vector3());
+    function updateTransformArcs(s){
+      const active=grade>0&&!s.dead;transformArcGroup.visible=active;if(!active)return;
+      const t=Number.isFinite(s.t)?s.t:0;
+      root.updateWorldMatrix(true,true);
+      // Grade increases density gently: never blanket the character in neon.
+      const count=transformArcStyle==='C'?(grade>=8?2:1):(grade>=8?3:grade>=4?2:1);
+      const thick=transformArcStyle==='A'?.020:transformArcStyle==='B'?.023:.019;
+      for(let i=0;i<3;i++){
+        const period=transformArcStyle==='C'?.34:.28;
+        const tick=Math.floor((t+i*.113)/period),phase=(t+i*.113)/period-tick;
+        const duty=transformArcStyle==='C'?.53:.63+grade*.012;
+        const show=i<count&&phase<duty;
+        for(const seg of arcLines[i])seg.core.visible=seg.rim.visible=show;
+        arcSparks[i].visible=show&&grade>=4&&phase<duty*.47;
+        if(!show)continue;
+        const seed=tick*23+i*13+grade*3;
+        const a=arcAnchors[Math.min(7,Math.floor(arcHash(seed)*arcAnchors.length))];
+        arcLocal(a[0],a[1],a[2],a[3],arcP);arcLocal(a[4],a[5],a[6],a[7],arcQ);
+        // Short surface-following zigzag; endpoints anchored to torso or actual arm bones.
+        arcV.copy(arcQ).sub(arcP);
+        for(let j=0;j<5;j++){
+          const u=j/4,v=arcNodes[j].copy(arcP).lerp(arcQ,u);
+          if(j>0&&j<4){const sign=j%2?1:-1,amp=.040+grade*.002;v.x+=sign*amp*(.65+arcHash(seed+j)*.7);v.z+=sign*.020+(.5-arcHash(seed+j+5))*.035;v.y+=(arcHash(seed+j+8)-.5)*.035;}
+        }
+        for(let j=0;j<4;j++){
+          const from=arcNodes[j],to=arcNodes[j+1],seg=arcLines[i][j];
+          arcW.copy(to).sub(from);const len=Math.max(.001,arcW.length());
+          const w=thick*(.86+.14*Math.sin(Math.PI*phase/duty));
+          seg.core.position.copy(from).lerp(to,.5);seg.core.quaternion.setFromUnitVectors(arcUp,arcW.normalize());seg.core.scale.set(w,len+w*.25,w);
+          seg.rim.position.copy(seg.core.position);seg.rim.quaternion.copy(seg.core.quaternion);seg.rim.scale.set(w*1.70,len+w*.45,w*1.70);
+        }
+        if(arcSparks[i].visible){arcSparks[i].position.copy(arcNodes[1+i%3]);arcSparks[i].position.x+=(arcHash(seed+9)-.5)*.11;arcSparks[i].scale.setScalar(.024+grade*.0016);}
+      }
+    }
+
     return {
-      root, setEquipmentGlow, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, gender, fx0, fx1,
+      root, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, gender, fx0, fx1,
       flash(v) { for(const [key,m] of mats) m.emissive.setHex(v > 0 ? 0xffffff : key >= 0x1000000 ? key - 0x1000000 : 0).multiplyScalar(v > 0 ? v*.76 : 1); },
-      dispose() { for(const m of gearGlowMaterials.values())m.dispose();for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
+      dispose() { arcCore.dispose();arcRim.dispose();arcDot.dispose();for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
         magePhase=null;gunPulse=0;gunHold=0;
         // 달리기: 출발·멈춤이 부드럽게 이어지고, 다리는 크게 내딛고 뒤로 찰 때 무릎을 접음. 골반·어깨가 서로 반대로 비틀림
@@ -7265,6 +7264,7 @@ const MODEL_FACTORY = {
           nock.visible=false;
         }
         stowPresentation(dt,s,!!atkOn);
+        updateTransformArcs(s);
       }
     };
   },
@@ -7790,7 +7790,6 @@ function makeParticles(max, mat, shadow) {
   m.setColorAt(0, tmpC.setHex(0xffffff)); scene.add(m);
   const P = [];let skillParticleSerial=0;
   return {
-    clear() {P.length=0;m.count=0;},
     spawn(o) {
       if (!o.abs) o = Object.assign({}, o, { y: (o.y || 0) + GH(o.x, o.z) });
       if (P.length >= max) P.shift();
@@ -7818,9 +7817,6 @@ function makeParticles(max, mat, shadow) {
 }
 const debris = makeParticles(700, new THREE.MeshLambertMaterial({ flatShading: true }), true);
 const glow = makeParticles(400, new THREE.MeshBasicMaterial(), false);
-// Dedicated enhancement particles only; all pre-existing attack/buff/skill particles stay untouched.
-const weaponSparkMaterial44=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
-const weaponSpark44=makeParticles(32,weaponSparkMaterial44,false);
 
 /* ───────── 이펙트 (베기 궤적 · 충격파 · 링) ───────── */
 const effects = [];
@@ -10485,40 +10481,22 @@ function updateSkills(dt) {
   heroFx(dt);
 }
 
-/* DGR_WEAPON_ENHANCE_FX44 — weapon sparkle based only on equipped enhancement; tier aura unchanged. */
+/* 주인공 빛 연출: 검 불꽃(항상) · 휘두를 때 꼬리 · 2차부터 발밑 기운 · 3차부터 가로 빛줄기 */
 const auraRing = new THREE.Mesh(new THREE.RingGeometry(.5, .8, 24), new THREE.MeshBasicMaterial({ color: 0xff3a1a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 auraRing.rotation.x = -Math.PI / 2; scene.add(auraRing);
 const streakGeo = new THREE.BoxGeometry(1, .05, .05);
-let flameT = 0, streakT = 0, lastWeaponGlow44=-1;
-const weaponRate44=[0,.85,.67,.53,.42,.34,.28,.22,.18,.15,.115];
+let flameT = 0, streakT = 0;
 function heroFx(dt) {
   const P = player, col = glowCol(), tier = S.tier;
-  const equipped=S.eq?.weapon,enh=equipped?.s==='weapon'&&Number.isInteger(equipped.e)&&equipped.e>=0&&equipped.e<=10&&!P.dead?equipped.e:0;
-  if(enh!==lastWeaponGlow44){weaponSpark44.clear();lastWeaponGlow44=enh;flameT=0;}
-  // +0 uses only the discreet surface glint; no particle, fire or unearned aura from the weapon.
-  if(enh>0){
-    flameT-=dt;weaponSparkMaterial44.opacity=.13+.049*enh;
-    if(flameT<=0){
-      flameT=weaponRate44[enh]*(graphicsQuality==='low'?1.5:graphicsQuality==='mid'?1.15:1);
-      const shownWeapon=hero.displayWeapon||hero.sword;shownWeapon.updateWorldMatrix(true,false);
-      const q=shownWeapon.localToWorld(v3.set(rand(-.025,.025),rand(hero.fx0,hero.fx1),0));
-      const size=.013+.0046*enh,flame=enh>=7;
-      const tint=enh<=3?0xd5e6f1:enh<=6?0xc3dcf1:Math.random()<.35?col:0xffd27a;
-      weaponSpark44.spawn({abs:1,x:q.x,y:q.y,z:q.z,vx:rand(-.09,.09),vy:flame?rand(.44,.98):rand(.05,.27),vz:rand(-.09,.09),g:0,s:rand(size*.75,size*1.15),life:flame?rand(.22,.4):rand(.13,.23),col:tint});
-    }
+  const shownWeapon=hero.displayWeapon||hero.sword;shownWeapon.updateWorldMatrix(true, false);
+  flameT -= dt;
+  if (flameT <= 0) {
+    flameT = [.09, .05, .035, .025][Math.min(3,tier)];
+    const q = shownWeapon.localToWorld(v3.set(rand(-.04, .04), rand(hero.fx0, hero.fx1), 0));
+    glow.spawn({ x: q.x, y: q.y, z: q.z, vx: rand(-.2, .2), vy: rand(.6, 1.4), vz: rand(-.2, .2), g: 0, s: rand(.04, .08) * (1 + tier * .25), life: rand(.2, .4), col: Math.random() < .5 ? col : 0xffd27a });
   }
-  auraRing.visible = tier >= 2 && !P.dead;
-  if (auraRing.visible) {
-    auraRing.position.set(P.pos.x, .05, P.pos.z); auraRing.material.color.setHex(col);
-    const k = (time * 1.3) % 1; auraRing.scale.setScalar(.8 + k * (tier >= 3 ? 1.6 : 1.1)); auraRing.material.opacity = (1 - k) * (tier >= 3 ? .7 : .45);
-    if ((P.auraT -= dt) <= 0) { P.auraT = tier >= 3 ? .03 : .06; const a = rand(0, 6.28), r = rand(.3, .7); glow.spawn({ x: P.pos.x + Math.cos(a) * r, y: rand(.05, .4), z: P.pos.z + Math.sin(a) * r, vx: -Math.cos(a) * .2, vy: rand(1.5, 3), vz: -Math.sin(a) * .2, g: 0, s: rand(.05, .1), life: rand(.5, .9), col: Math.random() < .7 ? col : 0xffffff }); }
-  }
-  if (tier >= 3 && !P.dead && (streakT -= dt) <= 0) {
-    streakT = rand(.12, .3);
-    const m = new THREE.Mesh(streakGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.position.set(P.pos.x + rand(-.4, .4), rand(.6, 1.9), P.pos.z + rand(-.2, .2)); m.scale.x = rand(1.2, 2.6); scene.add(m);
-    projs.push({ kind: 'streak', m, t: 0, dur: rand(.18, .3) });
-  }
+  if (CUR === 'knight' && P.swing >= .2 && P.swing < .9) for (const y of [.8, 1.1, 1.4]) { const q = shownWeapon.localToWorld(v3.set(0, y, 0)); glow.spawn({ x: q.x, y: q.y, z: q.z, g: 0, s: .08 + tier * .015, life: .16, col: y > 1.3 ? 0xffffff : col }); }
+  auraRing.visible=false; // body-local transformation electricity, no expanding ring/streak.
 }
 
 /* 스킬 버튼 */
@@ -11886,7 +11864,7 @@ function frame() {
     updateOrbs(dt); updateLoot(dt); updateShopNear();
     updateChests(dt);
     updateDungeons(dt); updateTown(dt);
-    debris.update(dt); glow.update(dt); weaponSpark44.update(dt); updateFx(dt); updateJobVfx(dt);
+    debris.update(dt); glow.update(dt); updateFx(dt); updateJobVfx(dt);
   }
   if(!paused&&!saveBlocked)updateFieldMerchant(real);
   if(started&&!saveBlocked){updateLiveMenus(real);saveT+=real;if(saveT>=2){saveT=0;saveCurrent();}}
@@ -11920,8 +11898,6 @@ function frame() {
   if(dgrRankTick)dgrRankTick(real);
   fieldMerchant.visible=fieldMerchantActive();
   syncChristmas();
-  hero.setEquipmentGlow?.(started?S.eq:null,performance.now()/1000,!!player.dead);
-  if(!started||player.dead||!(S.eq?.weapon?.e>0))weaponSpark44.clear();
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 
