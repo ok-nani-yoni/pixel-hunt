@@ -666,7 +666,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.42</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.43</span></footer>
       </section>
     </div>
   </div>
@@ -8947,7 +8947,17 @@ function freshItemId(){try{return crypto.randomUUID();}catch(_){return Date.now(
 function makeItem(lv, g, s) { const it = { id: DGR_AFFIX_PREFIX+freshItemId(), s: s || OLD_SLOTS[(Math.random() * OLD_SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = dgrRollAffixes(it,CUR); return it; }
 migrateItems();
 function rollGrade(luck,legendCut=.001) { const r = Math.random() * luck; return r < legendCut ? 4 : r < .009 ? 3 : r < .065 ? 2 : r < .30 ? 1 : 0; }
-const JB = k => 1 + (hasJob() ? JOBS[S.job].b[k] || 0 : 0) * S.tier * .6;   // 스킬 특화 5단계 기준
+const JB = k => {
+ if(!hasJob())return 1;
+ // Tier 1 is unchanged. Later mage double-multipliers grow more slowly;
+ // ranger/spirit offset their weak late-game damage without buffing gunner.
+ const t=S.tier;
+ let weight=t*.6;
+ if(CUR==='mage'&&k==='atk')weight=t>0?.6+.22*(t-1):0;
+ if(CUR==='mage'&&k==='cdr')weight=t>0?.6+.15*(t-1):0;
+ if(CUR==='archer'&&k==='atk'&&(S.job==='ranger'||S.job==='spirit'))weight=t>0?.6+.91*(t-1):0;
+ return 1+(JOBS[S.job].b[k]||0)*weight;
+};
 let SKB = { cry: 0, foc: 0 };   // 전투 함성 · 집중 남은 시간
 /* DGR_CRITICAL_V1 — probability and damage use the same character stats on every damage hit/tick.
    Existing class chance, advancement bonuses, glove intrinsic chance and elf DEX remain.
@@ -9622,7 +9632,7 @@ function gainExp(v, settled = false) {
     S.exp -= stat.need(); S.level++; S.maxLv = Math.max(S.maxLv || 0, S.level);
     bumpBest(); if (lookNow() !== hero.look) { setHeroLook(lookNow()); column(player.pos.x, player.pos.z, glowCol(), .5); message(`변신: ${formName(CUR, hero.look)}`, 'lv', 1.8); }
     if (!hasJob() && S.level === 50) setTimeout(openJob, 900);
-    if (hasJob()) {const prior=S.tier;fixJob();if (S.tier!==prior || [100,200,300,400].includes(S.level)) buildSkillBar();}
+    if (hasJob()) {const prior=S.tier;fixJob();if (S.tier!==prior || JOB_SK_LEVELS.includes(S.level)) buildSkillBar();}
     if (S.level >= MAX_LV) { S.exp = 0; setTimeout(() => message('최고 레벨 500 달성!', 'lv', 3), 600); }
     if (S.level % 20 === 0 && S.level <= 480) setTimeout(() => { disengageEnemies();clearEnemyWebs(); S.zone = biomeFor(S.level); applyBiome(zoneNow()); message('새 사냥터: ' + BIO.name, 'lv', 2.4); flashG(.8);
       enemies.forEach(e => { if (!e.alive || e.state === 'dead') return; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); }); }, 400);
@@ -9754,14 +9764,16 @@ projs.push = function (...a) { for (const q of a) if (q.skm === undefined) {q.sk
 const DEV = { god: false, nocd: false, ok: false, allSk: false };
 // 개발자 모드 '전체 스킬 활성화': 직업이 있으면 그 직업 스킬 5개 전부, 없으면 이 캐릭터의 모든 직업 스킬
 // 스킬 포인트: 10레벨마다 1점, 칸마다 최대 10. 특화 선택 시 슬롯 레벨은 유지.
-const BASE_SK = { knight: ['kSpin', 'kRush', 'kBash', 'kCry', 'kCleave'], archer: ['aPow', 'aTri', 'aGlue', 'aFocus', 'aRain'], mage: ['mEmber', 'mFrost', 'mSpark', 'mShield', 'mRock'] };
+const BASE_SK = { knight: ['kSpin', 'kRush'], archer: ['aPow', 'aTri'], mage: ['mEmber', 'mFrost'] };
 const SK_MAX = 10;
 const slotIds = () => hasJob() ? JOBS[S.job].skills : BASE_SK[CUR];
 const topLv = () => Math.max(S.level, S.maxLv || 0);   // 렙다운돼도 포인트·특화는 가장 높았던 레벨 기준
 const skPts = () => Math.floor(topLv() / 10);
 const skUsed = () => S.sk.reduce((a, b) => a + b, 0);
 const skFree = () => Math.max(0, skPts() - skUsed());
-const skReq = i => hasJob() ? [50,100,200,300,400][i] : (i+1)*10;
+// DGR_BALANCE_V43: accelerate access without altering persisted ranks/earned skill points.
+const JOB_SK_LEVELS = Object.freeze([50,70,90,110,130]);
+const skReq = i => hasJob() ? JOB_SK_LEVELS[i] : (i<2?(i+1)*10:Infinity);
 function fixSk(){
   fixJob();
   S.sk=S.sk.map(v=>Math.max(0,Math.min(SK_MAX,v|0)));
@@ -9787,6 +9799,15 @@ function nearest(maxD, from = player.pos) {
   for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - from.x, cz - from.z) - e.r; if (d < bd && d < maxD) { bd = d; best = e; } }
   return best;
 }
+function dgrApplySkillStun(e, seconds){
+ if(!e.alive||!(seconds>0))return false;
+ if(e.K?.boss||e.role==='boss'||e.kind==='king'){
+   if((e.bossCcLock||0)>0)return false;
+   e.stun=Math.max(e.stun||0,Math.min(.85,seconds*.5));
+   e.bossCcLock=2.8;
+ }else e.stun=Math.max(e.stun||0,seconds);
+ return true;
+}
 function hitArea(x, z, r, mul, o = {}) {
   mul *= curSkMul;
   let n = 0; const from = new THREE.Vector3(x, 0, z);
@@ -9795,7 +9816,7 @@ function hitArea(x, z, r, mul, o = {}) {
     const [cx, cz] = ctr(e); if (Math.hypot(cx - x, cz - z) - e.r > r) continue;
     o.skip && o.skip.add(e);
     const dealt=playerHit(e, stat.atk() * mul, o.from || from, o.heavy);if(e.fieldMerchant&&!dealt)continue;
-    if (o.stun && e.alive) e.stun = Math.max(e.stun || 0, o.stun);
+    if (o.stun) dgrApplySkillStun(e,o.stun);
     n++;
   }
   return n;
@@ -9826,7 +9847,7 @@ function shot(o) {
 function shotHit(q, e) {
   const P = player, x = q.m.position.x, z = q.m.position.z;
   playerHit(e, stat.atk() * q.mul * curSkMul, P.pos, q.heavy,q.merchantManual);
-  if (q.stun && e.alive) e.stun = Math.max(e.stun || 0, q.stun);
+  if (q.stun) dgrApplySkillStun(e,q.stun);
   if (q.splash) {
     hitArea(x, z, q.splash, q.mul * .6, { skip: q.hit, stun: q.stun });
     if (!q.noRing) addFx(ringGeo, q.trail, x, .1, z, 0, .3, .3, q.splash * 1.1, .85);
@@ -9878,19 +9899,19 @@ const CAST = {
   aFocus() { const P = player; SKB.foc = 8; SFX.buff(); addFx(ringGeo, 0x9dff6a, P.pos.x, .08, P.pos.z, 0, .5, .5, 3, .9);
     for (let i = 0; i < 16; i++) glow.spawn({ x: P.pos.x + rand(-.5, .5), y: rand(.2, 1.8), z: P.pos.z + rand(-.5, .5), vy: rand(1.5, 3), g: 0, s: rand(.05, .1), life: .7, col: 0x9dff6a }); },
   aRain: viaK('rain', .55),
-  mEmber: viaK('fireball', .55),
+  mEmber: viaK('fireball', 1.65/2.6),
   mFrost: viaK('icebolt', .6),
   mSpark: viaK('thunder', .7, () => { CAST._n = 3; }),
   mShield() { const P = player; P.shieldT = 5; SFX.buff(); addFx(ringGeo, 0xb07aff, P.pos.x, .08, P.pos.z, 0, .5, .5, 2.6, .9); column(P.pos.x, P.pos.z, 0xc8a8ff, .35); },
   mRock: viaK('meteor', .55),
   wave() { const P = player; for (let i = 0; i < 3; i++) later(i * .18, () => { const t = nearest(9); shot({ target: t, home: false, pierce: true, size: 2.6, speed: 18, range: 9, mul: 2.2, col: 0xeaf6ff, trail: glowCol(), heavy: true }); P.swing = 0; P.swingHit = true; P.combo = i % 2; SFX.swing(); }); },
-  judge() { CAST.dash(); const P = player; for (let i = 0; i < 6; i++) later(i * .05, () => { column(P.pos.x, P.pos.z, 0xbfe8ff, .3); hitArea(P.pos.x, P.pos.z, 1.9, 2.4, { stun: .8 }); tone(1800, .06, 'sawtooth', .04, -1400); });
+  judge() { CAST.dash(); const P = player; for (let i = 0; i < 6; i++) later(i * .05, () => { column(P.pos.x, P.pos.z, 0xbfe8ff, .3); hitArea(P.pos.x, P.pos.z, 1.9, 1.25, { stun: .8 }); tone(1800, .06, 'sawtooth', .04, -1400); });
     later(.4, () => { hitArea(P.pos.x, P.pos.z, 3, 4, { heavy: true }); column(P.pos.x, P.pos.z, 0xffffff, .5); shake = Math.max(shake, .9); SFX.slam(); }); },
   inferno() { const P = player; for (let i = 0; i < 10; i++) later(i * .3, () => { hitArea(P.pos.x, P.pos.z, 3.8, 1.3); addFx(ringGeo, 0xff4a1a, P.pos.x, .08, P.pos.z, 0, .45, .5, 4, .9);
     for (let j = 0; j < 18; j++) { const a = j / 18 * 6.28 + i; glow.spawn({ x: P.pos.x + Math.cos(a) * rand(1, 3.6), y: .2, z: P.pos.z + Math.sin(a) * rand(1, 3.6), vy: rand(2, 4), g: 0, s: rand(.1, .18), life: .6, col: j % 3 ? 0xff5a1a : 0xffd040 }); } noise(.2, .1, 1200); }); },
   starfall() { const [ax, az] = aimAt(9); for (let i = 0; i < 6; i++) later(i * .22, () => { const tx = ax + rand(-3.5, 3.5), tz = az + rand(-3.5, 3.5);
     const m = new THREE.Mesh(rockGeo, new THREE.MeshLambertMaterial({ color: 0x7a3a1a, emissive: 0xff5a10, emissiveIntensity: .7, flatShading: true })); m.castShadow = true; scene.add(m);
-    addFx(ringGeo, 0xff5a2a, tx, .08, tz, 0, .75, 3.2, 3.4, .5); projs.push({ kind: 'meteor', m, sx: tx - 5, sy: 14, sz: tz - 6, tx, tz, t: 0, dur: .75, mul: 3.5 }); }); tone(220, 1, 'sawtooth', .05, -160); },
+    addFx(ringGeo, 0xff5a2a, tx, .08, tz, 0, .75, 3.2, 3.4, .5); projs.push({ kind: 'meteor', m, sx: tx - 5, sy: 14, sz: tz - 6, tx, tz, t: 0, dur: .75, mul: 2.2 }); }); tone(220, 1, 'sawtooth', .05, -160); },
   fortress() { const P = player; P.fortT = 6; SFX.buff(); addFx(ringGeo, 0xffd040, P.pos.x, .08, P.pos.z, 0, .5, .5, 3, .9); column(P.pos.x, P.pos.z, 0xffe070, .4); },
   heaven() { const P = player, [tx, tz] = aimAt(6, 2), h = Math.round(stat.maxHp() * .5); P.hp = Math.min(stat.maxHp(), P.hp + h); popup(`${ICON.heartG}+${h}`, 'heal', P.pos.x, 2.3, P.pos.z, 1, 30); flashG(.6);
     addFx(ringGeo, 0xfff1a0, tx, .08, tz, 0, .35, 5, 5.2, .6);
@@ -9901,11 +9922,11 @@ const CAST = {
   arrowstorm() { const [tx, tz] = aimAt(9); addFx(ringGeo, 0xffd040, tx, .08, tz, 0, 3, 4.4, 4.6, .5);
     for (let i = 0; i < 20; i++) later(.15 + i * .14, () => { for (let j = 0; j < 5; j++) fall(tx + rand(-4, 4), tz + rand(-4, 4), 0xffe8a0); later(.2, () => { hitArea(tx, tz, 4.5, .8); noise(.05, .05, 5000); }); }); },
   trap() { const P = player, x = P.pos.x, z = P.pos.z; addFx(ringGeo, 0x9dff6a, x, .06, z, 0, 3.4, 3.4, 3.6, .55);
-    for (let i = 0; i < 8; i++) later(i * .4, () => { hitArea(x, z, 3.5, .9, { stun: .6 }); addFx(ringGeo, 0x9dff6a, x, .07, z, 0, .3, .5, 3.6, .7); for (let j = 0; j < 8; j++) debris.spawn({ x: x + rand(-3, 3), y: .1, z: z + rand(-3, 3), vx: 0, vy: rand(2, 3), vz: 0, s: .07, life: .4, col: 0x9dff6a }); }); },
+    for (let i = 0; i < 8; i++) later(i * .4, () => { hitArea(x, z, 3.5, 1.05, { stun: .6 }); addFx(ringGeo, 0x9dff6a, x, .07, z, 0, .3, .5, 3.6, .7); for (let j = 0; j < 8; j++) debris.spawn({ x: x + rand(-3, 3), y: .1, z: z + rand(-3, 3), vx: 0, vy: rand(2, 3), vz: 0, s: .07, life: .4, col: 0x9dff6a }); }); },
   tempest() { const P = player, t = nearest(9), a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; P.face = a;
-    for (let i = -1; i <= 1; i++) shot({ a: a + i * .3, home: false, kind: 'orb', pierce: true, size: 2.6, speed: 11, range: 10, mul: 2.5, col: 0xbfeeff, trail: 0x6ad8ff }); tone(600, .4, 'sawtooth', .04, 400); },
+    for (let i = -1; i <= 1; i++) shot({ a: a + i * .3, home: false, kind: 'orb', pierce: true, size: 2.6, speed: 11, range: 10, mul: i===0?3.3:2.1, col: 0xbfeeff, trail: 0x6ad8ff }); tone(600, .4, 'sawtooth', .04, 400); },
   firewall() { const P = player, a = P.face, pts = [1.6, 2.7, 3.8, 4.9, 6].map(d => [P.pos.x + Math.sin(a) * d, P.pos.z + Math.cos(a) * d]);
-    for (let i = 0; i < 10; i++) later(i * .3, () => { pts.forEach(([x, z]) => { hitArea(x, z, 1.3, .7); for (let j = 0; j < 4; j++) glow.spawn({ x: x + rand(-.5, .5), y: .2, z: z + rand(-.5, .5), vy: rand(2, 4), g: 0, s: rand(.1, .18), life: .5, col: j % 2 ? 0xff5a1a : 0xffd040 }); }); noise(.15, .08, 1200); }); },
+    for (let i = 0; i < 10; i++) later(i * .3, () => { const hitThisTick=new Set();pts.forEach(([x, z]) => { hitArea(x, z, 1.3, .7,{skip:hitThisTick}); for (let j = 0; j < 4; j++) glow.spawn({ x: x + rand(-.5, .5), y: .2, z: z + rand(-.5, .5), vy: rand(2, 4), g: 0, s: rand(.1, .18), life: .5, col: j % 2 ? 0xff5a1a : 0xffd040 }); }); noise(.15, .08, 1200); }); },
   phoenix() { shot({ target: nearest(10), home: false, kind: 'orb', pierce: true, size: 4.2, speed: 10, range: 12, mul: 6, splash: 2, col: 0xff8a2a, trail: 0xffd040, heavy: true }); tone(300, .6, 'sawtooth', .06, 500); shake = Math.max(shake, .4); },
   prison() { const P = player; hitArea(P.pos.x, P.pos.z, 6, 2, { stun: 3 }); SFX.slam(); addFx(ringGeo, 0x8adcff, P.pos.x, .08, P.pos.z, 0, .5, .5, 6.4, .9);
     for (const e of enemies) if (e.alive && Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < 6) for (let j = 0; j < 6; j++) debris.spawn({ x: e.pos.x + rand(-.5, .5), y: rand(.2, 1.2), z: e.pos.z + rand(-.5, .5), vx: 0, vy: rand(.5, 1.5), vz: 0, g: 2, s: rand(.12, .2), life: 3, col: 0xbfeaff }); },
@@ -9918,10 +9939,10 @@ const CAST = {
     addFx(ringGeo, 0x9dff6a, tx, .08, tz, 0, 1.6, 3, 3.2, .5);
     for (let i = 0; i < 10; i++) later(.15 + i * .14, () => { for (let j = 0; j < 4; j++) fall(tx + rand(-2.6, 2.6), tz + rand(-2.6, 2.6), 0xf6ecd0); later(.2, () => { hitArea(tx, tz, 3, .75); noise(.05, .05, 5000); }); }); },
   fan() { const P = player, t = nearest(7), a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; P.face = a;
-    for (let i = -3; i <= 3; i++) shot({ a: a + i * .17, home: false, speed: 24, range: 8, mul: 1.1, col: 0xbfeeff, trail: 0x6ad8ff }); tone(800, .1, 'triangle', .05, -300); },
-  boom() { shot({ target: nearest(9), size: 1.6, speed: 22, range: 10, mul: 3, splash: 2.6, stun: 1.2, col: 0xffb060, trail: 0xff8a3a, heavy: true }); tone(400, .15, 'square', .04, -200); },
+    for (let i = -3; i <= 3; i++) shot({ a: a + i * .17, home: false, speed: 24, range: 8, mul: i===0?2.2:.9, col: 0xbfeeff, trail: 0x6ad8ff }); tone(800, .1, 'triangle', .05, -300); },
+  boom() { shot({ target: nearest(9), size: 1.6, speed: 22, range: 10, mul: 3.4, splash: 2.6, stun: 1.2, col: 0xffb060, trail: 0xff8a3a, heavy: true }); tone(400, .15, 'square', .04, -200); },
   storm() { player.stormN = 16; player.stormT = 0; player.stormM = curSkMul; },
-  fireball() { shot({ target: nearest(8), kind: 'orb', size: 2.2, speed: 13, range: 9, mul: 3, splash: 2.3, col: 0xff7a2a, heavy: true }); tone(200, .3, 'sawtooth', .05, 200); },
+  fireball() { shot({ target: nearest(8), kind: 'orb', size: 2.2, speed: 13, range: 9, mul: 2.6, splash: 2.3, col: 0xff7a2a, heavy: true }); tone(200, .3, 'sawtooth', .05, 200); },
   blaze() { const P = player; for (let i = 0; i < 6; i++) later(i * .25, () => { hitArea(P.pos.x, P.pos.z, 3.2, 1.1); addFx(ringGeo, 0xff7a2a, P.pos.x, .08, P.pos.z, 0, .4, .4, 3.4, .85);
     for (let j = 0; j < 14; j++) { const a = j / 14 * 6.28; glow.spawn({ x: P.pos.x + Math.cos(a) * 2.6, y: .2, z: P.pos.z + Math.sin(a) * 2.6, vy: rand(1.5, 3), g: 0, s: rand(.08, .14), life: .5, col: j % 2 ? 0xff6a1a : 0xffc040 }); } noise(.15, .1, 1500); }); },
   icebolt() { shot({ target: nearest(9), home: false, pierce: true, size: 2, speed: 20, range: 11, mul: 2.4, stun: .9, col: 0xdff6ff, trail: 0x8adcff }); tone(1500, .15, 'sine', .04, -900); },
@@ -9950,7 +9971,7 @@ const CAST = {
     const list = enemies.filter(e => e.alive).map(e => [e, Math.hypot(ctr(e)[0] - P.pos.x, ctr(e)[1] - P.pos.z)]).filter(q => q[1] < 7.5).sort((a, b) => a[1] - b[1]).slice(0, CAST._n || 5);
     P.swing = 0; P.swingHit = true; P.combo = 2;
     list.forEach(([e], i) => later(i * .09, () => { if (!e.alive) return; column(e.pos.x, e.pos.z, 0xbfe8ff); tone(1800, .08, 'sawtooth', .05, -1500); noise(.15, .3, 4000);
-      playerHit(e, stat.atk() * 3 * curSkMul, P.pos); if (e.alive) e.stun = Math.max(e.stun || 0, .7);
+      playerHit(e, stat.atk() * 3 * curSkMul, P.pos); dgrApplySkillStun(e,.7);
       for (let k = 0; k < 8; k++) glow.spawn({ x: e.pos.x, y: .3, z: e.pos.z, vx: rand(-4, 4), vy: rand(2, 5), vz: rand(-4, 4), g: 12, s: .08, life: .3, col: 0xdff4ff }); shake = Math.max(shake, .35); })); },
   meteor() { const P = player, t = nearest(9);
     const tx = t ? ctr(t)[0] : P.pos.x + Math.sin(P.face) * 4, tz = t ? ctr(t)[1] : P.pos.z + Math.cos(P.face) * 4;
@@ -9961,7 +9982,7 @@ const CAST = {
     projs.push({ kind: 'meteor', m, sx: tx - 5, sy: 14, sz: tz - 6, tx, tz, t: 0, dur: .75 }); tone(220, .7, 'sawtooth', .05, -160); },
   slam() { const P = player; P.swing = 0; P.swingHit = true; P.combo = 2;
     later(.12, () => { const x = P.pos.x + Math.sin(P.face) * .9, z = P.pos.z + Math.cos(P.face) * .9;
-      hitArea(x, z, 2.8, 1.8, { stun: 1.6, heavy: true }); SFX.slam(); shake = Math.max(shake, .7);
+      hitArea(x, z, 2.8, 2.2, { stun: 1.6, heavy: true }); SFX.slam(); shake = Math.max(shake, .7);
       addFx(ringGeo, 0xffd27a, x, .08, z, 0, .4, .4, 3, .9);
       for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28; debris.spawn({ x: x + Math.cos(a), y: .1, z: z + Math.sin(a), vx: Math.cos(a) * 4, vy: rand(3, 6), vz: Math.sin(a) * 4, s: rand(.1, .18), life: 1, col: 0x7a5933 }); } });
     P.shieldT = 3; },
@@ -9988,7 +10009,7 @@ const SPEC_EXTRA={
  gunBarrage:['집중 포화','대상 지역에 빠른 포화를 여덟 번 퍼부어요.',23,9,'arrowstorm','aim'],
  summonWisp:['빛의 정령 소환','빛의 정령이 3회 적에게 마력탄을 날려요.',7,8,'mSpark','cast'],
  summonGuardian:['수호 골렘','수호 골렘이 땅을 두 번 내려치고 보호막을 줘요.',12,6,'slam','raise'],
- summonPack:['별빛 무리 소환','세 정령이 각각 가까운 적을 공격해요.',15,8,'fireball','raise'],
+ summonPack:['별빛 무리 소환','두 정령이 각각 가까운 적을 두 번 공격해요. 소환수는 동시에 최대 2마리.',15,8,'fireball','raise'],
  summonCircle:['소환 결계','소환된 수호석이 다섯 차례 광역 피해를 입혀요.',19,8,'trap','cast'],
  summonTitan:['거대 정령 강림','거대 정령이 세 번 큰 광역 충격을 가해요.',27,8,'heaven','raise'],
  darkBolt:['암흑탄','어둠의 마력탄이 적과 그 주변을 공격해요.',5,8,'mEmber','cast'],
@@ -10006,11 +10027,32 @@ function specOrb(o){shot({kind:'orb',col:glowCol(),trail:glowCol(),size:1.5,spee
 function specLater(t,fn){const c=CUR,j=S.job;later(t,()=>{if(started&&!player.dead&&CUR===c&&S.job===j)fn();});}
 function specZone(col,r,cycles,interval,m,stun=0){const [x,z]=aimAt(8);addFx(ringGeo,col,x,.08,z,0,cycles*interval,r,r+.2,.6);for(let i=0;i<cycles;i++)specLater(i*interval,()=>specPulse(x,z,r,m,col,{stun}));}
 const specUnits=new Set();
+const DGR_SUMMON_CAP=2;
+const DGR_SUMMON_TYPES={summonWisp:['wisp'],summonGuardian:['guardian'],summonPack:['packWisp','packShade'],summonCircle:['sentinel'],summonTitan:['titan']};
+function specContext(){return [activeId,CUR,S.job,zoneNow(),inDungeon,inTown];}
+function specSameContext(q){const now=specContext();return q?.every((v,i)=>v===now[i]);}
+function pruneSpecUnits(){for(const o of [...specUnits])if(!started||player.dead||inTown||!specSameContext(o.userData.specContext))releaseSpecUnit(o);}
+function canSummonSkill(id){
+ const kinds=DGR_SUMMON_TYPES[id];if(!kinds)return true;
+ pruneSpecUnits();
+ return kinds.length+specUnits.size<=DGR_SUMMON_CAP && ![...specUnits].some(o=>kinds.includes(o.userData.specKind));
+}
+
 function releaseSpecUnit(o){if(!specUnits.delete(o))return;scene.remove(o);o.traverse(n=>{if(n.isMesh){n.material.dispose();if(n.geometry!==orbGeoS)n.geometry.dispose();}});}
 function clearSpecUnits(){for(const o of [...specUnits])releaseSpecUnit(o);}
+window.addEventListener('pagehide',clearSpecUnits);
+
 function specSummon(kind,x,z,cycles,interval,m,rad,size=1){
 // Cosmetic entity meshes: guardian, rune sentinel and titan remain the same underlying area attacks.
- const col=SPEC_CAST_COL.summoner,unit=new THREE.Group(),orb=kind==='wisp'||kind==='packWisp',visual=new THREE.Group();unit.add(visual);
+ pruneSpecUnits();
+ if(specUnits.size>=DGR_SUMMON_CAP||[...specUnits].some(o=>o.userData.specKind===kind))return false;
+ // Two units aimed at the same foe must remain visually distinct; relocate the second within its attack radius.
+ for(const other of specUnits){let dx=x-other.position.x,dz=z-other.position.z;
+   const gap=Math.min(2.0,.72*(size+other.scale.x)+.18),d=Math.hypot(dx,dz);
+   if(d<gap){if(d<.01){dx=Math.cos(player.face);dz=-Math.sin(player.face);}else{dx/=d;dz/=d;}x=other.position.x+dx*gap;z=other.position.z+dz*gap;}
+ }
+ const col=SPEC_CAST_COL.summoner,unit=new THREE.Group(),orb=kind==='wisp'||kind==='packWisp'||kind==='packShade',visual=new THREE.Group();unit.add(visual);
+ unit.userData.specKind=kind;unit.userData.specContext=specContext();
  unit.userData.visual=visual;unit.userData.orb=orb;
  const low=graphicsQuality==='low';
  const make=(geo,color,x,y,z,glow=.15)=>{
@@ -10018,7 +10060,7 @@ function specSummon(kind,x,z,cycles,interval,m,rad,size=1){
   mesh.position.set(x,y,z);visual.add(mesh);return mesh;
  };
  if(orb){
-  const tint=kind==='packWisp'?0x8fb6ff:0xb8f4ff;
+  const tint=kind==='packShade'?0xcaa7ef:kind==='packWisp'?0x8fb6ff:0xb8f4ff;
   const body=make(new THREE.IcosahedronGeometry(.30,1),tint,0,.84,0,.5);body.scale.set(.86,1.1,.86);
   for(const side of [-1,1]){
    const ear=make(new THREE.OctahedronGeometry(.19),0xe1fbff,side*.27,1.06,0,.4);ear.scale.set(.7,1.7,.65);ear.rotation.z=-side*.32;
@@ -10046,27 +10088,27 @@ function specSummon(kind,x,z,cycles,interval,m,rad,size=1){
   if(!low)make(new THREE.BoxGeometry(.28,.12,.045),trim,0,.55,.47,.3);
  }
  unit.position.set(x,GH(x,z),z);unit.scale.setScalar(size);scene.add(unit);specUnits.add(unit);column(x,z,col,.4);
- for(let i=0;i<cycles;i++)specLater(i*interval,()=>{if(!specUnits.has(unit))return;const near=nearest(8,unit.position),[tx,tz]=near?ctr(near):[x,z];if(orb){column(tx,tz,col,.23);specPulse(tx,tz,rad,m,col);}else specPulse(x,z,rad,m,col,{heavy:true,stun:.3});unit.rotation.y+=.6;});
+ for(let i=0;i<cycles;i++)specLater(i*interval,()=>{if(!specUnits.has(unit)||!specSameContext(unit.userData.specContext)||player.dead||inTown)return;const near=nearest(8,unit.position),[tx,tz]=near?ctr(near):[x,z];if(orb){column(tx,tz,col,.23);specPulse(tx,tz,rad,m,col);}else specPulse(x,z,rad,m,col,{heavy:true,stun:.3});unit.rotation.y+=.6;});
  later(cycles*interval+.5,()=>releaseSpecUnit(unit));
 }
 const SPEC_CAST={
  archComet(){const [x,z]=aimAt(9);column(x,z,0xff9b45,.5);specPulse(x,z,3.1,3.1,0xffa45f,{heavy:true});specLater(.35,()=>{column(x,z,0x98ddff,.5);specPulse(x,z,3.1,3,0x98ddff,{stun:.6});});},
- spiritSeed(){specOrb({target:nearest(8),size:1.5,mul:2.3,splash:1.5,stun:.8,col:0x89f4b7});},
- spiritGale(){const P=player,t=faceNear(8),a=P.face;for(const d of [-.32,0,.32])specOrb({a:a+d,home:false,pierce:true,col:0xb2fff1,size:1.9,mul:1.6,speed:15});},
+ spiritSeed(){specOrb({target:nearest(8),size:1.5,mul:3,splash:1.5,stun:.8,col:0x89f4b7});},
+ spiritGale(){const P=player,t=faceNear(8),a=P.face;for(const d of [-.32,0,.32])specOrb({a:a+d,home:false,pierce:true,col:0xb2fff1,size:1.9,mul:d===0?2.4:1.6,speed:15});},
  spiritHeal(){specHeal(.22);player.shieldT=Math.max(player.shieldT,2.5);specPulse(player.pos.x,player.pos.z,2.6,1.1,0x8df4a8);},
- spiritFrost(){specZone(0x8ef0d9,3.2,5,.6,1.15,.45);},
- spiritBloom(){specZone(0xb4ff95,4.2,5,.45,2.6,.25);},
+ spiritFrost(){specZone(0x8ef0d9,3.2,5,.6,1.25,.45);},
+ spiritBloom(){specZone(0xb4ff95,4.2,5,.45,2.8,.25);},
  gunPierce(){shot({target:nearest(10),home:false,pierce:true,size:.75,speed:42,range:12,mul:3,col:0xffe1a1,trail:0xffd040,heavy:true});SFX.gun(true);},
  gunBurst(){for(let i=0;i<5;i++)specLater(i*.105,()=>{shot({target:nearest(9),size:.65,speed:40,range:11,mul:1.25,col:0xffdfaf});SFX.gun(false);});},
  gunBomb(){specOrb({target:nearest(9),speed:19,size:1.6,mul:3.5,splash:2.6,stun:1.1,col:0xffae4a,heavy:true});},
  gunSnipe(){let t=null,h=-1;for(const e of enemies)if(e.alive&&Math.hypot(ctr(e)[0]-player.pos.x,ctr(e)[1]-player.pos.z)<11&&e.maxHp>h){t=e;h=e.maxHp;}shot({target:t||nearest(11),range:13,speed:48,size:.85,mul:8,col:0xfff3cd,heavy:true});},
  gunBarrage(){const [x,z]=aimAt(9);for(let i=0;i<8;i++)specLater(i*.19,()=>{for(let j=0;j<3;j++)fall(x+rand(-3,3),z+rand(-3,3),0xffd79a);specPulse(x,z,3.8,1.7,0xffb85a);SFX.gun(false);});},
- summonWisp(){const P=player;specSummon('wisp',P.pos.x+.9,P.pos.z+.6,3,.55,1.75,1.2,.85);},
+ summonWisp(){const P=player;specSummon('wisp',P.pos.x+.9,P.pos.z+.6,3,.55,1.5,1.2,.85);},
  summonGuardian(){const P=player,[x,z]=aimAt(6,2);P.shieldT=Math.max(P.shieldT,3);specSummon('guardian',x,z,2,.8,3.2,2.5,1.1);},
- summonPack(){const P=player;for(let i=0;i<3;i++){const a=i*2.094;specSummon('packWisp',P.pos.x+Math.sin(a)*1.5,P.pos.z+Math.cos(a)*1.5,2,.8,1.7,1.3,.8);}},
+ summonPack(){const P=player;for(let i=0;i<2;i++){const a=i*Math.PI;specSummon(i?'packShade':'packWisp',P.pos.x+Math.sin(a)*1.5,P.pos.z+Math.cos(a)*1.5,2,.8,1.7,1.3,.8);}},
  summonCircle(){const [x,z]=aimAt(8);specSummon('sentinel',x,z,5,.55,1.65,3.2,1.25);},
  summonTitan(){const [x,z]=aimAt(8);specSummon('titan',x,z,3,.9,4.6,4.3,2.1);},
- darkBolt(){specOrb({target:nearest(9),size:1.85,mul:2.7,splash:1.9,col:0xb56aff,heavy:true});},
+ darkBolt(){specOrb({target:nearest(9),size:1.85,mul:2.5,splash:1.9,col:0xb56aff,heavy:true});},
  darkDrain(){const t=nearest(7),[x,z]=t?ctr(t):[player.pos.x,player.pos.z];const n=hitArea(x,z,2.2,2.2);if(n)specHeal(.16);column(x,z,0xa05bff,.35);addFx(ringGeo,0xb36aff,x,.08,z,0,.4,.4,2.6,.8);},
  darkBind(){const P=player;specPulse(P.pos.x,P.pos.z,4.6,2.4,0x9a58db,{stun:2.5});},
  darkMiasma(){specZone(0x9c47cb,3.3,7,.43,1.3,.15);},
@@ -10239,7 +10281,7 @@ function playJobVfx(id){
 
 function castSkill(id) {
   const P = player;
-  if (!started || paused || P.dead || (skCd[id] || 0) > 0 || !skillList().includes(id)) return false;
+  if (!started || paused || P.dead || (skCd[id] || 0) > 0 || !skillList().includes(id) || !canSummonSkill(id)) return false;
   skCd[id] = DEV.nocd ? .3 : SK[id].cd * stat.cdr() * skCdMul(id); curSkMul = skPow(id); jobLegacyFxId=id;try { CAST[id](); } finally { curSkMul = 1;jobLegacyFxId=null; }
   const pz = { wave: 'thrust', judge: 'lunge', inferno: 'raise', starfall: 'raise', fortress: 'guard', heaven: 'raise', snipe: 'aim', arrowstorm: 'raise', trap: 'aim', tempest: 'aim', firewall: 'cast', phoenix: 'cast', prison: 'cast', absolute: 'raise', flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge', pierce: 'aim', volley: 'aim', fan: 'aim', boom: 'aim', storm: 'aim', rain: 'raise', fireball: 'cast', icebolt: 'cast', blaze: 'raise', blizzard: 'raise', nova: 'cast', kRush: 'lunge', kCleave: 'thrust', kCry: 'raise', aPow: 'aim', aTri: 'aim', aGlue: 'aim', aFocus: 'raise', aRain: 'raise', mEmber: 'cast', mFrost: 'cast', mSpark: 'raise', mShield: 'raise', mRock: 'raise' }[id] || specPose(id); if (pz) { P.pose = pz; P.poseT = 0; }
   P.motionSkill = Object.prototype.hasOwnProperty.call(SKILL_RIG,id) ? id : null; P.motionAge = 0;
@@ -10249,7 +10291,7 @@ function castSkill(id) {
   return true;
 }
 function updateSkills(dt) {
-  const P = player;
+  const P = player;pruneSpecUnits();
   for (const k in skCd) skCd[k] = Math.max(0, skCd[k] - dt);
   for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; curSkMul = timers[i].m || 1;jobLegacyFxId=timers[i].vfx||null;timers.splice(i, 1);try{f();}finally{curSkMul=1;jobLegacyFxId=null;} } }
   for (let i = projs.length - 1; i >= 0; i--) {
@@ -10292,7 +10334,7 @@ function updateSkills(dt) {
   if (P.stormN > 0 && (P.stormT -= dt) <= 0) {
     curSkMul = P.stormM || 1; P.stormN--; P.stormT = .13;
     const list = enemies.filter(e => e.alive && Math.hypot(ctr(e)[0] - P.pos.x, ctr(e)[1] - P.pos.z) < 6.5), t = list[(Math.random() * list.length) | 0];
-    if (t) { shot({ target: t, speed: 26, range: 9, mul: .9, col: 0xbfeeff, trail: 0x6ad8ff }); tone(1100, .03, 'triangle', .025, -500); }
+    if (t) { shot({ target: t, speed: 26, range: 9, mul: 1.05, col: 0xbfeeff, trail: 0x6ad8ff }); tone(1100, .03, 'triangle', .025, -500); }
     P.swing = 0; P.swingHit = true;
   }
   // 천검 난무
@@ -10303,7 +10345,7 @@ function updateSkills(dt) {
   }
   // 성스러운 빛
   if (P.holyN > 0 && (P.holyT -= dt) <= 0) {
-    curSkMul = P.holyM || 1; P.holyN--; P.holyT = .5; hitArea(P.pos.x, P.pos.z, 3.2, .9);
+    curSkMul = P.holyM || 1; P.holyN--; P.holyT = .5; hitArea(P.pos.x, P.pos.z, 3.2, 1);
     addFx(ringGeo, 0xfff1a0, P.pos.x, .08, P.pos.z, 0, .45, .3, 3.3, .75);
     for (let j = 0; j < 8; j++) glow.spawn({ x: P.pos.x + rand(-1.5, 1.5), y: .2, z: P.pos.z + rand(-1.5, 1.5), vy: rand(2, 3.5), g: 0, s: rand(.06, .11), life: .7, col: 0xfff1a0 });
   }
@@ -10315,7 +10357,12 @@ function updateSkills(dt) {
   // 자동 사용
   if (combatAuto && S.auto && started && !paused) for (const id of skillList()) {
     if ((skCd[id] || 0) > 0 || skOffId(id)) continue;
-    if (id === 'holy' ? P.hp < stat.maxHp() * .6 || nearest(SK[id].r) : nearest(SK[id].r)) { if (castSkill(id)) break; }
+    const hpRatio=P.hp/stat.maxHp();
+    const nearby=nearest(SK[id].r);
+    const ready=(id==='holy'||id==='spiritHeal') ? (hpRatio<.75 || (hpRatio<.95&&!!nearby))
+      : id==='fortress' ? (hpRatio<.90&&!!nearby)
+      : !!nearby;
+    if(ready){if(castSkill(id))break;}
   }
   heroFx(dt);
 }
@@ -10380,7 +10427,7 @@ function drawSkBadge() { const f = skFree(); const b = $('skB'); b.classList.tog
 function drawSkw() {
   fixSk(); const ids = slotIds(), f = skFree();
   tg($('skwAuto'),S.auto);$('skwAuto').setAttribute('aria-pressed',String(!!S.auto));
-  $('skwP').innerHTML = `${hasJob()?JOBS[S.job].names[0]+' 전용 스킬':'기본 스킬 · Lv50에 전직'}<br>남은 포인트 <b style="color:#ffd27a">${f}</b> · 10레벨마다 1점 · 최대 ${SK_MAX}레벨`;
+  $('skwP').innerHTML = `${hasJob()?JOBS[S.job].names[0]+' 전용 스킬':'기본 스킬 2개 · Lv10/20 · Lv50에 전직'}<br>남은 포인트 <b style="color:#ffd27a">${f}</b> · 10레벨마다 1점 · 최대 ${SK_MAX}레벨`;
   $('skwL').innerHTML = ids.map((id, i) => { const lv = S.sk[i], lock = topLv() < skReq(i);
     const nx = lv < SK_MAX ? `다음 레벨: 위력 +12%, 대기시간 -3%` : '최고 레벨';
     return `<div class="shr"><div class="ihd">${SKI[id]}<div><h3 style="color:${lv ? '#ffe3a0' : '#a89a80'}">${SK[id].n} <small>Lv ${lv}/${SK_MAX}</small></h3><p>${SK[id].d}<br>${lock ? `<span style="color:#ff8a7a">Lv ${skReq(i)}부터 배울 수 있어요</span>` : lv ? nx : '포인트 1점으로 배워요'}</p></div></div>
@@ -10403,7 +10450,7 @@ function openJob(){
  closeMenus();paused=true;input.pid=null;input.x=input.z=0;joy.style.display='none';pickedJob=null;
  const box=$('jobC');box.innerHTML='';
  $('jobT').textContent=S.jobResetPending?'운명의 전직 · 계열 재선택':'Lv 50 · 전직 선택';
- $('jobP').textContent=S.jobResetPending?'주문서 사용 완료. 스킬 포인트 '+skFree()+'점을 새 계열에서 다시 배분하세요.':'전직 스킬은 50·100·200·300·400레벨에 해금되며 기존 스킬 포인트는 유지돼요. 이후 전직 변경은 운명의 전직 주문서로 가능해요.';
+ $('jobP').textContent=S.jobResetPending?'주문서 사용 완료. 스킬 포인트 '+skFree()+'점을 새 계열에서 다시 배분하세요.':'전직 스킬은 '+JOB_SK_LEVELS.join('·')+'레벨에 해금되며 기존 스킬 포인트는 유지돼요. 이후 전직 변경은 운명의 전직 주문서로 가능해요.';
  const names=Object.keys(JOBS).filter(k=>JOBS[k].cls===CUR);
  names.forEach(k=>{
   const J=JOBS[k],b=document.createElement('button');b.type='button';b.className='jc o';b.dataset.job=k;
@@ -10572,6 +10619,7 @@ function updateEnemy(e, dt) {
   e.biteCd -= dt; e.chargeCd -= dt; e.st -= dt; e.webCd = (e.webCd ?? rand(.4, 1.4)) - dt;
   const reach = e.r + P.r + .3;
   const dun = !!e.zone.dungeon, nav = dun ? dunNav(ecx, ecz, P.pos.x, P.pos.z) : null;
+  if(e.bossCcLock>0)e.bossCcLock=Math.max(0,e.bossCcLock-dt);
   if (e.stun > 0) {
     e.stun -= dt; e.bite = -1; if (e.state === 'wind' || e.state === 'charge') { e.state = 'chase'; e.wind = 0; }
     if (Math.random() < dt * 6) glow.spawn({ x: e.pos.x + rand(-.3, .3), y: e.h.height + .1, z: e.pos.z + rand(-.3, .3), vx: rand(-.5, .5), vy: .5, vz: rand(-.5, .5), g: 0, s: .09, life: .5, col: 0xfff27a });
