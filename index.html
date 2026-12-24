@@ -709,7 +709,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.47</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.48</span></footer>
       </section>
     </div>
   </div>
@@ -2510,11 +2510,11 @@ const MOTION_KEYS = {
   whirl:[0,'wideCut',.85,.17,'heavyBack',1,.32,'heavyCut',1,.51,'heavyLow',.8,.7,'heavyLow',0],
   dash:[0,'charge',.78,.13,'charge',1,.24,'heavyCut',.85,.41,'heavyBack',.7,.60,'heavyLow',0],
   blades:[0,'heavyUp',.92,.13,'heavyCut',1,.26,'heavyBack',.92,.39,'heavyCut',1,.52,'heavyBack',.91,.65,'heavyCut',1,.78,'heavyBack',.93,.91,'heavyCut',1,1.08,'heavyLow',.65,1.23,'heavyLow',0],
-  wave:[0,'heavyCut',.84,.09,'heavyUp',.79,.18,'wideCut',.99,.28,'heavyBack',.83,.36,'heavyCut',1,.52,'heavyLow',.77,.73,'heavyLow',0],
-  judge:[0,'charge',.82,.15,'charge',1,.27,'heavyUp',1,.40,'heavyCut',1,.57,'heavyLow',.94,.91,'heavyLow',0]
+  wave:[0,'heavyBack',.76,.12,'heavyUp',.94,.20,'heavyUp',1,.27,'heavyCut',1,.42,'heavyLow',.90,.65,'heavyLow',0],
+  judge:[0,'heavyLow',.65,.14,'heavyBack',.94,.23,'heavyUp',1,.31,'heavyCut',1,.47,'heavyLow',.88,.75,'heavyLow',0]
  },
  magic: {
-  flame:[0,'bladeAim',.74,.105,'bladeAim',1,.20,'starCut',.88,.43,'bladeDraw',.6,.62,'bladeDraw',0],
+  flame:[0,'bladeDraw',.78,.105,'bladeDraw',1,.18,'starCut',1,.33,'starCut',.7,.51,'bladeDraw',.25,.62,'bladeDraw',0],
   thunder:[0,'sigil',.85,.075,'callSky',1,.24,'bladeAim',.9,.39,'sigil',.7,.66,'bladeDraw',0],
   meteor:[0,'callSky',.82,.16,'callSky',1,.40,'sigil',.88,.68,'inscribe',1,.91,'bladeAim',.68,1.19,'bladeDraw',0],
   inferno:[0,'inscribe',.84,.13,'inscribe',1,.33,'sigil',.9,.54,'starCut',1,.77,'sigil',.87,1.05,'bladeDraw',0],
@@ -4376,12 +4376,12 @@ const MODEL_FACTORY = {
   _flash(mats) { return v => { for (const m of mats) { if (v > 0) m.emissive.setScalar(v * .95); else if (m.userData.glow) m.emissive.setHex(m.userData.glow).multiplyScalar(.55); else m.emissive.setScalar(0); } }; },
 
   /* Same animation rig, class-specific geometry authored for each 50-level transformation. */
-  hero(look = 0, cls = 'knight', selectedBranch = null, selectedCostume = null, selectedGender = 'female') {
+  hero(look = 0, cls = 'knight', selectedBranch = null, selectedCostume = null, selectedGender = 'female', selectedWeaponType = 'gun') {
     const gender=selectedGender==='male'?'male':'female',male=gender==='male';
     const costume=isCostumeId(selectedCostume)?selectedCostume:null;
     const L10 = clamp(Math.trunc(look), 0, 10), K = cls === 'knight', A = cls === 'archer', M = cls === 'mage';
     const [, D, G, CAPE, LUX, Helm, Coat, Arms] = FORM_PROFILES[cls][L10];
-    const branch=heroBranch(cls,selectedBranch,L10);
+    const branch=heroBranch(cls,selectedBranch,L10),weaponType=branch==='gunner'&&selectedWeaponType==='gunlong'?'gunlong':'gun';
     const D2 = shade(D, .25), D3 = shade(D, -.42), G2 = shade(G, -.35), C2 = shade(CAPE,.23);
     const W = shade(G,.58), SKIN = 0xf0c49c, HAIR = K ? 0xad432b : A ? 0xc88f46 : 0xd4cedf;
     const mats = new Map(), OWN = new Set();
@@ -5594,9 +5594,9 @@ const MODEL_FACTORY = {
       ];
       let [steel,bright,green,gold,bladeW,bladeLen,capeLen]=knightTiers[L10];
       const colorMix=(a,b,t)=>new THREE.Color(a).lerp(new THREE.Color(b),t).getHex();
-      if(branch==='berserker'){green=colorMix(green,0x782e2c,.65);gold=colorMix(gold,0xbe7650,.40);bladeW*=1.18;capeLen*=.72;}
-      if(branch==='magic'){green=colorMix(green,0x594077,.70);gold=colorMix(gold,0xbaa1d9,.45);bladeW*=.83;bladeLen*=1.04;}
-      if(branch==='paladin'){steel=colorMix(steel,0xbdc6c5,.35);bright=colorMix(bright,0xf1e6c9,.30);green=colorMix(green,0x9e9366,.48);gold=colorMix(gold,0xd9b772,.60);capeLen*=1.06;}
+      if(branch==='berserker'){green=colorMix(green,0x782e2c,.65);gold=colorMix(gold,0xbe7650,.40);bladeW=Math.max(.125,bladeW*1.88);bladeLen*=1.30;capeLen*=.72;}
+      if(branch==='magic'){green=colorMix(green,0x594077,.70);gold=colorMix(gold,0xbaa1d9,.45);bladeW=Math.max(.049,bladeW*.84);bladeLen*=.67;}
+      if(branch==='paladin'){steel=colorMix(steel,0xbdc6c5,.35);bright=colorMix(bright,0xf1e6c9,.30);green=colorMix(green,0x9e9366,.48);gold=colorMix(gold,0xd9b772,.60);bladeW=Math.max(.065,bladeW*.96);bladeLen*=.82;capeLen*=1.06;}
       if(costume){
         const c=COSTUME_SETS[costume];steel=colorMix(steel,c.col,.52);bright=colorMix(bright,c.trim,.40);green=c.deep;gold=c.trim;
       }
@@ -5789,36 +5789,67 @@ const MODEL_FACTORY = {
         shape(el,[[-.065,.071],[.065,.071],[.081,.023],[.05,-.077],[-.05,-.077],[-.081,.023]],.025,steel,0,-.123,.088,.008);
         stroke(el,[0,-.063,.113],[0,-.189,.105],.012,bright);
         P(el,.155,.044,.161,gold,0,-.194,0);
-        sphere(el,leather,0,-.232,.018,.077,.078,.069,10);
-        for(let j=0;j<3;j++)P(el,.038,.042,.034,boot,-.043+j*.043,-.253,.065);
-        return {sh,el};
+        const wrist=branch==='berserker'?group(el,0,-.243,.050):null;
+        const palmParent=wrist||el,wy=wrist?.243:0,wz=wrist?-.050:0;
+        sphere(palmParent,leather,0,-.232+wy,.018+wz,.077,.078,.069,10);
+        for(let j=0;j<3;j++)P(palmParent,.038,.042,.034,boot,-.043+j*.043,-.253+wy,.065+wz);
+        return {sh,el,wrist};
       };
       const AL=arm(1),AR=arm(-1);
       if(branch==='paladin'){
-        const buck=group(AL.el,.035,-.105,.142);buck.rotation.y=.13;
-        const shield=[[-.145,.145],[-.08,.161],[.08,.161],[.145,.145],[.13,-.035],[.063,-.13],[0,-.17],[-.063,-.13],[-.13,-.035]];
-        curvedPlate(buck,shield,bright,0,0,0,.037);
-        curvedPlate(buck,shield.map(([x,y])=>[x*.82,y*.82]),steel,0,0,.03,.018);
-        stroke(buck,[0,.119,.054],[0,-.108,.054],.016,gold);stroke(buck,[-.085,.037,.054],[.085,.037,.054],.016,gold);
+        // DGR_PALADIN_HEATER_V47 — visual shield attached to forearm, not an equipment slot.
+        const buck=group(AL.el,.045,-.116,.172);buck.name='DGR_PALADIN_SHIELD_V47';buck.rotation.y=.10;
+        const shield=[[-.239,.211],[-.127,.263],[.127,.263],[.239,.211],[.225,-.078],[.130,-.205],[0,-.315],[-.130,-.205],[-.225,-.078]];
+        curvedPlate(buck,shield,bright,0,0,0,.055);
+        curvedPlate(buck,shield.map(([x,y])=>[x*.86,y*.85]),steel,0,0,.040,.026);
+        curvedPlate(buck,shield.map(([x,y])=>[x*.70,y*.68]),0x776e4c,0,0,.061,.011);
+        // Fine gilt cross and center boss; discreet rivets, no neon or aura.
+        stroke(buck,[0,.178,.081],[0,-.212,.081],.022,gold);stroke(buck,[-.141,.045,.081],[.141,.045,.081],.022,gold);
+        sphere(buck,bright,0,.045,.092,.040,.040,.019,10);
+        for(const y of [.178,-.053])for(const sg of [-1,1])sphere(buck,gold,sg*.171,y,.063,.015,.015,.014,8);
+        // Back straps and solid grip are mounted to the same moving forearm.
+        P(buck,.20,.064,.047,leather,0,.077,-.055);
+        P(buck,.19,.066,.048,leather,0,-.13,-.055);
+        P(buck,.061,.142,.067,leather,-.038,-.078,-.078);
       }
       // Sword geometry follows the existing animation and has no forced glow.
-      const sword=group(AR.el,0,-.269,.037);
-      P(sword,.065,.195,.066,leather,0,-.011,0);
-      for(let j=0;j<5;j++)P(sword,.069,.014,.071,0x9b7652,0,-.091+j*.034,0,0);
-      sphere(sword,steel,0,-.134,0,.062,.047,.047);
-      shape(sword,[[-.184,.023],[-.175,-.031],[-.064,-.021],[0,.0],[.064,-.021],[.175,-.031],[.184,.023],[.08,.046],[0,.032],[-.08,.046]],.045,bright,0,.103,0,.008);
+      const heavy=branch==='berserker',short=branch==='magic',holy=branch==='paladin';
+      const sword=group(AR.el,0,heavy?-.243:-.269,heavy?.050:.037);
+      sword.userData.specialtyWeapon=heavy?'greatsword':short?'spellblade':holy?'holyblade':'sword';
+      if(heavy){
+        // Both hands occupy the extended hilt: right at origin, left at −.185.
+        P(sword,.078,.390,.080,leather,0,-.085,0);
+        for(let j=0;j<10;j++)P(sword,.082,.014,.084,0xa27c52,0,-.263+j*.035,0,0);
+        sphere(sword,steel,0,-.306,0,.080,.058,.064);
+        shape(sword,[[-.266,.024],[-.238,-.039],[-.102,-.027],[0,-.004],[.102,-.027],[.238,-.039],[.266,.024],[.107,.057],[0,.040],[-.107,.057]],.064,bright,0,.103,0,.010);
+      }else if(short||holy){
+        const hw=short?.124:.158;
+        P(sword,.064,.171,.066,leather,0,-.014,0);
+        for(let j=0;j<5;j++)P(sword,.068,.012,.070,0x9b7652,0,-.085+j*.029,0);
+        sphere(sword,short?greenLight:gold,0,-.121,0,.051,.043,.042);
+        shape(sword,[[-hw,.018],[-hw*.91,-.033],[-.049,-.019],[0,0],[.049,-.019],[hw*.91,-.033],[hw,.018],[hw*.55,.044],[0,.031],[-hw*.55,.044]],.045,bright,0,.103,0,.006);
+        if(short)shape(sword,[[0,.031],[.026,0],[0,-.031],[-.026,0]],.012,greenLight,0,.121,.032,.002);
+      }else{
+        P(sword,.065,.195,.066,leather,0,-.011,0);
+        for(let j=0;j<5;j++)P(sword,.069,.014,.071,0x9b7652,0,-.091+j*.034,0,0);
+        sphere(sword,steel,0,-.134,0,.062,.047,.047);
+        shape(sword,[[-.184,.023],[-.175,-.031],[-.064,-.021],[0,.0],[.064,-.021],[.175,-.031],[.184,.023],[.08,.046],[0,.032],[-.08,.046]],.045,bright,0,.103,0,.008);
+      }
       const w=bladeW,l=bladeLen;
       let blade=[[-w,0],[w,0],[w*.95,l*.715],[w*.59,l*.888],[0,l],[-w*.59,l*.888],[-w*.95,l*.715]];
       if([2,4,9].includes(L10)){const bend=L10===9?.025:L10===4?.015:0;blade=[[-w*.75,0],[w*.75,0],[w*1.10,l*.28],[w*1.02,l*.58],[w*.55+bend,l*.86],[bend,l],[-w*.54+bend,l*.86],[-w*1.04,l*.57],[-w*1.10,l*.28]];}
-      if(L10===8||branch==='berserker')blade=[[-w,0],[w,0],[w*1.11,l*.19],[w*.95,l*.80],[w*.58,l*.94],[0,l],[-w*.58,l*.94],[-w*.95,l*.80],[-w*1.11,l*.19]];
-      shape(sword,blade,.028,steel,0,.15,0,.005);
+      if(L10===8||heavy)blade=[[-w,0],[w,0],[w*1.11,l*.19],[w*.95,l*.80],[w*.58,l*.94],[0,l],[-w*.58,l*.94],[-w*.95,l*.80],[-w*1.11,l*.19]];
+      if(short)blade=[[-w,0],[w,0],[w*.91,l*.72],[w*.47,l*.90],[0,l],[-w*.47,l*.90],[-w*.91,l*.72]];
+      if(holy)blade=[[-w,0],[w,0],[w*.89,l*.77],[w*.59,l*.91],[0,l],[-w*.59,l*.91],[-w*.89,l*.77]];
+      shape(sword,blade,heavy?.044:.028,steel,0,.15,0,heavy?.008:.005);
+      sword.userData.specialtyBlade=[w*2,l];
       for(const side of [-1,1]){
-        shape(sword,[[0,0],[w*.885,0],[w*.805,l*.707],[0,l]],.009,bright,0,.15,side*.021,.002);
-        shape(sword,[[0,0],[-w*.885,0],[-w*.805,l*.707],[0,l]],.009,mid,0,.15,side*.021,.002);
-        if(L10>=5||branch==='magic')for(let i=0;i<3;i++)shape(sword,[[0,.036],[.012,0],[0,-.036],[-.012,0]],.004,greenLight,0,.31+i*.16,side*.029,.001);
+        shape(sword,[[0,0],[w*.885,0],[w*.805,l*.707],[0,l]],.009,bright,0,.15,side*(heavy?.030:.021),.002);
+        shape(sword,[[0,0],[-w*.885,0],[-w*.805,l*.707],[0,l]],.009,mid,0,.15,side*(heavy?.030:.021),.002);
+        if(L10>=5||short)for(let i=0;i<3;i++)shape(sword,[[0,branch?.028:.036],[.012,0],[0,branch?-.028:-.036],[-.012,0]],.004,greenLight,0,branch?.15+l*(.18+i*.19):.31+i*.16,side*(heavy?.037:.029),.001);
       }
-      const core=P(sword,.012,l*.854,.009,edge,0,.15+l*.455,.03);
-      if(L10===7||L10===10||branch==='paladin')sphere(sword,gold,0,-.134,0,.052,.036,.037);
+      const core=P(sword,heavy?.020:.012,l*.854,.009,edge,0,.15+l*.455,heavy?.039:.03);
+      if((L10===7||L10===10||holy)&&!heavy&&!short)sphere(sword,gold,0,-.134,0,.052,.036,.037);
       // Blade face rotates along the weapon's own length; hand and grip point stay fixed.
       // Turn the entire blade, guard, grip and pommel together, without changing attack timing.
       const bladeAxis=group(null);bladeAxis.name='DGR_BLUE_BLADE_EDGE_UP';
@@ -6045,13 +6076,29 @@ const MODEL_FACTORY = {
       const AL=arm(1),AR=arm(-1);
       // The real staff uses the game's existing hand anchor, core and FX positions.
       const sword=group(AR.el,0,-.269,.037),staff=group(sword);
-      const y=.835+L10*.022;
-      loft(staff,[[-.42,.026,.025],[-.34,.034,.034],[.16,.033,.035],[.55,.029,.03],[y-.09,.034,.034]],shade(lining,-.12),12);
-      for(let j=0;j<3;j++)P(staff,.070,.028,.072,trim,0,-.27+j*.21,0);
-      P(staff,.096,.071,.099,trim,0,y-.13,0);
+      // DGR_SUMMONER_SHORT_WAND_V1: one-handed wand, retained grip and real core anchor.
+      const wand=branch==='summoner';
+      const y=wand?.63+L10*.014:.835+L10*.022;
+      if(wand){
+        loft(staff,[[-.20,.026,.027],[-.20+.03,.038,.036],[.032,.035,.037],[y*.52,.029,.030],[y-.045,.026,.027]],shade(lining,-.12),12);
+        P(staff,.073,.042,.074,trim,0,-.20+.024,0);P(staff,.065,.030,.066,trim,0,.087,0);
+        P(staff,.067,.042,.067,trim,0,y-.051,0);
+      }else{
+        loft(staff,[[-.42,.026,.025],[-.34,.034,.034],[.16,.033,.035],[.55,.029,.03],[y-.09,.034,.034]],shade(lining,-.12),12);
+        for(let j=0;j<3;j++)P(staff,.070,.028,.072,trim,0,-.27+j*.21,0);
+        P(staff,.096,.071,.099,trim,0,y-.13,0);
+      }
       let core;
       const cY=y+.03;const small=.072+L10*.0025;
-      if(motif==='orb'){
+      if(wand){
+        // Compact gem tip and progressively refined summoning-focus leaves.
+        core=makeGem(staff,0,cY,0,.078+L10*.002,.108+L10*.004,.078+L10*.0015,jewel);
+        for(const side of [-1,1]){
+          stroke(staff,[0,y-.072,0],[side*(.078+L10*.003),cY-.017,0],.016,trim);
+          if(L10>=4)stroke(staff,[side*(.078+L10*.003),cY-.017,0],[side*.078,cY+.070,0],.012,bright);
+        }
+        if(L10>=7)ring(staff,0,cY-.006,0,.103,.014,trim).rotation.y=.6;
+      } else if(motif==='orb'){
         core=sphere(staff,jewel,0,cY,0,.093,.102,.093,16);
         for(const s of [-1,1])stroke(staff,[s*.057,y-.1,0],[s*.086,cY+.025,0],.024,trim);
       } else if(motif==='prism'){
@@ -6103,7 +6150,7 @@ const MODEL_FACTORY = {
           const q=group(upper,.183,.797,.158);q.rotation.z=-.23;
           shape(q,[[0,.065],[.054,.02],[.033,-.038],[0,-.072],[-.036,-.037],[-.052,.023]],.020,cl,0,-.053,.018,.005);
           stroke(q,[0,.008,.031],[0,-.091,.031],.011,hi);
-          ring(staff,0,y-.075,0,.072,.01,hi).rotation.x=Math.PI/2;
+          ring(staff,0,y-.075,0,wand?.051:.072,.01,hi).rotation.x=Math.PI/2;
         } else if(branch==='darkmage'){
           const q=strip(upper,-.13,1.09,.170,[[-.046,.06],[.04,.06],[.052,-.27],[.013,-.31],[-.05,-.26]],low,false);
           q.rotation.z=-.11;ring(q,0,-.17,.015,.03,.007,hi,Math.PI*1.4).rotation.z=.65;
@@ -6120,7 +6167,7 @@ const MODEL_FACTORY = {
         // Soft tapered hood nest behind hair rather than concealing the character.
         const hood=shape(head,[[-.113,.032],[-.087,.126],[0,.181],[.088,.126],[.118,.032],[.099,-.077],[.04,-.103],[-.075,-.097]],.09,lining,0,.192,-.075,.011);
       }
-      const fx0=cY-.11,fx1=cY+.12,tipY=cY,nock=null,bowStr=null;
+      const fx0=cY-(wand?.09:.11),fx1=cY+(wand?.125:.12),tipY=cY,nock=null,bowStr=null;
       return {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr};
     };
 
@@ -6352,13 +6399,25 @@ const MODEL_FACTORY = {
       if(branch==='gunner'){
         // Preserve the existing fictional gemstone caster and its aim contract, not a real firearm.
         const [,cl,hi,low]=CHIBI_BRANCH_VARIANTS.gunner;
-        P(sword,.463,.151,.145,cl,-.123,.068,0);
-        P(sword,.278,.071,.134,low,-.243,.103,0);
-        P(sword,.115,.194,.173,hi,-.377,.068,0);
-        P(sword,.258,.066,.146,cl,.106,.031,.006);
-        P(sword,.111,.155,.147,low,.211,.011,0);
-        P(sword,.094,.134,.147,low,-.075,-.069,0,-.22);
-        core=gem(sword,-.428,.068,.002,.076,.088,.086,hi);
+        if(weaponType==='gunlong'){
+          // Slender long-range magical crystal focus, grip and animation pivots unchanged.
+          P(sword,.64,.095,.109,cl,-.228,.068,0);
+          P(sword,.46,.035,.079,low,-.365,.115,0);
+          P(sword,.13,.157,.142,hi,-.542,.068,0);
+          P(sword,.26,.065,.146,cl,.012,.031,.006);
+          P(sword,.112,.153,.147,low,.146,.010,0);
+          P(sword,.094,.134,.147,low,-.075,-.069,0,-.22);
+          P(sword,.085,.128,.133,0x596f80,-.39,.068,0);
+          core=gem(sword,-.642,.068,.002,.095,.077,.071,0x9bc8dd);
+        }else{
+          P(sword,.463,.151,.145,cl,-.123,.068,0);
+          P(sword,.278,.071,.134,low,-.243,.103,0);
+          P(sword,.115,.194,.173,hi,-.377,.068,0);
+          P(sword,.258,.066,.146,cl,.106,.031,.006);
+          P(sword,.111,.155,.147,low,.211,.011,0);
+          P(sword,.094,.134,.147,low,-.075,-.069,0,-.22);
+          core=gem(sword,-.428,.068,.002,.076,.088,.086,hi);
+        }
         nock=group(sword);nock.visible=false;bowStr=null;fx0=-.09;fx1=.125;tipY=.068;
       }else{
         const depth=[.18,.21,.17,.245,.25,.23,.28,.25,.285,.265,.28][L10];
@@ -6554,13 +6613,13 @@ const MODEL_FACTORY = {
       strEnd.set(strX,y,0);strDir.set(xmid,ymid,zmid).sub(strEnd);const len=strDir.length();
       o.position.copy(strEnd).addScaledVector(strDir,.5);o.scale.y=Math.max(.001,len);o.quaternion.setFromUnitVectors(strYAxis,strDir.normalize());
     };
-    const armIK=(arm,target,weight,side,bowElbow=false)=>{
+    const armIK=(arm,target,weight,side,bowElbow=false,heavyElbow=false)=>{
       if(weight<.002)return;
       // target in world space -> upper local; two-bone IK with elbow pole pointing out from torso.
       upper.worldToLocal(tmpV.copy(target));armD.copy(tmpV).sub(arm.sh.position);
       const a=-arm.el.position.y,b=Math.hypot(.243,.050),dist=Math.max(.001,armD.length());armD.multiplyScalar(1/dist);
       const d=clamp(dist,Math.abs(a-b)+.018,a+b-.008),along=(a*a-b*b+d*d)/(2*d),height=Math.sqrt(Math.max(0,a*a-along*along));
-      if(bowElbow&&side===-1)pole.set(-1,.34,.22);else pole.set(side,side===-1?.60:-.26,side===-1?.80:-.25);
+      if(heavyElbow)pole.set(side,-.52,.10);else if(bowElbow&&side===-1)pole.set(-1,.34,.22);else pole.set(side,side===-1?.60:-.26,side===-1?.80:-.25);
       pole.addScaledVector(armD,-pole.dot(armD));
       if(pole.lengthSq()<.001)pole.set(0,-1,0).addScaledVector(armD,armD.y);
       pole.normalize();elbowV.copy(armD).multiplyScalar(along).addScaledVector(pole,height);
@@ -6570,6 +6629,179 @@ const MODEL_FACTORY = {
       arm.sh.quaternion.slerp(qWork,weight);arm.el.quaternion.slerp(qEl,weight);
       arm.sh.updateWorldMatrix(true,true);
     };
+    /* DGR_TWO_HAND_KNIGHT_V47 — purely cosmetic IK on existing moving skeleton.
+       Place both palms on the extended grip when drawn, keeping authored blade orientation.
+       The two reach spheres overlap across the torso; no animation/time/damage rules changed. */
+    const greatR=new THREE.Vector3(),greatOff=new THREE.Vector3(),greatL=new THREE.Vector3(),greatG=new THREE.Vector3(),
+      greatTemp=new THREE.Vector3(),greatGoal=new THREE.Vector3(),greatQ=new THREE.Quaternion(),greatParent=new THREE.Quaternion();
+    // DGR_WEIGHTED_RIG_V50 — original stylized game motion, inspired only by official reference silhouette and weight.
+    // t, grip x/y/z, sword yaw/pitch/roll, chest yaw/pitch/roll, pelvis yaw, center x, knee softening,
+    // left/right foot outward spread, left/right fore/aft stagger, shoulder forward shift
+    const greatDir=new THREE.Vector3(),greatAxis=new THREE.Vector3(0,1,0),greatLocalQ=new THREE.Quaternion(),greatWorldQ=new THREE.Quaternion();
+    const greatEuler=new THREE.Euler(),greatYawQ=new THREE.Quaternion(),greatRollQ=new THREE.Quaternion();
+    const grReady=[0,-.05,1.04,.34,-.60,.09,.10,-.12,.09,-.025,-.07,-.03,.10,.085,.085,.10,-.08,.012];
+    const greatChop=[
+      grReady,
+      [.13,-.10,1.14,.29,-.92,.38,.12,-.28,.20,-.05,-.18,-.07,.19,.115,.105,.12,-.12,.018],
+      [.28,-.15,1.28,.24,-1.16,.64,.18,-.53,.12,-.10,-.28,-.10,.24,.145,.115,.13,-.13,.035],
+      [.35,-.12,1.22,.29,-.95,.47,.10,-.43,.17,-.06,-.17,-.07,.26,.15,.12,.13,-.13,.040],
+      [.42,.00,1.07,.40,.33,-.03,-.14,.34,.42,.075,.20,.065,.29,.15,.12,.13,-.13,.04],
+      [.55,.16,.91,.30,1.16,-.42,-.21,.59,.47,.16,.29,.105,.31,.15,.12,.13,-.13,.035],
+      [.70,.145,.95,.32,1.03,-.23,-.13,.38,.35,.10,.18,.07,.25,.13,.11,.12,-.10,.026],
+      [.83,.095,1.02,.32,.79,-.06,-.08,.25,.19,.045,.12,.04,.17,.105,.09,.10,-.085,.017],
+      [1,.05,1.04,.34,.60,.09,-.10,.12,.09,.025,.07,.03,.10,.085,.085,.10,-.08,.012]];
+    const greatSweep=greatChop.map(r=>[r[0],-r[1],r[2],r[3],-r[4],r[5],-r[6],-r[7],r[8],-r[9],-r[10],-r[11],r[12],r[14],r[13],-r[16],-r[15],r[17]]);
+    let greatPrev=0;
+    // Preserve original shoulder anchors, with branch-only clavicle glide during the new clip.
+    const greatLShoulder=AL.sh.position.clone(),greatRShoulder=AR.sh.position.clone();
+    const waistPivot=new THREE.Vector3(0,.79,0),waistShift=new THREE.Vector3();
+    const wristQ=new THREE.Quaternion(),wristParentQ=new THREE.Quaternion();
+    // DGR_WEIGHTED_BLADE_ROLL_V48: cosmetic axial roll only. Blade geometry lies in the
+    // sword's local YZ plane; place its broad face normal (+X) toward world up during the sweep.
+    // Preserve the exact existing longitudinal blade direction, grip targets, and timing.
+    const flatY=new THREE.Vector3(),flatX=new THREE.Vector3(),flatZ=new THREE.Vector3(),flatOldX=new THREE.Vector3();
+    const flatM=new THREE.Matrix4(),flatQ=new THREE.Quaternion();
+    let flatSign=1,flatLastPhase=-1;
+    // Nonuniform Hermite interpolation: continuous velocity through passing poses,
+    // eased endpoints and intentional hang/settle around anticipation and recovery.
+    function heavyFrame(s){
+      if(s.atk<0)return (greatPrev%2?greatSweep:greatChop).at(-1);
+      const t=clamp(s.atk,0,1),frames=(s.combo||0)%2?greatSweep:greatChop;
+      let i=1;while(i<frames.length-1&&t>frames[i][0])i++;
+      const a=frames[i-1],b=frames[i],p=frames[Math.max(0,i-2)],n=frames[Math.min(frames.length-1,i+1)];
+      const dt=b[0]-a[0],u=clamp((t-a[0])/dt,0,1),u2=u*u,u3=u2*u;
+      return a.map((v,j)=>{
+        if(!j)return t;
+        const m0=i===1?0:(b[j]-p[j])/(b[0]-p[0]);
+        const m1=i===frames.length-1?0:(n[j]-a[j])/(n[0]-a[0]);
+        const q=(2*u3-3*u2+1)*v+(u3-2*u2+u)*dt*m0+(-2*u3+3*u2)*b[j]+(u3-u2)*dt*m1;
+        return clamp(q,Math.min(v,b[j])-.025,Math.max(v,b[j])+.025);
+      });
+    }
+    function greatswordHands(dt,s,active){
+      if(!K||branch!=='berserker'||s.dead||s.hurt>.45||(!active&&!(stowBlend<.04&&unsheathedHold>dt)))return;
+      root.updateWorldMatrix(true,true);sword.getWorldQuaternion(greatQ);
+      sword.localToWorld(greatG.set(0,0,0));upper.worldToLocal(greatG);
+      if(!s.motionSkill&&!s.pose){
+        const k=heavyFrame(s);
+        // Grip is driven by the clip from draw through recovery; never blend toward the one-hander FK.
+        greatG.set(k[1],k[2],k[3]);
+        greatLocalQ.setFromEuler(greatEuler.set(Math.PI/2-k[5],0,0));
+        greatLocalQ.premultiply(greatYawQ.setFromAxisAngle(greatAxis,k[4]));
+        greatLocalQ.multiply(greatRollQ.setFromAxisAngle(greatAxis,k[6]));
+        upper.getWorldQuaternion(greatWorldQ).multiply(greatLocalQ);
+        greatQ.copy(greatWorldQ);
+        if(s.atk>=0){
+          const phase=clamp(s.atk,0,1);
+          flatY.set(0,1,0).applyQuaternion(greatQ).normalize();
+          // DGR_GREAT_AXIS_FLAT_V48: level the long axis as well as blade face
+          // for the active basic swing; retain the original horizontal heading.
+          // The following grip solver computes the lower palm from this orientation.
+          if(flatY.x*flatY.x+flatY.z*flatY.z>.05) flatY.y=0;
+          flatY.normalize();
+          // A sloped longitudinal arc cannot be perfectly planar. Project up onto
+          // its perpendicular plane for the closest possible flat face, without changing that arc.
+          flatX.set(0,1,0).addScaledVector(flatY,-flatY.y);
+          if(flatX.lengthSq()>1e-5){
+            flatX.normalize();
+            if(flatLastPhase<0||phase<flatLastPhase||phase<.25){
+              flatOldX.set(1,0,0).applyQuaternion(greatQ);
+              flatSign=flatOldX.dot(flatX)>=0?1:-1;
+            }
+            flatX.multiplyScalar(flatSign);flatZ.crossVectors(flatX,flatY).normalize();
+            flatM.makeBasis(flatX,flatY,flatZ);flatQ.setFromRotationMatrix(flatM);
+            // Full flatten at the existing normalized .42 impact; ease out during recovery.
+            // Since both orientations share local +Y, this slerp is axial roll only.
+            const flatWeight=sm(.25,.40,phase)*(1-sm(.68,.88,phase));
+            greatQ.slerp(flatQ,flatWeight);
+          }
+          flatLastPhase=phase;
+        }else flatLastPhase=-1;
+        // Compute lower palm from the actual resulting quaternion, not the old one.
+        greatOff.set(0,-.185,0).applyQuaternion(greatQ);
+        upper.getWorldQuaternion(greatParent).invert();greatOff.applyQuaternion(greatParent);
+      } else {
+        sword.localToWorld(greatOff.set(0,-.185,0));upper.worldToLocal(greatOff);greatOff.sub(greatG);
+      }
+      greatR.copy(AR.sh.position);greatL.copy(AL.sh.position).sub(greatOff);
+      // Project the top hand toward the shared reachable volume without snapping the sword.
+      // Keep grip forward of the cuirass; no face/torso penetration.
+      greatG.z=Math.max(greatG.z,.16);greatG.y=clamp(greatG.y,.80,1.62);
+      const reach=.478,limit=c=>{greatTemp.copy(greatG).sub(c);if(greatTemp.length()>reach)greatG.copy(c).add(greatTemp.setLength(reach));};
+      for(let j=0;j<8;j++){limit(greatR);limit(greatL);}
+      upper.localToWorld(greatGoal.copy(greatG));armIK(AR,greatGoal,1,-1,false,!s.motionSkill&&!s.pose);
+      sword.parent.getWorldQuaternion(greatParent).invert();sword.quaternion.copy(greatQ).premultiply(greatParent);
+      sword.updateWorldMatrix(true,true);sword.localToWorld(greatGoal.set(0,-.185,0));armIK(AL,greatGoal,1,1,false,!s.motionSkill&&!s.pose);
+      // Wrist pivots are independently oriented to the same held fantasy prop without shifting the palm target.
+      if(!s.motionSkill&&!s.pose){
+        for(const a of [AR,AL])if(a.wrist){
+          a.el.getWorldQuaternion(wristParentQ).invert();
+          wristQ.copy(greatQ);
+          a.wrist.quaternion.copy(wristQ).premultiply(wristParentQ);
+        }
+      }
+    }
+    /* DGR_ONEHAND_SWIFT_V50 — fictional game action posing, not combat mechanics.
+       Short, flowing strike staging inspired by the agile visual identity of sword-and-shield fantasy animations.
+       No new weapon, no damage or timing changes, no modified skill motion. */
+    const oneTarget=new THREE.Vector3(),oneQ=new THREE.Quaternion(),oneParentQ=new THREE.Quaternion(),oneYawQ=new THREE.Quaternion(),oneEuler=new THREE.Euler(),oneAxis=new THREE.Vector3(0,1,0);
+    const oneReady=[0,-.20,1.10,.28,-.61,.20,.08,-.08,.055,-.01,.035];
+    // time, right grip x/y/z, blade yaw/pitch/roll, torso yaw/pitch/roll, torso crouch
+    const oneCut=[
+      oneReady,[.14,-.29,1.19,.25,-1.05,.56,.12,-.29,.04,-.04,.06],
+      [.42,-.035,1.13,.39,.54,.06,-.08,.30,.09,.035,.08],
+      [.62,.10,1.06,.32,1.24,.16,-.12,.39,.075,.045,.065],
+      [.83,-.06,1.11,.30,.55,.20,-.04,.16,.04,.02,.045],
+      [1,-.18,1.10,.28,-.36,.18,.06,.04,.04,0,.035]];
+    const oneReturn=[
+      [0,-.09,1.11,.30,.62,.18,-.04,.15,.04,.02,.035],
+      [.14,.035,1.19,.27,1.10,.48,-.12,.26,.035,.04,.055],
+      [.42,-.24,1.14,.37,-.57,.09,.09,-.29,.09,-.03,.08],
+      [.60,-.29,1.09,.29,-1.20,.21,.13,-.36,.06,-.04,.06],
+      [.82,-.23,1.10,.30,-.74,.25,.08,-.14,.04,-.025,.04],oneReady.map((x,i)=>i?x:1)];
+    // DGR_ONEHAND_NO_THRUST_V48: third basic attack is now a quick diagonal
+    // slash instead of a direct outward thrust. All hit/cooldown/skill data is unchanged.
+    const onePoint=[
+      oneReady,[.13,-.27,1.18,.26,-1.12,.35,.09,-.25,.025,-.035,.055],
+      [.42,-.06,1.12,.37,.71,-.10,-.08,.27,.11,.030,.085],
+      [.60,.09,1.05,.31,1.13,-.23,-.13,.31,.08,.04,.06],
+      [.79,-.06,1.095,.30,.56,.14,-.04,.12,.05,.015,.04],
+      [1,...oneReady.slice(1)]];
+    const oneSpin=[
+      oneReady,[.15,-.30,1.13,.23,-1.19,.24,.15,-.31,.03,-.04,.05],
+      [.42,-.10,1.14,.40,.38,.02,-.05,.25,.09,.04,.07],
+      [.67,.10,1.06,.32,1.08,.12,-.10,.37,.05,.04,.05],[1,...oneReady.slice(1)]];
+    const oneDiagonal=[
+      oneReady,[.14,-.24,1.32,.20,-.79,.81,.11,-.24,-.04,-.04,.055],
+      [.42,-.065,1.13,.40,.29,-.14,-.09,.23,.15,.03,.095],
+      [.61,.05,1.00,.32,.94,-.35,-.11,.32,.11,.04,.07],[1,...oneReady.slice(1)]];
+    const oneClips=[oneCut,oneReturn,onePoint,oneSpin,oneDiagonal];
+    function oneFrame(s){
+      const t=clamp(s.atk,0,1),frames=oneClips[(s.combo||0)%5];
+      let i=1;while(i<frames.length-1&&t>frames[i][0])i++;
+      const a=frames[i-1],b=frames[i],p=frames[Math.max(0,i-2)],n=frames[Math.min(frames.length-1,i+1)],d=b[0]-a[0],u=clamp((t-a[0])/d,0,1),u2=u*u,u3=u2*u;
+      return a.map((v,j)=>{
+        if(!j)return t;const m0=i===1?0:(b[j]-p[j])/(b[0]-p[0]),m1=i===frames.length-1?0:(n[j]-a[j])/(n[0]-a[0]);
+        return clamp((2*u3-3*u2+1)*v+(u3-2*u2+u)*d*m0+(-2*u3+3*u2)*b[j]+(u3-u2)*d*m1,Math.min(v,b[j])-.02,Math.max(v,b[j])+.02);
+      });
+    }
+    function oneHandPresentation(s){
+      if(!K||branch==='berserker'||s.dead||s.hurt>.40||s.atk<0||s.pose||s.motionSkill)return;
+      const h=oneFrame(s),k=sm(0,.065,s.atk)*(1-sm(.91,1,s.atk));
+      root.updateWorldMatrix(true,true);
+      // Actual held model stays on its original forearm hand anchor; the cosmetic IK guides the animated hand.
+      oneTarget.set(h[1],h[2],h[3]);upper.localToWorld(oneTarget);armIK(AR,oneTarget,k,-1,false,true);
+      oneQ.setFromEuler(oneEuler.set(Math.PI/2-h[5],0,0));oneQ.premultiply(oneYawQ.setFromAxisAngle(oneAxis,h[4]));
+      oneQ.multiply(oneYawQ.setFromAxisAngle(oneAxis,h[6]));
+      upper.getWorldQuaternion(oneParentQ).multiply(oneQ);sword.parent.getWorldQuaternion(oneQ).invert();oneParentQ.premultiply(oneQ);
+      sword.quaternion.slerp(oneParentQ,k);
+      // Paladin's real forearm-mounted shield is always a non-damaging visual stance, never a new hit.
+      if(branch==='paladin'){
+        oneTarget.set(.22,.99,.28);upper.localToWorld(oneTarget);armIK(AL,oneTarget,k,1,false,true);
+      }else{
+        oneTarget.set(.27,.96,.12+(1-k)*.04);upper.localToWorld(oneTarget);armIK(AL,oneTarget,k*.62,1,false,true);
+      }
+    }
     /* DGR_BOW_ANCHOR_V42: coordinated decorative bow animation only. */
     const cheek42=new THREE.Vector3(),palm42=new THREE.Vector3(),release42=new THREE.Vector3();
     let releaseBlend42=0,prevCatch42=false,draw42=0;
@@ -6853,12 +7085,54 @@ const MODEL_FACTORY = {
       }
     }
 
+    // DGR_WEAPON_RARITY_ARCS_V1 — strictly equipped weapon grade; deterministic visual only.
+    const weaponElectric=new THREE.Group();weaponElectric.name='DGR_WEAPON_RARITY_ARCS_V1';root.add(weaponElectric);weaponElectric.visible=false;
+    const wGeo=new THREE.BoxGeometry(1,1,1);OWN.add(wGeo);
+    const wCore=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false});
+    const wRim=new THREE.MeshBasicMaterial({color:0x5ab4ff,transparent:true,opacity:.62,depthWrite:false});
+    const wSparks=Array.from({length:3},()=>{const m=new THREE.Mesh(wGeo,wRim);weaponElectric.add(m);m.visible=false;return m;});
+    const wArcs=Array.from({length:3},()=>Array.from({length:4},()=>{const m=new THREE.Mesh(wGeo,wCore),r=new THREE.Mesh(wGeo,wRim);weaponElectric.add(r,m);m.visible=r.visible=false;return {m,r};}));
+    const wNodes=Array.from({length:5},()=>new THREE.Vector3()),wDelta=new THREE.Vector3(),wUp=new THREE.Vector3(0,1,0);
+    const wHash=n=>{const x=Math.sin(n*12.9898+12.431)*43758.5453;return x-Math.floor(x);};
+    const wBowX=Number.isFinite(sword.userData.gripX)?sword.userData.gripX:core.position.x;
+    function updateWeaponElectric(s) {
+      const g=Number(s.weaponRarity),active=Number.isInteger(g)&&g>=2&&g<=4&&!s.dead;
+      const shown=backWeapon.visible?backWeapon:sword;
+      if(weaponElectric.parent!==shown)shown.add(weaponElectric);
+      weaponElectric.visible=active;if(!active)return;
+      wRim.color.setHex([0,0,0x5ab4ff,0xc47aff,0xffa53a][g]);
+      wCore.color.setHex([0,0,0xc9ecff,0xf2ddff,0xfff1d1][g]);
+      const t=Number.isFinite(s.t)?s.t:0,count=g-1,period=[0,0,.36,.29,.24][g],duty=[0,0,.47,.67,.81][g];
+      for(let i=0;i<3;i++){
+        const q=(t+i*.097)/period,tick=Math.floor(q),phase=q-tick,show=i<count&&phase<duty;
+        for(const seg of wArcs[i])seg.m.visible=seg.r.visible=show;
+        wSparks[i].visible=show&&g>=3&&phase<duty*.6;if(!show)continue;
+        const seed=tick*23+i*17+g*5;const p=wHash(seed),span=(g===2?.29:g===3?.44:.60),u=.05+p*(.90-span);
+        const side=(i+tick)%2?1:-1;
+        const amp=[0,0,.045,.075,.115][g],thick=[0,0,.023,.031,.042][g]*(.82+.18*Math.sin(Math.PI*phase/duty));
+        for(let j=0;j<5;j++){
+          const f=u+span*j/4, v=wNodes[j],zig=j>0&&j<4?(j%2?1:-1)*amp*(.65+.6*wHash(seed+j)):0;
+          if(branch==='gunner')v.set((weaponType==='gunlong'?-.67:-.45)+f*(weaponType==='gunlong'?.76:.54),.07+zig,side*(.095+Math.abs(zig)*.25));
+          else if(A){const b=(f-.5)*2;v.set(wBowX*(1-Math.pow(Math.abs(b),1.55))+zig,fx0+(fx1-fx0)*f,side*(.055+Math.abs(zig)*.4));}
+          else if(M){const a=f*Math.PI*2;const rad=.115+(g-2)*.025;v.set(Math.sin(a)*rad+zig,fx0+(fx1-fx0)*f,Math.cos(a)*rad);}
+          else v.set(side*(.075+g*.008)+zig,fx0+(fx1-fx0)*f,side*(.055+Math.abs(zig)*.4));
+        }
+        for(let j=0;j<4;j++){const a=wNodes[j],b=wNodes[j+1],seg=wArcs[i][j];wDelta.copy(b).sub(a);const len=wDelta.length();seg.m.position.copy(a).lerp(b,.5);seg.m.quaternion.setFromUnitVectors(wUp,wDelta.normalize());seg.m.scale.set(thick,len+thick*.3,thick);seg.r.position.copy(seg.m.position);seg.r.quaternion.copy(seg.m.quaternion);seg.r.scale.set(thick*1.7,len+thick*.45,thick*1.7);}
+        if(wSparks[i].visible){wSparks[i].position.copy(wNodes[1+i%3]);wSparks[i].scale.setScalar(.035+(g-2)*.019);}
+      }
+    }
+
     return {
-      root, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, gender, fx0, fx1,
+      root, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, gender, fx0, fx1, weaponType,
       flash(v) { for(const [key,m] of mats) m.emissive.setHex(v > 0 ? 0xffffff : key >= 0x1000000 ? key - 0x1000000 : 0).multiplyScalar(v > 0 ? v*.76 : 1); },
-      dispose() { arcCore.dispose();arcRim.dispose();arcDot.dispose();for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
+      dispose() { wCore.dispose();wRim.dispose();arcCore.dispose();arcRim.dispose();arcDot.dispose();for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
         magePhase=null;gunPulse=0;gunHold=0;
+        if(K&&branch==='berserker'){
+          AL.sh.position.copy(greatLShoulder);AR.sh.position.copy(greatRShoulder);
+          AL.wrist?.quaternion.identity();AR.wrist?.quaternion.identity();
+          if(s.atk>=0&&!s.motionSkill&&!s.pose)greatPrev=(s.combo||0)%2;
+        }
         // 달리기: 출발·멈춤이 부드럽게 이어지고, 다리는 크게 내딛고 뒤로 찰 때 무릎을 접음. 골반·어깨가 서로 반대로 비틀림
         const moving=clamp(s.move||0,0,1), measured=Number.isFinite(s.travel);
         const travel=measured?Math.max(0,s.travel):dt*moving*4.3;
@@ -7206,6 +7480,54 @@ const MODEL_FACTORY = {
           if(s.atk>=0||s.pose||motionKeys)upper.rotation.y+=Math.sin(spin)*.70*k;
           pose.rotation.y=lerp(spin,0,k);
         }
+        let greatPlant=0;
+        if(K&&branch==='berserker'&&!s.dead&&s.hurt<.40&&s.atk>=0&&!skillKeys&&!s.pose){
+          const h=heavyFrame(s),stand=1-gaitLayer;
+          // Coupled body acting. Small pelvis lead and weight path, then rib cage / shoulders.
+          // Preserve the existing distance-driven locomotion when actually travelling.
+          pose.rotation.y=lerp(pose.rotation.y,0,stand);
+          body.rotation.y=lerp(body.rotation.y,h[10],stand);
+          body.rotation.z=lerp(body.rotation.z,-h[9]*.30,stand);
+          upper.rotation.y=h[7]-.30*h[10]*stand-walkYaw*gaitLayer*.50;
+          upper.rotation.x=h[8];upper.rotation.z=h[9];
+          const shoulder=h[17]*(1-.25*gaitLayer);
+          AL.sh.position.z+=shoulder;AR.sh.position.z+=shoulder;
+          AL.sh.position.y+=h[9]*.035;AR.sh.position.y-=h[9]*.035;
+          head.rotation.y=-upper.rotation.y*.48;head.rotation.x=-h[8]*.42;
+          pose.position.x=lerp(pose.position.x,h[11],stand);pose.position.y=lerp(pose.position.y,0,stand);
+          // Standing combat legs form a gentle stagger and flex, without the old lifted foot.
+          const env=sm(0,.10,s.atk)*(1-sm(.87,1,s.atk));
+          const squat=h[12]*env,hold=stand*sm(0,.065,s.atk)*(1-sm(.95,1,s.atk));
+          const footL=[0,0],footR=[0,0];
+          legSolve(LL,-(.315+.382)*LL.hip.scale.y+squat,.074+h[15]*env,footL);
+          legSolve(LR,-(.315+.382)*LR.hip.scale.y+squat,.074+h[16]*env,footR);
+          LL.hip.rotation.x=lerp(LL.hip.rotation.x,footL[0],hold);LR.hip.rotation.x=lerp(LR.hip.rotation.x,footR[0],hold);
+          LL.knee.rotation.x=lerp(LL.knee.rotation.x,footL[1],hold);LR.knee.rotation.x=lerp(LR.knee.rotation.x,footR[1],hold);
+          LL.hip.rotation.z=clamp((-h[13]-h[11])/.86,-.28,.28)*env*stand;
+          LR.hip.rotation.z=clamp((h[14]-h[11])/.86,-.28,.28)*env*stand;
+          body.position.y=lerp(body.position.y,-squat,hold);greatPlant=stand;
+        }else if(K&&branch==='berserker'){
+          LL.hip.rotation.z=0;LR.hip.rotation.z=0;
+          if(skillKeys&&!s.dead&&s.hurt<.40){
+            const k=clamp(rigWeight,0,1)*(1-.40*gaitLayer);
+            upper.rotation.y*=1+.18*k;upper.rotation.x*=1+.14*k;
+          }
+        }
+        let swiftPlant=0;
+        if(K&&branch!=='berserker'&&!s.dead&&s.hurt<.40&&s.atk>=0&&!skillKeys&&!s.pose){
+          const h=oneFrame(s),k=sm(0,.075,s.atk)*(1-sm(.94,1,s.atk)),stand=1-gaitLayer;
+          upper.rotation.y=lerp(upper.rotation.y,h[7]-walkYaw*gaitLayer*.45,k);
+          upper.rotation.x=lerp(upper.rotation.x,h[8],k);upper.rotation.z=h[9]*k;
+          head.rotation.y-=upper.rotation.y*.42*k;
+          if((s.combo||0)!==3){
+            const crouch=h[10]*k, fL=[0,0],fR=[0,0],dir=(s.combo||0)===1?-1:1;
+            legSolve(LL,-(.315+.382)*LL.hip.scale.y+crouch,.074+.077*k*dir,fL);
+            legSolve(LR,-(.315+.382)*LR.hip.scale.y+crouch,.074-.077*k*dir,fR);
+            LL.hip.rotation.x=lerp(LL.hip.rotation.x,fL[0],k*stand);LR.hip.rotation.x=lerp(LR.hip.rotation.x,fR[0],k*stand);
+            LL.knee.rotation.x=lerp(LL.knee.rotation.x,fL[1],k*stand);LR.knee.rotation.x=lerp(LR.knee.rotation.x,fR[1],k*stand);
+            pose.position.y=lerp(pose.position.y,0,k*stand);body.position.y=lerp(body.position.y,-crouch,k*stand);swiftPlant=stand;
+          }
+        }
         if(walking&&s.hurt<.25&&s.atk<0&&!s.pose&&!motionKeys){pose.position.x=Math.sin(ph)*lerp(.023,.034,run)*moveW;upper.rotation.z=-Math.sin(ph)*.018*mv;}
         // 관절마다 따라오는 속도를 달리해 겹침 동작을 만듦: 팔·다리는 빠르게, 상체는 조금, 머리는 더 늦게 따라옴
         const atkOn = s.atk >= 0 || s.pose || motionKeys, base = atkOn ? 30 : lerp(20,36,run);
@@ -7221,6 +7543,14 @@ const MODEL_FACTORY = {
           runCenterY=lerp(runCenterY,k*pivot*(1-Math.cos(tilt)),damp(24,dt));
           runCenterZ=lerp(runCenterZ,-k*pivot*Math.sin(tilt),damp(24,dt));
           upper.position.y=.21+runCenterY;upper.position.z=runCenterZ;
+        }
+        // Keep the belt line fixed while the chest rotates around an independent spine pivot.
+        // It adds localized visual flex only for the greatsword basics; no movement or scale change.
+        if(K&&branch==='berserker')upper.position.x=0;
+        if(K&&branch==='berserker'&&s.atk>=0&&!s.pose&&!s.motionSkill&&!s.dead&&s.hurt<.40){
+          waistShift.copy(waistPivot).applyQuaternion(upper.quaternion);
+          waistShift.multiplyScalar(-1).add(waistPivot);
+          upper.position.addScaledVector(waistShift,1-.30*gaitLayer);
         }
         // A modest acceleration-like inclination through the pelvis, legs and
         // torso. Heading changes and backward running use the actual gait direction.
@@ -7247,6 +7577,15 @@ const MODEL_FACTORY = {
         if(footOn&&Math.abs(runLean)>.001){
           const soleLow=Math.min(solveSoleY(LL),solveSoleY(LR))+body.position.y;
           if(soleLow<.002)body.position.y+=.002-soleLow;
+        }
+        // Plant the visible boots for the stationary fantasy sword clip after joint smoothing.
+        if(greatPlant>.01){
+          const soleLow=Math.min(solveSoleY(LL),solveSoleY(LR))+body.position.y+pose.position.y;
+          body.position.y+=clamp(.018-soleLow,-.16,.16)*greatPlant;
+        }
+        if(swiftPlant>.01){
+          const low=Math.min(solveSoleY(LL),solveSoleY(LR))+body.position.y+pose.position.y;
+          body.position.y+=clamp(.018-low,-.16,.16)*swiftPlant;
         }
         // Ground the caster during base and special attacks after joint smoothing.
         if(M){
@@ -7282,8 +7621,11 @@ const MODEL_FACTORY = {
           }
           nock.visible=false;
         }
+        oneHandPresentation(s);
+        greatswordHands(dt,s,!!atkOn);
         stowPresentation(dt,s,!!atkOn);
         updateTransformArcs(s);
+        updateWeaponElectric(s);
       }
     };
   },
@@ -8477,6 +8819,32 @@ function selectSlotRecord(id){
    Legacy canonical keys retained. Protected snapshots are never silently merged or restored. */
 
 /* DGR_ITEM_EXPANSION_V1 — existing six slots/IDs/grades retained. */
+/* DGR_WEAPON_TYPES_V1 — actual equipment eligibility, independent of model/attack formulas. */
+const DGR_WEAPON_TYPES=Object.freeze({
+ sword:Object.freeze({cls:'knight',family:'onehand',name:'한손검',jobs:[null]}),greatsword:Object.freeze({cls:'knight',family:'twohand',name:'양손 대검',jobs:['berserker']}),
+ spellblade:Object.freeze({cls:'knight',family:'onehand',name:'한손 마검',jobs:['magic']}),holyblade:Object.freeze({cls:'knight',family:'onehand',name:'한손 성검',jobs:['paladin']}),
+ bow:Object.freeze({cls:'archer',family:'bow',name:'활',jobs:[null,'ranger','spirit']}),
+ gun:Object.freeze({cls:'archer',family:'gun',name:'단거리 총',jobs:['gunner'],reach:6.5,damage:1}),gunlong:Object.freeze({cls:'archer',family:'gun',name:'장거리 총',jobs:['gunner'],reach:9,damage:.87}),staff:Object.freeze({cls:'mage',family:'staff',name:'지팡이',jobs:[null]}),
+ elementstaff:Object.freeze({cls:'mage',family:'staff',name:'원소 지팡이',jobs:['archmage']}),wand:Object.freeze({cls:'mage',family:'wand',name:'완드',jobs:['summoner']}),
+ cursestaff:Object.freeze({cls:'mage',family:'staff',name:'저주 지팡이',jobs:['darkmage']})
+});
+const DGR_WEAPON_FAMILY=Object.freeze({onehand:'한손검',twohand:'양손검',bow:'활',gun:'총',wand:'완드',staff:'지팡이'});
+const DGR_BASE_WEAPON=Object.freeze({knight:'sword',archer:'bow',mage:'staff'});
+function dgrValidWeaponType(it,cls){
+ if(!Object.hasOwn(it,'wt'))return true;
+ return it.s==='weapon'&&typeof it.wt==='string'&&Object.hasOwn(DGR_WEAPON_TYPES,it.wt)&&(!cls||DGR_WEAPON_TYPES[it.wt].cls===cls);
+}
+function dgrRequiredWeapon(cls=CUR,job=S.job){return Object.keys(DGR_WEAPON_TYPES).find(k=>DGR_WEAPON_TYPES[k].cls===cls&&DGR_WEAPON_TYPES[k].jobs.includes(normalizedJob(job,cls)))||DGR_BASE_WEAPON[cls];}
+function dgrWeaponType(it,cls=CUR){return it?.s==='weapon'?(it.wt||DGR_BASE_WEAPON[cls]):null;}
+function dgrCanEquip(it,cls=CUR,job=S.job){if(!it)return false;if(it.s!=='weapon')return true;const t=DGR_WEAPON_TYPES[dgrWeaponType(it,cls)];return !!t&&t.cls===cls&&t.jobs.includes(normalizedJob(job,cls));}
+function dgrGunMode(){if(CUR!=='archer'||normalizedJob(S.job,CUR)!=='gunner')return null;const it=S.eq?.weapon;return dgrCanEquip(it)&&dgrWeaponType(it)==='gunlong'?'gunlong':'gun';}
+function dgrCombatRange(){const g=dgrGunMode();return g?DGR_WEAPON_TYPES[g].reach:C().range;}
+function dgrAttackScale(){const g=dgrGunMode();return g?DGR_WEAPON_TYPES[g].damage:1;}
+function dgrGunRange(n){const g=dgrGunMode();return g?n*(g==='gunlong'?1.2:.87):n;}
+function dgrSameGunPreference(it,cur){const a=dgrWeaponType(it),b=dgrWeaponType(cur);return !(dgrCanEquip(cur)&&DGR_WEAPON_TYPES[a]?.family==='gun'&&DGR_WEAPON_TYPES[b]?.family==='gun'&&a!==b);}
+function dgrStockWeaponTypes(){return dgrRequiredWeapon()==='gun'?['gun','gunlong']:[dgrRequiredWeapon()];}
+function dgrWeaponUseText(it){if(it.s!=='weapon')return '';const t=DGR_WEAPON_TYPES[dgrWeaponType(it)];return DGR_WEAPON_FAMILY[t.family]+' · '+t.jobs.map(j=>j?JOBS[j].names[0]:C().n).join(' · ')+' 전용';}
+function dgrCanConvertLegacy(it){return it?.s==='weapon'&&!Object.hasOwn(it,'wt')&&!it.u&&!dgrCanEquip(it);}
 const DGR_EXTRA_SLOTS=Object.freeze(['necklace','earring','belt']);
 const DGR_NAMED_RELICS=Object.freeze([
  '엄니 군주의 맹세','꽃무덤의 꽃잎','녹음 수호자의 띠','포자 여왕의 보석','수렁의 이슬','황혼 수호수의 맥',
@@ -8576,8 +8944,8 @@ function parseSaveRaw(raw){
  if(!plainSave(s))throw new Error('저장 기록 형식 오류');
  if(Object.hasOwn(s,'resume')&&!validResume(s.resume))delete s.resume;
  if(Object.hasOwn(s,'characterClass')&&!SLOT_CLASSES.includes(s.characterClass)||Object.hasOwn(s,'characterGender')&&!validGender(s.characterGender))throw Error('캐릭터 정보 형식 오류');
- if(!dgrValidPotionState(s)||!dgrValidJobResetState(s))throw new Error('소모품 저장 형식 오류');
- for(const it of [...(Array.isArray(s.inv)?s.inv:[]),...Object.values(s.eq||{}),...(Array.isArray(s.pendingLoot)?s.pendingLoot:[]),...(Array.isArray(s.shop)?s.shop:[])])if(it&&typeof it==='object'&&(!dgrValidRelic(it)||!dgrValidAffixes(it)))throw new Error('장비 저장 형식 오류');
+ if((Object.hasOwn(s,'shopWeaponType')&&(!Object.hasOwn(DGR_WEAPON_TYPES,s.shopWeaponType)||(s.characterClass&&DGR_WEAPON_TYPES[s.shopWeaponType].cls!==s.characterClass)))||!dgrValidPotionState(s)||!dgrValidJobResetState(s))throw new Error('소모품 저장 형식 오류');
+ for(const it of [...(Array.isArray(s.inv)?s.inv:[]),...Object.values(s.eq||{}),...(Array.isArray(s.pendingLoot)?s.pendingLoot:[]),...(Array.isArray(s.shop)?s.shop:[])])if(it&&typeof it==='object'&&(!dgrValidRelic(it)||!dgrValidAffixes(it)||!dgrValidWeaponType(it,s.characterClass)))throw new Error('장비 저장 형식 오류');
  if(Array.isArray(s.shop)&&s.shop.some(it=>it?.u))throw new Error('상점 고유 장비 오류');
  if(Object.hasOwn(s,'costumes')&&!validCostumes(s.costumes))throw new Error('의상 저장 형식 오류');
  for(const k of ['inv','shop','pendingLoot'])if(Object.hasOwn(s,k)&&(!Array.isArray(s[k])||s[k].some(x=>!plainSave(x))))throw new Error('장비 목록 형식 오류');
@@ -8867,7 +9235,7 @@ const GRADE = ['일반', '고급', '희귀', '영웅', '전설'], GCOL = ['#e6e6
 const GMUL = [1, 1.25, 1.55, 2, 2.6];
 const ENC_RATE = [1, 1, .95, .9, .8, .7, .55, .45, .35, .25];   // +0→+1 … +9→+10 성공 확률
 const MAX_ENC = 10, BAG_MAX = 40, ENC_SAFE = 6; // DGR_ENHANCE_FLOOR_V1
-const itemBaseName = it => (it.u&&DGR_RELIC_BY_ID[it.u]?DGR_RELIC_BY_ID[it.u].name:PRE[Math.min(10, Math.floor(it.lv / 50))] + ' ' + NOUN[it.s][CUR]);
+const itemBaseName = it => (it.u&&DGR_RELIC_BY_ID[it.u]?DGR_RELIC_BY_ID[it.u].name:PRE[Math.min(10, Math.floor(it.lv / 50))] + ' ' + (it.s==='weapon'?DGR_WEAPON_TYPES[dgrWeaponType(it)].name:NOUN[it.s][CUR]));
 const itemTitle = it => (it.e ? '+' + it.e + ' ' : '') + itemBaseName(it);
 const itemName = it => '[' + GRADE[it.g] + '] ' + itemTitle(it);
 const gearBadges = it => '<span class="dgrGearTags"><span class="dgrGearGrade">'+GRADE[it.g]+'</span><span class="dgrGearLevel">+'+it.e+'</span></span>';
@@ -8887,7 +9255,7 @@ function itemStats(it) {   // 아이템 하나가 주는 능력치
 }
 const ST_N = { atk: '공격력', hp: '체력', crit: '치명타 확률', critD:'치명타 피해량',mv: '이동 속도', rg: '회복' };
 const stFmt = (k, v) => k === 'crit' || k === 'critD' || k === 'mv' ? `${ST_N[k]} +${Math.round(v * 1000) / 10}%` : k === 'rg' ? `${ST_N[k]} +${v}/s` : `${ST_N[k]} +${v}`;
-function eqStat(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it) t += itemStats(it)[k] || 0; } return t; }
+function eqStat(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it&&dgrCanEquip(it)) t += itemStats(it)[k] || 0; } return t; }
 const sellPrice = it => Math.round((6 + it.lv * 1.6) * GMUL[it.g] ** 1.6 * (1 + .35 * it.e));
 const encCost = it => Math.round((20 + it.lv * 3) * (1 + it.e * .7) * GMUL[it.g]);
 function encFailureLevel(e){return e>ENC_SAFE?Math.max(ENC_SAFE,e-1):e;}
@@ -8922,7 +9290,7 @@ const ITEM_CLOTH = { knight: [0xa3554a,0x603440,0xee9a69], archer: [0x78945b,0x3
 const hx = c => '#' + c.toString(16).padStart(6, '0');
 const mixC = (a, b, t) => { const f = (s, k) => (a >> s & 255) * (1 - t) + (b >> s & 255) * t; return (Math.round(f(16)) << 16) | (Math.round(f(8)) << 8) | Math.round(f(0)); };
 const iconTier = it => Math.min(10, Math.max(0, Math.floor(it.lv / 50) || 0));
-const itemArtKey = it => [it.s,CUR,iconTier(it),it.g,it.u||''].join(':');
+const itemArtKey = it => [it.s,CUR,dgrWeaponType(it)||'',iconTier(it),it.g,it.u||''].join(':');
 function iconParts(it) {
   const rows = ICON_ROWS[it.s][CUR], t = iconTier(it), [m,d,M] = ITEM_MAT[t];
   const [k,q,K] = ITEM_CLOTH[CUR];
@@ -9003,7 +9371,52 @@ function dgrExpansionItemPainting(it,cls){
   const img={cv,uri:null,art:key.startsWith('boss_')?'unique':'base'};
   DGR_EXPANSION_PAINTS.set(key,img);return img;
 }
+function dgrWeaponTypePainting(it){
+ const wt=dgrWeaponType(it),key=itemArtKey(it);if(!['gun','gunlong','wand','greatsword','spellblade','holyblade'].includes(wt))return null;
+ if(DGR_ITEM_CANVAS.has(key))return DGR_ITEM_CANVAS.get(key);
+ const cv=document.createElement('canvas');cv.width=cv.height=48;const c=cv.getContext('2d');
+ const poly=(p,col)=>{c.beginPath();c.moveTo(...p[0]);for(const v of p.slice(1))c.lineTo(...v);c.closePath();c.fillStyle=col;c.fill();};
+ const edge='#252324',dark='#493c32',bronze='#b5905c',light='#e4ca8c',stone='#557c87',gem=GCOL[it.g];
+ if(wt==='gun'||wt==='gunlong'){
+  // Fictional gem-caster silhouette, no real firearm components.
+  poly([[4,26],[11,16],[23,12],[42,12],[45,17],[42,24],[24,24],[20,29],[18,41],[11,42],[8,37],[10,26]],edge);
+  poly([[7,24],[12,18],[23,15],[40,15],[42,18],[39,21],[23,21],[19,26],[16,38],[12,39],[11,36],[14,24]],dark);
+  poly([[11,18],[22,13],[38,13],[42,16],[39,19],[23,19],[14,23]],bronze);
+  poly([[13,18],[23,15],[38,15],[39,16],[23,16],[15,20]],light);
+  poly([[22,18],[31,17],[35,20],[31,24],[23,23],[20,21]],stone);
+  poly([[27,17],[31,18],[33,20],[30,23],[27,22],[25,20]],gem);
+  poly([[14,27],[17,26],[15,36],[12,37]],bronze);
+  poly([[39,13],[43,15],[43,20],[39,23],[37,19]],light);
+  if(wt==='gunlong'){c.clearRect(0,0,48,48);poly([[2,36],[6,32],[8,23],[18,18],[31,10],[43,4],[46,7],[44,12],[32,17],[20,26],[15,27],[12,39],[7,42]],edge);poly([[5,36],[8,32],[10,24],[19,20],[33,11],[43,6],[44,8],[42,10],[31,15],[19,24],[13,26],[10,38],[7,40]],dark);poly([[12,24],[20,18],[33,10],[43,5],[44,8],[33,13],[22,22]],bronze);poly([[28,16],[36,9],[42,7],[39,12],[32,17]],light);poly([[19,19],[24,16],[29,17],[31,21],[26,25],[20,23]],stone);poly([[23,18],[27,18],[28,21],[25,23],[22,21]],gem);poly([[7,34],[10,30],[12,32],[9,38]],light);}
+ }else if(wt==='wand'){
+  poly([[7,40],[4,36],[10,30],[29,11],[28,5],[35,2],[41,6],[44,12],[39,19],[32,17],[13,37]],edge);
+  poly([[7,36],[11,31],[31,12],[34,15],[12,36],[9,39]],dark);
+  poly([[10,35],[13,30],[31,13],[32,15],[14,34],[11,37]],bronze);
+  poly([[28,7],[35,4],[41,8],[42,12],[38,17],[32,15],[29,11]],stone);
+  poly([[34,6],[39,9],[39,12],[36,15],[32,12],[31,9]],gem);
+  poly([[34,7],[37,9],[34,10],[32,9]],light);
+  poly([[7,34],[10,32],[14,36],[11,39]],light);
+ }else{
+  // Original game icons: broad two-handed fantasy blade versus short single-handed spellblade / holy blade.
+  const wide=wt==='greatsword',short=wt==='spellblade',tip=short?37:44,cy=short?8:3;
+  const inside=wt==='spellblade'?'#aa9ccc':wt==='holyblade'?'#d8d3b8':'#aab4bd';
+  const rim=wt==='spellblade'?'#74638d':wt==='holyblade'?'#94835f':'#687885';
+  poly([[3,37],[8,32],[13,35],[18,30],[11,24],[15,20],[20,25],[tip-9,cy],[tip,cy],[tip,cy+10],[25,31],[29,35],[25,39],[19,33],[13,39],[9,44],[4,43]],edge);
+  poly([[5,38],[9,34],[13,37],[10,41],[7,42]],dark);
+  poly([[10,35],[18,28],[21,31],[13,39]],bronze);
+  poly([[12,23],[15,21],[21,27],[tip-10,cy+1],[tip-1,cy+1],[tip-2,cy+9],[24,30],[28,34],[25,37],[19,31]],rim);
+  if(wide){poly([[20,25],[tip-12,cy+1],[tip-1,cy+1],[tip-2,cy+9],[25,31]],inside);poly([[21,26],[tip-3,cy+3],[tip-3,cy+5],[23,29]],'#e4e8e3');}
+  else{poly([[20,26],[tip-8,cy+3],[tip-1,cy+1],[tip-2,cy+7],[24,29]],inside);poly([[22,26],[tip-3,cy+3],[tip-3,cy+5],[23,28]],'#efe9d9');}
+  poly([[12,24],[15,22],[26,34],[25,36]],bronze);
+  poly([[18,27],[21,25],[24,28],[21,31]],gem);
+  poly([[4,37],[6,36],[12,41],[10,43]],light);
+ }
+ // Snap antialiased edge pixels back to solid native cells.
+ const im=c.getImageData(0,0,48,48);for(let i=0;i<im.data.length;i+=4)if(im.data[i+3]&&im.data[i+3]<128)im.data[i+3]=0;else if(im.data[i+3])im.data[i+3]=255;c.putImageData(im,0,0);
+ const got={cv,uri:null,art:'base'};DGR_ITEM_CANVAS.set(key,got);return got;
+}
 function itemPainting(it) {
+ const typed=dgrWeaponTypePainting(it);if(typed)return typed;
   const expansion=typeof dgrExpansionItemPainting==='function'?dgrExpansionItemPainting(it,CUR):null;
   if(expansion)return expansion;const fb=dgrFallbackExpansionPainting(it);if(fb)return fb;
   const rank = Math.max(0, Math.min(4,it.g|0)), step=iconTier(it), source=DGR_ITEM_MODELS[CUR];
@@ -9026,6 +9439,8 @@ function itemPainting(it) {
     const tierLight=(rank-1)*Math.max(0,(l-85)/170)*1.9;
     return [r*(1-u)+(tr-(182-l)*.79)*u+tierLight,g*(1-u)+(tg-(182-l)*.79)*u+tierLight,b*(1-u)+(tb-(182-l)*.79)*u+tierLight];
   });
+  const wt=dgrWeaponType(it),accent={greatsword:[175,90,65],spellblade:[144,100,210],holyblade:[230,215,157],spiritbow:[95,203,147],elementstaff:[235,135,65],cursestaff:[145,94,180]}[wt];
+  if(accent)for(let i=0;i<adjusted.length;i++){const a=adjusted[i],l=(a[0]+a[1]+a[2])/3,k=(l>50&&l<218)?.24:.09;for(let j=0;j<3;j++)a[j]=a[j]*(1-k)+(accent[j]-(140-l)*.60)*k;}
   const cv=document.createElement('canvas');cv.width=cv.height=n;
   const ctx=cv.getContext('2d'), data=ctx.createImageData(n,n), arr=data.data;
   for(let i=0;i<a.length;i++){
@@ -9113,11 +9528,11 @@ function rollOps(it,allowCritDamage=true) {
   for (let i = 0; i < n && pool.length; i++) { const k = pool.splice((Math.random() * pool.length) | 0, 1)[0]; const o = rollOp(k, it); const same = ops.find(x => x[0] === o[0]); if (same) same[1] = +(same[1] + o[1]).toFixed(1); else ops.push(o); }
   return ops;
 }
-function eqOp(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it && it.op) for (const [a, v] of it.op) if (a === k) t += v; } return t; }
+function eqOp(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it && dgrCanEquip(it) && it.op) for (const [a, v] of it.op) if (a === k) t += v; } return t; }
 const opFmt = ([k, v]) => `${OP_N[k]} +${v}${k === 'crit' || k === 'critD' ? '%p' : k === 'spd' || k === 'mv' || k === 'exp' ? '%' : k === 'rg' ? '/s' : ''}`;
 function migrateItems() { const ids=new Set();for (const it of [...(S.inv || []), ...Object.values(S.eq || {}), ...(S.pendingLoot || []), ...(S.shop || [])]) if(it){if(!it.op)it.op=rollOps(it,false);if(typeof it.id!=='string'||!it.id||ids.has(it.id))it.id=freshItemId();ids.add(it.id);}}
 function freshItemId(){try{return crypto.randomUUID();}catch(_){return Date.now().toString(36)+'-'+(itemSeq++)+'-'+Math.random().toString(36).slice(2);}}
-function makeItem(lv, g, s) { const it = { id: DGR_AFFIX_PREFIX+freshItemId(), s: s || OLD_SLOTS[(Math.random() * OLD_SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = dgrRollAffixes(it,CUR); return it; }
+function makeItem(lv, g, s) { const it = { id: DGR_AFFIX_PREFIX+freshItemId(), s: s || OLD_SLOTS[(Math.random() * OLD_SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; if(it.s==='weapon'){const types=dgrStockWeaponTypes();it.wt=arguments[3]&&types.includes(arguments[3])?arguments[3]:types.length===2?(Math.random()<.5?'gun':'gunlong'):types[0];}it.op = dgrRollAffixes(it,CUR); return it; }
 migrateItems();
 function rollGrade(luck,legendCut=.001) { const r = Math.random() * luck; return r < legendCut ? 4 : r < .009 ? 3 : r < .065 ? 2 : r < .30 ? 1 : 0; }
 const JB = k => {
@@ -9151,8 +9566,8 @@ function playerDamageRoll(base,rng=Math.random){
 }
 const stat = {
   // 레벨업마다 직업에 맞게 자동으로 오름 (예전에 산 강화도 그대로 반영)
-  atkB: () => Math.round((20 + (S.level - 1) * C().gr.atk + S.ua * 5 + eqStat('atk') + eqOp('dmg')) * JB('atk') * C().atk * (1 + eqOp(MAIN_STAT[CUR]) * .02)),
-  atk: () => Math.round(stat.atkB() * (BUF.atk > 0 ? 1.5 : 1) * (SKB.cry > 0 ? 1.3 : 1)),
+  atkB: () => Math.round((20 + (S.level - 1) * C().gr.atk + S.ua * 5 + eqStat('atk') + eqOp('dmg')) * JB('atk') * C().atk * (1 + eqOp(MAIN_STAT[CUR]) * .02) * dgrAttackScale()),
+  atk: () => Math.round(stat.atkB() * dgrRageAttack() * (SKB.cry > 0 ? 1.3 : 1)),
   maxHp: () => Math.round((100 + (S.level - 1) * C().gr.hp + S.uh * 20 + eqStat('hp') + eqOp('hp')) * JB('hp') * C().hp * (1 + eqOp('CON') * .02) * (1+costumeBonus('hp'))),
   regen: () => +((0.5 + (S.level - 1) * C().gr.rg + S.ur * .3 + eqStat('rg') + eqOp('rg')) * JB('regen') * (1 + eqOp('CON') * .03)).toFixed(1),
   // 작은 몬스터 경험치 × 잡아야 할 수 (Lv1 약 12마리 → Lv500 약 1060마리). 하루 10시간씩 약 한 달이면 Lv500
@@ -9170,8 +9585,8 @@ const lookFor = l => Math.min(10, Math.floor(l / 50));   // 변신: 50레벨마�
 let hero = null;
 function setHeroLook(lk, force=false) {
   const branch=heroBranch(CUR,S.job,lk), costume=currentCostumeId();
-  if (!force && hero && hero.look === lk && hero.cls === CUR && hero.branch === branch && hero.costume===costume) return;
-  const sc = CUR === 'archer' ? 1.12 : 1.18; const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR, branch, costume, activeGender()); hero.root.scale.setScalar(sc); hero.height *= sc; scene.add(hero.root);
+  if (!force && hero && hero.look === lk && hero.cls === CUR && hero.branch === branch && hero.costume===costume && (branch!=='gunner'||hero.weaponType===dgrGunMode())) return;
+  const sc = CUR === 'archer' ? 1.12 : 1.18; const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR, branch, costume, activeGender(),dgrGunMode()); hero.root.scale.setScalar(sc); hero.height *= sc; scene.add(hero.root);
   if (prev) { hero.root.position.copy(prev.root.position); hero.root.rotation.y = prev.root.rotation.y; scene.remove(prev.root); prev.dispose(); }
 }
 setHeroLook(lookNow());
@@ -9542,6 +9957,7 @@ UP.forEach(u => {
 /* ───────── HUD ───────── */
 let hudKey = '';
 function refreshHud(force) {
+  if(hero?.branch==='gunner'&&hero.weaponType!==dgrGunMode())setHeroLook(lookNow());
   const need = stat.need();
   const key = [CUR, hero.look, S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto,S.inv.length,S.pendingLoot.length,Object.keys(S.eq).length].join();
   if (key === hudKey && !force) return; hudKey = key;
@@ -9853,6 +10269,7 @@ function hurtPlayer(dmg, from, kb = 5) {
   flashR(.55); shake = Math.max(shake, .25); hitstop = Math.max(hitstop, .05); SFX.hurt();   // 맞을 때 화면 번쩍임·흔들림을 줄임
   popup('-' + dmg, 'hurt', player.pos.x, 2.1, player.pos.z, .8, 28);
   if (player.hp <= 0) {
+    BUF.berserkRage=0;player.aegisT=0;
     player.hp = 0; player.dead = 1e-3; player.deadT = 2.4; player.swing = -1;
     closeMenus(); SFX.death?.();
     disengageEnemies();
@@ -9879,6 +10296,10 @@ function collide(p, r, self) {
 /* ───────── 스킬: 직업·특화별 5개 저장 슬롯 ───────── */
 /* DGR_PIXEL_ICON_SKILLS_V1 — all native glyph keys and existing alias logic preserved. */
 const SKI = pixelArt({"kSpin":[["..................","..................","....g.............","...gsg..ooooooo...","....g.oommMMMMmo..",".....omMMMmmmmMMo.","....omMmooomommmo.","....oMoo...oosmmo.","...oMo....oosoomo.","..omMo...oosoooo..","..oMo..goosooo....","..oMo..ogsoo......","..omo.oosgo.......","..odmo.ooog.......","...odoo.o.........","...omdddd.........","....ooo...........",".................."],{"o":"#141927","m":"#768daa","M":"#f3f9f5","d":"#3c4d62","s":"#c0d682","w":"#75504b","W":"#dcaa74","k":"#598575","K":"#b4e6bd","q":"#2d504b","g":"#ebbc5a","G":"#fff5be"}],"kRush":[["..................","..................","..................","........ooooooo...","......oommMMMMmo..",".....omMMMmmmmMMo.","....omMmooommmmoo.",".KKKKKKK...oommoo.","...oMo....ooooooo.","..omMo....oGGGGGGo",".ssssssss.ooooooo.","..oMos.........oo.","..omo..........o..","..odmo............","...KKKKKKKK.......","...omdddd.........","....ooo...........",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"kBash":[["..................","..................",".......osoo.......",".....oomMMMoooo...","...oomMMmdmMMMmo..","..omMMmmmddddddmo.","..oMmmmmmsdddddmo.","..ommmmmmsdddddmo.","..oMmmmmmsdddddo..","..oMmmsssgsssddo..","..omMmmmmsdddddo..","..omMmmmmsddddmo..","...omMmmmsddddo...","...ommMddddddo....","....ommMdddmmo....",".....oommdmmo.....",".......oomoo......",".........o........"],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"kCry":[["..................","..................","........G.........",".......GsG........","........G......g..","..........ooo.g...","........oommog....","......oommMmo.....",".ooooommMMmmo.....",".omMMMMMmmmso.ssss",".ommddmmmmmmo.....",".oomoodddmmmo.....","..omo...oddmog....","..ommo....ooo.g...","...omo.........g..","...oo.............","..................",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"kCleave":[["..................","..................","..................","........ooooooo...","......oommMMMMmo..",".....omMMMmmmgMMo.","....omMmooomgsgmo.","....oMoo...oogmmo.","...oMo......omsmo.","..omMo.......soo..","..oMo......sso....","..oMo.....s.....K.","..omo...ss....KK..","..odmoss.....K....","...osso....KK.....","..ssmddKKKK.......","....oKK.......s...",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"aPow":[["..................","..................","..............o...","............ddds..",".........mm.odMdo.","...K...mm..oodMd..","......m...ooWogd..",".s...m...ooWoog...","....m...ooWoggsgg.","...m...ooWoo..g...","..m...ooWoo...gd..",".....oKWoo....d...","..K.oKKKo.....d...","....KKKo.....d....",".....Ko..dddd.....",".....dddd.........","..................",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"aTri":[["..................","..................","........oso.......","....o...dMd...o...","...sddd.dMd.ddds..","..odMdodddddodMdo.","...dMdKooWooodMd..","...ddKKKoWoKWodd..",".....oKKooKKKo....","......oKKKKKo.....",".......oKKKo......","........KKo.......","..................",".......mmKmm......","....mmm.KsK.mm....","..mm.....K....mm..","..................",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"aGlue":[["..................","..................","..................",".....oooooooo.....","....oKKKKKKkko....","...oKG......kko...","..okK........kko..","..oK....GG....ko..","..ok...Gs.G...ko..","..ok..G...sG..qo..","..ok..Gs...G..qo..","..ok.s......G.qo..","..okG.......GGqo..","...owwwwwwwwwwo...","....okkkqqqqqo....",".....oooooooo.....","..................",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"aFocus":[["..................",".........s........","........s.........",".....oooooooo.....","....oKKKKKKkko....","...oKG......kko...","..okK....M...kko..","..oK.....M....ko..","..ok.....M....ko..",".sok..MMMGMM..qos.","..ok.....M....qo..","..ok.....M....qo..","..okk.......Gkqo..","...okk......kqo...","....okkkqqqqqo....",".....oooooooo.....",".........s........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"aRain":[["..................","..................","........oKK....s..","......s.oKK.......","...oKK..oKK..oKK..","...oKK..oWo..oKK..","...oKK..oWo..oKK..","...oWo..oWo..oWo..","...oWo.ddddd.oWo..","...oWo..dMds.oWo..","..ddddd.dMd.ddddd.","...dMd..oso..dMd..","...dMd.......dMd..","...oso.......oso..","..................",".......gggg.......","..ggggg....gggg...",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"mEmber":[["..................","..................","..................","....s.............",".g.sss............","..d.s.....ooo.....","...dg...oommmooo..","....dd.ommMMMMmo..","......domMMgMMmdo.",".....gomMgGgggmdo.","..kk..oMMggggmddo.","....kkomMggggdddo.","......omMmmdddddo.","......omddddddddo.",".......omdddddmo..","........omdddmo...",".........ooooos...",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"mFrost":[["..................","..................","...............oo.",".............ooMo.",".g.........ooMMmo.","..d.......omMsmdo.","...dg.....oMsmddo.",".s..dd...omsmdddo.","......d.omsmdddo..",".....g.omsmmddo...","..kk...oMmmddo....","...GkkomMmddd.....","...G.ooMmddd......",".GGsGGModdd.......","...G..omoo........","...G..oo..........",".....o............",".................."],{"o":"#17243a","m":"#5ca9da","M":"#bfefff","d":"#3d6d9e","s":"#effaff","w":"#4b577a","W":"#97bbc8","k":"#458daf","K":"#7de4ed","q":"#3e547a","g":"#d2eaff","G":"#f4ffff"}],"mSpark":[["..................","..................","...........ooog...","..........omMgsg..",".g........oMo.g...","..d......omMo.....","...dg...omMo......","....dd..oMoooooo..","......domMmmmmo...",".....gomMMMMMmo...","..kk..ommmmMmo....","....koooooMmo.....","......kk.oMo......","........oMmo......","........omo.......",".......ooo........",".......o..........",".................."],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"mShield":[["..................","..................",".......oooo.......",".1...oomMMMoooo...","...oomMMmdmMMMmo..","..omMMmmmsdddddmo.","..oMmmmmsqsddddmo.","..ommmmsqGqsdddmo.","..oMmmsqqGqqsddo..","..oMmmsGGsGGqsdo..","..omMmsqqGqqsddo..","..omMsmssGqsddmo..","...omMmmmsqsddo...","...ommMdddsddo....","....ommMdddmmo..1.",".....oommdmmo.....",".......oomoo......",".........o........"],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"mRock":[["..................","..................","........s.........","....s.............",".g.sss............","..d.s.....ooo.....","...dg...oommmooo..","....dd.ommMMMMmo..","......domMMgMMmdo.",".....gomMgGgggmdo.","..kk..oMMggggmddo.","....kkomMggggdddo.","......omMmmdddddo.","......omddddddddo.",".......omdddddmo..","........omdddmo...",".........ooooo....",".................."],{"o":"#2b1d27","m":"#b07355","M":"#f6cc8c","d":"#794939","s":"#f1a467","w":"#725759","W":"#d09a69","k":"#8a6750","K":"#d0a57c","q":"#543643","g":"#ffaa5b","G":"#ffeab8"}],"wave":[["..................","..................","..................","........ooooooo...","......oommMMMMmo..",".....omMMMmmmgMMo.","....omMmooomgsgmo.","....oMoo...oogmmo.","...oMo......omsmo.","..omMo.....s.soo..","..oMo......sso....","..oMo.....s.....K.","..omo...ss....KK..","..odmoss.....K....","...osso....KK.....","..ssmddKKKK.......","....oKK...........",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"judge":[["..................","..................","...........ooog...","..........omMgsg..",".g........oMo.g...","..d......omMo.....","...dg...omMo......","....dd..oMoooooo..","......domMmmmmo...",".....gomMMMMMmo...","..kk..ommmmMmo....","....koooooMmo.....","......kk.oMo......","........oMmo......","........omo.......",".......ooo........",".......o......s...",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"inferno":[["..................","..................",".........o........","...m.....oo.......","..msm...omo.......","...m....ommo..o...","......oomMmo.oo...",".s....oomMmmoomo..","....o.ommMMmommo..","....oommMMMmmmmo..","...omommMMgMMMmo..","...ommMMMggMMMmmo.","..ommmMMMggMMMMmo.","..ommMMMgGgggMMmo.","...ommmMggggMMmo..","....oommMMMgMmoo..","......oooooooo....",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"starfall":[["..................","..................","...........mM.....","............mM....","..mM.........mM...","...mM........moo..","....mM.......oddo.","....moo......odGdo","....oddomM....odo.","....odGdomM...ooo.",".....odo..mM......",".....ooo..moo.....","..........oddo....","..........odGdo...","...........odo....","..kk....kkkooo.kk.","....kkkk...kkkk...",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"fortress":[["..................","..................",".......oooo.......",".....oomMMMoooo...","...oomMMmdmMMMmo..","..omMMmmmddddddmo.","..oMmmmmmddddddmo.","..ommGGGmGGGdddmo.","..oMmMmmmMdddddo..","..oMmmmmmmdddddo..","..omMmmGGGdGGGdo..","..omMsmMmmdMddmo..","...omMmmmdddddo...","...ommMddGGGdo....","....ommMdMdmmo....",".....oommdmmo.....",".......oomoo......",".........o........"],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"heaven":[["..................","........o.........",".......oso........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...","..okkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqqqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.........",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"snipe":[["..................",".........s........","..................",".....oooooooo.....","....oKKKKKKkko....","...oKG......kko...","..okK....M...kko..","..oK.....M....ko..","..ok.....M....ko..",".sok..MMMGMs..qos.","..ok.....M....qo..","..ok.....M....qo..","..okk.......Gkqo..","...okk......kqo...","....okkkqqqqqo....",".....oooooooo.....",".........s........",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"arrowstorm":[["..................","..................",".......oKK.....s..","......soKK........","..oKK..oKK..oKK...","..oKK..oWo..oKK...","..oKK..oWo..oKK...","..oWo..oWo..oWo...","..oWo.ddddd.oWo...","..oWo..dMd..oWo...",".ddddd.dMd.ddddd..","..dMd..oso..dMd...","..dMd.......dMd...","..oso.......oso...","..................",".......gggg.......","..ggggg....gggs...",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"trap":[["..................","..................","..................",".....oooooooo.....","....oKKKKKKkko....","...oKG......kko...","..okK........kko..",".soK....GG....ko..","..ok...Gs.G...ko..","..ok..G...sG..qo..","..ok..Gs...G..qo..","..ok.G......G.qo..","..okG.......GGqo..","...owwwwwwwwwwo...","....okkkqqqqqo....",".....oooooooo.....","..................",".................."],{"o":"#2b1d27","m":"#b07355","M":"#f6cc8c","d":"#794939","s":"#f1a467","w":"#725759","W":"#d09a69","k":"#8a6750","K":"#d0a57c","q":"#543643","g":"#ffaa5b","G":"#ffeab8"}],"tempest":[["..................","..................",".......ooo........",".....oomMMooo.....","....omMMmmMMMoo...","....oMmmooommMmo..","...omMoo...GomMo..","...oMo....GsGmmmo.","..omMo.....G.ommo.","..oMo....oo..omd..","..omo...ommoomdo..","..ommo..oddmmdo...","..ommo..oomddoo...","...ommoo..ooo.....","...ommmmoo........","....oommmmoo......","......oooo........",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"firewall":[["..................","..................",".......o..........",".......o.......o..","......omo......o..","......omo..o..omo.",".....omGo..o..omo.","...o.ommmoomoomGo.","...o.omMmoomoommmo","..omoomMmomGoomMmo","..omooMmmommmomMmo",".omGosMmmomMmoMmmo",".oMmmoMmmoMmmoMmmo",".omMmomMmomMmomMmo",".oggggggggggggggoo",".dddddddddddddddd.","..................",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"phoenix":[["..................","..................","........s........o",".o..............oo",".oo............omo","..oMo.....oo..ommo","..oMmoo..ommoomMo.","..omMmmoommGmMMmo.","..omMmmmmmmMMmmgo.","...oMMmmmMMmmggmo.","...omggMMGmggmmmo.","....ommggggmmmmo..",".....ommoomoomo...","......oo.omo.o....",".........oo.......","........omo.......","........oo........",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"prison":[["..................","..................",".............o....","...G....o....o....","..GsG...o...oso...","...G...oso..oMo...",".......oMo..oMo.o.","....o..oMo.oMmo.o.","....o.oMmo.oMmooso","...osooMmo.smmooMo","...oMoommo..omooMo","...oMo.omo..oooMmo","..oMmo.oo.....oMmo","..oMmo........ommo","..oggg.....ggggomo","...omoggggg....oo.","...oo.............",".................."],{"o":"#17243a","m":"#5ca9da","M":"#bfefff","d":"#3d6d9e","s":"#effaff","w":"#4b577a","W":"#97bbc8","k":"#458daf","K":"#7de4ed","q":"#3e547a","g":"#d2eaff","G":"#f4ffff"}],"absolute":[["..................","........o.........",".......oko........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...","..okkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqqqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.....s...",".................."],{"o":"#17243a","m":"#5ca9da","M":"#bfefff","d":"#3d6d9e","s":"#effaff","w":"#4b577a","W":"#97bbc8","k":"#458daf","K":"#7de4ed","q":"#3e547a","g":"#d2eaff","G":"#f4ffff"}],"pierce":[["..................","..................","..............o...","............ddds..",".........mm.odMdo.","...K...mm..oodMd..","......m...ooWogd..",".s...m...ooWoog...","....m...ooWoggsgg.","...m...ooWoo..g...","..m...ooWoo...gd..",".....oKWoo....d...","..K.oKKKo.....d...","....KKKo.....d....",".....Ko..dddd.....",".....dddd.........","..................",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"volley":[["..................","..................","..................","..................",".............o....",".....K.....ddds...","....g......odMdo..","....g.....oodMd...","..ggsgg..oododd...","...Kg.ooooodddo...","...Kg.KKKWWdMMs...","..K...KKKoododo...","..K.....Ko.WKdd...","..K.......oKdMd...","...........odMdo..","...........ddds...",".............o....",".................."],{"o":"#141f26","m":"#579e74","M":"#dcffd6","d":"#2a564c","s":"#c1e9a8","w":"#7b5141","W":"#efc185","k":"#569460","K":"#a5dc73","q":"#316052","g":"#f2bc5d","G":"#fff4b0"}],"rain":[["..................","..................","........oKK....s..","......s.oKK.......","...oKK..oKK..oKK..","...oKK..oWo..oKK..","...oKK..oWo..oKK..","...oWo..oWo..oWo..","...oWo.ddddd.oWo..","...oWo..dMd..oWo..","..ddddd.dMd.ddddd.","...dMs..oso..dMd..","...dMd.......dMd..","...oso.......oso..","..................",".......gggg.......","..ggggg....gggg...",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"fan":[["..................","..................","........sso.......","....o...dMd...o...","...sddd.dMd.ddds..","..odMdodddddodMdo.","...dMdKooWooodMd..","...ddKKKoWoKWodd..",".....oKKooKKKo....","......oKKKKKo.....",".......oKKKo......","........KKo.......","..................",".......mmKmm......","....mmm.KsK.mm....","..mm.....K....mm..","..................",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"boom":[["..................","........o.........",".......oko........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...","..okkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqsqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.........",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"storm":[["..................","..................",".......ooo........",".....oomMMooo.....","....omMMmmMMMoo...","....oMmmooommMmo..","...omMoo...GomMo..","...oMo....GsGmmmo.","..omMo.....G.ommo.","..oMo....oo..omd..","..omo...ommoomdo..","..ommo..oddmmdo...","..ommo..oomddoo...","...ommoo..ooo.....","...ommmmoo........","....oommmmoo......","......oooo....s...",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"fireball":[["..................","..................","....s.............","....s.............",".gsssss...........","..d.s.....ooo.....","...ds...oommmooo..",".s..dd.ommMMMMmo..","......domMMgMMmdo.",".....gomMgGgggmdo.","..kk..oMMggggmddo.","....kkomMggggdddo.","......omMmmdddddo.","......omddddddddo.",".......omdddddmo..","........omdddmo...",".........ooooo....",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"blaze":[["..................","..................",".......o..........",".......o.......o..","......omo......o..","......omo..o..omo.",".....omGo..o..omo.","...o.ommmoomoomGo.","...o.omMmoomoommmo","..omoomMmomGoomMmo","..omooMmmommmomMmo",".omGooMmmomMmoMmmo",".oMmmoMmmoMmmoMmmo",".omMmomMmomMmomMmo",".oggggggggggggggoo",".dddddddddddddddd.","..................",".................."],{"o":"#281827","m":"#dd516f","M":"#ffac9c","d":"#923851","s":"#ffd9b8","w":"#684259","W":"#c58774","k":"#b84068","K":"#ff859a","q":"#4e2c47","g":"#ffc96f","G":"#fff2c4"}],"icebolt":[["..................","..................","...............oo.",".............ooMo.",".g.........ooMMmo.","..d.......omMsmdo.","...dg.....oMsmddo.","....dd...omsmdddo.","......d.omsmdddo..",".....g.omsmmddo...","..kk...oMmmddo....","...GksomMmddd.....","...G.ooMmddd......",".GGsGGModdd.......","...G..omoo........","...G..oo..........",".....o............",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"nova":[["..................","........o.........",".......oso........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...","..okkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqqqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.........",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"blizzard":[["..................","..................",".............o....","...G....o....o....","..GsG...o...oso...","...G...oso..oMo...",".......oMo..oMo.o.","....o..oMo.oMmo.o.","....o.oMmo.oMmooso","...osooMmo.smmooMo","...oMoommo..omooMo","...oMo.omo..oooMmo","..oMmo.oo.....oMmo","..oMmo........ommo","..oggg.....ggggomo","...omoggggg....oo.","...oo.............",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"whirl":[["..................","..................","....g.............","...gsg..ooooooo...","....g.oommMMMMmo..",".....omMMMmmmmMMo.","....omMmooomommmo.","....oMoo...oosmmo.","...oMo....oosoomo.","..omMo...oosoooo..","..oMo..goosooo....","..oMo..ogsoo......","..omo.oosgo.......","..odmo.ooog.......","...odoo.o.........","...omdddd.........","....ooo.......s...",".................."],{"o":"#162738","m":"#59a8cf","M":"#bff6ff","d":"#35668c","s":"#defaff","w":"#4b617a","W":"#8ebbbb","k":"#3f83a7","K":"#99e5ef","q":"#2b4965","g":"#ffd78c","G":"#fff6c0"}],"dash":[["..................","..................","..................","........ooooooo...","......oommMMMMmo..",".....omMMMmmmmMMo.","....omMmooommmmoo.",".sKKKKKK...oommoo.","...oMo....ooooooo.","..omMo....oGGGGGGo",".ssssssss.ooooooo.","..oMo..........oo.","..omo..........o..","..odmo............","...KKKKKKKK.......","...omdddd.........","....ooo...........",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"blades":[["..................","..................","..oo...........o..","..oMooo......ooM..","...oMmmo....omMmo.","...omMmmo..omMmmo.","....omMmo.omMmmo..","....ommMmomMmmo...",".....omMmGmMmo....","......omMmMmo.....",".......omMmmo.....","....g.omMmMoo.g...",".....gmMmmommg....","......gomoomg.....",".......go..g......","........g.g.......","..................",".................."],{"o":"#141927","m":"#768daa","M":"#f3f9f5","d":"#3c4d62","s":"#c0d682","w":"#75504b","W":"#dcaa74","k":"#598575","K":"#b4e6bd","q":"#2d504b","g":"#ebbc5a","G":"#fff5be"}],"flame":[["..................","..................",".........o........","...m.....oo.......","..msm...omo.......","...m....ommo..o...","......oomMmo.oo...","......oomMmmoomo..","....o.ommMMmommo..","....oommMMMmmmmo..","...omommMMgMMMmo..","...omsMMMggMMMmmo.","..ommmMMMggMMMMmo.","..ommMMMgGgggMMmo.","...ommmMggggMMmo..","....oommMMMgMmoo..","......oooooooo....",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"thunder":[["..................","..................","........s..ooog...","..........omMgsg..",".g........oMo.g...","..d......omMo.....","...dg...omMo......","....dd..oMoooooo..","......domMmmmmo...",".....gomMMMMMmo...","..kk..ommmmMmo....","....koooooMmo.....","......kk.oMo......","........oMmo......","........omo.......",".......ooo........",".......o..........",".................."],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}],"meteor":[["..................","..................","....s.............","....s.............",".gsssss...........","..d.s.....ooo.....","...ds...oommmooo..","....dd.ommMMMMmo..","......domMMgMMmdo.",".....gomMgGsggmdo.","..kk..oMMggggmddo.","....kkomMggggdddo.","......omMmmdddddo.","......omddddddddo.",".......omdddddmo..","........omdddmo...",".........ooooo....",".................."],{"o":"#361d2e","m":"#eb683c","M":"#ffc77b","d":"#b5373e","s":"#ffe2a9","w":"#753942","W":"#d0926d","k":"#dc4439","K":"#ff955b","q":"#6b2631","g":"#fff190","G":"#fff8c6"}],"slam":[["..................","..................",".......ooo........",".....oomMMMo......",".....oMMmmmMMo....","....odmmmmmmmMMo..","....omddmmmmmmmMo.",".....oomddmmmmmmo.",".......ommddmmmo..","........oommdddo..",".......owwooooo...",".......owwo...G...","......owwo...GsG..","......owwo....G...",".....owwo.......g.","..gg.owgggg...gg..","....gggo...gggs...",".................."],{"o":"#2b1d27","m":"#b07355","M":"#f6cc8c","d":"#794939","s":"#f1a467","w":"#725759","W":"#d09a69","k":"#8a6750","K":"#d0a57c","q":"#543643","g":"#ffaa5b","G":"#ffeab8"}],"holy":[["..................","........o.........",".......oko........","....g.okkMoo..g...",".....okkkMkko.....","....okkkqsqkko....","...okkkqqsqqkko...",".sokkkqqqsqqqkko..",".okkMMsssGsssMMko.",".okkkqqqqsqqqqko..",".okkkqqqqsqqqqko..","..okkkqqqsqqqko...","..okkkkqqMqqkko...","...ogkkkqMqkoog...",".....okkkqko......","......ookoo.......","........o.........",".................."],{"o":"#221a38","m":"#9e88d5","M":"#f2e4ff","d":"#534480","s":"#d9bbff","w":"#6e4b60","W":"#d2a58d","k":"#8052b1","K":"#c896ef","q":"#503477","g":"#77e1e5","G":"#e0feff"}],"aegis":[["..................","..................",".......oooo.......",".1...oomMMMoooo...","...oomMMmdmMMMmo..","..omMMmmmsdddddmo.","..oMmmmmsqsddddmo.","..ommmmsqGqsdddmo.","..oMmmsqqGqqsddo..","..oMmmsGGsGGqsdo..","..omMmsqqGqqsddo..","..omMmmssGqsddmo..","...omMmmmsqsddo...","...ommMdddsddo....","....ommMdddmmo..1.",".....oommdmmo.....",".......oomoo......",".........o........"],{"o":"#281c2c","m":"#e2a145","M":"#fff2aa","d":"#9e5c31","s":"#f0bd63","w":"#6a4841","W":"#c4936a","k":"#d79a4e","K":"#fff1a6","q":"#793e30","g":"#ffa65c","G":"#fff6c7"}]});
+SKI.blades=SKI.kCry;
+SKI.wave='<svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#291b18" d="M0 0h18v18H0z"/><path fill="#6d4b33" d="M1 14h16v2H1zM3 12h3v2H3zM12 12h3v2h-3z"/><path fill="#ffb666" d="M2 13h4v1H2zM12 13h4v1h-4zM7 14h4v1H7z"/><path fill="#3a2a22" d="M7 1h4v5h3v2h-3v6l-2 2-2-2V8H4V6h3z"/><path fill="#bc8b47" d="M8 2h2v4h3v1H5V6h3z"/><path fill="#d7dbe1" d="M8 8h2v6l-1 1-1-1z"/><path fill="#fff0be" d="M8 8h1v6H8z"/></svg>';
+SKI.judge='<svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#29191a" d="M0 0h18v18H0z"/><path fill="#934638" d="M2 3h5v2H4v3H2zM3 13h5v2h5v1h-5l-5-2z"/><path fill="#e48a61" d="M2 6h2v5h2v2h4v1H5l-3-3z"/><path fill="#382522" d="M2 15l4-4-1-2 2-2 2 1 6-6h2v3l-6 6 1 2-2 2-2-1-4 4z"/><path fill="#c59656" d="M3 15l4-4-1-2 1-1 4 4-1 1-2-1-4 4z"/><path fill="#d8dce0" d="M9 9l6-6h1v2l-6 6z"/><path fill="#fff1c6" d="M10 9l5-5h1l-5 6z"/></svg>';
+
 const SK = {
   kSpin: { n: '돌려베기', d: '한 바퀴 돌며 주변을 베요', cd: 6, r: 2.6 },
   kRush: { n: '돌진 베기', d: '앞으로 뛰어들며 지나간 적을 베요', cd: 8, r: 6 },
@@ -9895,8 +10316,8 @@ const SK = {
   mSpark: { n: '정전기', d: '가까운 적 셋에게 번개가 떨어져요', cd: 8, r: 7 },
   mShield: { n: '마력 보호막', d: '5초 동안 받는 피해가 절반이에요', cd: 18, r: 6 },
   mRock: { n: '작은 운석', d: '하늘에서 운석을 떨어뜨려요', cd: 15, r: 8.5 },
-  wave: { n: '검기 파동', d: '적을 꿰뚫는 검기를 세 번 날려요', cd: 9, r: 7 },
-  judge: { n: '천둥 일섬', d: '번개처럼 돌진하고 지나간 자리에 벼락이 떨어져요', cd: 18, r: 7 },
+  wave: { n: '대검 강타', d: '앞쪽 근거리 적을 4배 피해로 내려치고 1초 기절 (보스 저항 적용)', cd: 11, r: 2.2 },
+  judge: { n: '피의 처형', d: '근거리 적 하나에 4.8배 피해. 적 체력 30% 미만이면 7.2배', cd: 18, r: 1.8 },
   inferno: { n: '지옥불', d: '내 주위를 큰 불길로 오래 태워요', cd: 16, r: 3.8 },
   starfall: { n: '유성우', d: '주변에 운석 여섯 개를 떨어뜨려요', cd: 24, r: 9 },
   fortress: { n: '수호의 벽', d: '6초 동안 받는 피해가 절반, 체력이 빠르게 차요', cd: 20, r: 4 },
@@ -9922,15 +10343,32 @@ const SK = {
   blizzard: { n: '눈보라', d: '넓은 곳에 눈보라를 일으켜요', cd: 16, r: 8.5 },
   whirl: { n: '회오리 베기', d: '빙글 돌며 주변을 모두 베요', cd: 6, r: 2.6 },
   dash: { n: '질풍 돌진', d: '적을 꿰뚫고 앞으로 돌진해요', cd: 7, r: 6 },
-  blades: { n: '천검 난무', d: '주변을 여덟 번 연달아 베요', cd: 14, r: 3.3 },
+  blades: { n: '광전사의 분노', d: '8초 동안 공격력 +25%, 이동속도 +20%. 상자 버프와 중복 곱셈 없음', cd: 30, r: 6 },
   flame: { n: '화염 검기', d: '적을 꿰뚫는 불꽃을 날려요', cd: 5, r: 6.5 },
   thunder: { n: '낙뢰', d: '가까운 적 다섯에게 번개가 떨어져요', cd: 8, r: 7.5 },
   meteor: { n: '메테오', d: '하늘에서 큰 운석을 떨어뜨려요', cd: 15, r: 8.5 },
   slam: { n: '대지 강타', d: '땅을 내려쳐 기절시키고 보호막을 써요', cd: 8, r: 2.8 },
   holy: { n: '성스러운 빛', d: '체력을 회복하고 빛으로 주변을 태워요', cd: 12, r: 3.2 },
-  aegis: { n: '신의 방패', d: '4초 동안 무적, 주변을 크게 터뜨려요', cd: 18, r: 3.8 }
+  aegis: { n: '신의 방패', d: '3초 동안 모든 피해 면역. 직접 공격 없음 · 자동: 체력 40% 이하, 적 근처. 기본 대기시간 45초', cd: 45, r: 3.8 }
 };
 const skCd = {};
+// DGR_KNIGHT_SKILLS_V47 — old slot IDs and points; only Paladin cooldown is stored.
+const DGR_PALADIN_DURATION=3,DGR_PALADIN_MIN_CD=35,DGR_RAGE_DURATION=8;
+const dgrRageActive=()=>S.job==='berserker'&&!player.dead&&(BUF.berserkRage||0)>0;
+const dgrRageAttack=()=>Math.max(BUF.atk>0?1.5:1,dgrRageActive()?1.25:1);
+const dgrRageMove=()=>Math.max(BUF.spd>0?1.4:1,dgrRageActive()?1.2:1);
+const dgrSkillCdFull=id=>id==='aegis'?Math.max(DGR_PALADIN_MIN_CD,SK[id].cd*stat.cdr()*skCdMul(id)):SK[id].cd*stat.cdr()*skCdMul(id);
+const dgrPaladinCdLeft=()=>Number.isSafeInteger(S.paladinGuardReadyAt)&&S.paladinGuardReadyAt>=0?Math.max(0,Math.min(SK.aegis.cd,(S.paladinGuardReadyAt-Date.now())/1000)):0;
+const dgrSkillCdLeft=id=>id==='aegis'?Math.max(skCd[id]||0,dgrPaladinCdLeft()):skCd[id]||0;
+function dgrReservePaladinCd(seconds){
+ if(!canChangeSave())return false;
+ const had=Object.hasOwn(S,'paladinGuardReadyAt'),old=S.paladinGuardReadyAt;
+ S.paladinGuardReadyAt=Date.now()+Math.ceil(seconds*1000);
+ if(saveCurrent())return true;
+ if(had)S.paladinGuardReadyAt=old;else delete S.paladinGuardReadyAt;
+ return false;
+}
+
 const projs = [], timers = [];
 const later = (t, fn) => timers.push({ t, fn, m: curSkMul, vfx:jobLegacyFxId });
 projs.push = function (...a) { for (const q of a) if (q.skm === undefined) {q.skm = curSkMul;q.vfx=jobLegacyFxId;} return Array.prototype.push.apply(this, a); };
@@ -9994,7 +10432,129 @@ function hitArea(x, z, r, mul, o = {}) {
   }
   return n;
 }
-const boltGeo = new THREE.BoxGeometry(.35, 9, .35), rockGeo = new THREE.DodecahedronGeometry(.85, 0), flameGeo = new THREE.BoxGeometry(1.3, .25, .55);
+const boltGeo = new THREE.BoxGeometry(.35, 9, .35), rockGeo = new THREE.DodecahedronGeometry(.85, 0);
+/* DGR_FLAME_CRESCENT_V1 — sole cosmetic geometry, local +Z travels toward existing target.
+   Single shared ribbon plus one disposable shader material per cast. No gameplay bounds derive from the mesh. */
+function buildFlameCrescent(){
+ const pos=[],uv=[],idx=[],N=40,B=7;
+ for(let i=0;i<=N;i++){
+  const u=i/N,a=(u-.5)*Math.PI,tip=Math.pow(Math.max(0,Math.cos(a)),.65);
+  for(let j=0;j<=B;j++){
+   const v=j/B;
+   // Strongly bowed front, tapering horns and a scooped trailing edge.
+   const x=Math.sin(a)*(1.02+.11*v);
+   const front=.81*Math.cos(a)-.38;
+   const band=.48*tip+.018;
+   pos.push(x,.015+(.18*v+.10)*tip,front-band*(1-v));uv.push(u,v);
+   if(i<N&&j<B){const k=i*(B+1)+j;idx.push(k,k+B+1,k+1,k+1,k+B+1,k+B+2);}
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();return g;
+}
+const flameGeo=buildFlameCrescent();
+// Height follows the actual terrain beneath the whole visible arc, not a fixed world Y.
+// This is cosmetic only: hitArea uses the exact same X/Z trajectory.
+function dgrFlameVisualGround(m){
+ const x=m.position.x,z=m.position.z,c=Math.cos(m.rotation.y),s=Math.sin(m.rotation.y);
+ let top=GH(x,z);
+ for(const u of [-1.16,0,1.16])for(const v of [-.85,0,.53]){
+   const a=u*m.scale.x,b=v*m.scale.z;
+   top=Math.max(top,GH(x+c*a+s*b,z-s*a+c*b));
+ }
+ return top+.80;
+}
+function dgrFlameFade(k){
+ const t=clamp((k-.54)/.46,0,1);return 1-t*t*(3-2*t);
+}
+const DGR_FLAME_DRAW=.18;
+let flameSwordCharge=null;
+function flameContext(){return [activeId,CUR,S.job,zoneNow(),inDungeon,inTown];}
+function sameFlameContext(q){const now=flameContext();return q.every((v,i)=>v===now[i]);}
+function clearFlameSwordCharge(){
+ const q=flameSwordCharge;if(!q)return;
+ q.owner.sword.remove(q.group);q.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
+ flameSwordCharge=null;
+}
+function startFlameSwordCharge(){
+ clearFlameSwordCharge();
+ const owner=hero,g=new THREE.Group();g.name='DGR_FLAME_SWORD_CHARGE';owner.sword.add(g);
+ const layers=[{w:.065,col:0x27baff,opacity:.86},{w:.023,col:0xffffef,opacity:1}].map(k=>{
+   const geo=new THREE.BufferGeometry(),data=new Float32Array(2*7*2*6*3);geo.setAttribute('position',new THREE.BufferAttribute(data,3));
+   const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:k.col,transparent:true,opacity:k.opacity,depthWrite:false,depthTest:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+   mesh.frustumCulled=false;mesh.renderOrder=9;g.add(mesh);return {mesh,w:k.w,alpha:k.opacity};
+ });
+ flameSwordCharge={owner,group:g,layers,age:0,context:flameContext()};
+ updateFlameSwordCharge(0);
+}
+function updateFlameSwordCharge(dt){
+ const q=flameSwordCharge;if(!q)return;
+ if(player.dead||q.owner!==hero||!sameFlameContext(q.context)){clearFlameSwordCharge();return;}
+ q.age+=dt;
+ const t=Math.floor(q.age*40),ramp=Math.min(1,.55+q.age/DGR_FLAME_DRAW);
+ const lo=hero.fx0,hi=hero.fx1,len=Math.max(.04,hi-lo),pts=[];
+ for(let k=0;k<2;k++){
+  const a=[];
+  for(let i=0;i<=7;i++){
+   const f=i/7,wrap=k*Math.PI+f*6.9+t*.84,mag=(i===0||i===7?.034:.085+.03*Math.sin(t*2.1+i*3.4))*ramp;
+   a.push([Math.cos(wrap)*mag,lo+len*f,Math.sin(wrap)*mag]);
+  }pts.push(a);
+ }
+ for(const l of q.layers){
+  const a=l.mesh.geometry.attributes.position,v=a.array;let n=0;
+  const put=(p,axis,s)=>{v[n++]=p[0]+(axis===0?s*l.w*ramp:0);v[n++]=p[1];v[n++]=p[2]+(axis===1?s*l.w*ramp:0);};
+  for(const ss of pts)for(let i=0;i<ss.length-1;i++){
+   const a=ss[i],b=ss[i+1];
+   for(let axis=0;axis<2;axis++){put(a,axis,-1);put(b,axis,-1);put(a,axis,1);put(a,axis,1);put(b,axis,-1);put(b,axis,1);}
+  }
+  a.needsUpdate=true;l.mesh.material.opacity=l.alpha*ramp;
+ }
+}
+
+function flameCrescentMaterial(){
+ return new THREE.ShaderMaterial({
+  uniforms:{uAge:{value:0},uOpacity:{value:.95}},
+  transparent:true,depthWrite:false,depthTest:true,side:THREE.DoubleSide,
+  blending:THREE.NormalBlending,
+  vertexShader:`
+   uniform float uAge;varying vec2 vUv;
+   void main(){
+    vUv=uv;vec3 p=position;
+    float tip=pow(max(0.,sin(uv.x*3.14159265)),.65);
+    float tail=pow(1.-uv.y,2.);
+    float t=floor(uAge*25.)/25.;
+    float f=.44+.32*sin(uv.x*91.+t*36.)+.20*sin(uv.x*43.-t*24.);
+    p.z-=tail*tip*(.12+.32*max(0.,f));
+    p.y+=tail*tip*(.06+.21*max(0.,f));
+    p.y+=.035*tip*sin(uv.x*57.+t*24.);
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+   }`,
+  fragmentShader:`
+   uniform float uAge,uOpacity;varying vec2 vUv;
+   void main(){
+    float u=vUv.x,v=vUv.y,t=floor(uAge*27.)/27.;
+    float taper=smoothstep(0.,.055,u)*(1.-smoothstep(.945,1.,u));
+    float flicker=.5+.5*sin(u*86.+t*31.+v*5.);
+    float tongues=.15+.14*flicker+.09*sin(u*39.-t*26.);
+    float tail=smoothstep(tongues-.08,tongues+.055,v);
+    float edge=1.-smoothstep(.90,1.,v);
+    vec3 deep=vec3(.39,.016,.002),red=vec3(1.,.10,.004);
+    vec3 orange=vec3(1.,.41,.012),gold=vec3(1.,.91,.28),white=vec3(1.,.99,.68);
+    vec3 col=mix(deep,red,smoothstep(0.,.29,v));
+    col=mix(col,orange,smoothstep(.22,.48,v));
+    col=mix(col,gold,smoothstep(.43,.68,v));
+    float hot=exp(-pow((v-.73-.025*sin(u*51.+t*29.))/.09,2.));
+    col=mix(col,white,hot*.87);
+    col=mix(col,orange,smoothstep(.84,1.,v)*.58);
+    float arc=pow(max(0.,sin(u*53.+t*45.+v*14.)),20.)*smoothstep(.58,.70,v)*(1.-smoothstep(.83,.93,v));
+    col=mix(col,vec3(.58,.94,1.),arc*.85);
+    float alpha=taper*tail*edge*uOpacity*(.89+.11*flicker);
+    gl_FragColor=vec4(col,alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`
+ });
+}
 const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.15, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff1a0, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }));
 bubble.visible = false; scene.add(bubble);
 function column(x, z, col, dur = .3) {
@@ -10010,7 +10570,7 @@ function shot(o) {
   const P = player, kind = o.kind || 'arrow';
   let a = o.a; if (a === undefined) { const t = o.target; a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; }
   if (o.a === undefined) P.face = a;
-  const orb = kind === 'orb',gemShot=kind==='arrow'&&CUR==='archer'&&normalizedJob(S.job,CUR)==='gunner';
+  const orb = kind === 'orb',gemShot=kind==='gemshot'||kind==='arrow'&&CUR==='archer'&&normalizedJob(S.job,CUR)==='gunner';
   const m = new THREE.Mesh(orb ? orbGeoS : gemShot ? gemBoltGeo : arrowGeo, new THREE.MeshBasicMaterial({ color: o.col || 0xf6ecd0, transparent: orb, opacity: .95, blending: orb ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !orb }));
   if (o.size) m.scale.setScalar(o.size);
   const fw = o.fwd || .45; m.position.set(P.pos.x + Math.sin(a) * fw, (o.y || 1.05) + GH(P.pos.x, P.pos.z), P.pos.z + Math.cos(a) * fw); m.rotation.y = a; scene.add(m);
@@ -10032,11 +10592,11 @@ function fireBasic(t, c = 0, merchantManual=false) {
   const P = player;
   if (CUR === 'archer') {
     // 기본 공격은 흰 화살 한 발씩, 화려한 효과 없이 (효과는 스킬에서만)
-    const W = { col: 0xffffff, trail: 0xffffff,merchantManual }, B = .96;   // 궁수 기본 공격 데미지 (처음의 96%)
-    if (c === 1) shot({ ...W, target: t, speed: 32, range: 10, mul: .8 * B, y: 1.2, fwd: .6 });                                   // 빠른 쏘기
-    else if (c === 2) shot({ ...W, target: t, size: 1.25, speed: 30, range: 11, mul: 1.6 * B, y: .95, fwd: .6, heavy: true });   // 무릎 꿇고 강하게
-    else if (c === 3) { shot({ ...W, target: t, speed: 28, range: 10, mul: .75 * B, y: 1.3, fwd: .6 }); later(.16, () => { if (t.alive) {shot({ ...W, target: t, speed: 28, range: 10, mul: .75 * B, y: 1.3, fwd: .6 });if(S.job==='gunner')SFX.gun(false);else SFX.arrow(false);} }); }   // 두 발
-    else shot({ ...W, target: t, speed: 26, range: 10, mul: B, y: 1.3, fwd: .6 });
+    const W = { kind:normalizedJob(S.job,CUR)==='gunner'?'gemshot':'arrow',col: 0xffffff, trail: 0xffffff,merchantManual }, B = .96;   // 궁수 기본 공격 데미지 (처음의 96%)
+    if (c === 1) shot({ ...W, target: t, speed: 32, range: dgrGunRange(10), mul: .8 * B, y: 1.2, fwd: .6 });                                   // 빠른 쏘기
+    else if (c === 2) shot({ ...W, target: t, size: 1.25, speed: 30, range: dgrGunRange(11), mul: 1.6 * B, y: .95, fwd: .6, heavy: true });   // 무릎 꿇고 강하게
+    else if (c === 3) { shot({ ...W, target: t, speed: 28, range: dgrGunRange(10), mul: .75 * B, y: 1.3, fwd: .6 }); later(.16, () => { if (t.alive) {shot({ ...W, target: t, speed: 28, range: dgrGunRange(10), mul: .75 * B, y: 1.3, fwd: .6 });if(S.job==='gunner')SFX.gun(false);else SFX.arrow(false);} }); }   // 두 발
+    else shot({ ...W, target: t, speed: 26, range: dgrGunRange(10), mul: B, y: 1.3, fwd: .6 });
     if(S.job==='gunner')SFX.gun(c===2);else SFX.arrow(c===2);
     return;
   }
@@ -10077,9 +10637,31 @@ const CAST = {
   mSpark: viaK('thunder', .7, () => { CAST._n = 3; }),
   mShield() { const P = player; P.shieldT = 5; SFX.buff(); addFx(ringGeo, 0xb07aff, P.pos.x, .08, P.pos.z, 0, .5, .5, 2.6, .9); column(P.pos.x, P.pos.z, 0xc8a8ff, .35); },
   mRock: viaK('meteor', .55),
-  wave() { const P = player; for (let i = 0; i < 3; i++) later(i * .18, () => { const t = nearest(9); shot({ target: t, home: false, pierce: true, size: 2.6, speed: 18, range: 9, mul: 2.2, col: 0xeaf6ff, trail: glowCol(), heavy: true }); P.swing = 0; P.swingHit = true; P.combo = i % 2; SFX.swing(); }); },
-  judge() { CAST.dash(); const P = player; for (let i = 0; i < 6; i++) later(i * .05, () => { column(P.pos.x, P.pos.z, 0xbfe8ff, .3); hitArea(P.pos.x, P.pos.z, 1.9, 1.25, { stun: .8 }); tone(1800, .06, 'sawtooth', .04, -1400); });
-    later(.4, () => { hitArea(P.pos.x, P.pos.z, 3, 4, { heavy: true }); column(P.pos.x, P.pos.z, 0xffffff, .5); shake = Math.max(shake, .9); SFX.slam(); }); },
+  wave() {
+    const P=player,t=nearest(2.2),island=zoneNow(),town=inTown,dungeon=inDungeon;if(!t)return;
+    const [tx,tz]=ctr(t);P.face=Math.atan2(tx-P.pos.x,tz-P.pos.z);const face=P.face;
+    P.swing=0;P.swingHit=true;P.combo=0;
+    later(.26,()=>{if(P.dead||S.job!=='berserker'||zoneNow()!==island||inTown!==town||inDungeon!==dungeon)return;
+      const dirX=Math.sin(face),dirZ=Math.cos(face);
+      for(const e of combatTargets()){if(!e.alive)continue;const [x,z]=ctr(e),dx=x-P.pos.x,dz=z-P.pos.z,r=Math.hypot(dx,dz);
+        if(r-e.r>2.2||(r>.01&&(dx*dirX+dz*dirZ)/r<Math.cos(Math.PI*55/180)))continue;
+        const dealt=playerHit(e,stat.atk()*curSkMul*4,P.pos,true);if(!(e.fieldMerchant&&!dealt))dgrApplySkillStun(e,1);
+      }
+      const x=P.pos.x+dirX,z=P.pos.z+dirZ;addFx(chopGeo,0xffd5a0,x,.08,z,face,.28,.60,1.28,.82);shake=Math.max(shake,.45);SFX.slam();
+    });
+  },
+  judge() {
+    const P=player,t=nearest(1.8),island=zoneNow(),town=inTown,dungeon=inDungeon;if(!t)return;
+    const [tx,tz]=ctr(t);P.face=Math.atan2(tx-P.pos.x,tz-P.pos.z);const face=P.face;
+    P.swing=0;P.swingHit=true;P.combo=1;
+    later(.30,()=>{if(P.dead||S.job!=='berserker'||!t.alive||zoneNow()!==island||inTown!==town||inDungeon!==dungeon||!combatTargets().includes(t))return;
+      const [x,z]=ctr(t);if(Math.hypot(x-P.pos.x,z-P.pos.z)-t.r>1.8)return;
+      const finish=t.maxHp>0&&t.hp/t.maxHp<.30,mul=finish?7.2:4.8;
+      const dealt=playerHit(t,stat.atk()*curSkMul*mul,P.pos,true);
+      if(t.fieldMerchant&&!dealt)return;
+      addFx(slashGeo,finish?0xff9a70:0xffd5a0,x,.8,z,face,.25,.7,1.36,.84);shake=Math.max(shake,.52);SFX.slam();
+    });
+  },
   inferno() { const P = player; for (let i = 0; i < 10; i++) later(i * .3, () => { hitArea(P.pos.x, P.pos.z, 3.8, 1.3); addFx(ringGeo, 0xff4a1a, P.pos.x, .08, P.pos.z, 0, .45, .5, 4, .9);
     for (let j = 0; j < 18; j++) { const a = j / 18 * 6.28 + i; glow.spawn({ x: P.pos.x + Math.cos(a) * rand(1, 3.6), y: .2, z: P.pos.z + Math.sin(a) * rand(1, 3.6), vy: rand(2, 4), g: 0, s: rand(.1, .18), life: .6, col: j % 3 ? 0xff5a1a : 0xffd040 }); } noise(.2, .1, 1200); }); },
   starfall() { const [ax, az] = aimAt(9); for (let i = 0; i < 6; i++) later(i * .22, () => { const tx = ax + rand(-3.5, 3.5), tz = az + rand(-3.5, 3.5);
@@ -10132,14 +10714,20 @@ const CAST = {
     const a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face;
     P.face = a; P.dashT = .24; P.dashM = curSkMul; P.dashV.set(Math.sin(a), 0, Math.cos(a)).multiplyScalar(26); P.dashHit = new Set(); P.inv = Math.max(P.inv, .4);
     P.swing = 0; P.swingHit = true; P.combo = 1; SFX.swing(); },
-  blades() { player.bladeN = 8; player.bladeT = 0; player.bladeM = curSkMul; },
+  blades() { player.bladeN=0;player.bladeT=0;BUF.berserkRage=DGR_RAGE_DURATION;drawBuffs();SFX.buff(); },
   flame() { const P = player, t = nearest(7);
     const a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; P.face = a;
     P.swing = 0; P.swingHit = true; P.combo = 0;
-    const m = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.position.set(P.pos.x, .8, P.pos.z); m.rotation.y = a; scene.add(m);
-    projs.push({ kind: 'flame', m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(15), t: 0, dur: .55, hit: new Set() });
-    noise(.3, .25, 1800); },
+    const context=flameContext();startFlameSwordCharge();
+    later(DGR_FLAME_DRAW,()=>{
+      clearFlameSwordCharge();
+      if(!started||P.dead||!sameFlameContext(context))return;
+      P.face=a;
+      const m = new THREE.Mesh(flameGeo, flameCrescentMaterial());m.renderOrder=6;m.frustumCulled=false;
+      m.position.set(P.pos.x, .8, P.pos.z); m.rotation.y = a; scene.add(m);
+      projs.push({ kind: 'flame', m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(15), t: 0, dur: .55, hit: new Set() });
+      noise(.3, .25, 1800);
+    }); },
   thunder() { const P = player;
     const list = enemies.filter(e => e.alive).map(e => [e, Math.hypot(ctr(e)[0] - P.pos.x, ctr(e)[1] - P.pos.z)]).filter(q => q[1] < 7.5).sort((a, b) => a[1] - b[1]).slice(0, CAST._n || 5);
     P.swing = 0; P.swingHit = true; P.combo = 2;
@@ -10162,10 +10750,7 @@ const CAST = {
   holy() { const P = player, h = Math.round(stat.maxHp() * .3); P.hp = Math.min(stat.maxHp(), P.hp + h);
     popup(`${ICON.heartG}+${h}`, 'heal', P.pos.x, 2.3, P.pos.z, 1, 30); flashG(.7); SFX.heal();
     P.holyN = 6; P.holyT = 0; P.holyM = curSkMul; },
-  aegis() { const P = player; P.aegisT = 4; P.swing = 0; P.swingHit = true; P.combo = 2;
-    later(.1, () => { hitArea(P.pos.x, P.pos.z, 3.8, 4, { heavy: true }); SFX.slam(); shake = Math.max(shake, 1);
-      addFx(ringGeo, 0xfff1a0, P.pos.x, .08, P.pos.z, 0, .5, .5, 4.5, .9); column(P.pos.x, P.pos.z, 0xfff1a0, .45);
-      for (let i = 0; i < 30; i++) glow.spawn({ x: P.pos.x, y: .5, z: P.pos.z, vx: rand(-6, 6), vy: rand(2, 7), vz: rand(-6, 6), g: 10, s: rand(.07, .13), life: rand(.4, .8), col: 0xfff1a0 }); }); }
+  aegis() { const P=player;P.aegisT=DGR_PALADIN_DURATION;P.swing=-1;P.swingHit=true;drawBuffs();SFX.buff(); }
 };
 /* New branch-specific combat skills: independent effects on existing shared combat engine. */
 const SPEC_EXTRA={
@@ -10303,7 +10888,7 @@ const JOB_VFX_BOOK={
  kSpin:['knight','sweep','self',2.0,.36],kRush:['knight','dash','self',1.75,.35],kBash:['knight','shieldHit','front',1.5,.42],kCry:['knight','burst','self',2.1,.55],kCleave:['knight','wave','self',2.6,.43],
  aPow:['archer','pierce','self',2.7,.30],aTri:['archer','trident','self',2.1,.34],aGlue:['archer','snare','target',1.5,.60],aFocus:['archer','focus','self',1.4,.65],aRain:['archer','rain','target',2.4,.65],
  mEmber:['mage','ember','front',1.15,.40,0xffa64e],mFrost:['mage','shard','front',1.6,.44,0x80def9],mSpark:['mage','spark','target',1.5,.44,0xe9ceff],mShield:['mage','dome','self',1.45,.75],mRock:['mage','comet','target',2.2,.62,0xffad6a],
- whirl:['berserker','doubleSweep','self',2.45,.48],dash:['berserker','dash','self',2.3,.38],blades:['berserker','slashCrown','self',2.8,.64],wave:['berserker','wave','self',3.5,.58],judge:['berserker','crossImpact','target',3.1,.82],
+ whirl:['berserker','doubleSweep','self',2.45,.48],dash:['berserker','dash','self',2.3,.38],blades:['berserker','burst','self',1.4,.48,0xffa66a],wave:['berserker','sweep','front',1.4,.33],judge:['berserker','shieldHit','front',1.25,.33],
  flame:['magic','flameBlade','self',2.85,.55,0xff8c5c],thunder:['magic','lightning','target',2.0,.56,0xd8d1ff],meteor:['magic','comet','target',3.1,.78,0xf1a0ff],inferno:['magic','fireCircle','self',3.7,.92,0xff836c],starfall:['magic','starfall','target',3.5,1.0,0xf7cfff],
  slam:['paladin','shieldHit','front',2.3,.54],holy:['paladin','crossRune','self',2.65,.90],aegis:['paladin','shield','self',2.0,.82],fortress:['paladin','fortress','self',2.5,1.0],heaven:['paladin','heaven','target',3.65,1.0],
  fan:['ranger','fan','self',2.75,.43],boom:['ranger','burst','target',2.5,.58,0xffc65f],storm:['ranger','vortex','self',2.6,.80],trap:['ranger','snare','self',3.2,.95],tempest:['ranger','trident','self',3.6,.65],
@@ -10409,7 +10994,7 @@ function jobSkillColor(color,id){
  return rgb.lerp(base,.55).getHex();
 }
 function jvDrop(o){scene.remove(o.group);for(const m of o.group.children){m.geometry.dispose();m.material.dispose();}const i=jobVfxActive.indexOf(o);if(i>=0)jobVfxActive.splice(i,1);}
-function clearJobVfx(){for(const o of [...jobVfxActive])jvDrop(o);}
+function clearJobVfx(){clearFlameSwordCharge();for(const o of [...jobVfxActive])jvDrop(o);}
 function updateJobVfx(dt){
  const budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid;
  for(const u of specUnits){if(u.userData.visual){u.userData.phase=(u.userData.phase||0)+dt;const v=u.userData.visual;v.position.y=(Math.sin(u.userData.phase*3.2)*.07);if(u.userData.orb)v.rotation.y=u.userData.phase*1.3;}}
@@ -10424,6 +11009,7 @@ function updateJobVfx(dt){
  }
 }
 function playJobVfx(id){
+ if(id==='flame')return; // the traveling crescent already depicts direction; no ground arrows
  const row=JOB_VFX_BOOK[id];if(!row)return;
  const [family,effect,place,r,dur,accent]=row,pal=JOB_VFX_PALETTES[family],budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid,P=player;
  const geometryParts=jvGlyph(effect,r,budget.detail),g=new THREE.Group();
@@ -10454,11 +11040,15 @@ function playJobVfx(id){
 
 function castSkill(id) {
   const P = player;
-  if (!started || paused || P.dead || (skCd[id] || 0) > 0 || !skillList().includes(id) || !canSummonSkill(id)) return false;
-  skCd[id] = DEV.nocd ? .3 : SK[id].cd * stat.cdr() * skCdMul(id); curSkMul = skPow(id); jobLegacyFxId=id;try { CAST[id](); } finally { curSkMul = 1;jobLegacyFxId=null; }
-  const pz = { wave: 'thrust', judge: 'lunge', inferno: 'raise', starfall: 'raise', fortress: 'guard', heaven: 'raise', snipe: 'aim', arrowstorm: 'raise', trap: 'aim', tempest: 'aim', firewall: 'cast', phoenix: 'cast', prison: 'cast', absolute: 'raise', flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge', pierce: 'aim', volley: 'aim', fan: 'aim', boom: 'aim', storm: 'aim', rain: 'raise', fireball: 'cast', icebolt: 'cast', blaze: 'raise', blizzard: 'raise', nova: 'cast', kRush: 'lunge', kCleave: 'thrust', kCry: 'raise', aPow: 'aim', aTri: 'aim', aGlue: 'aim', aFocus: 'raise', aRain: 'raise', mEmber: 'cast', mFrost: 'cast', mSpark: 'raise', mShield: 'raise', mRock: 'raise' }[id] || specPose(id); if (pz) { P.pose = pz; P.poseT = 0; }
-  P.motionSkill = Object.prototype.hasOwnProperty.call(SKILL_RIG,id) ? id : null; P.motionAge = 0;
-  if(DGR_CAST_AUDIO_CUES.has(id))SFX.skill(id);
+  if (!started || paused || P.dead || dgrSkillCdLeft(id) > 0 || !skillList().includes(id) || !canSummonSkill(id)) return false;
+  if((id==='wave'||id==='judge')&&!nearest(SK[id].r))return false;
+  if(id==='blades'&&S.job!=='berserker')return false;
+  const duration=DEV.nocd&&(id!=='aegis'||dgrDevSandbox)? .3 : dgrSkillCdFull(id);
+  if(id==='aegis'&&(S.job!=='paladin'||P.aegisT>0||!dgrReservePaladinCd(duration)))return false;
+  skCd[id] = duration;if(dgrBerserkerBasic()&&['whirl','dash','wave','judge'].includes(id))P.basicGreatswordSwing=false; curSkMul = skPow(id); jobLegacyFxId=id;try { CAST[id](); } finally { curSkMul = 1;jobLegacyFxId=null; }
+  const pz = { blades:'raise', inferno: 'raise', starfall: 'raise', fortress: 'guard', heaven: 'raise', snipe: 'aim', arrowstorm: 'raise', trap: 'aim', tempest: 'aim', firewall: 'cast', phoenix: 'cast', prison: 'cast', absolute: 'raise', flame: 'thrust', thunder: 'raise', meteor: 'raise', holy: 'raise', aegis: 'guard', dash: 'lunge', pierce: 'aim', volley: 'aim', fan: 'aim', boom: 'aim', storm: 'aim', rain: 'raise', fireball: 'cast', icebolt: 'cast', blaze: 'raise', blizzard: 'raise', nova: 'cast', kRush: 'lunge', kCleave: 'thrust', kCry: 'raise', aPow: 'aim', aTri: 'aim', aGlue: 'aim', aFocus: 'raise', aRain: 'raise', mEmber: 'cast', mFrost: 'cast', mSpark: 'raise', mShield: 'raise', mRock: 'raise' }[id] || specPose(id); if (pz) { P.pose = pz; P.poseT = 0; }
+  P.motionSkill = id!=='blades'&&Object.prototype.hasOwnProperty.call(SKILL_RIG,id) ? id : null; P.motionAge = 0;
+  if(id!=='blades'&&DGR_CAST_AUDIO_CUES.has(id))SFX.skill(id);
   playJobVfx(id);
   popup(SK[id].n, 'info', P.pos.x, 2.5, P.pos.z, .8, 22);
   return true;
@@ -10470,8 +11060,13 @@ function updateSkills(dt) {
   for (let i = projs.length - 1; i >= 0; i--) {
     const q = projs[i]; q.t += dt; const k = q.t / q.dur; curSkMul = q.skm || 1;jobLegacyFxId=q.vfx||null;
     if (q.kind === 'flame') {
-      q.m.position.addScaledVector(q.v, dt); q.m.scale.set(1 + k, 1, 1 + k * .5); q.m.material.opacity = .95 * (1 - k * .6);
-      for (let j = 0; j < 2; j++) glow.spawn({ x: q.m.position.x + rand(-.4, .4), y: .8 + rand(-.2, .2), z: q.m.position.z + rand(-.4, .4), vy: rand(.5, 1.5), g: 0, s: rand(.08, .14), life: .35, col: Math.random() < .5 ? 0xff7a2a : 0xffd04a });
+      q.m.position.addScaledVector(q.v, dt); q.m.scale.set(1 + k, 1, 1 + k * .5); q.m.position.y=dgrFlameVisualGround(q.m);const fade=dgrFlameFade(k);q.m.material.uniforms.uAge.value=q.t;q.m.material.uniforms.uOpacity.value=.95*fade;
+      for (let j = 0; j < 2; j++) {
+       const lx=rand(-.85,.85)*(1+k),y=q.m.position.y+rand(-.2,.2),lz=rand(-.4,.4)-.12;
+       const a=q.m.rotation.y,c=Math.cos(a),s=Math.sin(a),scatter=1-fade;
+       const sx=c*lx+s*lz,sz=-s*lx+c*lz;
+       glow.spawn({ x:q.m.position.x+sx,y,z:q.m.position.z+sz,vx:sx*scatter*.9,vz:sz*scatter*.9,vy:rand(.5,1.5),g:0,s:rand(.08,.14)*(.35+.65*fade),life:.35,col:Math.random()<.5?0xff7a2a:0xffd04a });
+      }
       hitArea(q.m.position.x, q.m.position.z, 1.1, 2.5, { skip: q.hit, from: P.pos });
     } else if (q.kind === 'shot') {
       if(q.tg?.fieldMerchant&&!combatAuto&&!q.merchantManual)q.tg=null;
@@ -10529,10 +11124,12 @@ function updateSkills(dt) {
   if (bubble.visible) { bubble.position.set(P.pos.x, 1, P.pos.z); bubble.material.color.setHex(P.aegisT > 0 ? 0xfff1a0 : 0xd9b24a); bubble.material.opacity = (P.aegisT > 0 ? .32 : .18) + Math.sin(time * 10) * .05; }
   // 자동 사용
   if (combatAuto && S.auto && started && !paused) for (const id of skillList()) {
-    if ((skCd[id] || 0) > 0 || skOffId(id)) continue;
+    if (dgrSkillCdLeft(id) > 0 || skOffId(id)) continue;
     const hpRatio=P.hp/stat.maxHp();
     const nearby=nearest(SK[id].r);
     const ready=(id==='holy'||id==='spiritHeal') ? (hpRatio<.75 || (hpRatio<.95&&!!nearby))
+      : id==='aegis' ? (hpRatio<=.40&&!!nearby&&!(BUF.god>0)&&!(P.aegisT>0))
+      : id==='blades' ? (!!nearby&&!dgrRageActive())
       : id==='fortress' ? (hpRatio<.90&&!!nearby)
       : !!nearby;
     if(ready){if(castSkill(id))break;}
@@ -10546,6 +11143,7 @@ auraRing.rotation.x = -Math.PI / 2; scene.add(auraRing);
 const streakGeo = new THREE.BoxGeometry(1, .05, .05);
 let flameT = 0, streakT = 0;
 function heroFx(dt) {
+  updateFlameSwordCharge(dt);
   const P = player, col = glowCol(), tier = S.tier;
   const shownWeapon=hero.displayWeapon||hero.sword;shownWeapon.updateWorldMatrix(true, false);
   flameT -= dt;
@@ -10578,8 +11176,8 @@ function buildSkillBar() {
 }
 function drawSkillBar() {
   for (const b of skBtns) {
-    const left = skCd[b.id] || 0, full = SK[b.id].cd * stat.cdr() * skCdMul(b.id), v = Math.ceil(left);
-    b.cd.style.height = (100 * left / full) + '%';
+    const left = dgrSkillCdLeft(b.id), full = dgrSkillCdFull(b.id), v = Math.ceil(left);
+    b.cd.style.height = Math.min(100,100 * left / full) + '%';
     if (v !== b.last) { b.last = v; b.cn.textContent = v > 0 ? v : ''; b.el.classList.toggle('ready', v === 0); }
   }
 }
@@ -10591,7 +11189,7 @@ function drawSkw() {
   tg($('skwAuto'),S.auto);$('skwAuto').setAttribute('aria-pressed',String(!!S.auto));
   $('skwP').innerHTML = `${hasJob()?JOBS[S.job].names[0]+' 전용 스킬':'기본 스킬 2개 · Lv10/20 · Lv50에 전직'}<br>남은 포인트 <b style="color:#ffd27a">${f}</b> · 10레벨마다 1점 · 최대 ${SK_MAX}레벨`;
   $('skwL').innerHTML = ids.map((id, i) => { const lv = S.sk[i], lock = topLv() < skReq(i);
-    const nx = lv < SK_MAX ? `다음 레벨: 위력 +12%, 대기시간 -3%` : '최고 레벨';
+    const nx = lv < SK_MAX ? ((id==='blades'||id==='aegis')?'다음 레벨: 대기시간 -3% · 효과 지속시간 유지':`다음 레벨: 위력 +12%, 대기시간 -3%`) : '최고 레벨';
     return `<div class="shr"><div class="ihd">${SKI[id]}<div><h3 style="color:${lv ? '#ffe3a0' : '#a89a80'}">${SK[id].n} <small>Lv ${lv}/${SK_MAX}</small></h3><p>${SK[id].d}<br>${lock ? `<span style="color:#ff8a7a">Lv ${skReq(i)}부터 배울 수 있어요</span>` : lv ? nx : '포인트 1점으로 배워요'}</p></div></div>
       <div class="sbt"><button type="button" class="g" data-up="${i}" ${lock || !f || lv >= SK_MAX ? 'disabled' : ''}>${lv ? '+1' : '배우기'}</button>${lv ? `<button type="button" data-off="${i}">${S.skOff[i] ? '자동 꺼짐' : '자동 켜짐'}</button>` : ''}</div></div>`; }).join('');
 }
@@ -10635,7 +11233,7 @@ function doJob(k){
  pickedJob=null;$('job').style.display='none';paused=false;
  for(const key in skCd)delete skCd[key];
  setHeroLook(lookNow(),true);buildSkillBar();player.hp=resetting?clamp(stat.maxHp()*ratio,1,stat.maxHp()):stat.maxHp();flashG(1);SFX.lvl();
- message(JOBS[k].names[0]+'로 전직했어요!', 'lv', 2.5);
+ message(JOBS[k].names[0]+'로 전직했어요!'+(S.eq.weapon&&!dgrCanEquip(S.eq.weapon)?' · 기존 무기 보관, 가방에서 전환 또는 교체하세요':''), 'lv', 3.5);
  column(player.pos.x,player.pos.z,glowCol(),.6);addFx(ringGeo,glowCol(),player.pos.x,.1,player.pos.z,0,.8,.3,4,.95);
  for(let i=0;i<32;i++)glow.spawn({x:player.pos.x+rand(-.6,.6),y:rand(0,2),z:player.pos.z+rand(-.6,.6),vy:rand(0,3),life:rand(.6,1.2),col:i%2?glowCol():0xffffff});
  refreshHud(true);
@@ -10644,6 +11242,10 @@ $('job').addEventListener('pointerdown', e => e.stopPropagation());
 
 /* ───────── 업데이트 ───────── */
 let time = 0;
+// DGR_BERSERKER_BASIC_TEMPO_V47 — basic greatsword swings only.
+const DGR_BERSERKER_SWING_TEMPO=1.45,DGR_BERSERKER_HIT_MUL=1.40;
+const dgrBerserkerBasic=()=>CUR==='knight'&&normalizedJob(S.job,CUR)==='berserker';
+const dgrSwingTempo=P=>P.basicGreatswordSwing===true?DGR_BERSERKER_SWING_TEMPO:1;
 function updatePlayer(dt) {
   const P = player,motionX=hero.root.position.x,motionZ=hero.root.position.z;
   if (P.dead) {
@@ -10658,7 +11260,7 @@ function updatePlayer(dt) {
     let m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; m = 1; }
     if (!started || gameplayMenuOpen()) { ix = iz = m = 0; }
     P.move = lerp(P.move, m, 1 - Math.exp(-dt * 14));
-    const spd = 4.3 * stat.move() * (BUF.spd > 0 ? 1.4 : 1) * (P.webT > 0 ? .45 : 1);   // 거미줄에 걸리면 느려짐
+    const spd = 4.3 * stat.move() * dgrRageMove() * (P.webT > 0 ? .45 : 1);   // 거미줄에 걸리면 느려짐
     P.pos.x += ix * spd * dt + P.kb.x * dt; P.pos.z += iz * spd * dt + P.kb.z * dt;
     P.kb.multiplyScalar(Math.exp(-dt * 9));
     if (P.webT > 0) { P.webT -= dt; if (Math.random() < dt * 10) glow.spawn({ x: P.pos.x + rand(-.4, .4), y: rand(.1, .9), z: P.pos.z + rand(-.4, .4), vy: rand(.1, .4), g: 0, s: rand(.05, .08), life: .5, col: 0xeeeeee }); }
@@ -10669,23 +11271,23 @@ function updatePlayer(dt) {
     P.atkCd -= dt;
     let best = null, bd = 1e9;
     for (const e of enemies) { if (!e.alive) continue; const [cx, cz] = ctr(e); const d = Math.hypot(cx - P.pos.x, cz - P.pos.z) - e.r; if (d < bd) { bd = d; best = e; } }
-    const RANGE = C().range, RANGED = CUR !== 'knight';
+    const RANGE = dgrCombatRange(), RANGED = CUR !== 'knight';
     const manual=manualAttackRequested(dt)&&canManualAttack();
     const mt=(combatAuto||manual)?merchantTarget():null;
     if(mt){const d=Math.hypot(mt.pos.x-P.pos.x,mt.pos.z-P.pos.z)-mt.r;if(d<RANGE){best=mt;bd=d;}}
     if ((combatAuto||manual) && (best&&bd<RANGE||manual) && P.atkCd <= 0 && P.swing < 0 && started && P.dashT <= 0 && P.bladeN <= 0) {
-      attackQueue=0;P.swing = 0; P.swingHit = false; P.target = best&&bd<RANGE?best:null;P.merchantManual=!!(manual&&P.target?.fieldMerchant);
+      attackQueue=0;P.swing = 0; P.swingHit = false; P.basicGreatswordSwing=dgrBerserkerBasic(); P.target = best&&bd<RANGE?best:null;P.merchantManual=!!(manual&&P.target?.fieldMerchant);
       // 공격 동작이 돌아가며 바뀜: 기사 5단(베기·베기·찌르기·회전베기·내려찍기), 궁수·마법사 4가지
       if (RANGED) { P.combo = P.comboT > 0 ? (P.combo + 1) % 4 : 0; P.comboT = 2.6; P.atkCd = (P.combo >= 2 ? .74 : .62) * (CUR === 'archer' ? 2 : 1) / stat.spd(); }   // 궁수 기본 화살은 2배 느리게
       else { P.combo = P.comboT > 0 ? (P.combo + 1) % 5 : 0; P.comboT = 1.1;
-        P.atkCd = (P.combo >= 3 ? .62 : P.combo === 2 ? .5 : .46) / stat.spd(); SFX.swing(); }
+        P.atkCd = (P.combo >= 3 ? .62 : P.combo === 2 ? .5 : .46) * dgrSwingTempo(P) / stat.spd(); SFX.swing(); }
     }
     P.comboT -= dt;
     if (P.swing >= 0) {
       if (P.target && P.target.alive) P.face = angLerp(P.face, Math.atan2(P.target.pos.x - P.pos.x, P.target.pos.z - P.pos.z), 1 - Math.exp(-dt * 30));
-      P.swing += dt / (CUR === 'archer' ? [.42, .3, .55, .55][P.combo] : CUR === 'mage' ? (P.combo === 2 ? .6 : .55) : P.combo >= 3 ? .34 : P.combo === 2 ? .28 : .26);
+      P.swing += dt / ((CUR === 'archer' ? [.42, .3, .55, .55][P.combo] : CUR === 'mage' ? (P.combo === 2 ? .6 : .55) : P.combo >= 3 ? .34 : P.combo === 2 ? .28 : .26) * dgrSwingTempo(P));
       // 앞으로 살짝 내딛기
-      if (!RANGED && P.swing > .25 && P.swing < .6 && P.target && P.target.alive) { const [tcx, tcz] = ctr(P.target), tx = tcx - P.pos.x, tz = tcz - P.pos.z, td = Math.hypot(tx, tz); if (td - P.target.r > .55) { P.pos.x += tx / td * 3.2 * dt; P.pos.z += tz / td * 3.2 * dt; } }
+      if (!RANGED && P.swing > .25 && P.swing < .6 && P.target && P.target.alive) { const [tcx, tcz] = ctr(P.target), tx = tcx - P.pos.x, tz = tcz - P.pos.z, td = Math.hypot(tx, tz); if (td - P.target.r > .55) { P.pos.x += tx / td * 3.2 * dt / dgrSwingTempo(P); P.pos.z += tz / td * 3.2 * dt / dgrSwingTempo(P); } }
       if (CUR === 'mage' && !P.swingHit && Math.random() < dt * 30) {   // 마법사: 왼손에 구체를 모으는 빛
         const f = P.face, hx = P.pos.x + Math.sin(f) * .38 + Math.cos(f) * .22, hz = P.pos.z + Math.cos(f) * .38 - Math.sin(f) * .22;
         glow.spawn({ x: hx + rand(-.08, .08), y: 1.2 + rand(-.08, .08), z: hz + rand(-.08, .08), vy: rand(-.2, .3), g: 0, s: rand(.05, .09), life: .2, col: Math.random() < .5 ? glowCol() : 0xffffff });
@@ -10695,6 +11297,11 @@ function updatePlayer(dt) {
         P.swingHit = true;
         const flip = P.combo === 1 ? Math.PI : 0;
         if (P.combo === 3) { addFx(ringGeo, 0xdff4ff, P.pos.x, .08, P.pos.z, 0, .3, .4, 2.2, .85); for (let i = 0; i < 4; i++) addFx(slashGeo, 0xfff3c4, P.pos.x, .9, P.pos.z, P.face + i * Math.PI / 2, .2, .9, 1.3, .7); SFX.slam(); shake = Math.max(shake, .3); }
+        // DGR_ONEHAND_NO_THRUST_FX_V48 — visual only; match the approved third one-hand slash.
+        else if (P.combo === 2 && !dgrBerserkerBasic()) {
+          addFx(slashGeo, 0xfff3c4, P.pos.x, .95, P.pos.z, P.face, .17, .8, 1.12, .75);
+          addFx(slashGeo2, 0x8fd8ff, P.pos.x, .97, P.pos.z, P.face, .22, .9, 1.2, .5);
+        }
         else if (P.combo === 2) { addFx(slashGeo2, 0xfff3c4, P.pos.x + Math.sin(P.face) * 1.1, .95, P.pos.z + Math.cos(P.face) * 1.1, P.face + Math.PI / 2, .16, .3, 1.1, .8); for (let i = 0; i < 6; i++) glow.spawn({ x: P.pos.x + Math.sin(P.face) * 1.6, y: .95, z: P.pos.z + Math.cos(P.face) * 1.6, vx: Math.sin(P.face) * rand(2, 5), vy: rand(0, 1), vz: Math.cos(P.face) * rand(2, 5), g: 0, s: .08, life: .25, col: 0xffffff }); }
         else if (P.combo === 4) { addFx(chopGeo, 0xfff3c4, P.pos.x + Math.sin(P.face) * .9, .06, P.pos.z + Math.cos(P.face) * .9, P.face, .22, .6, 1.25, .85); addFx(ringGeo, 0xffd27a, P.pos.x + Math.sin(P.face) * 1.1, .07, P.pos.z + Math.cos(P.face) * 1.1, 0, .3, .2, 1.3, .7); SFX.slam(); shake = Math.max(shake, .35);
           for (let i = 0; i < 10; i++) debris.spawn({ x: P.pos.x + Math.sin(P.face) * 1.1, y: .1, z: P.pos.z + Math.cos(P.face) * 1.1, vx: rand(-2.5, 2.5), vy: rand(2, 4.5), vz: rand(-2.5, 2.5), s: rand(.07, .13), life: .8, col: 0x7a5933 }); }
@@ -10706,10 +11313,10 @@ function updatePlayer(dt) {
           if (d - e.r > RANGE + (P.combo === 2 ? .9 : P.combo === 3 ? .6 : .35)) continue;
           if (P.combo !== 3 && e !== P.target && (dx * fx + dz * fz) / (d || 1) < (P.combo === 2 ? .7 : .2)) continue;   // 회전베기는 사방, 찌르기는 앞쪽 좁게
           const mul = [1, 1, 1.25, 1.2, 1.5][P.combo];
-          playerHit(e, stat.atk() * mul, P.pos, P.combo >= 3,P.merchantManual);
+          playerHit(e, stat.atk() * mul * (P.basicGreatswordSwing===true?DGR_BERSERKER_HIT_MUL:1), P.pos, P.combo >= 3,P.merchantManual);
         }
       }
-      if (P.swing >= 1) {P.swing = -1;P.merchantManual=false;}
+      if (P.swing >= 1) {P.swing = -1;P.merchantManual=false;P.basicGreatswordSwing=false;}
     }
     // 자연 회복은 캠프에서만. 사냥터와 던전의 자동 물약도 반드시 소모품을 소비한다.
     dgrPotionTick(dt);
@@ -10726,7 +11333,7 @@ function updatePlayer(dt) {
   if (P.move > .4 && !P.dead) { P.dustT -= dt; if (P.dustT <= 0) { P.dustT = .16; debris.spawn({ x: P.pos.x + rand(-.15, .15), y: .06, z: P.pos.z + rand(-.15, .15), vx: rand(-.4, .4), vy: rand(.6, 1.4), vz: rand(-.4, .4), g: 3, s: rand(.05, .09), life: .45, col: [0x9a7a52, 0x8a6a44, 0xb0946a][(Math.random() * 3) | 0] }); } }
   if (P.pose && (P.poseT += dt / .6) >= 1) P.pose = null;
   if(P.motionSkill && (P.dead || (P.motionAge += dt) >= SKILL_RIG[P.motionSkill].duration)) P.motionSkill=null;
-  hero.update(dt, { t: time, pose: P.pose, poseT: P.poseT, motionSkill:P.motionSkill, motionAge:P.motionAge, face: P.face, combo: P.combo, move:locomotion,travel:Math.min(dt*8,Math.hypot(travelX,travelZ)),travelX,travelZ, atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
+  hero.update(dt, { t: time, weaponRarity:dgrCanEquip(S.eq?.weapon)?S.eq.weapon.g:undefined, pose: P.pose, poseT: P.poseT, motionSkill:P.motionSkill, motionAge:P.motionAge, face: P.face, combo: P.combo, move:locomotion,travel:Math.min(dt*8,Math.hypot(travelX,travelZ)),travelX,travelZ, atk: P.swing, hurt: P.hurt, dead: P.dead ? P.dead : 0, wind: 0, charge: false });
 }
 
 /* DGR_PERSISTENT_AGGRO — sight triggers pursuit; distance never clears an active pursuit. */
@@ -11037,6 +11644,7 @@ const BUFFS = {
   spd: { n: '이동속도 +40%', d: 30, c: '#7cf3ff', h: 0x7cf3ff },
   exp: { n: '경험치 2배', d: 45, c: '#d0a8ff', h: 0xc890ff },
   god: { n: '무적', d: 8, c: '#ffd84a', h: 0xffd84a },
+  berserkRage: { n: '광전사의 분노', d: DGR_RAGE_DURATION, c: '#ff9f6b', h: 0xe87b46 },
   heal: { n: '체력 회복', d: 10, c: '#8dff7e', h: 0x8dff7e }
 };
 const BUF = {};
@@ -11089,7 +11697,7 @@ function grantBuff(k, at) {
 let buffT = 0;
 function drawBuffs() {
   const box = $('buffs'), keys = Object.keys(BUF).filter(k => BUF[k] > 0);
-  box.innerHTML = keys.map(k => `<div class="pn o" style="color:${BUFFS[k].c}"><span>${BUFFS[k].n}</span><b>${Math.ceil(BUF[k])}</b></div>`).join('');
+  box.innerHTML = keys.map(k => `<div class="pn o" style="color:${BUFFS[k].c}"><span>${BUFFS[k].n}</span><b>${Math.ceil(BUF[k])}</b></div>`).join('')+(S.job==='paladin'&&player.aegisT>0?`<div class="pn o" style="color:#ffe095"><span>신의 방패</span><b>${Math.ceil(player.aegisT)}</b></div>`:'');
 }
 function updateChests(dt) {
   const P = player;
@@ -12457,13 +13065,13 @@ function sortBagItems(){
 }
 // 더 좋은 장비: 아이템 힘(레벨·등급·강화)에 추가 옵션 수를 조금 더해 비교
 const gearScore = it => itPow(it) * (1 + .03 * ((it.op && it.op.length) || 0));
-const isBetterGear = it => { const c = S.eq && S.eq[it.s]; return !c || gearScore(it) > gearScore(c) + 1e-6; };
-function bestGearPlan() { const plan = {}; for (const it of S.inv || []) { const cur = plan[it.s] || (S.eq && S.eq[it.s]); if (!cur || gearScore(it) > gearScore(cur) + 1e-6) plan[it.s] = it; } return Object.values(plan).filter(it => S.inv.includes(it)); }
+const isBetterGear = it => { if(!dgrCanEquip(it))return false; const c = S.eq && S.eq[it.s]; return !c || !dgrCanEquip(c) || dgrSameGunPreference(it,c)&&gearScore(it) > gearScore(c) + 1e-6; };
+function bestGearPlan() { const plan = {}; for (const it of S.inv || []) { if(!dgrCanEquip(it))continue;const cur = plan[it.s] || (S.eq && S.eq[it.s]); if (!cur || !dgrCanEquip(cur) || dgrSameGunPreference(it,S.eq&&S.eq[it.s])&&gearScore(it) > gearScore(cur) + 1e-6) plan[it.s] = it; } return Object.values(plan).filter(it => S.inv.includes(it)); }
 function equipBest() {
   if (player.dead || fadeBusy || !canChangeSave()) return;
   const list = bestGearPlan();
   if (!list.length) { invMsg('지금 낀 장비가 가장 좋아요'); return; }
-  for (const it of list) { const i = S.inv.indexOf(it); if (i < 0) continue; const old = S.eq[it.s]; S.inv.splice(i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); }
+  for (const it of list) { const i = S.inv.indexOf(it); if (i < 0||!dgrCanEquip(it)) continue; const old = S.eq[it.s]; S.inv.splice(i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); }
   SFX.up(); selIt = null; encResult = null; invMsg(list.length + '개 장비를 더 좋은 것으로 바꿔 꼈어요');
   recoverLegacyLoot(); player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
 }
@@ -12473,8 +13081,8 @@ function drawInv() {
   const crit = critPct(stat.crit()), critD=critPct(stat.critD()), mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 1000)/10, mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
   $('gN').textContent=dgrWalletText();$('dgrBagCurrency').setAttribute('aria-label',dgrWalletText()+' 디르');
-  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 캠프 회복 능력 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b>`;
-  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">착용</i>${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
+  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 캠프 회복 능력 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${eqOp('red')}</b> · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b>${dgrBerserkerBasic()?'<br><small>대검 평타: 공격 간격 +45% · 타격 피해 +40%</small>':''}`;
+  $('invE').innerHTML = SLOTS.map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">${dgrCanEquip(it)?'착용':'미적용'}</i>${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join('');
   dgrDrawJobResetBag();
   drawPotion();
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
@@ -12487,18 +13095,20 @@ function drawInv() {
   const f = selIt && findIt(selIt), D = $('invD');
   if (!f) { selIt = null; $('invPop').classList.remove('on'); return; }
   $('invPop').classList.add('on');
-  const it = f.it, st = itemStats(it), cur = f.eq ? null : S.eq[it.s];
+  const it = f.it, st = itemStats(it), equipped=S.eq[it.s],cur=f.eq||!dgrCanEquip(equipped)?null:equipped;
   let cmp = '';
   if (cur) { const cs = itemStats(cur); cmp = '<br>' + Object.keys({ ...st, ...cs }).map(k => { const d = (st[k] || 0) - (cs[k] || 0); if (!d) return ''; const v = k === 'crit' || k === 'critD' || k === 'mv' ? Math.round(d * 1000) / 10 + '%' : k === 'rg' ? (+d.toFixed(1)) + '/s' : d; return `<span class="${d > 0 ? 'up2' : 'dn2'}">${ST_N[k]} ${d > 0 ? '▲' : '▼'}${String(v).replace('-', '')}</span>`; }).filter(Boolean).join(' · ') + ' <small>(지금 착용한 것과 비교)</small>'; }
   const nextEq=f.eq?S.eq:{...S.eq,[it.s]:it}, cf=critPct(critChanceFor(nextEq)), cd=critPct(critDamageFor(nextEq));
   const critPreview=`<div class="critPreview">${f.eq?'현재 적용':'착용 시'} 치명타 확률 <b>${cf}%</b> · 피해량 <b>${cd}%</b><br><small>최대 확률 55% · 최대 피해량 250%</small></div>`;
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
   D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><small>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}<div class="dgrAffixLine"><small>추가 옵션</small><br>${dgrAffixLine(it)}</div></div></div>
-${cmp}${cur?dgrAffixCompare(it,cur):''}${critPreview}
+${it.s==='weapon'?`<div class="cur"><b>${dgrWeaponUseText(it)}</b>${DGR_WEAPON_TYPES[dgrWeaponType(it)]?.reach?`<br>평타 사거리 ${DGR_WEAPON_TYPES[dgrWeaponType(it)].reach} · 공격력 ${Math.round(DGR_WEAPON_TYPES[dgrWeaponType(it)].damage*100)}%` : ''} · ${dgrCanEquip(it)?'착용 가능':'현재 직업은 사용 불가 · 능력치 미적용'}${dgrCanConvertLegacy(it)?'<br>이전 버전 무기: 같은 레벨·등급·강화·옵션으로 현재 직업 무기에 1회 전환할 수 있어요.':''}</div>`:''}
+${dgrCanEquip(it)?cmp:''}${cur&&dgrCanEquip(it)?dgrAffixCompare(it,cur):''}${dgrCanEquip(it)?critPreview:''}
   ${dgrRelicOrigin(it)}
-  ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}<br><span class="dgrAffixLine">${dgrAffixLine(cur)}</span></div>` : f.eq ? '<div class="cur">지금 착용 중이에요</div>' : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
+  ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}<br><span class="dgrAffixLine">${dgrAffixLine(cur)}</span></div>` : f.eq ? `<div class="cur">${dgrCanEquip(it)?'지금 착용 중이에요':'무기 슬롯에 보관 중 · 능력치 미적용'}</div>` : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
   ${encPreview(it)}
-  <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
+  <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on" ${dgrCanEquip(it)?'':'disabled'}>${dgrCanEquip(it)?'착용하기':'직업 제한'}</button>`}
+  ${dgrCanConvertLegacy(it)?'<button type="button" class="g" data-a="convertWeapon">이전 무기 1회 전환</button>':''}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} 디르 · ${rate}%)</button>` : '<button type="button" disabled>+10 최대 강화</button>'}
   ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 디르</button>` : ''}
   ${f.eq?'':'<button type="button" class="r dgrDiscard" data-a="discard">버리기</button>'}</div>
@@ -12510,7 +13120,16 @@ function invAct(a) {
   if(a!=='close'&&(player.dead||fadeBusy||!canChangeSave()))return;
   if((a==='on'&&f.eq)||(a==='off'&&!f.eq)||(a==='sell'&&(f.eq||!shopNear||!shopAccess()))||(a==='enc'&&it.e>=MAX_ENC)||(a==='discard'&&f.eq))return;
   if (a === 'close') { selIt = null; drawInv(); return; }
-  if (a === 'on') { const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); selIt = null; }
+  if(a==='convertWeapon'){
+   if(!dgrCanConvertLegacy(it))return;
+   const target=dgrRequiredWeapon(),oldName=itemTitle(it);
+   if(!confirm(oldName+' → '+DGR_WEAPON_TYPES[target].name+'으로 1회 전환할까요?\nID·등급·강화·레벨·옵션은 그대로 유지됩니다. 기존 종류로 되돌릴 수 없어요.'))return;
+   if(!canChangeSave()||!dgrCanConvertLegacy(it)||target!==dgrRequiredWeapon())return;
+   it.wt=target;
+   if(!saveCurrent()){delete it.wt;invMsg('저장 실패 · 기존 장비가 그대로 유지됐어요.');drawInv();return;}
+   invMsg('무기 전환 완료 · 모든 능력치 보존');refreshHud(true);drawInv();return;
+  }
+  if (a === 'on') { if(!dgrCanEquip(it)){invMsg('현재 직업은 이 무기를 착용할 수 없어요');return;}const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); selIt = null; }
   if (a === 'off') { if (S.inv.length >= BAG_MAX) { invMsg('가방이 가득 찼어요'); return; } delete S.eq[f.eq]; S.inv.push(it); invMsg(itemName(it) + ' 벗음'); selIt = null; }
   if (a === 'sell') { if(!confirm(itemName(it)+' 장비를 판매할까요? 판매한 장비는 가방에서 사라져요.'))return;const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr}디르에 팔았어요`); }
   if (a === 'discard') {
@@ -12622,17 +13241,18 @@ tap('invSellRare',()=>commitBulkSale(2));
 const buyPrice = it => sellPrice(it) * 5;
 function stockShop(){
   const lv=Math.floor(S.level/10);
-  if(S.shopLv===lv&&S.shop.length&&S.shopExpansion)return;
+  const required=dgrRequiredWeapon();if(S.shopLv===lv&&S.shop.length&&S.shopExpansion&&S.shopWeaponType===required&&!S.shop.some(it=>it.s==='weapon'&&!dgrCanEquip(it)))return;
   if(!canChangeSave())return;
-  const before=S.shop.slice(),oldLv=S.shopLv,had=Object.hasOwn(S,'shopExpansion'),oldFlag=S.shopExpansion;
+  const before=S.shop.slice(),oldLv=S.shopLv,had=Object.hasOwn(S,'shopExpansion'),oldFlag=S.shopExpansion,hadWT=Object.hasOwn(S,'shopWeaponType'),oldWT=S.shopWeaponType;
   if(S.shopLv===lv&&S.shop.length){
+   if(oldWT!==required||S.shop.some(it=>it.s==='weapon'&&!dgrCanEquip(it))){const types=dgrStockWeaponTypes(),remaining=S.shop.filter(it=>it.s==='weapon'),other=S.shop.filter(it=>it.s!=='weapon');const newWeapons=types.map((wt,i)=>{let n=remaining.findIndex(it=>it.wt===wt);if(n<0)n=0;const v=remaining.splice(n,1)[0];return v?{...v,wt}:makeItem(Math.max(1,S.level),0,'weapon',wt);});S.shop=[...newWeapons,...other];}
    for(const sl of DGR_EXTRA_SLOTS)if(!S.shop.some(it=>it.s===sl))S.shop.push(makeItem(Math.max(1,S.level),Math.random()<.25?1:0,sl));
   }else{
-   S.shopLv=lv;S.shop=SLOTS.map(sl=>makeItem(Math.max(1,S.level),Math.random()<.25?1:0,sl));
+   S.shopLv=lv;S.shop=SLOTS.map(sl=>makeItem(Math.max(1,S.level),Math.random()<.25?1:0,sl,sl==='weapon'?dgrRequiredWeapon():undefined));if(dgrRequiredWeapon()==='gun')S.shop.push(makeItem(Math.max(1,S.level),Math.random()<.25?1:0,'weapon','gunlong'));
    if(Math.random()<.35)S.shop.push(makeItem(Math.max(1,S.level),2));
   }
-  S.shopExpansion=true;
-  if(!saveCurrent()){S.shop=before;S.shopLv=oldLv;if(had)S.shopExpansion=oldFlag;else delete S.shopExpansion;}
+  S.shopExpansion=true;S.shopWeaponType=required;
+  if(!saveCurrent()){S.shop=before;S.shopLv=oldLv;if(had)S.shopExpansion=oldFlag;else delete S.shopExpansion;if(hadWT)S.shopWeaponType=oldWT;else delete S.shopWeaponType;}
 }
 const hwanNum=n=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:0}).format(n);
 let dgrStockTab='items';
@@ -12719,11 +13339,12 @@ function dgrOpenJobReset(){
 }
 function dgrCancelJobReset(){dgrJobResetPreview=null;drawInv();show('inv');}
 function dgrClearOldJobRuntime(){
+ BUF.berserkRage=0;
  clearSpecUnits();clearJobVfx();
  for(const q of projs){scene.remove(q.m);q.m?.material?.dispose();}projs.length=0;timers.length=0;
  for(const key in skCd)delete skCd[key];SKB.cry=0;SKB.foc=0;curSkMul=1;jobLegacyFxId=null;
  const P=player;for(const k of ['dashT','dashM','spinT','fortT','shieldT','aegisT','bladeN','bladeT','bladeM','holyN','holyT','holyM','stormN','stormT','stormM','motionAge','poseT','comboT','atkCd'])P[k]=0;
- P.dashV.set(0,0,0);P.dashHit.clear();P.swing=-1;P.swingHit=false;P.target=null;P.motionSkill=null;P.pose=null;P.combo=0;P.inv=0;bubble.visible=false;
+ P.dashV.set(0,0,0);P.dashHit.clear();P.swing=-1;P.swingHit=false;P.basicGreatswordSwing=false;P.target=null;P.motionSkill=null;P.pose=null;P.combo=0;P.inv=0;bubble.visible=false;
 }
 function dgrConsumeJobReset(){
  const q=dgrJobResetPreview;
@@ -12748,7 +13369,7 @@ function drawShop() {
   if(dgrStockTab==='costumes'&&inTown){drawCostumes();return;}
   if(inTown)stockShop();
   $('shopG').innerHTML = `${ICON.coin}<b>${dgrWalletText()}</b> 디르 · 가방 ${S.inv.length} / ${BAG_MAX}<br>${inTown?Math.floor(S.level / 10) * 10 + 10+'레벨이 되면 새 물건이 들어와요':'이요한의 여행 상점 · 귀환 주문서와 회복 물약 보급'}`;
-  $('shopL').innerHTML = dgrPotionShopRow()+(inTown?dgrJobResetShopRow():'')+`<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < dgrPayCost(SCROLL_PRICE) ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 디르</button></div>` + (inTown?S.shop:[]).map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><p>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < dgrPayCost(buyPrice(it)) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 디르</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+  $('shopL').innerHTML = dgrPotionShopRow()+(inTown?dgrJobResetShopRow():'')+`<div class="shr"><div class="ihd">${$('scrollB').querySelector('svg').outerHTML}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < dgrPayCost(SCROLL_PRICE) ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 디르</button></div>` + (inTown?S.shop:[]).map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><p>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${it.s==='weapon'?dgrWeaponUseText(it):SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.s==='weapon'&&DGR_WEAPON_TYPES[dgrWeaponType(it)]?.reach?` · 사거리 ${DGR_WEAPON_TYPES[dgrWeaponType(it)].reach} / 공격력 ${Math.round(DGR_WEAPON_TYPES[dgrWeaponType(it)].damage*100)}%`:''}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < dgrPayCost(buyPrice(it)) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 디르</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
   const tab=e.target.closest('button[data-stock-tab]');if(tab){e.stopPropagation();chooseShopTab(tab.dataset.stockTab);return;}
@@ -12759,7 +13380,7 @@ $('shop').addEventListener('click', e => {
   if(!shopAccess()||!canChangeSave())return;const sc = e.target.closest('button[data-sc]');
   if (sc) { e.stopPropagation(); audioOn(); if (S.gold < dgrPayCost(SCROLL_PRICE)) { $('shopMsg').textContent = '디르이 부족해요'; return; } const oldGold=S.gold,oldScroll=S.scroll; S.gold -= dgrPayCost(SCROLL_PRICE); S.scroll++; if(!saveCurrent()){S.gold=oldGold;S.scroll=oldScroll;return;} SFX.coin(); $('shopMsg').textContent = '귀환 주문서를 샀어요'; refreshHud(true); drawScroll(); drawShop(); return; }
   const b = e.target.closest('button[data-b]'); if (!b||!inTown) return; e.stopPropagation(); audioOn();
-  const i = +b.dataset.b, it = S.shop[i]; if (!it) return; const pr = buyPrice(it);
+  const i = +b.dataset.b, it = S.shop[i]; if (!it||!dgrCanEquip(it)) return; const pr = buyPrice(it);
   if (S.gold < dgrPayCost(pr)) { $('shopMsg').textContent = '디르이 부족해요'; return; }
   if (S.inv.length >= BAG_MAX) { $('shopMsg').textContent = '가방이 가득 찼어요'; return; }
   S.gold -= dgrPayCost(pr); S.shop.splice(i, 1); S.inv.push(it); SFX.coin(); $('shopMsg').textContent = itemName(it) + '을(를) 샀어요. 가방에서 착용하세요'; refreshHud(true); drawShop();
@@ -12845,14 +13466,14 @@ const DIGINI_BACKUP=(()=>{
  const need=(v,m)=>{if(!v)throw new Error(m);};
  const uint=(n,max=Number.MAX_SAFE_INTEGER,min=0)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  const finite=(n,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
- const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes characterName nameChanges potions potionReadyAt potionAuto shopExpansion bossRuns bossClock jobResetScroll jobResetPending resume characterClass characterGender'.split(' '));
- const itemKeys=new Set(['id','s','g','lv','e','op','u']);
+ const stateKeys=new Set('level exp gold kills ua uh ur job tier auto inv eq shop shopLv scroll sk skOff snd maxLv bestLook bestZone zone kingAt pendingLoot costumes characterName nameChanges potions potionReadyAt potionAuto shopExpansion shopWeaponType bossRuns bossClock paladinGuardReadyAt jobResetScroll jobResetPending resume characterClass characterGender'.split(' '));
+ const itemKeys=new Set(['id','s','g','lv','e','op','u','wt']);
  const only=(o,keys)=>rec(o)&&Object.keys(o).every(k=>keys.has(k));
  const copy=v=>JSON.parse(JSON.stringify(v));
  function item(v,ids,slot,cls){
   need(only(v,itemKeys),'장비 데이터 형식이 맞지 않아요.');
   need(typeof v.id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v.id)&&!ids.has(v.id),'장비 ID가 잘못되었거나 중복됐어요.');
-  ids.add(v.id);need(dgrValidRelic(v)&&dgrValidAffixes(v,cls),'고유 장비 또는 개별 옵션 정보가 올바르지 않아요.');
+  ids.add(v.id);need(dgrValidRelic(v)&&dgrValidAffixes(v,cls)&&dgrValidWeaponType(v,cls),'고유 장비, 무기 종류 또는 개별 옵션 정보가 올바르지 않아요.');
   need(SLOTS.includes(v.s)&&(!slot||v.s===slot)&&uint(v.g,4)&&uint(v.lv,MAX_LV,1)&&uint(v.e,MAX_ENC),'장비 정보가 올바르지 않아요.');
   if(own(v,'op')){need(Array.isArray(v.op)&&v.op.length<=3,'장비 옵션 형식이 맞지 않아요.');const seen=new Set();for(const p of v.op){
     need(Array.isArray(p)&&p.length===2&&typeof p[0]==='string'&&own(OP_N,p[0])&&!seen.has(p[0])&&finite(p[1],10000),'장비 능력치가 올바르지 않아요.');seen.add(p[0]);
@@ -12860,7 +13481,7 @@ const DIGINI_BACKUP=(()=>{
  }
  function state(v,c){
   need(only(v,stateKeys),'지원하지 않는 캐릭터 저장 항목이 있어요.');
-  need(dgrValidPotionState(v)&&dgrValidJobResetState(v),'소모품 정보가 올바르지 않아요.');
+  need(dgrValidPotionState(v)&&dgrValidJobResetState(v)&&(!own(v,'shopWeaponType')||(Object.hasOwn(DGR_WEAPON_TYPES,v.shopWeaponType)&&DGR_WEAPON_TYPES[v.shopWeaponType].cls===c)),'소모품 또는 상점 무기 정보가 올바르지 않아요.');
   if(own(v,'resume'))need(validResume(v.resume),'재접속 위치 기록이 올바르지 않아요.');
   need(uint(v.level,MAX_LV,1),'캐릭터 레벨이 올바르지 않아요.');
   for(const k of ['exp','gold','kills','ua','uh','ur','scroll','shopLv'])if(own(v,k))need(uint(v[k]),'숫자 기록이 올바르지 않아요: '+k);
@@ -12873,6 +13494,7 @@ const DIGINI_BACKUP=(()=>{
   if(own(v,'kingAt')){need(rec(v.kingAt)&&Object.keys(v.kingAt).length<=BIOMES.length,'보스 기록이 올바르지 않아요.');
    for(const [k,n] of Object.entries(v.kingAt))need(/^(0|[1-9][0-9]*)$/.test(k)&&+k<BIOMES.length&&uint(n,8640000000000000),'보스 기록이 올바르지 않아요.');}
   if(own(v,'bossClock'))need(uint(v.bossClock,8640000000000000),'보스 시계 기록이 올바르지 않아요.');
+  if(own(v,'paladinGuardReadyAt'))need(uint(v.paladinGuardReadyAt,8640000000000000),'신의 방패 대기 기록이 올바르지 않아요.');
   if(own(v,'bossRuns')){need(rec(v.bossRuns)&&Object.keys(v.bossRuns).length<=BIOMES.length,'보스 전투 기록이 올바르지 않아요.');
    for(const [k,r] of Object.entries(v.bossRuns)){need(/^(0|[1-9][0-9]*)$/.test(k)&&+k<BIOMES.length&&only(r,new Set(['ticket','ms','hp','lvl','x','z']))&&Object.keys(r).length===6&&uint(r.ticket,8640000000000000,1)&&uint(r.ms,bossWindow(+k))&&uint(r.hp,1000,1)&&uint(r.lvl,MAX_LV+5,1)&&typeof r.x==='number'&&Number.isFinite(r.x)&&Math.abs(r.x)<=HALF&&typeof r.z==='number'&&Number.isFinite(r.z)&&Math.abs(r.z)<=HALF,'보스 전투 기록이 올바르지 않아요.');}}
   if(own(v,'sk'))need(Array.isArray(v.sk)&&v.sk.length===5&&v.sk.every(n=>uint(n,SK_MAX)),'스킬 레벨이 올바르지 않아요.');
@@ -12883,7 +13505,7 @@ const DIGINI_BACKUP=(()=>{
   if(own(v,'characterName'))need(typeof v.characterName==='string'&&cleanCharacterName(v.characterName)===v.characterName&&!!v.characterName,'캐릭터 이름이 올바르지 않아요.');
   if(own(v,'costumes'))need(validCostumes(v.costumes),'의상 보유 또는 착용 정보가 올바르지 않아요.');
   const ids=new Set();
-  for(const [k,max] of [['inv',BAG_MAX],['shop',SLOTS.length+1],['pendingLoot',10000]])if(own(v,k)){need(Array.isArray(v[k])&&v[k].length<=max,'장비 개수가 올바르지 않아요.');v[k].forEach(x=>{if(k==='shop')need(!own(x,'u'),'상점에는 고유 장비가 없어요.');item(x,ids,undefined,c);});}
+  for(const [k,max] of [['inv',BAG_MAX],['shop',SLOTS.length+2],['pendingLoot',10000]])if(own(v,k)){need(Array.isArray(v[k])&&v[k].length<=max,'장비 개수가 올바르지 않아요.');v[k].forEach(x=>{if(k==='shop')need(!own(x,'u'),'상점에는 고유 장비가 없어요.');item(x,ids,undefined,c);});}
   if(own(v,'eq')){need(rec(v.eq)&&Object.keys(v.eq).every(k=>SLOTS.includes(k)),'장착 장비 기록이 올바르지 않아요.');for(const [k,x] of Object.entries(v.eq))item(x,ids,k,c);}
   return copy(v);
  }
@@ -13053,7 +13675,7 @@ function makeResume(){
 captureResume=()=>{const r=makeResume();if(r)S.resume=r;};
 function restoreResume(){
  const r=validResume(S.resume)?S.resume:null;
- const P=player;P.dead=0;P.deadT=0;P.swing=-1;P.target=null;P.kb.set(0,0,0);P.regenT=0;recallT=0;paidRecallPending=false;$('scrollB').classList.remove('cast');
+ const P=player;P.dead=0;P.deadT=0;P.swing=-1;P.basicGreatswordSwing=false;P.target=null;P.kb.set(0,0,0);P.regenT=0;recallT=0;paidRecallPending=false;$('scrollB').classList.remove('cast');
  if(!r){P.hp=stat.maxHp();return;}
  S.zone=r.zone;P.hp=Math.max(1,Math.min(stat.maxHp(),r.hp));
  if(r.mode==='field'||r.mode==='dungeonExit'){
