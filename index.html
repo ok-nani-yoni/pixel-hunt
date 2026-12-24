@@ -594,7 +594,19 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .slotNote{font-size:11px;color:#bcbca8;margin:12px 0}.slotCreateActions{display:flex;gap:8px}.slotCreateActions button[type=submit]{background:#7b6031}
 
 
-.slotRepActions{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d4c296;font-size:11px;min-height:28px}.slotRepActions button{padding:6px 10px;background:#5a4b2e;border:1px solid #b49961;color:#f2e1bb;border-radius:4px;font-weight:800;font-size:11px;white-space:nowrap;cursor:pointer}.slotRepActions button:disabled{opacity:.45;cursor:default}#start .slotRepBadge{position:absolute;top:4px;right:4px;background:#be9b57;color:#19221b;border-radius:3px;padding:2px 5px;font:800 9px/1.1 system-ui;z-index:1}
+.slotRepActions{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d4c296;font-size:11px;min-height:28px}.slotRepActions button{padding:6px 10px;background:#5a4b2e;border:1px solid #b49961;color:#f2e1bb;border-radius:4px;font-weight:800;font-size:11px;white-space:nowrap;cursor:pointer}.slotRepActions button:disabled{opacity:.45;cursor:default}#start .slotRepBadge{background:#be9b57;color:#19221b;border-radius:3px;padding:2px 4px;font:800 9px/1 system-ui;text-shadow:none;white-space:nowrap;justify-self:center;max-width:100%;box-sizing:border-box}
+#start .slotCard:not(.emptySlot),#start .slotCard.on:not(.emptySlot){border-width:2px;padding:5px 3px 6px}
+#start .slotCard.on::after{content:none}
+#start .slotMeta{width:100%;height:15px;flex:none;display:grid;grid-template-columns:12px minmax(0,1fr) 10px;gap:2px;align-items:center}
+#start .slotMeta .slotIndex{position:static;grid-column:1;justify-self:start}
+#start .slotMeta .slotRepBadge{grid-column:2}
+#start .slotSelectionMark{grid-column:3;font:800 10px/1 system-ui;color:#ffe3a0;visibility:hidden;justify-self:end}
+#start .slotCard.on .slotSelectionMark{visibility:visible}
+@media(orientation:landscape) and (max-width:680px){#start .slotMeta{grid-template-columns:10px minmax(0,1fr) 8px;gap:1px}#start .slotMeta .slotRepBadge{font-size:8px;padding:2px 2px}#start .slotMeta .slotIndex,#start .slotSelectionMark{font-size:8px}}
+#dgrXmasBanner{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);max-width:calc(100% - 230px - var(--sl) - var(--sr));box-sizing:border-box;border:1px solid #dfae57;background:linear-gradient(100deg,#163b2b,#274d37 50%,#163b2b);box-shadow:0 2px 4px #0009,inset 0 0 0 1px #fff1b126;color:#fff0bf;text-align:center;text-shadow:0 1px 2px #000;font:900 12px/1.25 system-ui,sans-serif;padding:6px 10px;border-radius:5px;pointer-events:none;z-index:7;word-break:keep-all}
+#dgrXmasBanner[hidden]{display:none!important}
+@media(max-width:520px){#dgrXmasBanner{font-size:10px;max-width:none;left:calc(104px + var(--sl));right:calc(108px + var(--sr));transform:none;padding:4px 3px;top:calc(env(safe-area-inset-top) + 61px)}}
+#dgrXmasXP{white-space:nowrap;color:#ffd787;font-size:10px;font-weight:900;flex:none}#dgrXmasXP[hidden]{display:none!important}#invSellRare{margin-top:6px;color:#a5dbff}#invSellRare[hidden]{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -611,6 +623,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div class="pn chip o"><span id="icK"></span><b id="kN">0</b></div>
     <div class="pn chip o"><span id="icG"></span><b id="gN">0</b><span class="dgrCoinUnit" aria-hidden="true">디르</span></div>
   </div>
+  <div id="dgrXmasBanner" hidden role="status" aria-live="polite">🎄 크리스마스 이벤트 · 경험치 2배</div>
   <canvas id="mini"></canvas>
   <button id="dgrBossStatus" type="button" hidden>보스 출현 가능</button>
   <div id="buffs"></div>
@@ -623,7 +636,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
   </div>
   <div id="skills"><button id="skB" class="o" type="button">스킬<i id="skBn">0</i></button></div>
   <div id="combatControls" role="group" aria-label="전투 조작"><button id="combatAuto" type="button" aria-pressed="true">AUTO<br><small>ON</small></button><button id="combatAttack" type="button" aria-label="기본 공격"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 3l3 1-2 6-13 14-5-5 14-14z" fill="#d9e4e9" stroke="#42352a" stroke-width="1.5"/><path d="M26 5L12 21" stroke="#fff5cc" stroke-width="1.4"/><path d="M5 17l10 10-3 3L2 20z" fill="#d4a45c" stroke="#624325" stroke-width="1.3"/><path d="M7 23l4 4-5 5-4-4z" fill="#785136"/></svg><span>공격</span></button></div>
-  <div id="xpbar" class="o"><b>EXP</b><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
+  <div id="xpbar" class="o"><b>EXP</b><span id="dgrXmasXP" hidden title="12월 24~25일 한국시간 경험치 2배">🎄 ×2</span><div id="xpb"><i id="xpf"></i></div><span id="xpt">0 / 35</span></div>
   <div id="msg" class="o"></div>
   <div id="job"><h2 class="o" id="jobT">전직 선택</h2><p class="o" id="jobP"></p><div id="jobC"></div></div>
   <button id="gear" class="o" type="button" aria-label="옵션">⚙</button>
@@ -650,7 +663,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.40</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.41</span></footer>
       </section>
     </div>
   </div>
@@ -818,6 +831,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div id="invG" class="ivg"></div>
     <p id="invReserve" aria-live="polite"></p>
     <button id="invSell" class="mb o" type="button">일반·고급 모두 팔기</button>
+    <button id="invSellRare" class="mb o" type="button" hidden>희귀까지 모두 팔기</button>
     </div>
   </div>
   <div id="invPop"><div id="invD" class="o"></div></div>
@@ -9289,6 +9303,10 @@ function killEnemy(e, dir) {
 }
 /* EXP_PACING_V2: smooth level-based rewards, no changes to saved EXP, rank thresholds, or other rewards.
    Match the bonus to the lower of player and monster level so farming low-level monsters does not inherit endgame bonuses. */
+/* DGR_XMAS_2026 — only 2026-12-24/25 KST; no persistent state. */
+const DGR_XMAS_START=Date.UTC(2026,11,23,15),DGR_XMAS_END=Date.UTC(2026,11,25,15);
+const dgrChristmasActive=(now=Date.now())=>now>=DGR_XMAS_START&&now<DGR_XMAS_END;
+const dgrChristmasXP=(xp,now=Date.now())=>dgrChristmasActive(now)?xp*2:xp;
 const HUNT_EXP_CURVE = [[1,100],[20,100],[50,100],[100,121],[200,144],[400,187],[500,205]];
 function huntExpRate(level) {
   const lv = Math.max(1, Math.min(MAX_LV, Number(level) || 1));
@@ -9472,7 +9490,7 @@ function deathPenalty() {
 }
 function gainExp(v, settled = false) {
   if (S.level >= MAX_LV) { S.exp = 0; return; }   // 만렙
-  S.exp += settled ? v : expWithBonuses(v);
+  S.exp += dgrChristmasXP(settled ? v : expWithBonuses(v));
   while (S.level < MAX_LV && S.exp >= stat.need()) {
     S.exp -= stat.need(); S.level++; S.maxLv = Math.max(S.maxLv || 0, S.level);
     bumpBest(); if (lookNow() !== hero.look) { setHeroLook(lookNow()); column(player.pos.x, player.pos.z, glowCol(), .5); message(`변신: ${formName(CUR, hero.look)}`, 'lv', 1.8); }
@@ -11377,6 +11395,79 @@ window.__DGR_BGM=()=>bgm.inspect();
 let hpLast = -1, hpMaxLast = -1, emberT = 0, saveT = 0, smokeT = 0, leafT = 0, moteT = 0;
 const bossUI = $('boss'), bossF = $('bossF'), bossT = bossUI.querySelector('.t');
 let dgrRankTick=null;
+// Shared geometry batches per periodic world tile; no new lights, obstacles, random state or saved data.
+let dgrXmasDecorState='',dgrXmasDecor=[];
+const DGR_XMAS_CLOCK={value:0};
+// Per-instance phase in the vertex shader: no per-frame CPU buffer writes or extra draw calls.
+function christmasTwinkleMaterial(star=false){
+ const mat=new THREE.MeshBasicMaterial({side:star?THREE.DoubleSide:THREE.FrontSide});
+ mat.onBeforeCompile=sh=>{
+  sh.uniforms.uXmasClock=DGR_XMAS_CLOCK;
+  sh.vertexShader='uniform float uXmasClock;\nvarying float vXmasPulse;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    vec3 origin=instanceMatrix[3].xyz;
+    float seed=fract(sin(dot(origin,vec3(12.9898,78.233,45.164)))*43758.5453);
+    float second=fract(seed*13.721+.19);
+    float wave=.5+.5*sin(uXmasClock*(2.0+second*1.45)+seed*6.283185);
+    vXmasPulse=pow(wave,3.0);
+    transformed*=.90+.19*vXmasPulse;`);
+  sh.fragmentShader='varying float vXmasPulse;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    diffuseColor.rgb=mix(diffuseColor.rgb*(.48+1.25*vXmasPulse),vec3(1.0),vXmasPulse*.33);`);
+ };
+ mat.customProgramCacheKey=()=>star?'dgrXmasTwinkleStarV1':'dgrXmasTwinkleBulbV1';
+ return mat;
+}
+function disposeChristmasTrees(){
+ const geos=new Set(),mats=new Set();
+ for(const g of dgrXmasDecor){g.parent?.remove(g);g.traverse(o=>{if(o.isInstancedMesh){o.dispose();geos.add(o.geometry);mats.add(o.material);}});}
+ for(const g of geos)g.dispose();for(const m of mats)m.dispose();dgrXmasDecor=[];
+}
+function christmasStarGeo(){
+ const p=[];
+ for(let plane=0;plane<2;plane++)for(let i=0;i<10;i++){
+  const a=Math.PI/2+i*Math.PI/5,b=a+Math.PI/5,ra=i%2?.46:1,rb=i%2?1:.46;
+  const point=(r,t)=>plane?[0,r*Math.sin(t),r*Math.cos(t)]:[r*Math.cos(t),r*Math.sin(t),0];
+  p.push(0,0,0,...point(ra,a),...point(rb,b));
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return g;
+}
+function buildChristmasTrees(kind){
+ const bulbs=[],stars=[];
+ const color=[0xbe3c39,0xf7ce70,0xe3e3ce,0xa83b3e];
+ for(let j=0;j<meadowTrees.length;j++){
+  if(j%3!==0)continue;const {x,z,s}=meadowTrees[j];
+  if(LM_PONDS.some(p=>Math.hypot(x-p.x,z-p.z)<p.r))continue;
+  const y=GHl(x,z),phase=mRand(j,19)*Math.PI*2;
+  const ring=(h,r,n,offset)=>{for(let q=0;q<n;q++){const a=phase+q*Math.PI*2/n+offset;bulbs.push({x:x+r*s*Math.cos(a),y:y+h*s,z:z+r*s*Math.sin(a),s:.105*s,col:color[(j+q)%color.length]});}};
+  let top;
+  if(kind==='pine'){ring(1.66,.91,5,0);ring(2.33,.66,5,.4);ring(3.00,.47,3,.7);top=3.87;}
+  else if(kind==='broad'){ring(1.57,.92,5,0);ring(2.13,.86,5,.5);ring(2.62,.52,3,.8);top=3.23;}
+  else if(kind==='palm'){ring(2.27,.86,5,0);ring(2.45,.52,3,.5);top=2.78;}
+  else {ring(1.94,.39,4,0);ring(2.30,.36,3,.5);top=2.90;}
+  stars.push({x,y:y+top*s,z,s:.20*s,col:0xffd66f});
+ }
+ if(!bulbs.length)return;
+ const geometry=[new THREE.IcosahedronGeometry(1,0),christmasStarGeo()];
+ const materials=[christmasTwinkleMaterial(),christmasTwinkleMaterial(true)];
+ for(const tile of tiles){
+  const root=new THREE.Group();root.userData.dgrChristmas=true;
+  [bulbs,stars].forEach((rows,k)=>{const m=new THREE.InstancedMesh(geometry[k],materials[k],rows.length);
+   rows.forEach((q,i)=>{dummy.position.set(q.x,q.y,q.z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(q.s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,tmpC.setHex(q.col));});
+   m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.castShadow=false;m.receiveShadow=false;root.add(m);});
+  tile.add(root);dgrXmasDecor.push(root);
+ }
+}
+function syncChristmas(){
+ const active=dgrChristmasActive();
+ const badge=$('dgrXmasXP');if(badge)badge.hidden=!active||!started;
+ const banner=$('dgrXmasBanner');if(banner&&banner.hidden===(active&&started))banner.hidden=!(active&&started);
+ if(active)DGR_XMAS_CLOCK.value=performance.now()/1000;
+ const k=bioIdx===0?'pine':FIELD_ART[bioIdx]?.k;
+ const enabled=active&&started&&!inTown&&!inDungeon&&!indoorFieldKind(bioIdx)&&['pine','broad','palm','bamboo'].includes(k);
+ const key=enabled?String(bioIdx):'';
+ if(key===dgrXmasDecorState)return;disposeChristmasTrees();dgrXmasDecorState=key;
+ if(enabled)buildChristmasTrees(k);
+}
+
 function frame() {
   requestAnimationFrame(frame);
   if (glLost) { clock.getDelta(); bgm.tick(false,true); return; }
@@ -11427,6 +11518,7 @@ function frame() {
   // 렌더: 저해상도 타깃 → 화면 전체 쿼드로 확대
   if(dgrRankTick)dgrRankTick(real);
   fieldMerchant.visible=fieldMerchantActive();
+  syncChristmas();
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 
@@ -11814,14 +11906,16 @@ function drawCls(){
   if(d){
    const selected=d.id===selectedSlotId,art=slotArt(d.cls,d.gender),nm=characterNameFor(d.id),branch=savedBranch(d.id);
    b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected));b.dataset.id=d.id;
-   if(d.id===representativeId){const badge=document.createElement('span');badge.className='slotRepBadge';badge.textContent='대표';b.append(badge);}
-   const n=document.createElement('span');n.className='slotIndex';n.textContent=String(index+1).padStart(2,'0');b.append(n);
+   const meta=document.createElement('span');meta.className='slotMeta';
+   const n=document.createElement('span');n.className='slotIndex';n.textContent=String(index+1).padStart(2,'0');meta.append(n);
+   if(d.id===representativeId){const badge=document.createElement('span');badge.className='slotRepBadge';badge.textContent='대표';meta.append(badge);}
+   const mark=document.createElement('span');mark.className='slotSelectionMark';mark.textContent='◆';mark.setAttribute('aria-hidden','true');meta.append(mark);b.append(meta);
    if(art){const img=document.createElement('img');img.className='heroArt';img.src=art;img.alt='';img.draggable=false;b.append(img);}
    else {const p=document.createElement('div');p.className='heroArt slotIcon';p.innerHTML=CLS_ICON[d.cls];b.append(p);}
    const title=document.createElement('span');title.className='slotName';title.textContent=nm||'이름 미등록';title.title=title.textContent;b.append(title);
    const kind=document.createElement('span');kind.className='classRole';kind.textContent=CLS[d.cls].n+' · '+genderLabel(d.gender);b.append(kind);
    const record=document.createElement('small');record.className='classRecord';record.textContent='Lv '+savedLv(d.id)+(branch?' · '+branch:'');b.append(record);
-   b.setAttribute('aria-label',(nm||'이름 미등록')+' '+kind.textContent+' '+record.textContent);
+   b.dataset.baseLabel=(nm||'이름 미등록')+' '+kind.textContent+' '+record.textContent;b.setAttribute('aria-label',b.dataset.baseLabel+(d.id===representativeId?' · 대표':''));
    b.addEventListener('click',e=>{e.stopPropagation();audioOn();switchSlot(d.id);});
   }else{
    b.classList.add('emptySlot');b.innerHTML='<span class="slotIndex">'+String(index+1).padStart(2,'0')+'</span><span class="slotPlus" aria-hidden="true">+</span><span>새 캐릭터</span><small>생성하기</small>';b.setAttribute('aria-label',(index+1)+'번 슬롯 새 캐릭터 만들기');
@@ -11835,6 +11929,10 @@ function drawSlotSelection(){
  const d=slots.find(x=>x?.id===selectedSlotId)||null;
  for(const b of $('cls').querySelectorAll('.slotCard[data-id]')){
   const selected=b.dataset.id===selectedSlotId;b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected));
+  const rep=b.dataset.id===representativeId,header=b.querySelector('.slotMeta');let badge=header?.querySelector('.slotRepBadge');
+  if(rep&&header&&!badge){badge=document.createElement('span');badge.className='slotRepBadge';badge.textContent='대표';header.insertBefore(badge,header.querySelector('.slotSelectionMark'));}
+  if(!rep&&badge)badge.remove();
+  b.setAttribute('aria-label',(b.dataset.baseLabel||'')+(rep?' · 대표':''));
  }
  $('clsP').textContent=d?genderLabel(d.gender)+' '+CLS[d.cls].n+' · '+(characterNameFor(d.id)||'기존 모험 기록')+' · 슬롯 '+(slots.findIndex(x=>x?.id===d.id)+1):'빈 슬롯에서 첫 모험가를 만들어 주세요.';
  $('bStart').disabled=!!slotInitError||!d;
@@ -11870,7 +11968,7 @@ function switchClass(c){const d=slots.find(x=>x?.id===c)||slots.find(x=>x?.cls==
 $('slotCreateForm').addEventListener('click',e=>{const c=e.target.closest('[data-create-class]'),g=e.target.closest('[data-create-gender]');if(c){creationClass=c.dataset.createClass;drawSlotCreator();}if(g){creationGender=g.dataset.createGender;drawSlotCreator();}});
 $('slotCreateForm').addEventListener('submit',e=>{e.preventDefault();createSlotFromUI();});
 $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close());
- $('slotMakeRep').addEventListener('click',()=>{if(started||slotNavigation||!selectedSlotId||renameBusy)return;try{if(setRepresentativeSlot(selectedSlotId)){drawCls();DGR_RANKING.representativeChanged();$('slotRepStatus').textContent='랭킹 대표 · '+(characterNameFor(selectedSlotId)||CLS[representativeSlot().cls].n)+' · 기존 순위 유지';}}catch(e){$('slotRepStatus').textContent=e.message;}});
+ $('slotMakeRep').addEventListener('click',()=>{if(started||slotNavigation||!selectedSlotId||renameBusy)return;try{if(setRepresentativeSlot(selectedSlotId)){drawSlotSelection();DGR_RANKING.representativeChanged();$('slotRepStatus').textContent='랭킹 대표 · '+(characterNameFor(selectedSlotId)||CLS[representativeSlot().cls].n)+' · 기존 순위 유지';}}catch(e){$('slotRepStatus').textContent=e.message;}});
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* ───────── 가방 · 장비 · 강화 · 상점 ───────── */
@@ -11944,6 +12042,7 @@ function drawInv() {
   $('invReserve').textContent=S.pendingLoot.length?'이전 버전 장비 '+S.pendingLoot.length+'개 복구 대기 · 빈 칸에 자동 이동':'';
   $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}${isBetterGear(it) ? ' better' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><span aria-hidden="true"></span>${isBetterGear(it) ? '<i class="upm" aria-label="지금보다 좋은 장비">▲</i>' : ''}${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
   $('invSell').style.display = shopNear ? '' : 'none';
+  $('invSellRare').hidden=!shopNear;
   const f = selIt && findIt(selIt), D = $('invD');
   if (!f) { selIt = null; $('invPop').classList.remove('on'); return; }
   $('invPop').classList.add('on');
@@ -12009,11 +12108,25 @@ tap('jobResetClose',dgrCancelJobReset);tap('jobResetCancel',dgrCancelJobReset);t
 tap('invClose', closeMenus);
 tap('invSort', sortBagItems);
 tap('invBest', equipBest);
-tap('invSell', () => {   // 일반·고급 장비를 한 번에 팔기
-  if(!shopNear||!shopAccess()||!canChangeSave())return;const total=S.inv.filter(it=>it.g<=1&&it.e===0).length;if(!total){invMsg('팔 일반·고급 장비가 없어요.');return;}if(!confirm('강화하지 않은 일반·고급 장비 '+total+'개를 모두 판매할까요?'))return;
-  let n = 0, g = 0; S.inv = S.inv.filter(it => { if (it.g <= 1 && it.e === 0) { n++; g += sellPrice(it); return false; } return true; });
-  S.gold += g;recoverLegacyLoot();if (n) SFX.coin(); selIt = null; invMsg(n ? `${n}개를 ${g}디르에 팔았어요` : '팔 일반·고급 장비가 없어요 (강화한 건 빼고)'); refreshHud(true); drawInv();
-});
+// Explicit rare-inclusive action. Never touch upgraded, equipped, unique or legacy-escrow gear.
+function bulkSaleEligible(it,maxGrade,eq=S.eq){
+ return !!it&&Number.isInteger(it.g)&&it.g>=0&&it.g<=maxGrade&&it.e===0&&!it.u&&!Object.values(eq||{}).some(q=>q&&q.id===it.id);
+}
+function commitBulkSale(maxGrade,ask=confirm){
+ if((maxGrade!==1&&maxGrade!==2)||!shopNear||!shopAccess()||player.dead||fadeBusy||!canChangeSave())return false;
+ const chosen=S.inv.filter(it=>bulkSaleEligible(it,maxGrade)),n=chosen.length;
+ const scope=maxGrade===2?'일반·고급·희귀':'일반·고급';
+ if(!n){invMsg('팔 '+scope+' 장비가 없어요.');return false;}
+ const g=chosen.reduce((sum,it)=>sum+sellPrice(it),0),rare=chosen.filter(it=>it.g===2).length;
+ if(!ask('강화하지 않은 '+scope+' 장비 '+n+'개'+(rare?' (희귀 '+rare+'개 포함)':'')+'를 '+g+'디르에 판매할까요?\n장착·강화·고유 장비, 영웅·전설 장비는 제외됩니다. 판매 후 복구할 수 없어요.'))return false;
+ if(!canChangeSave()||!shopAccess()||player.dead||fadeBusy)return false;
+ const priorInv=S.inv.slice(),priorLegacy=S.pendingLoot.slice(),priorGold=S.gold,ids=new Set(chosen.map(it=>it.id));
+ S.inv=S.inv.filter(it=>!ids.has(it.id));S.gold+=g;recoverLegacyLoot();
+ if(!saveCurrent()){S.inv=priorInv;S.pendingLoot=priorLegacy;S.gold=priorGold;invMsg('저장 실패로 장비를 판매하지 않았어요.');return false;}
+ SFX.coin();selIt=null;encResult=null;invMsg(n+'개를 '+g+'디르에 팔았어요');refreshHud(true);drawInv();return true;
+}
+tap('invSell',()=>commitBulkSale(1));
+tap('invSellRare',()=>commitBulkSale(2));
 // 상점: 지금 레벨에 맞는 장비 (10레벨마다 새 물건)
 const buyPrice = it => sellPrice(it) * 5;
 function stockShop(){
