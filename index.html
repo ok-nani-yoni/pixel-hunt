@@ -241,6 +241,18 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #invSort svg{width:16px;height:16px;flex:none}
 #invSort:active{background:#624a2a}
 #invSort:disabled{opacity:.5;cursor:default}
+#invDiscardNormal{width:100%;min-height:38px;padding:8px;border:2px solid #311811;background:#4b2820;color:#ffbb9c;box-shadow:inset 0 0 0 1px #9d5949;font:850 13px/1.25 system-ui,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation}
+#invDiscardNormal:disabled{opacity:.48;cursor:default}
+#invDiscardNormal:active{background:#71362b}
+#invDiscardConfirm{width:100%;box-sizing:border-box;padding:11px 12px;background:#321e18;border:1px solid #c47c62;border-radius:5px;color:#f8dfc7;text-align:left;line-height:1.4}
+#invDiscardConfirm[hidden]{display:none!important}
+#invDiscardConfirm strong{display:block;color:#ffc093;font-size:14px}
+#invDiscardConfirm p{margin:5px 0;font-size:12px}
+#invDiscardConfirm small{display:block;font-size:11px;color:#dfc6a3}
+#invDiscardConfirm .dgrDiscardActions{margin-top:9px;display:flex;justify-content:flex-end;gap:8px}
+#invDiscardConfirm .dgrDiscardActions button{min-height:36px;padding:5px 12px;font:800 12px system-ui,sans-serif;border:1px solid #9b7753;background:#4a3824;color:#f4e1c1;touch-action:manipulation}
+#invDiscardApply{background:#72352b!important;border-color:#dd896b!important;color:#fff0db!important}
+#invDiscardApply:disabled{opacity:.5}
 #invPop #invD{display:flex;flex-direction:column;padding:0;overflow:hidden}
 #invPop #invD>.dgrPopupBody{display:block;padding:10px 12px 14px;overflow:auto}
 #dgrBackupConfirm>.dgrPopupHeader{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
@@ -610,6 +622,19 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 #merchantTalk::after{content:"";position:absolute;left:calc(50% - 4px);top:100%;border:4px solid transparent;border-top-color:#d4ac68}
 @media(max-width:520px){#dgrXmasBanner{font-size:10px;max-width:none;left:calc(104px + var(--sl));right:calc(108px + var(--sr));transform:none;padding:4px 3px;top:calc(env(safe-area-inset-top) + 61px)}}
 #dgrXmasXP{white-space:nowrap;color:#ffd787;font-size:10px;font-weight:900;flex:none}#dgrXmasXP[hidden]{display:none!important}#invSellRare{margin-top:6px;color:#a5dbff}#invSellRare[hidden]{display:none!important}
+/* DGR_ZONE_OVERVIEW_V1 */
+#zones #zOverview{width:min(100%,420px);padding:8px 10px 9px;box-sizing:border-box;border:1px solid #776040;border-radius:7px;background:#241f19;box-shadow:inset 0 1px 0 #93805a38;color:#f3e0b4}
+#zOverviewTitle{padding:0 0 6px;border-bottom:1px solid #76614273;font:800 14px/1.3 system-ui,sans-serif;text-align:left}
+#zOverview .zOvBody{display:flex;align-items:center;gap:12px;padding-top:7px;min-width:0}
+#zOverviewCanvas{display:block;width:clamp(124px,38vw,210px);height:auto;flex:none;max-width:54%;border:1px solid #807554;border-radius:3px;background:#151b1a;image-rendering:auto}
+#zOverview .zOvInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+#zOverviewPosition{font:800 12px/1.35 system-ui,sans-serif;color:#ffe6a0;overflow-wrap:anywhere}
+#zOverviewHint{font:600 11px/1.45 system-ui,sans-serif;color:#c2b49a;overflow-wrap:anywhere}
+#zOverviewLegend{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:3px}
+.zOvLegendItem{font:600 11px/1.2 system-ui,sans-serif;color:#f0e4c5;display:flex;align-items:center;gap:5px}
+.zOvGlyph{width:8px;height:8px;border:1px solid #171410;display:inline-block;flex:none}.zOvplayer,.zOvportal{border-radius:50%}.zOvdungeon{transform:rotate(45deg)}.zOvboss{clip-path:polygon(50% 0,100% 100%,0 100%)}
+@media(max-height:470px){#zones #zOverview{padding:5px 8px 6px}#zOverviewCanvas{width:142px}#zOverviewTitle{padding-bottom:3px;font-size:13px}#zOverview .zOvBody{padding-top:4px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -666,7 +691,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.43</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.44</span></footer>
       </section>
     </div>
   </div>
@@ -831,6 +856,13 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <div id="invLegacyPotion" class="dgrLegacyPotionEscrow"><div><strong id="invPotionCount"></strong><br><small id="invPotionInfo"></small></div><button id="invPotionUse" type="button">사용</button></div>
     <p id="invMsg" class="o"></p>
     <div class="dgrBagToolbar"><div class="ist o" id="invN"></div><button id="invBest" type="button" title="가방에 더 좋은 장비가 있으면 한 번에 바꿔 껴요">추천 장착</button><button id="invSort" type="button" aria-label="가방 장비 정렬" title="장비 종류별, 높은 등급과 레벨 순으로 정렬"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h9v2H1zm0 4h7v2H1zm0 4h5v2H1zm11-9h2v9h2l-3 4-3-4h2z"/></svg>정렬</button></div>
+    <button id="invDiscardNormal" type="button" aria-controls="invDiscardConfirm" aria-expanded="false">일반 장비 일괄 버리기</button>
+    <section id="invDiscardConfirm" role="group" aria-labelledby="invDiscardTitle" hidden>
+      <strong id="invDiscardTitle">일반 장비 버리기</strong>
+      <p id="invDiscardAsk" aria-live="polite"></p>
+      <small>강화·착용·고유·잠금 장비와 고급 이상은 보존합니다. 디르를 받지 않고, 버린 장비는 되돌릴 수 없어요. 확인을 연 후 새로 얻은 장비는 제외됩니다.</small>
+      <div class="dgrDiscardActions"><button id="invDiscardCancel" type="button">취소</button><button id="invDiscardApply" type="button">버리기</button></div>
+    </section>
     <div id="invG" class="ivg"></div>
     <p id="invReserve" aria-live="polite"></p>
     <button id="invSell" class="mb o" type="button">일반·고급 모두 팔기</button>
@@ -842,6 +874,12 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
     <header class="dgrPopupHeader"><h2 class="o">사냥터 이동</h2><button class="dgrPopupClose" type="button" aria-label="사냥터 이동 닫기" title="사냥터 이동 닫기" id="zClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
     <div class="dgrPopupBody">
     <p class="ist o" id="zMsg">지나온 사냥터로 다시 갈 수 있어요</p>
+    <section id="zOverview" aria-label="현재 지형 지도">
+      <header id="zOverviewTitle">현재 지형</header>
+      <div class="zOvBody"><canvas id="zOverviewCanvas" width="244" height="220" role="img" aria-label="현재 위치를 표시하는 지도"></canvas>
+        <div class="zOvInfo"><strong id="zOverviewPosition">현재 위치</strong><small id="zOverviewHint"></small><div id="zOverviewLegend" aria-label="지도 표시 안내"></div></div>
+      </div>
+    </section>
     <div id="zList" style="display:flex;flex-direction:column;gap:6px"></div>
     
     </div>
@@ -6397,6 +6435,71 @@ const MODEL_FACTORY = {
     }
     // DGR_WEAPON_STOW_V1 — presentation only; damage, attack cadence and existing animation rig remain unchanged.
     const backWeapon=sword.clone(true);backWeapon.name="DGR_BACK_WEAPON";upper.add(backWeapon);backWeapon.visible=true;sword.visible=false;
+    /* DGR_EQUIP_GLOW_V1 — enhancement highlights on actual moving gear surfaces, visual only.
+       Lazily create one merged overlay per bone, no lights or extra global bloom. */
+    const gearGlowGroups=new Map(), gearGlowMaterials=new Map(), gearGlowSlots=['weapon','helm','armor','glove','boots','ring','necklace','earring','belt'];
+    const glowInv=new THREE.Matrix4(),glowTransform=new THREE.Matrix4(),glowVertex=new THREE.Vector3(),glowBounds=new THREE.Box3();
+    function gearGlowMaterial(slot){
+      let m=gearGlowMaterials.get(slot);
+      if(!m){m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:false,side:THREE.FrontSide});gearGlowMaterials.set(slot,m);}
+      return m;
+    }
+    const gearGlowParts=bone=>bone.children.filter(o=>o.isMesh&&o.visible&&o.geometry?.attributes?.position&&!o.userData.equipGlow);
+    function inGearBand(mesh,min,max){
+      if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+      mesh.updateMatrix();glowBounds.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrix);
+      const center=(glowBounds.min.y+glowBounds.max.y)/2;return center>=min&&center<=max;
+    }
+    function gearGlowMesh(slot,bone,parts){
+      if(!parts.length)return null;root.updateMatrixWorld(true);
+      glowInv.copy(bone.matrixWorld).invert();const arr=[];
+      for(const part of parts){
+        glowTransform.multiplyMatrices(glowInv,part.matrixWorld);const a=part.geometry.attributes.position,idx=part.geometry.index,n=(idx||a).count;
+        for(let i=0;i<n;i++){glowVertex.fromBufferAttribute(a,idx?idx.getX(i):i).applyMatrix4(glowTransform);arr.push(glowVertex.x,glowVertex.y,glowVertex.z);}
+      }
+      if(!arr.length)return null;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));geo.computeBoundingSphere();OWN.add(geo);
+      const mesh=new THREE.Mesh(geo,gearGlowMaterial(slot));mesh.name='DGR_GLOW_'+slot;mesh.userData.equipGlow=slot;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=false;mesh.renderOrder=2;bone.add(mesh);return mesh;
+    }
+    function gearGlowAccent(slot,bone,x,y,z,rx,ry,rz,shape='gem'){
+      const geo=shape==='ring'?new THREE.TorusGeometry(1,.12,3,12):new THREE.OctahedronGeometry(1,0);OWN.add(geo);
+      const m=new THREE.Mesh(geo,gearGlowMaterial(slot));m.name='DGR_GLOW_'+slot;m.userData.equipGlow=slot;m.position.set(x,y,z);m.scale.set(rx,ry,rz);if(shape==='ring')m.rotation.x=Math.PI/2;
+      m.visible=false;m.renderOrder=2;m.castShadow=false;m.receiveShadow=false;bone.add(m);return m;
+    }
+    function gearGlowBuild(slot){
+      const items=[],add=m=>{if(m)items.push(m);},surf=(bone,parts=gearGlowParts(bone))=>add(gearGlowMesh(slot,bone,parts)),accent=(bone,...a)=>add(gearGlowAccent(slot,bone,...a));
+      if(slot==='boots'){surf(LL.ankle);surf(LR.ankle);}
+      else if(slot==='glove'){for(const g of [AL.el,AR.el])surf(g,gearGlowParts(g).filter(m=>inGearBand(m,-.208,-.075)));}
+      else if(slot==='armor'){surf(upper,gearGlowParts(upper).filter(m=>inGearBand(m,.88,1.235)));for(const g of [AL.sh,AR.sh])surf(g,gearGlowParts(g).filter(m=>inGearBand(m,-.14,.08)));}
+      else if(slot==='weapon'){
+        const parts=[];sword.traverse(m=>{if(!m.isMesh||m===core||m===bowStr||m.userData.equipGlow)return;let o=m;while(o&&o!==sword){if(o===nock)return;o=o.parent;}if(m.visible)parts.push(m);});
+        const active=gearGlowMesh(slot,sword,parts);add(active);
+        if(active){const stowed=new THREE.Mesh(active.geometry,active.material);stowed.name='DGR_GLOW_weapon';stowed.userData.equipGlow='weapon';stowed.castShadow=false;stowed.receiveShadow=false;stowed.renderOrder=2;stowed.visible=false;backWeapon.add(stowed);add(stowed);}
+      }
+      // These equipment types have no separately swappable geometry in the original model.
+      // Small localized fittings, on the actual head, hand and body anchors, preserve the face/cloth.
+      else if(slot==='helm'){accent(head,0,.245,0,.112,.009,.105,'ring');accent(head,0,.247,.111,.018,.025,.010);}
+      else if(slot==='ring'){accent(AL.el,.035,-.249,.061,.015,.009,.012,'ring');}
+      else if(slot==='necklace'){accent(upper,0,1.204,K?.235:A?.181:.172,.024,.037,.016);}
+      else if(slot==='earring'){for(const x of [-.113,.113])accent(head,x,.137,.029,.014,.029,.013);}
+      else if(slot==='belt'){accent(upper,0,.795,K?.215:A?.173:.175,.033,.027,.016);}
+      gearGlowGroups.set(slot,items);return items;
+    }
+    function setEquipmentGlow(eq,t,dead=false){
+      for(const slot of gearGlowSlots){
+        const it=eq?.[slot],equipped=it?.s===slot&&Number.isInteger(it.e)&&it.e>=0&&it.e<=10,level=equipped?it.e:0;
+        let list=gearGlowGroups.get(slot);if(equipped&&!dead&&!list)list=gearGlowBuild(slot);
+        if(!list)continue;const enabled=equipped&&!dead;
+        for(const m of list)if(m.visible!==enabled)m.visible=enabled;
+        if(!enabled)continue;
+        const mat=gearGlowMaterials.get(slot),phase=t*3.2+gearGlowSlots.indexOf(slot)*1.29;
+        const pulse=.5+.5*Math.sin(phase),flicker=.5+.5*Math.sin(phase*2.31+.4);
+        if(level===0){mat.color.setHex(0xdce9ee);mat.opacity=.012;}
+        else if(level<=3){mat.color.setHex(0xd6e7fa);mat.opacity=.025+.017*level;}
+        else if(level<=6){mat.color.setHex(0x8fd1f4);mat.opacity=.085+.019*(level-4);}
+        else if(level<=9){mat.color.setHex(0xffd17f);mat.opacity=.115+.019*(level-7)+.075*pulse;}
+        else {mat.color.setHex(0xffe4a4);mat.opacity=.185+.095*pulse+.04*flicker;}
+      }
+    }
     const backPos=new THREE.Vector3(),backQ=new THREE.Quaternion(),backScale=new THREE.Vector3(),unitScale=new THREE.Vector3(1,1,1),handMat=new THREE.Matrix4(),upperInv=new THREE.Matrix4(),handPos=new THREE.Vector3(),handQ=new THREE.Quaternion(),handScale=new THREE.Vector3(),gripWorld=new THREE.Vector3();
     let stowBlend=1,unsheathedHold=0;
     // All normal weapons travel along a diagonal across the back. Gunner fantasy wand is shorter and horizontal.
@@ -6521,11 +6624,11 @@ const MODEL_FACTORY = {
       const first=c===1?.35:.45,last=c===3?.45+.16/.55:first;
       const st=c===3&&a>=first?first:0,end=st?last:first,len=end-st;
       const skill=!!skillKeys&&!s.dead,poseAim=s.pose==='aim'&&!s.dead;
-      const hold=base?sm(0,.12,a)*(1-sm(last+.045,Math.min(1,last+.28),a)):
+      const hold=base?sm(0,.12,a):
         skill?clamp(rigWeightForBow,0,1):poseAim?Math.sin(clamp(s.poseT,0,1)*Math.PI):0;
       const catching=base?a<end:skill?nockK>.05:poseAim;
       const goal=base&&a<end?sm(st+len*.17,st+len*.83,a):skill||poseAim?clamp(nockK,0,1):0;
-      const drawIntent=base&&a>=end&&a<last+.09?1:goal;
+      const drawIntent=base&&a>=end?1-sm(end,end+.11,a):goal;
       bowBlend=lerp(bowBlend,s.dead?0:hold,damp(hold>bowBlend?52:24,dt));
       draw42=lerp(draw42,drawIntent,damp(48,dt));
       stringDraw=lerp(stringDraw,catching?goal:0,damp(catching?52:95,dt));
@@ -6551,7 +6654,11 @@ const MODEL_FACTORY = {
       const cw=catching?bowBlend*(base?sm(st,st+len*.23,a):skill?sm(.02,.22,nockK):1):0;
       if(catching&&cw>.001){releaseBlend42=0;armIK(AR,handTarget,cw,-1,true);}
       else if(prevCatch42&&!s.dead){release42.copy(palm42);releaseBlend42=1;}
-      if(!catching&&releaseBlend42>.005&&bowBlend>.01&&!s.dead){
+      if(base&&!catching&&!s.dead){
+        // DGR_BOW_READY_V44: ordinary shots settle directly into compact ready carry.
+        releaseBlend42=0;followTarget.set(cheek42.x-.035,cheek42.y-.19,cheek42.z+.06);
+        root.localToWorld(followTarget);armIK(AR,followTarget,bowBlend,-1,true);
+      }else if(!catching&&releaseBlend42>.005&&bowBlend>.01&&!s.dead){
         // Short visual follow-through along the model's line, not a large lateral swing.
         followTarget.copy(release42);followTarget.z-=.065*(1-releaseBlend42);
         root.localToWorld(followTarget);armIK(AR,followTarget,bowBlend*releaseBlend42,-1,true);
@@ -6570,7 +6677,10 @@ const MODEL_FACTORY = {
     };
     const bowAim=(dt,s,skillKeys,baseKeys)=>{
       if(!hasBow)return;
-      if(branch!=='spirit'){bowVisual42(dt,s,skillKeys);return;}
+      const spiritSpell=branch==='spirit'&&!!(skillKeys||s.pose||s.motionSkill);
+      if(!spiritSpell){bowVisual42(dt,s,skillKeys);return;}
+      // Clear any residual visual release on transition into a spirit spell.
+      prevCatch42=false;releaseBlend42=0;draw42=0;
       const a=s.atk,c=s.combo||0,base=(!branch||branch==='ranger')&&!skillKeys&&a>=0&&!s.dead;
       const rel=c===1?.35:.45,second=.45+.16/.55,st=c===3&&a>=rel?rel:0,end=st?second:rel;
       // DGR_ELF_MOTION_V5: one continuous visual phrase, without changing attack timestamps.
@@ -6726,9 +6836,9 @@ const MODEL_FACTORY = {
     const JOINTS=[upper,head,AL.sh,AL.el,AR.sh,AR.el,LL.hip,LL.knee,LR.hip,LR.knee], jPrev=JOINTS.map(()=>({}));
     let mvS=0,ph=0,swRot=Math.PI/2,capeLag=0,capeLag2=0,prevFace=0,lookY=0,idleT=0,flour=-1,spinY=0;
     return {
-      root, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, gender, fx0, fx1,
+      root, setEquipmentGlow, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, gender, fx0, fx1,
       flash(v) { for(const [key,m] of mats) m.emissive.setHex(v > 0 ? 0xffffff : key >= 0x1000000 ? key - 0x1000000 : 0).multiplyScalar(v > 0 ? v*.76 : 1); },
-      dispose() { for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
+      dispose() { for(const m of gearGlowMaterials.values())m.dispose();for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
         magePhase=null;gunPulse=0;gunHold=0;
         // 달리기: 출발·멈춤이 부드럽게 이어지고, 다리는 크게 내딛고 뒤로 찰 때 무릎을 접음. 골반·어깨가 서로 반대로 비틀림
@@ -7002,25 +7112,29 @@ const MODEL_FACTORY = {
         }
         /* DGR_BOW_ANCHOR_V42: compact FK seed prevents the old wide-arm silhouette.
            The independent move/attack leg layer below still determines the moving feet. */
-        if(hasBow&&branch!=='spirit'){
+        if(hasBow&&(branch!=='spirit'||!(skillKeys||s.pose||s.motionSkill))){
           const aa=s.atk,cc=s.combo||0,rel=cc===1?.35:.45,final=cc===3?.45+.16/.55:rel;
           const st=cc===3&&aa>=rel?rel:0,end=st?final:rel;
           const basic=aa>=0&&!skillKeys&&!s.dead,aimPose=s.pose==='aim'&&!s.dead;
           const env=basic?sm(0,.12,aa)*(1-sm(final+.045,Math.min(1,final+.28),aa)):skillKeys?rigWeight:aimPose?Math.sin(clamp(s.poseT,0,1)*Math.PI):0;
-          const pull=basic?aa<end?sm(st+(end-st)*.17,st+(end-st)*.83,aa):1:clamp(nockK,0,1);
+          const pull=basic?aa<end?sm(st+(end-st)*.17,st+(end-st)*.83,aa):1-sm(end,end+.11,aa):clamp(nockK,0,1);
+          const upperEnv=basic?sm(0,.12,aa):env;
           const standing=(s.move||0)<.015&&(!Number.isFinite(s.travel)||s.travel<dt*.02);
           LL.hip.rotation.z=standing?-.10*env*(1-gaitLayer):0;LR.hip.rotation.z=standing?.10*env*(1-gaitLayer):0;
           if((basic||skillKeys||aimPose)&&!s.dead){
-            upper.rotation.y=-(.45+.38*pull)*env;
-            upper.rotation.x=lerp(upper.rotation.x,cc===2?.08:-.025,.78*env);
+            upper.rotation.y=-(.45+.38*pull)*upperEnv;
+            upper.rotation.x=lerp(upper.rotation.x,cc===2?.08:-.025,.78*upperEnv);
             s.headY=-upper.rotation.y*.94;
-            AL.sh.rotation.x=-.20-.34*env;AL.sh.rotation.y=0;AL.el.rotation.x=-.30-.30*env;
-            AR.sh.rotation.x=-.18-.40*env;AR.sh.rotation.y=0;AR.el.rotation.x=-.30-.62*env;
-            zL=.075*env;zR=-.075*env;
+            AL.sh.rotation.x=-.20-.34*upperEnv;AL.sh.rotation.y=0;AL.el.rotation.x=-.30-.30*upperEnv;
+            AR.sh.rotation.x=-.18-.40*upperEnv;AR.sh.rotation.y=0;AR.el.rotation.x=-.30-.62*upperEnv;
+            zL=.075*upperEnv;zR=-.075*upperEnv;
             if(basic&&standing){LL.hip.rotation.x=-.075*env;LR.hip.rotation.x=.045*env;
               LL.knee.rotation.x=.09*env;LR.knee.rotation.x=.08*env;
               pose.position.y=-.025*env;pose.position.x=.013*env;s.legsSet=1;}
           }
+        }else if(hasBow&&branch==='spirit'){
+          // The stationary basic-shot stance is not carried into spirit-specific spell motion.
+          LL.hip.rotation.z=0;LR.hip.rotation.z=0;
         }
         // 가만히 서 있으면 가끔 검을 한 바퀴 돌리며 자세 잡기
         if (mv < .05 && s.atk < 0 && !s.pose && !motionKeys && !s.dead && cls !== 'archer') { idleT += dt; if (idleT > 6.5 && flour < 0) { flour = 0; idleT = 0; } } else { idleT = 0; flour = -1; }
@@ -7676,6 +7790,7 @@ function makeParticles(max, mat, shadow) {
   m.setColorAt(0, tmpC.setHex(0xffffff)); scene.add(m);
   const P = [];let skillParticleSerial=0;
   return {
+    clear() {P.length=0;m.count=0;},
     spawn(o) {
       if (!o.abs) o = Object.assign({}, o, { y: (o.y || 0) + GH(o.x, o.z) });
       if (P.length >= max) P.shift();
@@ -7703,6 +7818,9 @@ function makeParticles(max, mat, shadow) {
 }
 const debris = makeParticles(700, new THREE.MeshLambertMaterial({ flatShading: true }), true);
 const glow = makeParticles(400, new THREE.MeshBasicMaterial(), false);
+// Dedicated enhancement particles only; all pre-existing attack/buff/skill particles stay untouched.
+const weaponSparkMaterial44=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+const weaponSpark44=makeParticles(32,weaponSparkMaterial44,false);
 
 /* ───────── 이펙트 (베기 궤적 · 충격파 · 링) ───────── */
 const effects = [];
@@ -10367,21 +10485,28 @@ function updateSkills(dt) {
   heroFx(dt);
 }
 
-/* 주인공 빛 연출: 검 불꽃(항상) · 휘두를 때 꼬리 · 2차부터 발밑 기운 · 3차부터 가로 빛줄기 */
+/* DGR_WEAPON_ENHANCE_FX44 — weapon sparkle based only on equipped enhancement; tier aura unchanged. */
 const auraRing = new THREE.Mesh(new THREE.RingGeometry(.5, .8, 24), new THREE.MeshBasicMaterial({ color: 0xff3a1a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 auraRing.rotation.x = -Math.PI / 2; scene.add(auraRing);
 const streakGeo = new THREE.BoxGeometry(1, .05, .05);
-let flameT = 0, streakT = 0;
+let flameT = 0, streakT = 0, lastWeaponGlow44=-1;
+const weaponRate44=[0,.85,.67,.53,.42,.34,.28,.22,.18,.15,.115];
 function heroFx(dt) {
   const P = player, col = glowCol(), tier = S.tier;
-  const shownWeapon=hero.displayWeapon||hero.sword;shownWeapon.updateWorldMatrix(true, false);
-  flameT -= dt;
-  if (flameT <= 0) {
-    flameT = [.09, .05, .035, .025][Math.min(3,tier)];
-    const q = shownWeapon.localToWorld(v3.set(rand(-.04, .04), rand(hero.fx0, hero.fx1), 0));
-    glow.spawn({ x: q.x, y: q.y, z: q.z, vx: rand(-.2, .2), vy: rand(.6, 1.4), vz: rand(-.2, .2), g: 0, s: rand(.04, .08) * (1 + tier * .25), life: rand(.2, .4), col: Math.random() < .5 ? col : 0xffd27a });
+  const equipped=S.eq?.weapon,enh=equipped?.s==='weapon'&&Number.isInteger(equipped.e)&&equipped.e>=0&&equipped.e<=10&&!P.dead?equipped.e:0;
+  if(enh!==lastWeaponGlow44){weaponSpark44.clear();lastWeaponGlow44=enh;flameT=0;}
+  // +0 uses only the discreet surface glint; no particle, fire or unearned aura from the weapon.
+  if(enh>0){
+    flameT-=dt;weaponSparkMaterial44.opacity=.13+.049*enh;
+    if(flameT<=0){
+      flameT=weaponRate44[enh]*(graphicsQuality==='low'?1.5:graphicsQuality==='mid'?1.15:1);
+      const shownWeapon=hero.displayWeapon||hero.sword;shownWeapon.updateWorldMatrix(true,false);
+      const q=shownWeapon.localToWorld(v3.set(rand(-.025,.025),rand(hero.fx0,hero.fx1),0));
+      const size=.013+.0046*enh,flame=enh>=7;
+      const tint=enh<=3?0xd5e6f1:enh<=6?0xc3dcf1:Math.random()<.35?col:0xffd27a;
+      weaponSpark44.spawn({abs:1,x:q.x,y:q.y,z:q.z,vx:rand(-.09,.09),vy:flame?rand(.44,.98):rand(.05,.27),vz:rand(-.09,.09),g:0,s:rand(size*.75,size*1.15),life:flame?rand(.22,.4):rand(.13,.23),col:tint});
+    }
   }
-  if (CUR === 'knight' && P.swing >= .2 && P.swing < .9) for (const y of [.8, 1.1, 1.4]) { const q = shownWeapon.localToWorld(v3.set(0, y, 0)); glow.spawn({ x: q.x, y: q.y, z: q.z, g: 0, s: .08 + tier * .015, life: .16, col: y > 1.3 ? 0xffffff : col }); }
   auraRing.visible = tier >= 2 && !P.dead;
   if (auraRing.visible) {
     auraRing.position.set(P.pos.x, .05, P.pos.z); auraRing.material.color.setHex(col);
@@ -10729,6 +10854,7 @@ function updateCamera(dt) {
 const mini = $('mini'), mctx = mini.getContext('2d');
 let miniT = 0;
 function drawMini() {
+  if($("zones").style.display==="flex")drawZoneOverview();
   const px = Math.round(Math.min(3, devicePixelRatio || 1) * 92);
   if (mini.width !== px) { mini.width = mini.height = px; }
   const W = mini.width, R = 24, s = W / (R * 2), cx = W / 2, P = player.pos;
@@ -10768,6 +10894,105 @@ function drawMini() {
   mctx.restore();
 }
 const miniMarks = [];   // 상자·던전 입구 등 {x,z,r,c}
+/* DGR_ZONE_OVERVIEW_V1 — actual active map overview; read-only display, never alters travel/pause/save. */
+const DGR_OV={c:null,base:null,baseKey:'',stamp:-Infinity,lastLegend:'',draws:0};
+const DGR_OV_W=244,DGR_OV_H=220;
+const OV_COL={player:'#ffe59a',boss:'#ff8270',merchant:'#f9c86a',dungeon:'#c5a1ff',portal:'#83e7c2'};
+function dgrOvPoint(x,z,view){
+ const a=view.bounds, w=a[2]-a[0],h=a[3]-a[1],q=view.box;
+ if(view.mode==='field'){x=wrapD(x);z=wrapD(z);}
+ return [q.x+(x-a[0])*q.s,q.y+(z-a[1])*q.s];
+}
+function dgrOvView(){
+ let bounds,mode,title,note;
+ if(inDungeon){
+  mode='dungeon';bounds=[Math.min(...RECTS.map(r=>r[0]))-2,Math.min(...RECTS.map(r=>r[1]))-2,Math.max(...RECTS.map(r=>r[2]))+2,Math.max(...RECTS.map(r=>r[3]))+2];
+  title='던전 · 전체 구조';note='던전 안에서의 현재 위치';
+ }else if(inTown){
+  mode='town';bounds=[TC-13.5,TC-13.5,TC+13.5,TC+13.5];title='베이스캠프';note='안전 지역 · 마을 전체';
+ }else{
+  mode='field';bounds=[-HALF,-HALF,HALF,HALF];title=(BIO?.name||BIOMES[zoneNow()].name)+' · 전체 지도';note='한 구역 96×96 · 바깥으로 이어지는 반복 지형';
+ }
+ const m=13,ww=bounds[2]-bounds[0],hh=bounds[3]-bounds[1],s=Math.min((DGR_OV_W-2*m)/ww,(DGR_OV_H-2*m)/hh),box={x:(DGR_OV_W-ww*s)/2,y:(DGR_OV_H-hh*s)/2,s,w:ww*s,h:hh*s};
+ return {mode,bounds,box,title,note};
+}
+function dgrOvBack(view){
+ const key=view.mode==='field'?['field',bioIdx,groundMat.map?.uuid].join(':'):view.mode;
+ if(DGR_OV.base&&key===DGR_OV.baseKey)return DGR_OV.base;
+ const cv=DGR_OV.base||document.createElement('canvas');cv.width=DGR_OV_W;cv.height=DGR_OV_H;DGR_OV.base=cv;DGR_OV.baseKey=key;
+ const c=cv.getContext('2d'), b=view.box, p=(x,z)=>dgrOvPoint(x,z,view);
+ c.clearRect(0,0,DGR_OV_W,DGR_OV_H);c.fillStyle='#151b1a';c.fillRect(0,0,DGR_OV_W,DGR_OV_H);
+ if(view.mode==='field'){
+  c.save();c.beginPath();c.rect(b.x,b.y,b.w,b.h);c.clip();
+  // The field texture is the actual current renderer's map, not invented geography.
+  c.imageSmoothingEnabled=true;const image=groundMat.map?.image||miniBase;
+  try{c.drawImage(image,b.x,b.y,b.w,b.h);}catch(_){c.drawImage(miniBase,b.x,b.y,b.w,b.h);}
+  c.fillStyle='rgba(10,15,14,.13)';c.fillRect(b.x,b.y,b.w,b.h);
+  // Actual ponds and blocking rocks/trees registered after landmark generation.
+  for(const q of LM_PONDS){const [x,y]=p(q.x,q.z);c.fillStyle='#477887b0';c.beginPath();c.arc(x,y,q.r*b.s,0,Math.PI*2);c.fill();}
+  c.fillStyle='#172219ac';for(const o of obstacles){if(o.camp||o.r<.3)continue;const [x,y]=p(o.x,o.z),r=Math.min(3,Math.max(.65,o.r*b.s*.65));c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+  c.restore();c.strokeStyle='#a3986c';c.lineWidth=1;c.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
+ }else if(view.mode==='town'){
+  const [x,y]=p(TC,TC),s=b.s;c.fillStyle='#576a39';c.beginPath();c.arc(x,y,12.5*s,0,Math.PI*2);c.fill();
+  c.strokeStyle='#87684b';c.lineWidth=1.5;c.beginPath();c.arc(x,y,11.2*s,0,Math.PI*2);c.stroke();
+  c.fillStyle='#89734e';c.beginPath();c.arc(x,y,4.8*s,0,Math.PI*2);c.fill();c.fillRect(x-1.1*s,y+4.0*s,2.2*s,5.0*s);
+  c.fillStyle='#98774d';for(const [xx,zz]of [[-3.7,-2.4],[3.6,-2.9]]){const [tx,tz]=p(TC+xx,TC+zz);c.fillRect(tx-1.15*s,tz-1.15*s,2.3*s,2.3*s);c.strokeStyle='#503c2e';c.strokeRect(tx-1.15*s,tz-1.15*s,2.3*s,2.3*s);}
+  c.fillStyle='#db9954';c.beginPath();c.arc(x,y,.8*s,0,Math.PI*2);c.fill();
+ }else{
+  for(const [a,z,d,e]of RECTS){const [x,y]=p(a,z);c.fillStyle='#766b63';c.fillRect(x-1.8,y-1.8,(d-a)*b.s+3.6,(e-z)*b.s+3.6);}
+  for(const [a,z,d,e]of RECTS){const [x,y]=p(a,z);c.fillStyle='#3c403c';c.fillRect(x,y,(d-a)*b.s,(e-z)*b.s);}
+ }
+ // orientation agrees with the existing top-right minimap (z− is up, x+ is right).
+ c.fillStyle='#cec8b0';c.font='bold 10px system-ui,sans-serif';c.textAlign='center';c.fillText('N',DGR_OV_W-9,11);
+ return cv;
+}
+function dgrOvLandmarks(view){
+ const M=[];
+ const put=(k,x,z,label)=>{if(Number.isFinite(x)&&Number.isFinite(z))M.push({k,x,z,label});};
+ if(view.mode==='town'){
+  put('merchant',TC+SHOP_P[0],TC+SHOP_P[1],'상인');if(townP.g.visible)put('portal',TC,TC+8.2,'사냥터 입구');
+ }else if(view.mode==='dungeon'){
+  if(backP.g.visible)put('portal',BACK_C[0],BACK_C[1],'던전 입구');
+  if(exitP.g.visible)put('dungeon',BOSS_C[0],BOSS_C[1],'던전 출구');
+  for(const e of enemies)if(e.alive&&e.K?.boss&&e.h?.root.visible)put('boss',e.pos.x,e.pos.z,'보스');
+ }else{
+  // Merely available/scheduled bosses are not revealed. Actual active entity only.
+  for(const e of enemies)if(e.alive&&isFieldBoss(e)&&e.fieldBossZone===zoneNow()&&e.h?.root.visible)put('boss',e.pos.x,e.pos.z,'출현 중 보스');
+  if(fieldMerchantActive())put('merchant',FIELD_MERCHANT.x,FIELD_MERCHANT.z,'잡상인');
+  for(const d of dungeons)if(d.m?.g?.visible&&d.appear>0)put('dungeon',d.x,d.z,'던전 입구');
+  if(retP.g.visible)put('portal',retP.g.position.x,retP.g.position.z,'캠프 입구');
+ }
+ return M;
+}
+function dgrOvGlyph(c,x,y,k){
+ c.save();c.translate(x,y);c.strokeStyle='#181716';c.fillStyle=OV_COL[k];c.lineWidth=1.8;c.lineJoin='round';c.beginPath();
+ if(k==='merchant'){c.rect(-3.2,-3.2,6.4,6.4);}else if(k==='boss'){c.moveTo(0,-4.5);c.lineTo(4.5,3.5);c.lineTo(-4.5,3.5);c.closePath();}
+ else if(k==='portal'){c.arc(0,0,4,0,Math.PI*2);}
+ else{c.moveTo(0,-4.5);c.lineTo(4.5,0);c.lineTo(0,4.5);c.lineTo(-4.5,0);c.closePath();}
+ c.stroke();c.fill();c.restore();
+}
+function drawZoneOverview(force=false){
+ if(!started||(!force&&$('zones').style.display!=='flex'))return;
+ const now=performance.now();if(!force&&now-DGR_OV.stamp<160)return;DGR_OV.stamp=now;
+ const cv=$('zOverviewCanvas');if(!cv)return;
+ const view=dgrOvView(),c=DGR_OV.c||(DGR_OV.c=cv.getContext('2d')),p=dgrOvPoint(player.pos.x,player.pos.z,view);
+ c.clearRect(0,0,cv.width,cv.height);c.drawImage(dgrOvBack(view),0,0);
+ const M=dgrOvLandmarks(view);for(const q of M){const [u,v]=dgrOvPoint(q.x,q.z,view);dgrOvGlyph(c,u,v,q.k);}
+ if(p.every(Number.isFinite)){
+  c.save();c.translate(...p);c.strokeStyle='#211b11';c.fillStyle=OV_COL.player;c.lineWidth=2.5;c.beginPath();c.arc(0,0,6,0,Math.PI*2);c.stroke();c.fill();
+  c.rotate(-player.face+Math.PI);c.fillStyle='#493515';c.beginPath();c.moveTo(0,-4.1);c.lineTo(2.5,3.0);c.lineTo(0,1.7);c.lineTo(-2.5,3.0);c.closePath();c.fill();c.restore();
+ }
+ $('zOverviewTitle').textContent=view.title;$('zOverviewHint').textContent=view.note;
+ const ox=view.mode==='field'?wrapD(player.pos.x):view.mode==='town'?player.pos.x-TC:player.pos.x-view.bounds[0];
+ const oz=view.mode==='field'?wrapD(player.pos.z):view.mode==='town'?player.pos.z-TC:player.pos.z-view.bounds[1];
+ $('zOverviewPosition').textContent='현재 위치 '+Math.round(ox)+' , '+Math.round(oz);
+ const list=[['player','내 위치'],...M.map(q=>[q.k,q.label])].filter((v,i,L)=>L.findIndex(w=>w[1]===v[1])===i);
+ const sig=list.map(q=>q.join(':')).join('|');
+ if(sig!==DGR_OV.lastLegend){DGR_OV.lastLegend=sig;$('zOverviewLegend').replaceChildren(...list.map(([k,label])=>{const L=document.createElement('span');L.className='zOvLegendItem';const m=document.createElement('i');m.className='zOvGlyph zOv'+k;m.style.background=OV_COL[k];L.append(m,document.createTextNode(label));return L;}));}
+ cv.setAttribute('aria-label',view.title+', '+$('zOverviewPosition').textContent);
+ cv.dataset.mode=view.mode;cv.dataset.marker=p.map(v=>v.toFixed(3)).join(',');DGR_OV.draws++;
+}
+
 
 /* ───────── 버프 상자 (맵 곳곳, 열면 잠깐 버프) ───────── */
 const BUFFS = {
@@ -11661,7 +11886,7 @@ function frame() {
     updateOrbs(dt); updateLoot(dt); updateShopNear();
     updateChests(dt);
     updateDungeons(dt); updateTown(dt);
-    debris.update(dt); glow.update(dt); updateFx(dt); updateJobVfx(dt);
+    debris.update(dt); glow.update(dt); weaponSpark44.update(dt); updateFx(dt); updateJobVfx(dt);
   }
   if(!paused&&!saveBlocked)updateFieldMerchant(real);
   if(started&&!saveBlocked){updateLiveMenus(real);saveT+=real;if(saveT>=2){saveT=0;saveCurrent();}}
@@ -11695,6 +11920,8 @@ function frame() {
   if(dgrRankTick)dgrRankTick(real);
   fieldMerchant.visible=fieldMerchantActive();
   syncChristmas();
+  hero.setEquipmentGlow?.(started?S.eq:null,performance.now()/1000,!!player.dead);
+  if(!started||player.dead||!(S.eq?.weapon?.e>0))weaponSpark44.clear();
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 
@@ -11739,6 +11966,7 @@ function frame() {
 frame();
 /* ───────── 메인 화면 · 옵션 · 개발자 모드 ───────── */
 const panels = ['opt', 'pw', 'dev', 'rs', 'inv', 'shop', 'zones', 'skw','rankPanel','jobResetPanel','potionPanel'];
+let dgrDiscardDraft=null,dgrDiscardBusy=false;
 const menuOpen = () => panels.some(id => $(id).style.display === 'flex') || $('start').style.display !== 'none' && !started;
 // DGR_LIVE_MENUS_V1 — ordinary UI never owns or releases the simulation pause.
 function clearMenuInput(){
@@ -11749,10 +11977,11 @@ function clearMenuInput(){
 function show(id) {
  if(started&&(player.dead||fadeBusy||$('job').style.display==='flex'))return;
  panels.forEach(k=>$(k).style.display=k===id?'flex':'none');
+ if(id==='zones')$('zones').querySelector('.dgrPopupBody').scrollTop=0;
  if(started&&id)clearMenuInput();
- if(id!=='inv')$('invPop').classList.remove('on');
+ if(id!=='inv'){$('invPop').classList.remove('on');dgrCloseDiscardDraft();}
 }
-function closeMenus(){panels.forEach(k=>$(k).style.display='none');$('invPop').classList.remove('on');clearMenuInput();}
+function closeMenus(){panels.forEach(k=>$(k).style.display='none');$('invPop').classList.remove('on');dgrCloseDiscardDraft();clearMenuInput();}
 function gameplayMenuOpen(){return started&&(menuOpen()||$('job').style.display==='flex'||!!document.querySelector('dialog[open]'));}
 let liveMenuTimer=0,liveBagKey='';
 function updateLiveMenus(real){
@@ -12213,7 +12442,7 @@ function drawInv() {
   dgrDrawJobResetBag();
   drawPotion();
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
-  $('invSort').disabled=S.inv.length<2||saveBlocked;
+  $('invSort').disabled=S.inv.length<2||saveBlocked;dgrDrawDiscardButton();
   $('invBest').disabled=!bestGearPlan().length||saveBlocked; drawBagDot();
   $('invReserve').textContent=S.pendingLoot.length?'이전 버전 장비 '+S.pendingLoot.length+'개 복구 대기 · 빈 칸에 자동 이동':'';
   $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}${isBetterGear(it) ? ' better' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><span aria-hidden="true"></span>${isBetterGear(it) ? '<i class="upm" aria-label="지금보다 좋은 장비">▲</i>' : ''}${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
@@ -12277,13 +12506,63 @@ $('invPop').addEventListener('click', e => {
   if (e.target.id === 'invPop') { selIt = null; drawInv(); return; }   // 바깥을 누르면 닫힘
   const b = e.target.closest('button'); if (b && b.dataset.a) invAct(b.dataset.a);
 });
-function openInv() { if(!canChangeSave())return;const n=recoverLegacyLoot();if(n)saveCurrent();invMsg(n?n+'개 이전 장비를 복구했어요.':'');selIt=null;drawInv();show('inv'); }
+function openInv() { if(!canChangeSave())return;dgrCloseDiscardDraft();const n=recoverLegacyLoot();if(n)saveCurrent();invMsg(n?n+'개 이전 장비를 복구했어요.':'');selIt=null;drawInv();show('inv'); }
 tap('bag', openInv);
 $('invJobReset').addEventListener('click',e=>{if(e.target.closest('#jobResetUse')){e.stopPropagation();audioOn();dgrOpenJobReset();}});
 tap('jobResetClose',dgrCancelJobReset);tap('jobResetCancel',dgrCancelJobReset);tap('jobResetConfirm',dgrConsumeJobReset);
 tap('invClose', closeMenus);
 tap('invSort', sortBagItems);
 tap('invBest', equipBest);
+// DGR_BULK_DISCARD_NORMAL_V1: nonmodal confirmation; world simulation never pauses.
+// Snapshot exact item references. New loot acquired during confirmation is not selected.
+function dgrDiscardEligible(it,eq=S.eq){
+ return !!it&&typeof it.id==='string'&&it.id.length>0&&SLOTS.includes(it.s)&&it.g===0&&it.e===0&&!it.u
+  &&!it.lock&&!it.locked&&!it.isLocked&&!it.protected&&!it.favorite&&!it.favourite
+  &&!Object.values(eq||{}).some(q=>q&&(q===it||q.id===it.id));
+}
+function dgrDiscardPlan(){
+ const freq=new Map();
+ for(const q of [...S.inv,...S.pendingLoot])if(q&&typeof q.id==='string')freq.set(q.id,(freq.get(q.id)||0)+1);
+ return S.inv.filter(it=>dgrDiscardEligible(it)&&freq.get(it.id)===1);
+}
+function dgrDrawDiscardButton(){
+ const n=dgrDiscardPlan().length,b=$('invDiscardNormal');
+ b.textContent='일반 장비 일괄 버리기 ('+n+')';b.disabled=n===0||saveBlocked||dgrDiscardBusy||!!dgrDiscardDraft;
+}
+function dgrCloseDiscardDraft(){
+ dgrDiscardDraft=null;$('invDiscardConfirm').hidden=true;$('invDiscardNormal').setAttribute('aria-expanded','false');
+}
+function dgrCanDiscard(){
+ return started&&!player.dead&&!fadeBusy&&!slotNavigation&&!slotBooting&&!fieldBossRewardBatch&&!saveBlocked&&!!activeId&&$('inv').style.display==='flex'&&canChangeSave();
+}
+function dgrOpenDiscardDraft(){
+ if(dgrDiscardBusy||dgrDiscardDraft||!dgrCanDiscard())return false;
+ const chosen=dgrDiscardPlan();if(!chosen.length){invMsg('버릴 일반 장비가 없어요.');return false;}
+ dgrDiscardDraft={slot:activeId,chosen};
+ $('invDiscardAsk').textContent='강화하지 않은 일반 장비 '+chosen.length+'개를 정말 버릴까요?';
+ $('invDiscardApply').textContent=chosen.length+'개 버리기';$('invDiscardApply').disabled=false;
+ $('invDiscardConfirm').hidden=false;$('invDiscardNormal').setAttribute('aria-expanded','true');dgrDrawDiscardButton();$('invDiscardConfirm').scrollIntoView({block:'nearest'});
+ return true;
+}
+function dgrCancelDiscardDraft(){
+ dgrCloseDiscardDraft();dgrDrawDiscardButton();return false;
+}
+function dgrCommitDiscardDraft(){
+ const draft=dgrDiscardDraft;if(dgrDiscardBusy||!draft||draft.slot!==activeId||!dgrCanDiscard()){dgrCancelDiscardDraft();return false;}
+ const allowed=new Set(dgrDiscardPlan());
+ if(!draft.chosen.every(it=>allowed.has(it))){dgrCancelDiscardDraft();invMsg('가방이 변경됐어요. 장비 수를 다시 확인하고 선택해 주세요.');return false;}
+ const n=draft.chosen.length,selected=new Set(draft.chosen),priorInv=S.inv.slice(),priorLegacy=S.pendingLoot.slice();
+ try{
+   dgrDiscardBusy=true;$('invDiscardApply').disabled=true;
+   S.inv=S.inv.filter(it=>!selected.has(it));
+   const recovered=recoverLegacyLoot();
+   if(!saveCurrent()){S.inv=priorInv;S.pendingLoot=priorLegacy;dgrCloseDiscardDraft();invMsg('저장 실패로 장비를 버리지 않았어요.');return false;}
+   dgrCloseDiscardDraft();selIt=null;encResult=null;
+   invMsg('일반 장비 '+n+'개를 버렸어요.'+(recovered?' 이전 장비 '+recovered+'개를 빈 칸에 복구했어요.':''));
+   refreshHud(true);drawInv();return true;
+ }finally{dgrDiscardBusy=false;dgrDrawDiscardButton();}
+}
+tap('invDiscardNormal',dgrOpenDiscardDraft);tap('invDiscardCancel',dgrCancelDiscardDraft);tap('invDiscardApply',dgrCommitDiscardDraft);
 // Explicit rare-inclusive action. Never touch upgraded, equipped, unique or legacy-escrow gear.
 function bulkSaleEligible(it,maxGrade,eq=S.eq){
  return !!it&&Number.isInteger(it.g)&&it.g>=0&&it.g<=maxGrade&&it.e===0&&!it.u&&!Object.values(eq||{}).some(q=>q&&q.id===it.id);
@@ -12491,6 +12770,7 @@ function drawZones() {
     h += `<button type="button" class="zr${i === cur ? ' on' : ''}${lock ? ' lock' : ''}" data-z="${i}" ${lock ? 'disabled' : ''}><b>${i + 1}</b><span>${BIOMES[i].name}${i === cur ? (inTown ? ' (최근 사냥터)' : ' (지금 여기)') : ''}<small>${lock ? `Lv ${i * 20}부터 열려요` : `몬스터 Lv ${lo}~${hi} · ${zoneMobs(i)}`}</small><small class="dgrBossRow" data-dgr-boss-zone="${i}" data-state="${bossStatus(i).kind}">${bossStatus(i).text}</small></span></button>`;
   }
   $('zList').innerHTML = h;
+  drawZoneOverview(true);
   $('zMsg').textContent = inDungeon ? '던전 안에서는 이동할 수 없어요' : inTown ? '고른 사냥터로 바로 나가요' : '다른 사냥터를 선택할 수 있어요';
 }
 function goZone(i) {
