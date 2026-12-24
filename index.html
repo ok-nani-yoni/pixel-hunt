@@ -1320,7 +1320,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.51</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.52</a></footer>
       </section>
     </div>
   </div>
@@ -8126,6 +8126,10 @@ const MODEL_FACTORY = {
             let rs=-.12+amp*wave,ls=-.10-amp*wave,
                 re=-.25-bend+elbow*wave,le=-.30-bend-elbow*wave;
             const held=1-sm(.12,.96,stowBlend),carry=held*mv;
+            // DGR_ELF_RUN_RIGHT_HAND52: keep bow-free right hand clear of the
+            // leather sleeve/body and visible during the normal contralateral run.
+            const elfFree=A?sm(.32,.90,run)*sm(.18,.82,mv)*sm(.52,.98,stowBlend):0;
+            rs=lerp(rs,-.18+amp*1.14*wave,elfFree);
             if(K){rs=lerp(rs,.09+.19*wave,carry);re=lerp(re,-.68+.07*wave,carry);}
             else if(A){ls=lerp(ls,-.20-.17*wave,carry);le=lerp(le,-.68-.07*wave,carry);}
             else if(M){rs=lerp(rs,-.14+.18*wave,carry);re=lerp(re,-.59+.07*wave,carry);}
@@ -8239,7 +8243,7 @@ const MODEL_FACTORY = {
           // shoulder keeps its anatomical pivot. Only the fully stowed free run opens the arms.
           const handClear=free?sm(.32,.90,run)*sm(.18,.82,mv)*sm(.52,.98,stowBlend):0;
           const clearance=(M?.22:K?(branch==='paladin'?.23:.19):.16)*handClear;
-          AL.sh.rotation.z=zL+clearance;AR.sh.rotation.z=zR-clearance;
+          AL.sh.rotation.z=zL+clearance;AR.sh.rotation.z=zR-clearance-(A?.14*handClear:0);
         }
         // 쓰러짐: 무릎이 먼저 꺾이고, 팔이 힘없이 벌어지며 뒤로 넘어짐
         const dE = easeOut(Math.max(0, (s.dead - .25) / .75));
