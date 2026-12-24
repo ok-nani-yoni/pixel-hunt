@@ -1320,7 +1320,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.52</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.53</a></footer>
       </section>
     </div>
   </div>
@@ -4094,6 +4094,7 @@ const STUDIO = (() => {
   ART_GEO.kingRing=new THREE.TorusGeometry(.96,.026,5,32);
   function artExtra(m,zone){
     const root=new THREE.Group(),R={root,body:null,head:null,eyes:null,legs:[],arms:[],tail:null,extras:[],wings:[],arch:m.arch,isBoss:m.tier==='boss'};
+    R.attackStyle=m.attackStyle||null;
     const a=m.arch,king=!!m.king,boss=R.isBoss,shadeA=(c,x)=>col(c).lerp(col(x>0?'#fff3dc':'#282033'),Math.abs(x));
     const p=mkMat(m.primary),s=mkMat(m.secondary),d=mkMat(shadeA(m.primary,-.32)),l=mkMat(shadeA(m.primary,.25)),f=mkMat(m.accent||zone.accent),gl=mkGlowMat(m.accent||zone.accent,.45),ink=mkMat('#2a2531'),iv=mkMat('#f4e2bc'),gold=mkMat('#cfa45c'),steel=mkMat('#8f9da6'),skin=mkMat('#c59c79');
     const group=(P,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);P.add(g);return g;};
@@ -4182,8 +4183,14 @@ const STUDIO = (() => {
         const A=group(B,sd*(dem?.58:kn?.56:.44),.33,.02);R.arms.push(A);
         if(sk){seg(A,iv,[0,0,0],[0,-.27,.04],.13);ball(A,iv,0,-.27,.04,.15,.15,.15);seg(A,iv,[0,-.27,.04],[0,-.49,.10],.10);ball(A,iv,0,-.49,.10,.18,.17,.19);}
         else{(kn?box:ball)(A,kn?s:dem?p:d,0,-.19,.01,kn?.39:.31,.48,.33);(kn?box:ball)(A,dem?d:kn?p:skin,0,-.45,.08,dem?.40:.28,.28,.30);if(kn||dem)gem(A,kn?gold:f,0,.08,.01,.41,.35,.40);}
-        if(sd===1&&(sk||band||kn)){const W=group(A,0,-.44,.14);box(W,d,0,.01,0,.13,.24,.12);box(W,gold,0,.13,0,.30,.075,.08);if(band){part(W,'cone',steel,0,.34,0,.15,.38,.075);}else{box(W,steel,0,.43,0,.16,.59,.08);part(W,'cone',iv,0,.78,0,.16,.17,.07);}}
-        if(sd===-1&&(sk||kn)){const sh=group(A,-.04,-.28,.22);gem(sh,d,0,0,0,kn?.55:.45,.68,.18);gem(sh,s,0,0,.10,kn?.43:.34,.55,.09);gem(sh,f,0,.03,.17,.16,.21,.05);}
+        if(sd===1&&(sk||band||kn)){const W=group(A,0,-.44,.14);if(m.attackStyle==='arrow')R.meleeWeapon=W;box(W,d,0,.01,0,.13,.24,.12);box(W,gold,0,.13,0,.30,.075,.08);if(band){part(W,'cone',steel,0,.34,0,.15,.38,.075);}else{box(W,steel,0,.43,0,.16,.59,.08);part(W,'cone',iv,0,.78,0,.16,.17,.07);}}
+        if(sd===-1&&m.attackStyle==='arrow'){
+          const W=group(A,0,-.43,.14);R.rangeBow=W;
+          const pts=[[0,-.59,-.08],[0,-.40,.11],[0,-.20,.20],[0,.0,.23],[0,.20,.20],[0,.40,.11],[0,.59,-.08]];
+          for(let j=0;j<pts.length-1;j++)seg(W,j===2||j===3?gold:d,pts[j],pts[j+1],j===0||j===5?.075:.095);
+          seg(W,iv,pts[0],pts[6],.022);ball(W,gold,0,0,.23,.12,.23,.13);
+        }
+        if(sd===-1&&(sk||kn)&&m.attackStyle!=='arrow'){const sh=group(A,-.04,-.28,.22);gem(sh,d,0,0,0,kn?.55:.45,.68,.18);gem(sh,s,0,0,.10,kn?.43:.34,.55,.09);gem(sh,f,0,.03,.17,.16,.21,.05);}
         if(sd===1&&mage){seg(A,d,[0,-.59,.12],[0,.68,.10],.11);for(let j=0;j<3;j++)gem(A,gold,Math.sin(j*2.094)*.17,.62,.11+Math.cos(j*2.094)*.12,.12,.34,.12);gem(A,gl,0,.86,.11,.31,.39,.30);}
         if(dem){for(let j=-1;j<=1;j++)seg(A,iv,[j*.10,-.54,.11],[j*.10,-.65,.24],.08,'cone');const W=group(B,sd*.41,.34,-.22);R.wings.push({g:W,sd});seg(W,d,[0,0,0],[sd*.50,.30,-.01],.16);for(let j=0;j<3;j++){gem(W,d,sd*(.30+j*.16),.13-j*.15,-.03,king?.80:.65,.55,.13,0,0,sd*.27);seg(W,p,[0,0,0],[sd*(.43+j*.18),-.22-j*.12,.02],.075);}}
       }
@@ -4989,7 +4996,17 @@ function dgrBossSignature(q){
         rig.arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 2.4 + i * Math.PI) * .09; });
       }
     }
-    if (s.wind > 0 && !(s.atk >= 0)) {   // 공격 준비: 뒤로 몸을 젖힘
+    if(rig.meleeWeapon)rig.meleeWeapon.visible=!(s.ranged&&s.wind>0);
+    if (s.ranged && s.wind>0 && !(s.atk>=0)) {
+      const p=clamp(s.wind,0,1);
+      rig.root.position.z=0;rig.root.rotation.x=-.05*p;
+      if(rig.arch==='bandit'||rig.arch==='skeleton'){
+        if(rig.arms[0]){rig.arms[0].rotation.x=-1.25*p;rig.arms[0].rotation.y=-.16*p;}
+        if(rig.arms[1]){rig.arms[1].rotation.x=-.80*p;rig.arms[1].rotation.y=.34*p;}
+      }else rig.arms.forEach(a=>{a.rotation.x=-.85*p;});
+      if(rig.head)rig.head.rotation.x=-.08*p;
+      if(rig.body)rig.body.scale.set(1+.035*p,1+.035*p,1+.035*p);
+    } else if (s.wind > 0 && !(s.atk >= 0)) {   // 공격 준비: 뒤로 몸을 젖힘
       const p = clamp(s.wind, 0, 1);
       rig.root.position.z = -p * .35; rig.root.rotation.x = -p * .26; rig.arms.forEach(a => { a.rotation.x = -p * 1.1; });
       if (rig.jaw) rig.jaw.rotation.x = p * .55; if (rig.head) rig.head.rotation.x = -p * (rig.arch === 'boar' ? .35 : .2);
@@ -5036,7 +5053,7 @@ function studioFor(K) {
   const base = hit ? hit.m : { name: K.name, primary: hexS(K.col), secondary: hexS(K.belly ?? K.col), eye: hexS(K.eye ?? 0xfde047), accent: hexS(K.ridge ?? K.col) };
   const zone = hit ? hit.zone : STUDIO_ZONES[clamp(K.rosterRegion ?? (bioIdx >= 0 ? bioIdx : 0), 0, 24)];
   const tone = c => hexS(gameTone(parseInt(c.slice(1), 16), .88, .9));   // 게임 화면에 맞게 조금 어둡게
-  return { m: Object.assign({}, base, { arch, tier, region:K.rosterRegion, roster:!!K.roster, primary: tone(base.primary), secondary: tone(base.secondary) }), zone };
+  return { m: Object.assign({}, base, { arch, tier, region:K.rosterRegion, roster:!!K.roster, attackStyle:K.attackStyle||null, primary: tone(base.primary), secondary: tone(base.secondary) }), zone };
 }
 
 // DIGIRI_HWAN_COSTUME_V2 — one cosmetic outfit; one small non-stacking bonus.
@@ -8972,6 +8989,21 @@ const REGION_ROSTER=`
 혼돈 악마,demon,82466e,b77a8d,e7a2d0|심연 망령,wraith,594367,a786ba,ef97c7|흑기사,knight,423848,93747e,de8fa7|혼돈 전갈,scorpion,743b61,c97b99,f0a1b9|심연 군주,demon,532948,9e597a,ffadcd
 `.trim().split('\n').map(line=>line.split('|').map(row=>{const [n,a,...c]=row.split(',');return RREG(n,a,...c.map(x=>parseInt(x,16)));}));
 
+/* DGR_ENEMY_RANGED_V1 — one appropriate ranged regular species per region, no generic monster dash. */
+const DGR_RANGED_NORMAL=Object.freeze([
+ [2,'web'],[2,'spore'],[2,'nature'],[0,'spore'],[2,'arcane'],
+ [1,'ember'],[1,'venom'],[1,'arrow'],[0,'water'],[2,'water'],
+ [0,'spore'],[1,'frost'],[0,'frost'],[1,'wind'],[2,'venom'],
+ [2,'arrow'],[1,'arrow'],[0,'ember'],[2,'ember'],[2,'frost'],
+ [2,'arcane'],[2,'arcane'],[1,'arcane'],[0,'wind'],[1,'arcane']
+]);
+function dgrEnemyAttackStyle(look,bi,role,slot){
+ if(look.arch==='spider')return 'web';
+ if(role==='small'&&DGR_RANGED_NORMAL[bi]?.[0]===slot)return DGR_RANGED_NORMAL[bi][1];
+ if(role==='big'&&look.arch==='harpy')return 'wind';
+ if(role==='boss'&&['spirit','wraith','mage'].includes(look.arch))return look.arch==='spirit'?'water':'arcane';
+ return null;
+}
 const STAGE_NAME = ['', '단단한 ', '광폭한 '];
 const monName = e => (e.K.king ? '' : STAGE_NAME[e.stage]) + e.K.name;
 
@@ -10584,7 +10616,7 @@ const kingBase = bi => REGION_ROSTER[bi][4];
 function kingKind() {
   const bi = bioIdx >= 0 ? bioIdx : biomeFor(S.level), base = kingBase(bi), legacy = legacyKingBase(bi);
   const dk = c => c === undefined ? c : shade(c, -.28);
-  const K = Object.assign({ role: 'boss' }, ROLES.boss, base, { name: base.name, rosterRegion:bi, king: true, boss: true, canWeb:legacy.model==='spider',
+  const K = Object.assign({ role: 'boss' }, ROLES.boss, base, { name: base.name, rosterRegion:bi, king: true, boss: true, canWeb:base.arch==='spider', attackStyle:dgrEnemyAttackStyle(base,bi,'boss',4),
     col: dk(base.col), belly: dk(base.belly), leg: dk(base.leg), ridge: base.ridge !== undefined ? shade(base.ridge, -.1) : base.ridge,
     scale: 2.5 * (legacy.scaleMul || 1), artScale:2.5*(base.scaleMul || legacy.scaleMul || 1), r: 1.7, hp: ROLES.boss.hp * 1.6, atk: ROLES.boss.atk * 1.25, exp: ROLES.boss.exp * 2, gold: [150, 220], resp: 5 });
   delete K.scaleMul;
@@ -10628,7 +10660,7 @@ function kindFor(role, zone, speciesSlot=0) {
   const old = first && zone.spider ? SPIDERS[role] : first && zone.zombie ? ZOMBIES[role] : FAM[bi][role];
   const i = first ? (zone.spider ? 2 : zone.zombie ? 1 : 0) : speciesSlot % 3;
   const look = REGION_ROSTER[bi][role === 'small' ? i : role === 'big' ? 3 : 4];
-  const K = Object.assign({role},ROLES[role],look,{rosterRegion:bi,canWeb:old.model==='spider'});
+  const K = Object.assign({role},ROLES[role],look,{rosterRegion:bi,canWeb:look.arch==='spider',attackStyle:dgrEnemyAttackStyle(look,bi,role,i)});
   K.scale=ROLES[role].scale*(old.scaleMul||1);
   K.artScale=ROLES[role].scale*(look.scaleMul||old.scaleMul||1);
   return K;
@@ -10636,7 +10668,7 @@ function kindFor(role, zone, speciesSlot=0) {
 const rosterSpawnSlot={small:0,big:0,boss:0,king:0};
 function spawnEnemy(role, zone) {
   const speciesSlot = zone.hotspot ? zone.hotspotSlot % 3 : rosterSpawnSlot[role]++ % 3, K = kindFor(role, zone, speciesSlot), h = MODEL_FACTORY.make(K, 0); scene.add(h.root);
-  const e = { kind: role, role, K, zone, h, speciesSlot, stage: 0, pos: new THREE.Vector3(), face: rand(0, 6.28), hp: K.hp, r: K.r, kb: new THREE.Vector3(), state: 'idle', st: rand(1, 3), dir: new THREE.Vector3(), bite: -1, biteHit: false, biteCd: 0, chargeCd: rand(...K.ccd), wind: 0, hitDone: false, flash: 0, hurt: 0, squash: 0, alive: true, resp: 0, appear: 1, move: 0, bar: makeBar(K.boss ? 'big' : '', K.boss ? K.name : '') };
+  const e = { kind: role, role, K, zone, h, speciesSlot, stage: 0, pos: new THREE.Vector3(), face: rand(0, 6.28), hp: K.hp, r: K.r, kb: new THREE.Vector3(), state: 'idle', st: rand(1, 3), dir: new THREE.Vector3(), bite: -1, biteHit: false, biteCd: 0, slamCd: rand(...K.ccd), rangedCd: rand(1.2,2.4), wind: 0, hitDone: false, flash: 0, hurt: 0, squash: 0, alive: true, resp: 0, appear: 1, move: 0, bar: makeBar(K.boss ? 'big' : '', K.boss ? K.name : '') };
   setLevel(e); e.hp = e.maxHp; placeAtHome(e); enemies.push(e); return e;
 }
 // 몬스터 레벨은 내 레벨을 따라 올라가요 (태어날 때 정해짐)
@@ -10660,6 +10692,7 @@ function setLevel(e) {
     if(e.zone.hotspot&&e.h.mats)for(const m of new Set(e.h.mats))m.dispose?.();
     e.K = K; e.stage = stage; e.r = K.r; e.h = MODEL_FACTORY.make(K, stage); e.h.root.visible = vis; scene.add(e.h.root);
   }
+  e.rangedCd=rand(1.2,2.4);e.slamCd=rand(...K.ccd);e.webCd=rand(.4,1.4);
   const sb = 1 + .25 * e.stage;
   e.maxHp = Math.round(e.K.hp * (1 + .15 * (e.lvl - 1)) * sb);
   e.atk = Math.round(e.K.atk * (1 + .09 * (e.lvl - 1)) * (1 + .15 * e.stage));
@@ -11096,22 +11129,93 @@ function gainExp(v, settled = false) {
 /* 거미줄: 거미가 멀리서 쏘는 탄. 맞으면 조금 아프고 잠깐 느려짐 */
 const webs = [], webGeo = new THREE.IcosahedronGeometry(.2, 0), webMat = new THREE.MeshLambertMaterial({ color: 0xf2f2f2, emissive: 0x3a3a3a, flatShading: true });
 const webStrandGeo = new THREE.BoxGeometry(.5, .03, .03);
+const DGR_ENEMY_ROUNDS=[];
+const DGR_ENEMY_SHOT=Object.freeze({
+ arrow:{color:0xffc67a,speed:7.5,wind:.65,damage:.70,cd:[2.8,3.6]},
+ spore:{color:0xe2a86a,speed:5.4,wind:.68,damage:.65,cd:[3.1,4.0]},
+ nature:{color:0xb8e477,speed:5.7,wind:.72,damage:.70,cd:[3.0,3.9]},
+ venom:{color:0xa9df5a,speed:6.0,wind:.66,damage:.68,cd:[3.0,3.8]},
+ arcane:{color:0xd997ff,speed:5.8,wind:.72,damage:.75,cd:[3.1,4.0]},
+ ember:{color:0xff984d,speed:6.0,wind:.68,damage:.72,cd:[2.9,3.8]},
+ frost:{color:0x92eaff,speed:5.9,wind:.70,damage:.70,cd:[3.0,3.9]},
+ water:{color:0x75d5ec,speed:5.7,wind:.70,damage:.68,cd:[3.0,3.9]},
+ wind:{color:0xe5df91,speed:6.2,wind:.66,damage:.68,cd:[2.9,3.8]}
+});
+const DGR_ENEMY_ROUND_GEO=new THREE.OctahedronGeometry(.23,0),
+      DGR_ENEMY_ROUND_TIP=new THREE.OctahedronGeometry(.12,0),
+      DGR_ENEMY_ARROW_GEO=new THREE.BoxGeometry(.075,.075,.56),
+      DGR_ENEMY_OUTLINE=new THREE.MeshBasicMaterial({color:0x432217}),
+      DGR_ENEMY_CORE=new THREE.MeshBasicMaterial({color:0xfff3cf}),
+      DGR_ENEMY_MATS=new Map();
+function dgrEnemyShotRange(K){return K.boss?7:K.role==='big'?6:5.6;}
+function dgrEnemyRayClear(ax,az,bx,bz,dun){
+ const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);
+ if(dun){const n=Math.max(1,Math.ceil(l/.20));for(let i=0;i<=n;i++)if(!inRect(ax+dx*i/n,az+dz*i/n,.03))return false;return true;}
+ const mx=(ax+bx)*.5,mz=(az+bz)*.5,den=dx*dx+dz*dz;
+ for(const o of obstacles){
+   if(o.camp)continue;
+   const x=nearV(o.x,mx),z=nearV(o.z,mz),r=o.r+.05;
+   if(x<Math.min(ax,bx)-r||x>Math.max(ax,bx)+r||z<Math.min(az,bz)-r||z>Math.max(az,bz)+r)continue;
+   const t=den>1e-8?clamp(((x-ax)*dx+(z-az)*dz)/den,0,1):0;
+   if(Math.hypot(x-ax-dx*t,z-az-dz*t)<r)return false;
+ }
+ return true;
+}
+function dgrEnemyRoundLaunch(e){
+ const style=e.K.attackStyle,def=DGR_ENEMY_SHOT[style];if(!def)return false;
+ const P=player,dun=!!e.zone.dungeon,dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z,d=Math.hypot(dx,dz);
+ if(d<.05||d>dgrEnemyShotRange(e.K)+.65||!dgrEnemyRayClear(e.pos.x,e.pos.z,P.pos.x,P.pos.z,dun))return false;
+ const ux=dx/d,uz=dz/d,off=Math.min(e.r+.15,.85),x=e.pos.x+ux*off,z=e.pos.z+uz*off;
+ let mat=DGR_ENEMY_MATS.get(style);if(!mat){mat=new THREE.MeshBasicMaterial({color:def.color});DGR_ENEMY_MATS.set(style,mat);}
+ const g=new THREE.Group(),bolt=new THREE.Mesh(style==='arrow'?DGR_ENEMY_ARROW_GEO:DGR_ENEMY_ROUND_GEO,mat);
+ g.rotation.y=Math.atan2(ux,uz);g.add(bolt);
+ if(style==='arrow'){
+   const tip=new THREE.Mesh(DGR_ENEMY_ROUND_TIP,DGR_ENEMY_CORE);tip.position.z=.36;tip.scale.set(.9,.9,1.5);g.add(tip);
+   const tail=new THREE.Mesh(DGR_ENEMY_ROUND_TIP,DGR_ENEMY_OUTLINE);tail.position.z=-.28;tail.scale.set(1.3,1.0,.7);g.add(tail);
+ }else{
+   const rim=new THREE.Mesh(DGR_ENEMY_ROUND_GEO,DGR_ENEMY_OUTLINE);rim.scale.set(1.16,1.16,1.16);rim.material=DGR_ENEMY_OUTLINE;rim.position.z=-.09;g.add(rim);
+   const core=new THREE.Mesh(DGR_ENEMY_ROUND_TIP,DGR_ENEMY_CORE);core.position.z=.16;g.add(core);
+ }
+ g.position.set(x,GH(x,z)+Math.min(1.5,Math.max(.65,e.h.height*.48)),z);scene.add(g);
+ const speed=def.speed,life=(dgrEnemyShotRange(e.K)+.6)/speed;
+ if(DGR_ENEMY_ROUNDS.length>=48){scene.remove(DGR_ENEMY_ROUNDS[0].g);DGR_ENEMY_ROUNDS.shift();}
+ DGR_ENEMY_ROUNDS.push({g,style,def,ux,uz,speed,t:0,life,dun,dmg:Math.max(1,Math.round(e.atk*(e.K.boss?.82:def.damage))),from:e.pos.clone(),height:g.position.y-GH(x,z)});
+ return true;
+}
+function dgrUpdateEnemyRounds(dt){
+ const P=player;
+ for(let i=DGR_ENEMY_ROUNDS.length-1;i>=0;i--){
+  const q=DGR_ENEMY_ROUNDS[i],g=q.g; q.t+=dt;
+  const ax=g.position.x,az=g.position.z,bx=ax+q.ux*q.speed*dt,bz=az+q.uz*q.speed*dt;
+  let done=q.t>q.life||q.dun!==!!inDungeon||!dgrEnemyRayClear(ax,az,bx,bz,q.dun);
+  if(!done){
+   const px=q.dun?P.pos.x:nearV(P.pos.x,bx),pz=q.dun?P.pos.z:nearV(P.pos.z,bz);
+   if(segDist(px,pz,ax,az,bx,bz)<P.r+.20){done=true;hurtPlayer(q.dmg,q.from,1.3);
+    for(let j=0;j<5;j++)glow.spawn({x:px,y:.8,z:pz,g:0,s:.07,life:.24,col:q.def.color,vx:rand(-1,1),vy:rand(.3,1.5),vz:rand(-1,1)});
+   }
+  }
+  if(done){scene.remove(g);DGR_ENEMY_ROUNDS.splice(i,1);continue;}
+  g.position.set(bx,GH(bx,bz)+q.height,bz);
+  if(Math.random()<Math.min(1,dt*18))glow.spawn({x:ax,y:g.position.y,z:az,abs:true,g:0,s:.07,life:.18,col:q.def.color});
+ }
+}
 function fireWeb(e) {
   const P = player, n = e.K.boss ? 3 : 1, base = Math.atan2(P.pos.x - e.pos.x, P.pos.z - e.pos.z);
   for (let i = 0; i < n; i++) {
     const a = base + (i - (n - 1) / 2) * .28, g = new THREE.Group();
     g.add(new THREE.Mesh(webGeo, webMat)); for (let k = 0; k < 3; k++) { const st = new THREE.Mesh(webStrandGeo, webMat); st.rotation.y = k * Math.PI / 3; g.add(st); }
     g.position.set(e.pos.x + Math.sin(a) * .7 * e.K.scale, .7, e.pos.z + Math.cos(a) * .7 * e.K.scale); g.scale.setScalar(e.K.boss ? 1.4 : 1); scene.add(g);
-    webs.push({ g, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(e.K.boss ? 8.5 : 8), t: 0, dmg: Math.round(e.atk * .55), from: e.pos.clone() });
+    webs.push({ g, dun:!!e.zone.dungeon, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(e.K.boss ? 8.5 : 8), t: 0, dmg: Math.round(e.atk * .55), from: e.pos.clone() });
   }
 }
 function updateWebs(dt) {
   const P = player;
-  if(P.dead||inTown){clearEnemyWebs();return;}
+  if(P.dead||inTown||!started){clearEnemyWebs();return;}
+  dgrUpdateEnemyRounds(dt);
   for (let i = webs.length - 1; i >= 0; i--) {
-    const w = webs[i]; w.t += dt; w.g.position.addScaledVector(w.v, dt); w.g.rotation.y += dt * 8;
+    const w = webs[i],ax=w.g.position.x,az=w.g.position.z; w.t += dt; w.g.position.addScaledVector(w.v, dt); w.g.rotation.y += dt * 8;
     if (Math.random() < .5) glow.spawn({ x: w.g.position.x, y: .7, z: w.g.position.z, g: 0, s: .05, life: .2, col: 0xdddddd });
-    let done = w.t > 1.3;
+    let done = w.t > 1.3 || w.dun!==!!inDungeon || !dgrEnemyRayClear(ax,az,w.g.position.x,w.g.position.z,w.dun);
     if (!done && !P.dead && Math.hypot(P.pos.x - w.g.position.x, P.pos.z - w.g.position.z) < P.r + .3) {
       done = true; hurtPlayer(w.dmg, w.from, 1.5);
       if (!(BUF.god > 0) && !(P.aegisT > 0)) { P.webT = 1.6; popup('거미줄!', 'info', P.pos.x, 2.4, P.pos.z, .8, 20); }
@@ -11424,13 +11528,45 @@ function column(x, z, col, dur = .3) {
 /* 원거리 탄: 궁수 화살 · 마법사 마법탄 (따라가기, 꿰뚫기, 터지기, 얼리기) */
 const gemBoltGeo = new THREE.IcosahedronGeometry(.115,0);
 const arrowGeo = new THREE.BoxGeometry(.06, .06, .8), orbGeoS = new THREE.IcosahedronGeometry(.17, 0);
+/* DGR_FAN_FLIGHT_V1: one shared low-poly arrow mesh per existing fan projectile.
+   Shaft and fletching are world-space, not a floor glyph. Position/range/hit remain unchanged. */
+const fanFlightGeo=(()=>{
+ const p=[],c=[];
+ const tri=(a,b,d,hex)=>{p.push(...a,...b,...d);const k=new THREE.Color(hex);for(let i=0;i<3;i++)c.push(k.r,k.g,k.b);};
+ const quad=(a,b,d,e,hex)=>{tri(a,b,d,hex);tri(a,d,e,hex);};
+ const slab=(x,y,z,wx,wy,wz,hex)=>{const X=x+wx/2,x0=x-wx/2,Y=y+wy/2,y0=y-wy/2,Z=z+wz/2,z0=z-wz/2;
+  quad([x0,Y,z0],[X,Y,z0],[X,Y,Z],[x0,Y,Z],hex);
+  quad([x0,y0,z0],[x0,y0,Z],[X,y0,Z],[X,y0,z0],hex);
+  quad([X,y0,z0],[X,y0,Z],[X,Y,Z],[X,Y,z0],hex);
+  quad([x0,y0,z0],[x0,Y,z0],[x0,Y,Z],[x0,y0,Z],hex);
+  quad([x0,y0,Z],[x0,Y,Z],[X,Y,Z],[X,y0,Z],hex);
+  quad([x0,y0,z0],[X,y0,z0],[X,Y,z0],[x0,Y,z0],hex);
+ };
+ // Narrow contrasting shaft with ivory highlight; unmistakable triangular arrowhead.
+ slab(0,0,-.14,.105,.075,1.10,0xcee6a4);
+ slab(0,.039,-.14,.055,.014,1.10,0xfff4ce);
+ for(const side of [-1,1]){
+  tri([0,.04,.70],[side*.15,.04,.30],[0,.04,.20],0xfff7dd);
+  tri([0,-.04,.70],[0,-.04,.20],[side*.15,-.04,.30],0xbad790);
+  tri([0,.04,.70],[0,-.04,.70],[side*.15,-.04,.30],0xe5eed0);
+  tri([0,.04,.70],[side*.15,-.04,.30],[side*.15,.04,.30],0xe5eed0);
+  tri([0,.045,-.43],[side*.13,.035,-.67],[side*.085,.035,-.88],0x8ed4a0);
+  tri([0,.045,-.43],[side*.085,.035,-.88],[0,.045,-.78],0xd5f4c5);
+ }
+ // Thin trailing taper gives motion direction without a ground stamp or exaggerated beam.
+ tri([-.055,.01,-.75],[.055,.01,-.75],[0,.01,-1.30],0x79ac82);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeBoundingSphere();return g;
+})();
+
 function shot(o) {
   if(jobLegacyFxId)o={...o,col:jobSkillColor(o.col||0xf6ecd0,jobLegacyFxId),trail:jobSkillColor(o.trail||o.col||0xf6ecd0,jobLegacyFxId)};
   const P = player, kind = o.kind || 'arrow';
   let a = o.a; if (a === undefined) { const t = o.target; a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; }
   if (o.a === undefined) P.face = a;
   const orb = kind === 'orb',gemShot=kind==='gemshot'||kind==='arrow'&&CUR==='archer'&&normalizedJob(S.job,CUR)==='gunner';
-  const m = new THREE.Mesh(orb ? orbGeoS : gemShot ? gemBoltGeo : arrowGeo, new THREE.MeshBasicMaterial({ color: o.col || 0xf6ecd0, transparent: orb, opacity: .95, blending: orb ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !orb }));
+  const fanFlight=o.visual==='fanFlight'&&kind==='arrow'&&!gemShot;
+  const m = fanFlight ? new THREE.Mesh(fanFlightGeo,new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide})) :
+    new THREE.Mesh(orb ? orbGeoS : gemShot ? gemBoltGeo : arrowGeo, new THREE.MeshBasicMaterial({ color: o.col || 0xf6ecd0, transparent: orb, opacity: .95, blending: orb ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !orb }));
   if (o.size) m.scale.setScalar(o.size);
   const fw = o.fwd || .45; m.position.set(P.pos.x + Math.sin(a) * fw, (o.y || 1.05) + GH(P.pos.x, P.pos.z), P.pos.z + Math.cos(a) * fw); m.rotation.y = a; scene.add(m);
   const sp = o.speed || 20;
@@ -11553,7 +11689,7 @@ const CAST = {
     addFx(ringGeo, 0x9dff6a, tx, .08, tz, 0, 1.6, 3, 3.2, .5);
     for (let i = 0; i < 10; i++) later(.15 + i * .14, () => { for (let j = 0; j < 4; j++) fall(tx + rand(-2.6, 2.6), tz + rand(-2.6, 2.6), 0xf6ecd0); later(.2, () => { hitArea(tx, tz, 3, .75); noise(.05, .05, 5000); }); }); },
   fan() { const P = player, t = nearest(7), a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; P.face = a;
-    for (let i = -3; i <= 3; i++) shot({ a: a + i * .17, home: false, speed: 24, range: 8, mul: i===0?2.2:.9, col: 0xbfeeff, trail: 0x6ad8ff }); tone(800, .1, 'triangle', .05, -300); },
+    for (let i = -3; i <= 3; i++) shot({ visual:'fanFlight', a: a + i * .17, home: false, speed: 24, range: 8, mul: i===0?2.2:.9, col: 0xbfeeff, trail: 0x6ad8ff }); tone(800, .1, 'triangle', .05, -300); },
   boom() { shot({ target: nearest(9), size: 1.6, speed: 22, range: 10, mul: 3.4, splash: 2.6, stun: 1.2, col: 0xffb060, trail: 0xff8a3a, heavy: true }); tone(400, .15, 'square', .04, -200); },
   storm() { player.stormN = 16; player.stormT = 0; player.stormM = curSkMul; },
   fireball() { shot({ target: nearest(8), kind: 'orb', size: 2.2, speed: 13, range: 9, mul: 2.6, splash: 2.3, col: 0xff7a2a, heavy: true }); tone(200, .3, 'sawtooth', .05, 200); },
@@ -11870,7 +12006,7 @@ function updateJobVfx(dt){
  }
 }
 function playJobVfx(id){
- if(id==='flame')return; // the traveling crescent already depicts direction; no ground arrows
+ if(id==='flame'||id==='fan')return; // traveling projectiles depict their own direction; no ground glyph
  const row=JOB_VFX_BOOK[id];if(!row)return;
  const [family,effect,place,r,dur,accent]=row,pal=JOB_VFX_PALETTES[family],budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid,P=player;
  const geometryParts=jvGlyph(effect,r,budget.detail),g=new THREE.Group();
@@ -12201,11 +12337,11 @@ function updatePlayer(dt) {
 /* DGR_PERSISTENT_AGGRO — sight triggers pursuit; distance never clears an active pursuit. */
 function disengageEnemy(e) {
   if (!e.alive) return;
-  if (['chase','wind','charge','spit','recover'].includes(e.state)) e.state='return';
+  if (['chase','wind','charge','spit','cast','slam','recover'].includes(e.state)) e.state='return';
   e.bite=-1;e.biteHit=false;e.wind=0;e.hitDone=true;e.move=0;
 }
 function disengageEnemies(list=enemies) { for (const e of list) disengageEnemy(e); }
-function clearEnemyWebs() { for (const w of webs) scene.remove(w.g); webs.length=0; }
+function clearEnemyWebs() { for (const w of webs) scene.remove(w.g); webs.length=0; for(const q of DGR_ENEMY_ROUNDS)scene.remove(q.g);DGR_ENEMY_ROUNDS.length=0; }
 function updateEnemy(e, dt) {
   if(isFieldBoss(e)&&!syncFieldBoss(e,dt))return;
   const K = e.K, P = player;
@@ -12247,12 +12383,12 @@ function updateEnemy(e, dt) {
   const canSee = canPursue && (!hot||wHyp(P.pos.x-hot.x,P.pos.z-hot.z)<11.5);
   if(!canPursue)disengageEnemy(e);
   let vx = 0, vz = 0; e.move = 0;
-  e.biteCd -= dt; e.chargeCd -= dt; e.st -= dt; e.webCd = (e.webCd ?? rand(.4, 1.4)) - dt;
+  e.biteCd -= dt; e.slamCd=(e.slamCd??2)-dt; e.rangedCd=(e.rangedCd??rand(1.2,2.4))-dt; e.st -= dt; e.webCd = (e.webCd ?? rand(.4, 1.4)) - dt;
   const reach = e.r + P.r + .3;
   const dun = !!e.zone.dungeon, nav = dun ? dunNav(ecx, ecz, P.pos.x, P.pos.z) : null;
   if(e.bossCcLock>0)e.bossCcLock=Math.max(0,e.bossCcLock-dt);
   if (e.stun > 0) {
-    e.stun -= dt; e.bite = -1; if (e.state === 'wind' || e.state === 'charge') { e.state = 'chase'; e.wind = 0; }
+    e.stun -= dt; e.bite = -1; if (['wind','charge','cast','spit','slam'].includes(e.state)) { e.state = 'chase'; e.wind = 0; e.rangedCd=Math.max(.6,e.rangedCd); }
     if (Math.random() < dt * 6) glow.spawn({ x: e.pos.x + rand(-.3, .3), y: e.h.height + .1, z: e.pos.z + rand(-.3, .3), vx: rand(-.5, .5), vy: .5, vz: rand(-.5, .5), g: 0, s: .09, life: .5, col: 0xfff27a });
   } else switch (e.state) {
     case 'idle': case 'wander':
@@ -12269,27 +12405,43 @@ function updateEnemy(e, dt) {
       e.face = angLerp(e.face, Math.atan2(dx, dz), 1 - Math.exp(-dt * 10));
       if (e.bite >= 0) break;
       if (d < reach && e.biteCd <= 0) { e.bite = 0; e.biteHit = false; e.biteCd = K.bcd; break; }
-      if (K.canWeb && e.webCd <= 0 && d > 2.4 && d < (K.boss ? 8.5 : 7.5)) { e.state = 'spit'; e.wind = 0; tone(300, .25, 'sawtooth', .03, 200); break; }   // 거미: 멀리서 거미줄 쏘기
-      if (K.canWeb && e.webCd < 1.4 && d < 5.5 && d > 2.4) break;   // 거미줄 쏠 때가 되면 거리를 두고 기다림
-      if (d > 2.2 && d < 6.5 && e.chargeCd <= 0 && !(dun && nav && (nav[0] !== P.pos.x || nav[1] !== P.pos.z))) { e.state = 'wind'; e.wind = 0; SFX.wind(); break; }
+      if (K.boss && d<3.45 && e.slamCd<=0 && !K.attackStyle) {
+        e.state='slam';e.wind=0;SFX.wind();addFx(ringGeo,0xff9a5a,e.pos.x,.08,e.pos.z,0,Math.max(.65,K.wind),3.1,3.1,.55);break;
+      }
+      const style=K.attackStyle,shot=DGR_ENEMY_SHOT[style],maxR=style==='web'?(K.boss?8.5:7.5):dgrEnemyShotRange(K);
+      if(style&&d>reach+.20&&d<=maxR&&dgrEnemyRayClear(ecx,ecz,P.pos.x,P.pos.z,dun)){
+        if(style==='web'&&e.webCd<=0){e.state='spit';e.wind=0;break;}
+        if(shot&&e.rangedCd<=0){
+          e.state='cast';e.wind=0;
+          addFx(ringGeo,shot.color,e.pos.x,.08,e.pos.z,0,shot.wind,.72*K.scale,.95*K.scale,.65);
+          break;
+        }
+        // Ranged monster holds its firing distance while cooling down; no kiting or rushing.
+        break;
+      }
       if (d > reach * .9) { vx = dx / d * K.chase; vz = dz / d * K.chase; e.move = 1; }
       break;
-    case 'wind':
-      e.wind = Math.min(1, e.wind + dt / K.wind);
-      e.face = angLerp(e.face, Math.atan2(dx, dz), 1 - Math.exp(-dt * 12));
-      if (e.wind >= 1) { e.state = 'charge'; e.st = K.cdur; e.dir.set(Math.sin(e.face), 0, Math.cos(e.face)); e.hitDone = false; e.wind = 0; }
+    case 'cast': {
+      const def=DGR_ENEMY_SHOT[K.attackStyle];
+      if(!canPursue||!def||d<=reach+.15||d>dgrEnemyShotRange(K)+.6||!dgrEnemyRayClear(ecx,ecz,P.pos.x,P.pos.z,dun)){e.state='chase';e.wind=0;e.rangedCd=.55;break;}
+      e.wind=Math.min(1,e.wind+dt/def.wind);
+      e.face=angLerp(e.face,Math.atan2(dx,dz),1-Math.exp(-dt*12));
+      if(e.wind>=1){dgrEnemyRoundLaunch(e);e.rangedCd=rand(...def.cd);e.state='recover';e.st=.22;e.wind=0;}
       break;
-    case 'charge':
-      vx = e.dir.x * K.cspd; vz = e.dir.z * K.cspd;
-      if (Math.random() < .5) debris.spawn({ x: e.pos.x - e.dir.x * e.r, y: .1, z: e.pos.z - e.dir.z * e.r, vx: rand(-1, 1), vy: rand(1, 2.5), vz: rand(-1, 1), s: rand(.06, .12), life: .6, col: 0x7a5933 });
-      if (!e.hitDone && d < e.r + P.r + .2) { e.hitDone = true; hurtPlayer(Math.round(e.atk * 1.4), e.pos, K.boss ? 12 : 8); }
-      if(P.dead){disengageEnemy(e);break;}
-      if (e.st <= 0) {
-        e.state = 'recover'; e.st = .6; e.chargeCd = rand(...K.ccd);
-        if (K.boss) { SFX.slam(); shake = Math.max(shake, .9); addFx(ringGeo, 0xff9a5a, e.pos.x, .1, e.pos.z, 0, .45, .5, 3.6, .9); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; debris.spawn({ x: e.pos.x + Math.cos(a) * 1.4, y: .1, z: e.pos.z + Math.sin(a) * 1.4, vx: Math.cos(a) * 5, vy: rand(3, 6), vz: Math.sin(a) * 5, s: rand(.1, .2), life: 1, col: 0x6b4c2a }); } if (d < 3.6) hurtPlayer(Math.round(e.atk * .8), e.pos, 10); }
+    }
+    case 'slam':
+      if(!canPursue){disengageEnemy(e);break;}
+      e.wind=Math.min(1,e.wind+dt/Math.max(.65,K.wind));
+      if(e.wind>=1){
+        e.state='recover';e.st=.50;e.slamCd=rand(...K.ccd);e.wind=0;
+        SFX.slam();addFx(ringGeo,0xff9a5a,e.pos.x,.1,e.pos.z,0,.45,.5,3.6,.82);
+        if(d<3.6&&dgrEnemyRayClear(ecx,ecz,P.pos.x,P.pos.z,dun))hurtPlayer(Math.round(e.atk*.8),e.pos,4);
       }
       break;
+    // Old transient states, if any, are reset without attack/movement.
+    case 'wind': case 'charge': e.state='chase';e.wind=0;break;
     case 'spit':
+      if(!canPursue||!K.canWeb||d<=reach+.1||d>(K.boss?8.5:7.5)+.5||!dgrEnemyRayClear(ecx,ecz,P.pos.x,P.pos.z,dun)){e.state='chase';e.wind=0;e.webCd=.65;break;}
       e.wind = Math.min(1, e.wind + dt / .45);
       e.face = angLerp(e.face, Math.atan2(dx, dz), 1 - Math.exp(-dt * 12));
       if (e.wind >= 1) { fireWeb(e); e.webCd = K.boss ? 2.4 : rand(3, 4.5); e.state = 'chase'; e.wind = 0; }
@@ -12311,7 +12463,7 @@ function updateEnemy(e, dt) {
     if (!e.biteHit && e.bite >= .5) { e.biteHit = true; if (d < reach + .35) hurtPlayer(e.atk, e.pos, K.boss ? 8 : 4); }
     if (e.bite >= 1) e.bite = -1;
   }
-  const kbm = e.state === 'charge' ? .3 : 1;
+  const kbm = 1;
   e.pos.x += (vx + e.kb.x * kbm) * dt; e.pos.z += (vz + e.kb.z * kbm) * dt;
   e.kb.multiplyScalar(Math.exp(-dt * 10));
   collide(e.pos, e.r);
@@ -12331,9 +12483,9 @@ function updateEnemy(e, dt) {
   // 맞으면 살짝 뜨기
   if (e.hopV || e.hopY) { e.hopY = (e.hopY || 0) + (e.hopV || 0) * dt; e.hopV = (e.hopV || 0) - 28 * dt; if (e.hopY <= 0) { e.hopY = 0; e.hopV = 0; } }
   e.h.root.position.y = (e.hopY || 0) + GH(e.pos.x, e.pos.z);
-  if ((e.move > .6 || e.state === 'charge') && Math.random() < dt * (e.state === 'charge' ? 30 : 7)) debris.spawn({ x: e.pos.x + rand(-.3, .3) * K.scale, y: .06, z: e.pos.z + rand(-.3, .3) * K.scale, vx: rand(-.6, .6), vy: rand(.8, 1.8), vz: rand(-.6, .6), g: 4, s: rand(.06, .11) * K.scale, life: .5, col: [0x9a7a52, 0x8a6a44][(Math.random() * 2) | 0] });
+  if (e.move > .6 && Math.random() < dt * 7) debris.spawn({ x: e.pos.x + rand(-.3, .3) * K.scale, y: .06, z: e.pos.z + rand(-.3, .3) * K.scale, vx: rand(-.6, .6), vy: rand(.8, 1.8), vz: rand(-.6, .6), g: 4, s: rand(.06, .11) * K.scale, life: .5, col: [0x9a7a52, 0x8a6a44][(Math.random() * 2) | 0] });
   if (e.h.aura && Math.random() < dt * 8) glow.spawn({ x: e.pos.x + rand(-.5, .5) * K.scale, y: rand(.1, .6), z: e.pos.z + rand(-.5, .5) * K.scale, vy: rand(1, 2), g: 0, s: rand(.05, .09), life: .6, col: e.h.aura });
-  e.h.update(dt, { t: time + e.zone.x, idle: e.state === 'idle', move: e.move, atk: e.bite, wind: e.state === 'wind' || e.state === 'spit' ? e.wind : 0, charge: e.state === 'charge', hurt: e.hurt, dead: 0 });
+  e.h.update(dt, { t: time + e.zone.x, idle: e.state === 'idle', move: e.move, atk: e.bite, wind: ['cast','spit','slam'].includes(e.state) ? e.wind : 0, ranged:e.state==='cast'||e.state==='spit', charge: false, hurt: e.hurt, dead: 0 });
 }
 
 /* ───────── 카메라 (부드러운 추적 + 픽셀 스냅 + 흔들림) ───────── */
