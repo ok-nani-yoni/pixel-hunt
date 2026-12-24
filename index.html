@@ -650,7 +650,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.39</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.40</span></footer>
       </section>
     </div>
   </div>
@@ -8106,6 +8106,28 @@ function loadSlotManifest(){
  }catch(e){slotInitError=e.message||'캐릭터 저장 공간을 읽을 수 없습니다.';}
 }
 loadSlotManifest();
+// Browse the title slots without reloading the running character or rebuilding portraits.
+let selectedSlotId=activeId;
+const TITLE_ACTION_KEY='dgr-title-action-v1';
+function resumeTitleAction(){
+ try{
+  const raw=sessionStorage.getItem(TITLE_ACTION_KEY);sessionStorage.removeItem(TITLE_ACTION_KEY);
+  if(!raw)return;
+  const intent=JSON.parse(raw);
+  if(intent.id!==activeId||!['start','options','rank'].includes(intent.action)||saveBlocked||slotInitError)return;
+  setTimeout(()=>{if(intent.action==='start')startGame();else $(intent.action==='options'?'bOpt':'bRank').click();},0);
+ }catch(_){}
+}
+function activateTitleSlot(action){
+ if(started||selectedSlotId===activeId||!selectedSlotId)return false;
+ if(saveBlocked||slotInitError||slotNavigation||renameBusy||!saveCurrent())return true;
+ try{
+  selectSlotRecord(selectedSlotId);
+  sessionStorage.setItem(TITLE_ACTION_KEY,JSON.stringify({id:selectedSlotId,action}));
+  slotNavigation=true;location.reload();
+ }catch(e){$('clsP').textContent=e.message||'캐릭터를 불러오지 못했습니다.';}
+ return true;
+}
 const activeSlot=()=>slots.find(x=>x?.id===activeId)||null;
 const activeGender=()=>activeSlot()?.gender||'female';
 // One representative slot; selecting it never writes to the ranking server.
@@ -9149,7 +9171,7 @@ const dgrWakeLock=(()=>{
  return {sync,toggle,draw};
 })();
 
-function startGame() { if (started||saveBlocked||!activeId||slotNavigation) return; if(!characterNameFor()){openCharacterName();return;} restoreResume(); started = true; $('combatControls').style.display='flex';syncCombatUI(); saveCurrent(); dgrWakeLock.sync(); $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('potionB').style.display = 'block';drawPotion(true); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
+function startGame() { if(activateTitleSlot('start'))return; if (started||saveBlocked||!activeId||slotNavigation) return; if(!characterNameFor()){openCharacterName();return;} restoreResume(); started = true; $('combatControls').style.display='flex';syncCombatUI(); saveCurrent(); dgrWakeLock.sync(); $('start').style.display = 'none'; $('gear').style.display = 'block'; $('bag').style.display = 'flex'; $('scrollB').style.display = 'block'; $('skB').style.display = 'block'; drawScroll(); $('potionB').style.display = 'block';drawPotion(true); $('mini').style.display = 'block'; if (!hasJob() && topLv() >= 50) setTimeout(openJob, 500); }
 ['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, audioOn, true));
 addEventListener('keydown', e => { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if(started&&gameplayMenuOpen())return; if (!e.repeat || !keys[e.code]) keys[e.code] = 2; if (/^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Enter' && !menuOpen()) startGame(); });
 addEventListener('keyup', e => { keys[e.code] = keys[e.code] === 2 ? -1 : false; });   // 짧게 톡 눌러도 한 프레임은 움직이게
@@ -10654,7 +10676,7 @@ function updateChests(dt) {
 const DX = 48 + WORLD * 50, DZ = 48 + WORLD * 50, AR = 11.5;   // 던전 안 (바깥 맵과 떨어진 따로 된 공간)
 const DUN_KING = .5;   // 던전에 몬스터 왕이 나올 확률
 let dunBoss = false;
-let inDungeon = null, owStash = [], dunCleared = false, exitT = 0, fadeBusy = false, dunT = 60;   // 첫 던전은 1분쯤 뒤, 그다음은 깬 뒤 약 20분마다
+let inDungeon = null, owStash = [], dunCleared = false, fadeBusy = false, dunT = 60;   // 첫 던전은 1분쯤 뒤, 그다음은 깬 뒤 약 20분마다
 const DUN_GAP = () => rand(18, 22) * 60;
 const dungeons = [];
 /* PORTAL_ART_V2 — five native 3D gate designs; no gameplay changes */
@@ -10985,7 +11007,7 @@ function spawnDungeon(force) {
 }
 function enterDungeon(d) {
   fade(() => {
-    inDungeon = d; dunCleared = false; exitT = 0; syncGroundLoot();
+    inDungeon = d; dunCleared = false; syncGroundLoot();
     collectOrbs();
     disengageEnemies();clearEnemyWebs();
     owStash = enemies.splice(0); owStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
@@ -11011,10 +11033,10 @@ function enterDungeon(d) {
 }
 function dungeonCleared(boss) {
   if (dunCleared) return;
-  dunCleared = true; exitT = 18;
+  dunCleared = true;
   const xp = Math.floor(stat.need() * 15 / 100);
   setTimeout(() => {
-    message('던전 클리어! 보상을 받았어요', 'lv', 2.4); flashG(1); SFX.lvl();
+    message('던전 클리어! 장비 정리 후 출구로 나가세요.', 'lv', 3.5); flashG(1); SFX.lvl();
     const at = boss.pos, gold = Math.round(60 * (1 + .12 * (S.level - 1)));
     for (let i = 0; i < 8; i++) spawnOrb('gold', at, Math.round(gold / 8), i);
     for (let i = 0; i < 8; i++) spawnOrb('exp', at, Math.floor(xp / 8) + (i < xp % 8 ? 1 : 0), i, true);
@@ -11025,7 +11047,21 @@ function dungeonCleared(boss) {
 function leaveDungeon(byDeath) {
   const d = inDungeon; if (!d) return;
   const go = () => {
-    collectOrbs(); for(let i=loot.length-1;i>=0;i--){const L=loot[i];if(L.dungeon===d)takeItem(L.it);} clearLoot(L=>L.dungeon===d);
+    collectOrbs();
+    // Prefer valuable equipment when exit auto-pickup has limited inventory space.
+    const drops=loot.filter(L=>L.dungeon===d).sort((a,b)=>b.it.g-a.it.g||Number(!!b.it.u)-Number(!!a.it.u));
+    let overflow=0;const moved=[];
+    for(const L of drops){
+      if(takeItem(L.it)){disposeGroundLoot(L);loot.splice(loot.indexOf(L),1);continue;}
+      // Rehome the original ground drop, not a copy or a new reserve record.
+      const angle=overflow*2.399963229728653,r=overflow?Math.min(.8,.27*Math.sqrt(overflow)):0;
+      L.dungeon=null;L.zone=zoneNow();L.x=d.wx+Math.cos(angle)*r;L.z=d.wz+1.8+Math.sin(angle)*r;
+      L.y=.35;L.vx=L.vy=L.vz=0;L.t=Math.max(.01,L.t);L.life=Math.max(1,L.life);
+      L.g.position.set(L.x,GHl(L.x-Math.round(L.x/WORLD)*WORLD,L.z-Math.round(L.z/WORLD)*WORLD),L.z); L.m.position.y=.6;L.g.visible=false;overflow++;moved.push(L);
+    }
+    // updateLoot walks from the end; keep the most valuable transferred drop first.
+    for(const L of moved)loot.splice(loot.indexOf(L),1);
+    loot.push(...moved.reverse());
     for (const e of enemies) { scene.remove(e.h.root); e.bar.el.remove(); }
     clearEnemyWebs();
     enemies.length = 0; enemies.push(...owStash); owStash = [];
@@ -11037,7 +11073,7 @@ function leaveDungeon(byDeath) {
       const won = dunCleared;
       dunT = DUN_GAP(); { const k = dungeons.indexOf(d); if (k >= 0) dungeons.splice(k, 1); } scene.remove(d.m.g); d.m.dispose?.();
       const i = miniMarks.indexOf(d); if (i >= 0) miniMarks.splice(i, 1);
-      setTimeout(() => message(won ? '던전이 사라졌어요' : '던전을 포기해서 입구가 사라졌어요', won ? 'lv' : 'info', 1.8), 300);
+      setTimeout(() => {if(started)message(overflow?('가방에 못 담은 장비 '+overflow+'개가 던전 밖 입구에 남았어요.'):(won?'던전이 사라졌어요':'던전을 포기해서 입구가 사라졌어요'),overflow?'info':won?'lv':'info',overflow?3:1.8);},300);
       for (let j = 0; j < 26; j++) glow.spawn({ x: d.wx + rand(-1, 1), y: rand(.2, 2.4), z: d.wz + rand(-.6, .3), vx: rand(-1, 1), vy: rand(1, 3), vz: rand(-1, 1), g: 0, s: rand(.06, .12), life: rand(.6, 1.1), col: j % 2 ? 0xc8a0ff : 0xffffff });
     }
     dungeons.forEach(o => o.m.g.visible = true);
@@ -11222,13 +11258,12 @@ function updateDungeons(dt) {
     if (Math.random() < dt * 6) { const f = torches[(Math.random() * torches.length) | 0]; glow.spawn({ x: f.position.x + rand(-.1, .1), y: 2.1, z: f.position.z + rand(-.1, .1), vy: rand(.8, 1.6), g: -.3, s: rand(.04, .07), life: .7, col: 0xffa040 }); }
     backP.swirl.rotation.z -= dt * 3.2; if (dunInT > 0) dunInT -= dt;
     if (Math.random() < dt * 6) glow.spawn({ x: BACK_C[0] + .1, y: rand(.2, 2), z: BACK_C[1] + rand(-.7, .7), vx: rand(.1, .4), vy: rand(.4, 1.2), g: 0, s: rand(.05, .09), life: .8, col: 0xe8d8ff });
-    if (!P.dead && !fadeBusy && dunInT <= 0 && Math.hypot(P.pos.x - (BACK_C[0] + .1), P.pos.z - BACK_C[1]) < .85) { message('던전을 포기하고 나왔어요', 'info', 1.6); leaveDungeon(false); }
+    if (!P.dead && !fadeBusy && dunInT <= 0 && Math.hypot(P.pos.x - (BACK_C[0] + .1), P.pos.z - BACK_C[1]) < .85) { if(!dunCleared)message('던전을 포기하고 나왔어요', 'info', 1.6); leaveDungeon(false); }
     if (exitP.g.visible) {
       exitP.swirl.rotation.z -= dt * 3.2;
       if (Math.random() < dt * 9) glow.spawn({ x: BOSS_C[0] + rand(-.7, .7), y: rand(.2, 2), z: BOSS_C[1] - .1, vy: rand(.4, 1.2), vz: rand(.1, .4), g: 0, s: rand(.05, .09), life: .8, col: 0xe8d8ff });
       if (!P.dead && !fadeBusy && Math.hypot(P.pos.x - BOSS_C[0], P.pos.z - (BOSS_C[1] - .1)) < .85) leaveDungeon(false);
     }
-    if (dunCleared && (exitT -= dt) <= 0 && !fadeBusy) leaveDungeon(false);
   }
 }
 
@@ -11700,7 +11735,7 @@ const DGR_RANKING=(()=>{
  }
  function open(){if(saveBlocked)return;closeMenus();$r('rankConsent').checked=false;show('rankPanel');drawMe();refresh();}
  function close(){viewToken++;closeMenus();}
- tap('bRank',open);tap('rankHud',open);tap('oRank',open);tap('rankClose',close);tap('rankRefresh',refresh);
+ tap('bRank',()=>{if(!activateTitleSlot('rank'))open();});tap('rankHud',open);tap('oRank',open);tap('rankClose',close);tap('rankRefresh',refresh);
  tap('rankRegister',register);tap('rankDelete',remove);tap('rankSync',()=>sync(true));
  $r('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rank-class]');if(!b)return;e.stopPropagation();filter=b.dataset.rankClass||null;refresh();});
  $r('rankNickname').addEventListener('keydown',e=>e.stopPropagation());
@@ -11777,7 +11812,7 @@ function drawCls(){
  slots.forEach((d,index)=>{
   const b=document.createElement('button');b.type='button';b.className='cb o slotCard';b.dataset.slot=String(index);
   if(d){
-   const selected=d.id===activeId,art=slotArt(d.cls,d.gender),nm=characterNameFor(d.id),branch=savedBranch(d.id);
+   const selected=d.id===selectedSlotId,art=slotArt(d.cls,d.gender),nm=characterNameFor(d.id),branch=savedBranch(d.id);
    b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected));b.dataset.id=d.id;
    if(d.id===representativeId){const badge=document.createElement('span');badge.className='slotRepBadge';badge.textContent='대표';b.append(badge);}
    const n=document.createElement('span');n.className='slotIndex';n.textContent=String(index+1).padStart(2,'0');b.append(n);
@@ -11794,7 +11829,14 @@ function drawCls(){
   }
   b.disabled=!!slotInitError;box.append(b);
  });
- const d=activeSlot();$('clsP').textContent=d?genderLabel(d.gender)+' '+CLS[d.cls].n+' · '+(characterNameFor()||'기존 모험 기록')+' · 슬롯 '+(slots.findIndex(x=>x?.id===d.id)+1):'빈 슬롯에서 첫 모험가를 만들어 주세요.';
+ drawSlotSelection();
+}
+function drawSlotSelection(){
+ const d=slots.find(x=>x?.id===selectedSlotId)||null;
+ for(const b of $('cls').querySelectorAll('.slotCard[data-id]')){
+  const selected=b.dataset.id===selectedSlotId;b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected));
+ }
+ $('clsP').textContent=d?genderLabel(d.gender)+' '+CLS[d.cls].n+' · '+(characterNameFor(d.id)||'기존 모험 기록')+' · 슬롯 '+(slots.findIndex(x=>x?.id===d.id)+1):'빈 슬롯에서 첫 모험가를 만들어 주세요.';
  $('bStart').disabled=!!slotInitError||!d;
  $('slotCount').textContent=slots.filter(Boolean).length+' / '+SLOT_LIMIT;
  const rep=representativeSlot();$('slotRepStatus').textContent=rep?'랭킹 대표 · '+(characterNameFor(rep.id)||CLS[rep.cls].n):'첫 캐릭터가 자동으로 대표가 됩니다.';
@@ -11817,18 +11859,18 @@ function createSlotFromUI(){
  const box=$('slotCreateDialog');if(!box.open||slotNavigation||started||saveBlocked)return;
  const name=cleanCharacterName($('slotCreateName').value);if(!name){$('slotCreateError').textContent='한글·영문·숫자 등으로 2~16자를 입력해 주세요.';return;}
  if(!saveCurrent())return;
- try{createSlotRecord(creationIndex,creationClass,creationGender,name);slotNavigation=true;box.close();location.reload();}
+ try{const d=createSlotRecord(creationIndex,creationClass,creationGender,name);selectedSlotId=d.id;box.close();drawCls();}
  catch(e){$('slotCreateError').textContent=e.message||'저장하지 못했습니다. 기존 캐릭터는 유지됩니다.';}
 }
 function switchSlot(id){
- if(id===activeId||started||saveBlocked||slotInitError||slotNavigation)return;if(!saveCurrent())return;
- try{selectSlotRecord(id);slotNavigation=true;location.reload();}catch(e){$('clsP').textContent=e.message;}
+ if(id===selectedSlotId||started||saveBlocked||slotInitError||slotNavigation||renameBusy)return;if(!saveCurrent())return;
+ try{selectSlotRecord(id);selectedSlotId=id;drawSlotSelection();}catch(e){$('clsP').textContent=e.message;}
 }
 function switchClass(c){const d=slots.find(x=>x?.id===c)||slots.find(x=>x?.cls===c);if(d)switchSlot(d.id);}
 $('slotCreateForm').addEventListener('click',e=>{const c=e.target.closest('[data-create-class]'),g=e.target.closest('[data-create-gender]');if(c){creationClass=c.dataset.createClass;drawSlotCreator();}if(g){creationGender=g.dataset.createGender;drawSlotCreator();}});
 $('slotCreateForm').addEventListener('submit',e=>{e.preventDefault();createSlotFromUI();});
 $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close());
- $('slotMakeRep').addEventListener('click',()=>{if(started||slotNavigation||!activeId||renameBusy)return;try{if(setRepresentativeSlot(activeId)){drawCls();DGR_RANKING.representativeChanged();$('slotRepStatus').textContent='랭킹 대표 · '+(characterNameFor()||C().n)+' · 기존 순위 유지';}}catch(e){$('slotRepStatus').textContent=e.message;}});
+ $('slotMakeRep').addEventListener('click',()=>{if(started||slotNavigation||!selectedSlotId||renameBusy)return;try{if(setRepresentativeSlot(selectedSlotId)){drawCls();DGR_RANKING.representativeChanged();$('slotRepStatus').textContent='랭킹 대표 · '+(characterNameFor(selectedSlotId)||CLS[representativeSlot().cls].n)+' · 기존 순위 유지';}}catch(e){$('slotRepStatus').textContent=e.message;}});
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* ───────── 가방 · 장비 · 강화 · 상점 ───────── */
@@ -12181,7 +12223,7 @@ mini.addEventListener('click', e => { e.stopPropagation(); audioOn(); if (!start
 $('zones').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; e.stopPropagation(); audioOn(); goZone(+b.dataset.z); });
 tap('zClose', closeMenus);
 $('dgrBossStatus').addEventListener('pointerdown',e=>e.stopPropagation());tap('dgrBossStatus',()=>{if(!started||inDungeon)return;drawZones();show('zones');});setInterval(updateBossBoard,1000);
-tap('bOpt', () => { drawOpt(); drawGraphicsQuality(); show('opt'); });
+tap('bOpt', () => { if(activateTitleSlot('options'))return;drawOpt(); drawGraphicsQuality(); show('opt'); });
 for(const b of document.querySelectorAll('button[data-dgr-cancel]'))b.addEventListener('click',e=>{
   e.stopPropagation(); $(b.dataset.dgrCancel).click();
 });
@@ -12421,6 +12463,7 @@ MODEL_FACTORY.loadGLB(window.__WGLB || 'assets/wolf-3d.glb').then(g => {
 }).catch(err => console.log('wolf model not loaded', err && err.message));
 window.__DGR_GRAPHICS = () => ({mode:graphicsQuality, renderTarget:[rtW,rtH], canvas:[canvas.width,canvas.height], shadow:renderer.shadowMap.enabled, shadowSize:sun.shadow.mapSize.x, shadowAllocated:!!sun.shadow.map,bloom:postMat.defines.DGR_BLOOM_SAMPLES, glLost, projection:[cam.left,cam.right,cam.top,cam.bottom]});
 slotBooting=false;
+resumeTitleAction();
 window.__G = { get activeId(){return activeId;},get representativeId(){return representativeId;},get slots(){return slots.map(d=>d?{...d}:null);},get gender(){return activeGender();},pause(v) { paused = v; }, hurt: (d) => hurtPlayer(d, player.pos),  get inTown() { return inTown; }, get hero() { return hero; }, switchClass, get CUR() { return CUR; }, S, player, camT, chests, BUF, dungeons, spawnDungeon, get inDungeon() { return inDungeon; }, enemies, stat, cam, openJob, castSkill, doJob, skCd, applyBiome, setLevel, setHeroLook, get rt() { return [rtW, rtH]; }, start: startGame, setLevelAll() { enemies.forEach(e => { if (e.alive) setLevel(e); }); }, killE(e) { e.hp = 0; killEnemy(e, new THREE.Vector3(0, 0, 1)); }, holdKing, loot, makeItem, dropItem, openInv, openShop, invAct, itemIcon, get selIt() { return selIt; }, set selIt(v) { selIt = v; }, eqStat };
 }
 </script>
