@@ -650,7 +650,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.38</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.39</span></footer>
       </section>
     </div>
   </div>
@@ -9296,7 +9296,7 @@ function explode(e, dir) {
   for (let i = 0; i < 10; i++) glow.spawn({ x: e.pos.x, y: .6 * sc, z: e.pos.z, vx: rand(-5, 5), vy: rand(2, 6), vz: rand(-5, 5), g: 10, s: rand(.06, .12), life: rand(.25, .5), col: 0xffffff });
   addFx(ringGeo, 0xffe6a0, e.pos.x, .08, e.pos.z, 0, .3, .4 * sc, 2.2 * sc, .8);
   if(!isFieldBoss(e))payoutEnemy(e);
-  if (e.K.boss) { const nm = monName(e), bc = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28; message(`${nm}${bc ? '을' : '를'} 쓰러뜨렸어요!`+(isFieldBoss(e)?' · 장비 자동 보관':''), 'lv', 2); }
+  if (e.K.boss) { const nm = monName(e), bc = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28; message(`${nm}${bc ? '을' : '를'} 쓰러뜨렸어요!`+(isFieldBoss(e)?' · 장비 보상':''), 'lv', 2); }
 }
 
 function payoutEnemy(e){
@@ -9350,52 +9350,51 @@ const loot = [], lootGeo = new THREE.OctahedronGeometry(.2, 0), beamGeo = new TH
 beamGeo.translate(0, 1.6, 0);
 let bagFullT = 0, selIt = null, shopNear = false;
 function dropItem(it, at, i = 0) {
-  if(fieldBossRewardBatch){const stored=takeItem(it,true);if(stored){popup('<span class="pic">'+itemIcon(it)+'</span><span style="color:'+GCOL[it.g]+'">'+itemName(it)+'</span>','info',player.pos.x,2.6,player.pos.z,1.3,30);return;}throw new Error('보스 장비 저장 실패');}
+  if(fieldBossRewardBatch){const stored=takeItem(it);if(stored){popup('<span class="pic">'+itemIcon(it)+'</span><span style="color:'+GCOL[it.g]+'">'+itemName(it)+'</span>','info',player.pos.x,2.6,player.pos.z,1.3,30);return 'bag';}if(bagFullT<=0){bagFullT=4;message('가방이 가득 차 보상 장비가 바닥에 떨어졌어요.','info',2.3);}}
   const g = new THREE.Group(), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: itemTex(it) }));
   m.scale.set(.8, .8, 1); g.add(m);
   const sh = new THREE.Mesh(new THREE.CircleGeometry(.28, 10), new THREE.MeshBasicMaterial({ color: GHEX[it.g], transparent: true, opacity: .35, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; g.add(sh);
   if (it.g >= 2) { const b = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: GHEX[it.g], transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false })); g.add(b); }
   scene.add(g);
   const a = rand(0, 6.28), sp = rand(1.2, 2.4);
-  loot.push({ it, g, m, x: at.x, z: at.z, y: .7, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: rand(4, 6), t: -.5 - i * .1, life: 120 });
+  loot.push({ it, g, m, zone:zoneNow(), dungeon:inDungeon||null, x: at.x, z: at.z, y: .7, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: rand(4, 6), t: -.5 - i * .1, life: 120 });
+  g.visible=lootHere(loot[loot.length-1]);return 'ground';
 }
-// A full bag never destroys an awarded item. Record extra items in this character's own saved reserve.
-const RESERVE_SOFT_MAX=200;
-function claimReserve(){
+// Recover only pre-v0.5.39 legacy equipment, never create new reserve entries.
+function recoverLegacyLoot(){
  let moved=0;while(S.inv.length<BAG_MAX&&S.pendingLoot.length){S.inv.push(S.pendingLoot.shift());moved++;}
  return moved;
 }
-function takeItem(it,forceReserve=false){
+function takeItem(it){
  if(!canChangeSave())return false;
- claimReserve();
- if(S.inv.length<BAG_MAX){S.inv.push(it);return 'bag';}
- if(forceReserve||S.pendingLoot.length<RESERVE_SOFT_MAX){S.pendingLoot.push(it);return 'reserve';}
- return false;
+ recoverLegacyLoot();
+ if(S.inv.length>=BAG_MAX)return false;
+ S.inv.push(it);if(!saveCurrent()){S.inv.pop();return false;}return 'bag';
 }
+// Ground loot is session-only. Different hunting grounds, town and dungeon instances cannot collect one another's drops.
+function lootHere(L){return !inTown&&(inDungeon?L.dungeon===inDungeon:!L.dungeon&&L.zone===zoneNow());}
+function syncGroundLoot(){for(const L of loot)L.g.visible=lootHere(L);}
+function disposeGroundLoot(L){scene.remove(L.g);L.g.traverse?.(o=>{if(o.material)o.material.dispose?.();if(o.geometry?.type==='CircleGeometry')o.geometry.dispose?.();});}
+function clearLoot(match=()=>true){for(let i=loot.length-1;i>=0;i--)if(match(loot[i])){disposeGroundLoot(loot[i]);loot.splice(i,1);}}
 
 function updateLoot(dt) {
   if(!started||saveBlocked)return;const P = player; if (bagFullT > 0) bagFullT -= dt;
   for (let i = loot.length - 1; i >= 0; i--) {
-    const L = loot[i]; L.t += dt; L.life -= dt;
+    const L = loot[i]; if(!lootHere(L)){L.g.visible=false;continue;} L.t += dt; L.life -= dt;
     if (L.vy || L.y > .35) { L.vy -= 18 * dt; L.y += L.vy * dt; L.x += L.vx * dt; L.z += L.vz * dt; if (L.y <= .35) { L.y = .35; L.vy = 0; L.vx = L.vz = 0; } }
-    const dx = wrapD(L.x - P.pos.x), dz = wrapD(L.z - P.pos.z), d = Math.hypot(dx, dz);
+    const dx = L.dungeon?L.x-P.pos.x:wrapD(L.x-P.pos.x), dz = L.dungeon?L.z-P.pos.z:wrapD(L.z-P.pos.z), d = Math.hypot(dx, dz);
     if (L.t > 0 && !P.dead && d < 1.1) {
-      const result=takeItem(L.it,!!L.it.u);if (result) {
-        scene.remove(L.g); loot.splice(i, 1); SFX.loot?.(L.it.g>=3);
+      const result=takeItem(L.it);if (result) {
+        disposeGroundLoot(L); loot.splice(i, 1); SFX.loot?.(L.it.g>=3);
         popup(`<span class="pic">${itemIcon(L.it)}</span><span style="color:${GCOL[L.it.g]}">${itemName(L.it)}</span>`, 'info', P.pos.x, 2.6, P.pos.z, 1.3, 30);
-        if(result==='reserve')message('가방이 가득 차 장비를 임시 보관했어요.','info',2);else if (L.it.g >= 3) { message(GRADE[L.it.g] + ' 장비를 얻었어요!', 'lv', 1.8); flashG(.6); }
+        if (L.it.g >= 3) { message(GRADE[L.it.g] + ' 장비를 얻었어요!', 'lv', 1.8); flashG(.6); }
         for (let k = 0; k < 12; k++) glow.spawn({ x: P.pos.x + rand(-.4, .4), y: rand(.3, 1.4), z: P.pos.z + rand(-.4, .4), vy: rand(1.5, 3), g: 0, s: rand(.06, .1), life: rand(.4, .7), col: GHEX[L.it.g] });
         refreshHud(true); continue;
-      } else if (bagFullT <= 0) { bagFullT = 4; popup('가방과 임시 보관함이 가득 찼어요', 'hurt', P.pos.x, 2.4, P.pos.z, 1, 20); }
+      } else if (bagFullT <= 0) { bagFullT = 4; popup('가방이 가득 찼어요 · 장비는 바닥에 남습니다', 'hurt', P.pos.x, 2.4, P.pos.z, 1, 20); }
     }
-    if (L.life <= 0) { scene.remove(L.g); loot.splice(i, 1); continue; }
+    if (L.life <= 0) { disposeGroundLoot(L); loot.splice(i, 1); continue; }
     L.g.position.set(P.pos.x + dx, GH(P.pos.x + dx, P.pos.z + dz), P.pos.z + dz); L.m.position.y = L.y + .25 + (L.vy ? 0 : Math.sin(L.t * 3 + i) * .06); L.g.visible = L.life > 8 || Math.sin(L.life * 12) > 0;
   }
-}
-function clearLoot(collect) {
-  if(collect&&!canChangeSave())return;
-  let changed=false;for(let i=loot.length-1;i>=0;i--){const L=loot[i];if(collect&&!takeItem(L.it,true))continue;scene.remove(L.g);loot.splice(i,1);changed=true;}
-  if(changed&&collect)saveCurrent();
 }
 // 몬스터가 죽을 때 장비를 떨굼
 function dgrMakeRelic(region){
@@ -9408,7 +9407,7 @@ function dgrBossRelicRate(e){
 }
 function dgrRelicOrigin(it){
  const d=it.u&&DGR_RELIC_BY_ID[it.u];if(!d)return '';
- return '<div class="dgrRelicOrigin">★ 보스 전용 고유 장비<br>'+BIOMES[d.region].name+' · '+REGION_ROSTER[d.region][4].name+'<br>필드 보스 2% / 던전 보스 4% / 필드 왕 9% (던전 왕 8%) · 자동 보관</div>';
+ return '<div class="dgrRelicOrigin">★ 보스 전용 고유 장비<br>'+BIOMES[d.region].name+' · '+REGION_ROSTER[d.region][4].name+'<br>필드 보스 2% / 던전 보스 4% / 필드 왕 9% (던전 왕 8%) · 가방이 가득 차면 바닥에 드랍</div>';
 }
 // Preserve each existing slot's drop chance. Independent bonus accessory roll(s) exactly half the expected original count.
 function dropLoot(e) {
@@ -9433,8 +9432,8 @@ function dropLoot(e) {
   const rate=dgrBossRelicRate(e);
   if(rate>0&&Math.random()<rate){
    const it=dgrMakeRelic(e.K.rosterRegion);
-   if(it){const stored=takeItem(it,true);
-    if(stored){saveCurrent();popup('<span class="pic">'+itemIcon(it)+'</span><span style="color:'+GCOL[it.g]+'">'+itemName(it)+'</span>','info',player.pos.x,2.8,player.pos.z,2,30);message(stored==='reserve'?'보스 고유 장비 · 임시 보관':'보스 고유 장비 획득!','lv',2.5);}
+   if(it){const stored=takeItem(it);
+    if(stored){saveCurrent();popup('<span class="pic">'+itemIcon(it)+'</span><span style="color:'+GCOL[it.g]+'">'+itemName(it)+'</span>','info',player.pos.x,2.8,player.pos.z,2,30);message('보스 고유 장비 획득!','lv',2.5);}
     else dropItem(it,e.pos,found++);
    }
   }
@@ -10961,7 +10960,7 @@ function fade(cb) {
 }
 function collectOrbs() {
   for (const o of orbs) { scene.remove(o.m); if (o.type === 'gold') S.gold += o.val; else gainExp(o.val, o.settledExp); }
-  orbs.length = 0; clearLoot(true);
+  orbs.length = 0;
 }
 function restoreLights() {
   renderer.setClearColor(BIO.sky, 1);
@@ -10986,7 +10985,7 @@ function spawnDungeon(force) {
 }
 function enterDungeon(d) {
   fade(() => {
-    inDungeon = d; dunCleared = false; exitT = 0;
+    inDungeon = d; dunCleared = false; exitT = 0; syncGroundLoot();
     collectOrbs();
     disengageEnemies();clearEnemyWebs();
     owStash = enemies.splice(0); owStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
@@ -11026,7 +11025,7 @@ function dungeonCleared(boss) {
 function leaveDungeon(byDeath) {
   const d = inDungeon; if (!d) return;
   const go = () => {
-    collectOrbs();
+    collectOrbs(); for(let i=loot.length-1;i>=0;i--){const L=loot[i];if(L.dungeon===d)takeItem(L.it);} clearLoot(L=>L.dungeon===d);
     for (const e of enemies) { scene.remove(e.h.root); e.bar.el.remove(); }
     clearEnemyWebs();
     enemies.length = 0; enemies.push(...owStash); owStash = [];
@@ -11042,7 +11041,7 @@ function leaveDungeon(byDeath) {
       for (let j = 0; j < 26; j++) glow.spawn({ x: d.wx + rand(-1, 1), y: rand(.2, 2.4), z: d.wz + rand(-.6, .3), vx: rand(-1, 1), vy: rand(1, 3), vz: rand(-1, 1), g: 0, s: rand(.06, .12), life: rand(.6, 1.1), col: j % 2 ? 0xc8a0ff : 0xffffff });
     }
     dungeons.forEach(o => o.m.g.visible = true);
-    inDungeon = null;
+    inDungeon = null; syncGroundLoot();
     if (!byDeath) { player.pos.set(d.wx, 0, d.wz + 1.8); player.kb.set(0, 0, 0); player.face = 0; camT.copy(player.pos); }
   };
   if (byDeath) go(); else fade(go);
@@ -11069,12 +11068,12 @@ let retArm = false, townArm = false;
 function enterTown(instant) {
   const go = () => {
     if (inTown) { player.pos.set(TC, 0, TC + 3.2); camT.copy(player.pos); return; }
-    collectOrbs(); clearLoot(true);
+    collectOrbs();
     disengageEnemies();clearEnemyWebs();
     twStash = enemies.splice(0); twStash.forEach(e => { e.h.root.visible = false; e.bar.el.style.display = 'none'; });
     tiles.forEach(t => t.visible = false); butterflies.forEach(b => b.g.visible = false);
     chests.forEach(c => c.m.g.visible = false); dungeons.forEach(o => o.m.g.visible = false); retP.g.visible = false;
-    townG.visible = true; camp.visible = true; townP.g.visible = true; inTown = true; townArm = false;paidRecallPending=false;
+    townG.visible = true; camp.visible = true; townP.g.visible = true; inTown = true; syncGroundLoot(); townArm = false;paidRecallPending=false;
     renderer.setClearColor(0x16220f, 1); hemi.color.setHex(0xffeccc); hemi.groundColor.setHex(0x3a4a22); hemi.intensity = 1.5; sun.color.setHex(0xffdcab); sun.intensity = 2.4;
     player.pos.set(TC, 0, TC + 3.2); player.kb.set(0, 0, 0); player.face = 0; camT.copy(player.pos);
     if(started)saveCurrent();
@@ -11090,7 +11089,7 @@ function leaveTown(instant=false,resume=null) {
     holdKing();
     tiles.forEach(t => t.visible = true); butterflies.forEach(b => b.g.visible = BIO.fly);
     chests.forEach(c => c.m.g.visible = c.state !== 'gone'); dungeons.forEach(o => o.m.g.visible = true);
-    townG.visible = false; camp.visible = false; townP.g.visible = false; inTown = false; retArm = false;
+    townG.visible = false; camp.visible = false; townP.g.visible = false; inTown = false; syncGroundLoot(); retArm = false;
     restoreLights();
     const P = player;
     P.pos.set(tileOf(P.pos.x)+(resume?resume.x:0),0,tileOf(P.pos.z)+(resume?resume.z:2.6));P.kb.set(0,0,0);P.face=resume?resume.face:0;collide(P.pos,P.r);camT.copy(P.pos);
@@ -11886,7 +11885,7 @@ function equipBest() {
   if (!list.length) { invMsg('지금 낀 장비가 가장 좋아요'); return; }
   for (const it of list) { const i = S.inv.indexOf(it); if (i < 0) continue; const old = S.eq[it.s]; S.inv.splice(i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); }
   SFX.up(); selIt = null; encResult = null; invMsg(list.length + '개 장비를 더 좋은 것으로 바꿔 꼈어요');
-  claimReserve(); player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
+  recoverLegacyLoot(); player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
 }
 function drawBagDot() { const b = $('bag'); if (b) b.classList.toggle('better', !!(S.inv && S.inv.some(isBetterGear))); }
 setInterval(drawBagDot, 800);
@@ -11900,7 +11899,7 @@ function drawInv() {
   $('invN').textContent = `가방 ${S.inv.length} / ${BAG_MAX}`;
   $('invSort').disabled=S.inv.length<2||saveBlocked;
   $('invBest').disabled=!bestGearPlan().length||saveBlocked; drawBagDot();
-  $('invReserve').textContent=S.pendingLoot.length?'임시 보관 장비 '+S.pendingLoot.length+'개 · 가방에 빈 칸이 생기면 자동 이동':'';
+  $('invReserve').textContent=S.pendingLoot.length?'이전 버전 장비 '+S.pendingLoot.length+'개 복구 대기 · 빈 칸에 자동 이동':'';
   $('invG').innerHTML = S.inv.map(it => `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}${isBetterGear(it) ? ' better' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><span aria-hidden="true"></span>${isBetterGear(it) ? '<i class="upm" aria-label="지금보다 좋은 장비">▲</i>' : ''}${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>`).join('') || '<span class="ist" style="grid-column:1/-1">아직 장비가 없어요. 몬스터를 잡으면 떨어져요.</span>';
   $('invSell').style.display = shopNear ? '' : 'none';
   const f = selIt && findIt(selIt), D = $('invD');
@@ -11919,18 +11918,27 @@ ${cmp}${cur?dgrAffixCompare(it,cur):''}${critPreview}
   ${encPreview(it)}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on">착용하기</button>`}
   ${it.e < MAX_ENC ? `<button type="button" data-a="enc">강화 +${it.e + 1} (${ICON.coin}${ec} 디르 · ${rate}%)</button>` : '<button type="button" disabled>+10 최대 강화</button>'}
-  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 디르</button>` : ''}</div>
+  ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 디르</button>` : ''}
+  ${f.eq?'':'<button type="button" class="r dgrDiscard" data-a="discard">버리기</button>'}</div>
   ${encResult?.id===it.id?'<div class="dgrEncResult" role="status">'+encResult.text+'</div>':''}
   ${!f.eq && !shopNear ? '<small>팔기는 캠프 또는 필드 상인에게서 할 수 있어요.</small>' : ''}</div>`;
 }
 function invAct(a) {
   const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
   if(a!=='close'&&(player.dead||fadeBusy||!canChangeSave()))return;
-  if((a==='on'&&f.eq)||(a==='off'&&!f.eq)||(a==='sell'&&(f.eq||!shopNear||!shopAccess()))||(a==='enc'&&it.e>=MAX_ENC))return;
+  if((a==='on'&&f.eq)||(a==='off'&&!f.eq)||(a==='sell'&&(f.eq||!shopNear||!shopAccess()))||(a==='enc'&&it.e>=MAX_ENC)||(a==='discard'&&f.eq))return;
   if (a === 'close') { selIt = null; drawInv(); return; }
   if (a === 'on') { const old = S.eq[it.s]; S.inv.splice(f.i, 1); S.eq[it.s] = it; if (old) S.inv.push(old); SFX.up(); invMsg(itemName(it) + ' 착용'); selIt = null; }
   if (a === 'off') { if (S.inv.length >= BAG_MAX) { invMsg('가방이 가득 찼어요'); return; } delete S.eq[f.eq]; S.inv.push(it); invMsg(itemName(it) + ' 벗음'); selIt = null; }
   if (a === 'sell') { if(!confirm(itemName(it)+' 장비를 판매할까요? 판매한 장비는 가방에서 사라져요.'))return;const pr = sellPrice(it); S.inv.splice(f.i, 1); S.gold += pr; selIt = null; SFX.coin(); invMsg(`${pr}디르에 팔았어요`); }
+  if (a === 'discard') {
+    if(!confirm(itemName(it)+' 장비를 버릴까요? 되돌릴 수 없으며 디르는 받지 않습니다.'))return;
+    if(!canChangeSave())return;
+    const priorInv=S.inv.slice(),priorLegacy=S.pendingLoot.slice();
+    S.inv.splice(f.i,1);recoverLegacyLoot();
+    if(!saveCurrent()){S.inv=priorInv;S.pendingLoot=priorLegacy;invMsg('저장 실패로 장비를 버리지 않았어요.');return;}
+    selIt=null;encResult=null;invMsg(itemName(it)+'을(를) 버렸어요.');refreshHud(true);drawInv();return;
+  }
   if (a === 'enc') {
     const result=commitEnhance(it);
     if(!result.ok){invMsg(result.reason==='gold'?'디르이 부족해요':result.reason==='max'?'+10 최대 강화예요':'강화를 저장하지 못했어요. 디르과 강화 단계는 유지됩니다.');return;}
@@ -11939,7 +11947,7 @@ function invAct(a) {
     else {SFX.enhance(false);invMsg(`강화 실패… +${it.e} 유지${it.e===ENC_SAFE?' (안전 보장)':''}`);}
     encResult={id:it.id,text:$('invMsg').textContent};player.hp=Math.min(player.hp,stat.maxHp());refreshHud(true);drawInv();return;
   }
-  claimReserve();player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
+  recoverLegacyLoot();player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
 }
 $('inv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audioOn();
@@ -11952,7 +11960,7 @@ $('invPop').addEventListener('click', e => {
   if (e.target.id === 'invPop') { selIt = null; drawInv(); return; }   // 바깥을 누르면 닫힘
   const b = e.target.closest('button'); if (b && b.dataset.a) invAct(b.dataset.a);
 });
-function openInv() { if(!canChangeSave())return;const n=claimReserve();if(n)saveCurrent();invMsg(n?n+'개 장비를 임시 보관함에서 꺼냈어요.':'');selIt=null;drawInv();show('inv'); }
+function openInv() { if(!canChangeSave())return;const n=recoverLegacyLoot();if(n)saveCurrent();invMsg(n?n+'개 이전 장비를 복구했어요.':'');selIt=null;drawInv();show('inv'); }
 tap('bag', openInv);
 $('invJobReset').addEventListener('click',e=>{if(e.target.closest('#jobResetUse')){e.stopPropagation();audioOn();dgrOpenJobReset();}});
 tap('jobResetClose',dgrCancelJobReset);tap('jobResetCancel',dgrCancelJobReset);tap('jobResetConfirm',dgrConsumeJobReset);
@@ -11962,7 +11970,7 @@ tap('invBest', equipBest);
 tap('invSell', () => {   // 일반·고급 장비를 한 번에 팔기
   if(!shopNear||!shopAccess()||!canChangeSave())return;const total=S.inv.filter(it=>it.g<=1&&it.e===0).length;if(!total){invMsg('팔 일반·고급 장비가 없어요.');return;}if(!confirm('강화하지 않은 일반·고급 장비 '+total+'개를 모두 판매할까요?'))return;
   let n = 0, g = 0; S.inv = S.inv.filter(it => { if (it.g <= 1 && it.e === 0) { n++; g += sellPrice(it); return false; } return true; });
-  S.gold += g;claimReserve();if (n) SFX.coin(); selIt = null; invMsg(n ? `${n}개를 ${g}디르에 팔았어요` : '팔 일반·고급 장비가 없어요 (강화한 건 빼고)'); refreshHud(true); drawInv();
+  S.gold += g;recoverLegacyLoot();if (n) SFX.coin(); selIt = null; invMsg(n ? `${n}개를 ${g}디르에 팔았어요` : '팔 일반·고급 장비가 없어요 (강화한 건 빼고)'); refreshHud(true); drawInv();
 });
 // 상점: 지금 레벨에 맞는 장비 (10레벨마다 새 물건)
 const buyPrice = it => sellPrice(it) * 5;
@@ -12163,7 +12171,7 @@ function goZone(i) {
     S.zone = i; applyBiome(i);
     enemies.forEach(e => { e.alive = true; e.dying = 0; e.h.root.visible = true; setLevel(e); e.hp = e.maxHp; e.state = 'idle'; e.appear = 0; placeAtHome(e); });
     holdKing();
-    clearLoot(true); collectOrbs();
+    collectOrbs(); syncGroundLoot();
     const P = player; P.pos.set(tileOf(P.pos.x), 0, tileOf(P.pos.z) + 2.6); P.kb.set(0, 0, 0); camT.copy(P.pos); retArm = false;
     message('사냥터: ' + BIO.name, 'lv', 2.2); refreshHud(true);
   });
@@ -12321,7 +12329,7 @@ tap('dgrBackupRecent',()=>{const ok=exportProtected(activeId,true);$('dgrBackupS
 tap('oReset', () => { $('rsMsg').innerHTML = `정말 <b>${C().n}</b>를 처음부터 다시 시작할까요?<br>레벨 ${S.level}, 디르, 장비, 직업, 스킬이 모두 지워지고 되돌릴 수 없어요.`; show('rs'); });
 tap('rsNo', () => { drawOpt(); show('opt'); });
 tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
-  if(!saveCurrent())return;const keep = { characterClass:CUR,characterGender:activeGender(),snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() };if(characterNameFor())keep.characterName=characterNameFor();keep.nameChanges=nameChangeCount(); for (const k in S) delete S[k];
+  if(!saveCurrent())return;clearLoot();const keep = { characterClass:CUR,characterGender:activeGender(),snd: S.snd, auto: true, costumes:validCostumes(S.costumes)?S.costumes:emptyCostumes() };if(characterNameFor())keep.characterName=characterNameFor();keep.nameChanges=nameChangeCount(); for (const k in S) delete S[k];
   Object.assign(S, { level: 1, exp: 0, gold: 0, kills: 0, ua: 0, uh: 0, ur: 0, job: null, tier: 0, inv: [], eq: {}, shop: [], shopLv: 0, bestLook: 0, bestZone: 0, zone: 0, scroll: 3, potions:DGR_POTION_START,potionReadyAt:0,potionAuto:50,sk: [0, 0, 0, 0, 0], skOff: [],pendingLoot:[] }, keep);
   resumeSuspended=true;try{saveCurrent();}finally{resumeSuspended=false;}
   for (const k in skCd) delete skCd[k]; for (const k in BUF) BUF[k] = 0;
@@ -12331,7 +12339,7 @@ tap('rsOk', () => {   // 이 캐릭터만 처음 상태로
   closeMenus(); drawCls(); refreshHud(true); message(C().n + ' 캐릭터를 처음부터 시작해요', 'lv', 2);
 });
 tap('oHome', () => {   // 게임을 저장하고 메인 화면으로
-  if(!canChangeSave())return;collectOrbs();clearLoot(true);if(!saveCurrent())return;
+  if(!canChangeSave())return;collectOrbs();if(!saveCurrent())return;clearLoot();
   closeMenus(); started = false; $('combatControls').style.display='none'; resetFieldMerchant(); if(inDungeon)leaveDungeon(true); enterTown(true); dgrWakeLock.sync(); input.pid = null; input.x = input.z = 0; joy.style.display = 'none';
   for (const k in keys) keys[k] = false;
   $('start').style.display = 'flex'; $('gear').style.display = 'none'; $('bag').style.display = 'none'; $('scrollB').style.display = 'none'; $('potionB').style.display = 'none'; $('skB').style.display = 'none'; $('shopB').style.display = 'none'; $('mini').style.display = 'none';
