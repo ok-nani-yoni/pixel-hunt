@@ -650,7 +650,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.37</span></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><span>v0.5.38</span></footer>
       </section>
     </div>
   </div>
@@ -8789,7 +8789,7 @@ function migrateItems() { const ids=new Set();for (const it of [...(S.inv || [])
 function freshItemId(){try{return crypto.randomUUID();}catch(_){return Date.now().toString(36)+'-'+(itemSeq++)+'-'+Math.random().toString(36).slice(2);}}
 function makeItem(lv, g, s) { const it = { id: DGR_AFFIX_PREFIX+freshItemId(), s: s || OLD_SLOTS[(Math.random() * OLD_SLOTS.length) | 0], g, lv: Math.max(1, Math.min(MAX_LV, Math.round(lv))), e: 0 }; it.op = dgrRollAffixes(it,CUR); return it; }
 migrateItems();
-function rollGrade(luck) { const r = Math.random() * luck; return r < .001 ? 4 : r < .009 ? 3 : r < .065 ? 2 : r < .30 ? 1 : 0; }
+function rollGrade(luck,legendCut=.001) { const r = Math.random() * luck; return r < legendCut ? 4 : r < .009 ? 3 : r < .065 ? 2 : r < .30 ? 1 : 0; }
 const JB = k => 1 + (hasJob() ? JOBS[S.job].b[k] || 0 : 0) * S.tier * .6;   // 스킬 특화 5단계 기준
 let SKB = { cry: 0, foc: 0 };   // 전투 함성 · 집중 남은 시간
 /* DGR_CRITICAL_V1 — probability and damage use the same character stats on every damage hit/tick.
@@ -9404,11 +9404,11 @@ function dgrMakeRelic(region){
 }
 function dgrBossRelicRate(e){
  if(!e.K.boss||!Number.isInteger(e.K.rosterRegion)||!DGR_NAMED_RELICS[e.K.rosterRegion])return 0;
- return e.kind==='king'?(e.zone.dungeon?.08:.06):e.zone.dungeon?.04:.02;
+ return e.kind==='king'?(e.zone.dungeon?.08:.09):e.zone.dungeon?.04:.02;
 }
 function dgrRelicOrigin(it){
  const d=it.u&&DGR_RELIC_BY_ID[it.u];if(!d)return '';
- return '<div class="dgrRelicOrigin">★ 보스 전용 고유 장비<br>'+BIOMES[d.region].name+' · '+REGION_ROSTER[d.region][4].name+'<br>필드 보스 2% / 던전 보스 4% / 몬스터 왕 6% (던전 왕 8%) · 자동 보관</div>';
+ return '<div class="dgrRelicOrigin">★ 보스 전용 고유 장비<br>'+BIOMES[d.region].name+' · '+REGION_ROSTER[d.region][4].name+'<br>필드 보스 2% / 던전 보스 4% / 필드 왕 9% (던전 왕 8%) · 자동 보관</div>';
 }
 // Preserve each existing slot's drop chance. Independent bonus accessory roll(s) exactly half the expected original count.
 function dropLoot(e) {
@@ -9416,9 +9416,11 @@ function dropLoot(e) {
   const ch=(big==='boss'?1:big==='big'?.14:.05)*(dun?1.8:1)*(BUF.exp>0?1.3:1);
   const king=e.kind==='king',n=king?(dun?3:2):big==='boss'?(dun?2:1):1;
   const luck=king?(dun?.1:.2):big==='boss'?(dun?.2:.4):dun?.7:1;
+  // Field king: three independent rolls; .00168/.2 = .84% per item, 2.499% per kill.
+  const legendCut=king&&!dun?.00168:.001;
   let found=0;
   if(Math.random()<ch)for(let i=0;i<n;i++){
-   let g=rollGrade(luck);
+   let g=rollGrade(luck,legendCut);
    if((king||dun&&big==='boss')&&i===0)g=Math.max(2,g);
    dropItem(makeItem(e.lvl+rand(-2,2),g),e.pos,found++);
   }
@@ -9426,7 +9428,7 @@ function dropLoot(e) {
   const rolls=Math.floor(extra)+(Math.random()<extra%1?1:0);
   for(let i=0;i<rolls;i++){
    const s=DGR_EXTRA_SLOTS[Math.floor(Math.random()*DGR_EXTRA_SLOTS.length)];
-   dropItem(makeItem(e.lvl+rand(-2,2),rollGrade(luck),s),e.pos,found++);
+   dropItem(makeItem(e.lvl+rand(-2,2),rollGrade(luck,legendCut),s),e.pos,found++);
   }
   const rate=dgrBossRelicRate(e);
   if(rate>0&&Math.random()<rate){
