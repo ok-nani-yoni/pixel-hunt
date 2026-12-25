@@ -1843,6 +1843,22 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
 #game #warehousePanel #warehouseExit{width:100%!important}
 @media(orientation:landscape) and (max-height:420px){#game #warehousePanel.panel.dgrPopup>.dgrPopupHeader{min-height:40px!important;padding-block:0!important}#game #warehousePanel #warehouseClose,#game #warehousePanel #warehouseExit{height:38px!important;min-height:38px!important}#game #warehouseExitFooter{padding-block:2px!important;margin-bottom:2px!important}}
 </style>
+<style id="dgrWarehouseBatchStyle">
+#whBatchBar{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+#whBatchBar[hidden],#whBatchBar [hidden]{display:none!important}
+#whBatchBar button{min-height:38px;padding:4px 8px;font:800 11px/1.2 system-ui,sans-serif;border:1px solid #9a8052;color:#f3dfb7;background:linear-gradient(#4a4b31,#253329);border-radius:3px;touch-action:manipulation}
+#whBatchBar button[aria-pressed=true]{background:linear-gradient(#60774b,#324e38);border-color:#d6bb7d}
+#whBatchBar button:disabled{opacity:.45}
+#whBatchInfo{font:800 11px/1.2 system-ui,sans-serif;color:#cde2b3;flex:1;min-width:75px}
+#whBatchInfo.over{color:#ffba9e}
+#whGrid .ic2[data-wh-batch]{position:relative}
+#whGrid .whBatchCheck{position:absolute;left:3px;top:3px;width:18px;height:18px;display:flex;justify-content:center;align-items:center;border:1px solid #d4b36d;border-radius:3px;background:#19251cc9;color:#f1f5c5;font:900 13px/1 system-ui,sans-serif;z-index:5;pointer-events:none}
+#whGrid .ic2[data-wh-batch][aria-pressed=true]{outline:2px solid #d9be6c;outline-offset:-2px;background:#4b5735}
+#whGrid .ic2[aria-pressed=true] .whBatchCheck{background:#567842;border-color:#e7cb81}
+#whGrid .ic2[data-wh-batch]:disabled{opacity:.55}
+#warehousePanel #whAction{white-space:normal;min-width:96px}
+@media(orientation:landscape) and (max-height:420px){#whBatchBar button{min-height:35px}}
+</style>
 </head>
 <body>
 <div id="game">
@@ -1904,7 +1920,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.61</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.62</a></footer>
       </section>
     </div>
   </div>
@@ -1914,7 +1930,8 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">장비 강화 전용 팝업 추가</strong><span id="dgrNoticeVersion">v0.5.61</span></div>
+        <div class="dnRelease"><strong id="dgrNoticeLead">창고 아이템 일괄 보관</strong><span id="dgrNoticeVersion">v0.5.62</span></div>
+        <article class="dnCard"><h3>창고 장비 일괄 맡기기</h3><p>일괄 선택에서 장비를 체크하거나 전체 선택한 후 한 번에 맡길 수 있습니다. 착용 장비는 제외하며, 남은 창고 칸보다 많이 선택하면 이동하지 않습니다. 창고 상단·하단 나가기 버튼은 유지됩니다.</p></article>
         <article class="dnCard"><h3>강화 전용 팝업</h3><p>현재 강화 단계와 다음 단계, 성공·실패 확률, 비용과 보유 디르, 능력치 변화를 강화 전에 확인할 수 있습니다. 결과를 별도로 표시하며 중복 차감 방지 기능을 적용했습니다. 창고 나가기 버튼은 모든 화면에서 상단과 하단에 고정했습니다. 기존 확률과 비용은 그대로이며 +9→+10 실패 시에만 아이템이 소멸합니다.</p></article>
         <article class="dnCard"><h3>판타지 마을 리뉴얼</h3><p>캠프의 이동 가능 면적을 약 2.3배 넓혔습니다. 광장·창고·대장간·주택과 돌길을 배치하고 기존 잡상인 및 사냥터 이동 기능을 유지했습니다.</p></article>
         <article class="dnCard"><h3>50칸 공용 창고</h3><p>마을 창고에 접근하면 같은 브라우저의 캐릭터 5개가 공유하는 창고를 이용할 수 있습니다. 장비 강화·옵션은 유지하고 소모품은 종류별 한 칸으로 최대 50칸을 사용합니다. 착용 중인 장비는 보관할 수 없으며 가방 용량은 기존 40칸입니다. 다른 기기와 자동 동기화되지는 않습니다.</p></article>
@@ -2068,6 +2085,11 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
       <div id="whCounts" class="ist" aria-live="polite"></div>
       <div id="whTabs" role="group" aria-label="창고 작업"><button id="whDepositTab" type="button" aria-pressed="true">맡기기 · 가방</button><button id="whWithdrawTab" type="button" aria-pressed="false">찾기 · 창고</button></div>
       <p id="whHint">모든 캐릭터가 공유 · 착용 장비는 벗긴 후 맡기세요.</p>
+      <div id="whBatchBar" aria-label="장비 일괄 선택">
+        <button id="whBatchToggle" type="button" aria-pressed="false">일괄 선택</button>
+        <button id="whBatchAll" type="button" hidden>전체 선택</button><button id="whBatchClear" type="button" hidden>선택 해제</button>
+        <span id="whBatchInfo" role="status" aria-live="polite" hidden></span>
+      </div>
       <div id="whSelection"><span id="whSelected">장비를 선택하세요.</span><button id="whAction" type="button" disabled>맡기기</button></div>
       <p id="whStatus" role="status" aria-live="polite"></p>
       <details id="whStacks"><summary id="whStackSummary">소모품 · 종류마다 1칸</summary><div id="whStackList"></div></details><div id="whGrid" role="group" aria-label="이동 가능한 장비"></div>
@@ -15970,7 +15992,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.61',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.62',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
@@ -16549,27 +16571,47 @@ function dgrWarehouseWorldUI(){
  if(!btn.hidden){const [,midY]=toScreen(x,.60,z),[bx,by]=merchantShopPosition(mx,my,midY,cssW,cssH,btn.offsetWidth||100,btn.offsetHeight||36);btn.style.transform=`translate3d(${bx}px,${by}px,0) translate(-50%,-50%)`;}
 }
 let warehouseMode='deposit',warehouseSelection=null,warehouseViewRaw=null,warehouseBusy=false,warehouseShownIds=[];
+// DGR_WH_BATCH_V62 — a transient ID selection, all-or-nothing transfer; no selected item is removed until WAL commits.
+let warehouseBatchMode=false,warehouseBatchIds=new Set(),warehouseBatchEligible=new Set();
+function dgrWhResetBatch(){warehouseBatchMode=false;warehouseBatchIds.clear();warehouseBatchEligible.clear();}
+function dgrWhBatchCandidates(source,records){
+ const freq=new Map();for(const r of records)for(const it of dgrWhOwnedList(r.state)){const a=freq.get(it.id)||[];a.push(r.id);freq.set(it.id,a);}
+ const equipped=new Set(Object.values(S.eq||{}).map(it=>it?.id));const out=new Set();
+ for(const it of source){const a=freq.get(it.id);if(equipped.has(it.id)||a?.length!==1||a[0]!==activeId)continue;
+  try{dgrWhValidateItems([{...it,oc:dgrItemClass(it)}]);out.add(it.id);}catch(_){}
+ }
+ return out;
+}
 function dgrWhStatus(t){$('whStatus').textContent=t||'';}
 function dgrWhDisplay(){return warehouseMode==='deposit'?sortedBagView():dgrWhRead().items.slice().sort(dgrBagGradeOrder);}
 function drawWarehouse(reset=false){
  try{
   const vault=dgrWhRead();warehouseViewRaw=vault.raw;
-  dgrWhCheckRecords(vault.items,dgrWhAllRecords().map(r=>r.state));
+  const records=dgrWhAllRecords();dgrWhCheckRecords(vault.items,records.map(r=>r.state));
   const source=warehouseMode==='deposit'?sortedBagView():vault.items.slice().sort(dgrBagGradeOrder),chosen=source.find(x=>x.id===warehouseSelection);
+  const batch=warehouseMode==='deposit'&&warehouseBatchMode,free=Math.max(0,DGR_WH_CAP-dgrWhUsed(vault));
+  warehouseBatchEligible=warehouseMode==='deposit'?dgrWhBatchCandidates(source,records):new Set();
+  for(const id of [...warehouseBatchIds])if(!warehouseBatchEligible.has(id))warehouseBatchIds.delete(id);
+  const n=warehouseBatchIds.size;
+  $('whBatchBar').hidden=warehouseMode!=='deposit';$('whBatchToggle').textContent=batch?'일괄 선택 종료':'일괄 선택';$('whBatchToggle').setAttribute('aria-pressed',String(batch));$('whBatchToggle').disabled=warehouseBusy;
+  $('whBatchAll').hidden=$('whBatchClear').hidden=$('whBatchInfo').hidden=!batch;
+  $('whBatchAll').disabled=warehouseBusy||warehouseBatchEligible.size===0||n===warehouseBatchEligible.size;
+  $('whBatchClear').disabled=warehouseBusy||n===0;
+  $('whBatchInfo').textContent='선택 '+n+'개 · 빈 '+free+'칸';$('whBatchInfo').classList.toggle('over',n>free);
   warehouseShownIds=source.map(it=>it.id);if(!chosen)warehouseSelection=null;
   $('whCounts').textContent=`공용 창고 ${dgrWhUsed(vault)} / ${DGR_WH_CAP} · 가방 ${S.inv.length} / ${BAG_MAX}`;
   $('whDepositTab').setAttribute('aria-pressed',String(warehouseMode==='deposit'));$('whWithdrawTab').setAttribute('aria-pressed',String(warehouseMode==='withdraw'));
   $('whHint').textContent=warehouseMode==='deposit'?'모든 캐릭터가 공유 · 착용 장비는 벗긴 후 맡기세요.':'다른 직업 장비도 찾을 수 있어요. 직업별 착용 제한은 그대로예요.';
-  $('whSelected').textContent=chosen?`${itemName(chosen)} · Lv ${chosen.lv}`:'장비를 선택하세요.';
-  $('whAction').textContent=warehouseMode==='deposit'?'맡기기':'찾기';
-  $('whAction').disabled=warehouseBusy||!chosen||!warehouseAccess()||dgrWarehouseSandbox()||(warehouseMode==='deposit'?dgrWhUsed(vault)>=DGR_WH_CAP:S.inv.length>=BAG_MAX);
-  $('whGrid').innerHTML=source.map((it,i)=>`<button type="button" class="ic2${it.id===warehouseSelection?' sel':''}" data-wh-index="${i}" style="--g:${GCOL[it.g]}">${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span><small class="whClass">${it.s==='weapon'?dgrWeaponUseText(it):'Lv '+it.lv}</small></button>`).join('')||`<div class="whEmpty">${warehouseMode==='deposit'?'가방에 맡길 장비가 없어요.':'창고가 비어 있어요.'}</div>`;
+  $('whSelected').textContent=batch?(n>free?'창고 빈 칸이 부족해요. 선택을 해제해 주세요.':n?'선택한 장비 '+n+'개를 한 번에 맡겨요.':'맡길 장비를 여러 개 선택하세요.'):(chosen?`${itemName(chosen)} · Lv ${chosen.lv}`:'장비를 선택하세요.');
+  $('whAction').textContent=batch?'선택 '+n+'개 맡기기':warehouseMode==='deposit'?'맡기기':'찾기';
+  $('whAction').disabled=warehouseBusy||!warehouseAccess()||dgrWarehouseSandbox()||(batch?n===0||n>free:!chosen||(warehouseMode==='deposit'?dgrWhUsed(vault)>=DGR_WH_CAP:S.inv.length>=BAG_MAX));
+  $('whGrid').innerHTML=source.map((it,i)=>`<button type="button" class="ic2${(batch?warehouseBatchIds.has(it.id):it.id===warehouseSelection)?' sel':''}" ${batch?'data-wh-batch="true" aria-pressed="'+String(warehouseBatchIds.has(it.id))+'"'+(!warehouseBatchEligible.has(it.id)?' disabled aria-disabled="true"':''):''} data-wh-index="${i}" style="--g:${GCOL[it.g]}">${batch?'<span class="whBatchCheck" aria-hidden="true">'+(warehouseBatchIds.has(it.id)?'✓':'')+'</span>':''}${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span><small class="whClass">${it.s==='weapon'?dgrWeaponUseText(it):'Lv '+it.lv}</small></button>`).join('')||`<div class="whEmpty">${warehouseMode==='deposit'?'가방에 맡길 장비가 없어요.':'창고가 비어 있어요.'}</div>`;
   dgrWhRenderStacks(vault);if(reset)$('warehousePanel').querySelector('.dgrPopupBody').scrollTop=0;
  }catch(e){
-  warehouseSelection=null;$('whAction').disabled=true;$('whGrid').textContent='';$('whSelected').textContent='창고를 확인해 주세요.';dgrWhStatus(e.message||'창고를 읽지 못했어요.');
+  warehouseSelection=null;dgrWhResetBatch();$('whBatchBar').hidden=true;$('whAction').disabled=true;$('whGrid').textContent='';$('whStackList').textContent='';$('whSelected').textContent='창고를 확인해 주세요.';dgrWhStatus(e.message||'창고를 읽지 못했어요.');
  }
 }
-function openWarehouse(){if(!warehouseAccess())return;if(dgrWarehouseSandbox()){message('개발자 테스트를 종료한 후 공용 창고를 이용해 주세요.','info',2);return;}if(!canChangeSave()||!saveCurrent())return;warehouseMode='deposit';warehouseSelection=null;dgrWhStatus('');drawWarehouse(true);show('warehousePanel');}
+function openWarehouse(){if(!warehouseAccess())return;if(dgrWarehouseSandbox()){message('개발자 테스트를 종료한 후 공용 창고를 이용해 주세요.','info',2);return;}if(!canChangeSave()||!saveCurrent())return;warehouseMode='deposit';warehouseSelection=null;dgrWhResetBatch();dgrWhStatus('');drawWarehouse(true);show('warehousePanel');}
 function dgrWhTransfer(kind,id){
  if(warehouseBusy||!id)return;warehouseBusy=true;$('whAction').disabled=true;
  const fail=e=>{warehouseBusy=false;dgrWhStatus(e.message||'창고 저장을 완료하지 못했어요.');if(dgrWhGet(DGR_WH_WAL)!==null)saveGuardShow('공용 창고 저장 복구가 필요해요. 기존 기록을 보존했습니다. 다른 창을 닫고 다시 연결해 주세요.','storage');else drawWarehouse();};
@@ -16599,8 +16641,8 @@ function dgrWhTransfer(kind,id){
  },fail);
 }
 $('warehouseB').addEventListener('pointerdown',e=>e.stopPropagation());tap('warehouseB',openWarehouse);tap('warehouseClose',closeMenus);tap('warehouseExit',closeMenus);
-for(const [id,mode] of [['whDepositTab','deposit'],['whWithdrawTab','withdraw']])tap(id,()=>{if(warehouseBusy)return;warehouseMode=mode;warehouseSelection=null;dgrWhStatus('');drawWarehouse(true);});
-$('whGrid').addEventListener('click',e=>{const b=e.target.closest('[data-wh-index]');if(!b||warehouseBusy)return;e.stopPropagation();try{const list=dgrWhDisplay(),it=list.find(q=>q.id===warehouseShownIds[Number(b.dataset.whIndex)]);if(!it)return;if(warehouseMode==='withdraw'&&dgrWhRead().raw!==warehouseViewRaw){warehouseSelection=null;dgrWhStatus('창고가 변경되었어요. 다시 선택해 주세요.');drawWarehouse();return;}warehouseSelection=it.id;dgrWhStatus('');drawWarehouse();}catch(err){dgrWhStatus(err.message);}});
+for(const [id,mode] of [['whDepositTab','deposit'],['whWithdrawTab','withdraw']])tap(id,()=>{if(warehouseBusy)return;warehouseMode=mode;warehouseSelection=null;dgrWhResetBatch();dgrWhStatus('');drawWarehouse(true);});
+$('whGrid').addEventListener('click',e=>{const b=e.target.closest('[data-wh-index]');if(!b||warehouseBusy)return;e.stopPropagation();try{const list=dgrWhDisplay(),it=list.find(q=>q.id===warehouseShownIds[Number(b.dataset.whIndex)]);if(!it)return;if(dgrWhRead().raw!==warehouseViewRaw){warehouseSelection=null;warehouseBatchIds.clear();dgrWhStatus('창고가 변경되었어요. 다시 선택해 주세요.');drawWarehouse();return;}if(warehouseMode==='deposit'&&warehouseBatchMode){if(!warehouseBatchEligible.has(it.id))return;if(warehouseBatchIds.has(it.id))warehouseBatchIds.delete(it.id);else warehouseBatchIds.add(it.id);}else warehouseSelection=it.id;dgrWhStatus('');drawWarehouse();}catch(err){dgrWhStatus(err.message);}});
 function dgrWhCount(k){const n=S[k]??0;if(!Number.isSafeInteger(n)||n<0)throw Error('현재 소모품 수량이 올바르지 않아요.');return n;}
 function dgrWhLimit(k){return k==='potions'?DGR_POTION_CAP:k==='jobResetScroll'?1:Number.MAX_SAFE_INTEGER;}
 function dgrWhStackLimit(k,vault,mode){
@@ -16636,8 +16678,33 @@ function dgrWhStackTransfer(kind,k,amount){
  },fail);
 }
 $('whStackList').addEventListener('click',e=>{const b=e.target.closest('[data-wh-all],[data-wh-move]');if(!b||b.disabled||warehouseBusy)return;e.stopPropagation();const k=b.dataset.whAll||b.dataset.whMove,input=b.closest('.whStackRow').querySelector('.whQty');if(b.dataset.whAll){try{input.value=String(dgrWhStackLimit(k,dgrWhRead(),warehouseMode));}catch(err){dgrWhStatus(err.message);}return;}dgrWhStackTransfer(warehouseMode,k,Number(input.value));});
-tap('whAction',()=>dgrWhTransfer(warehouseMode,warehouseSelection));
-window.addEventListener('storage',e=>{if((e.key===DGR_WH_KEY||e.key===null)&&$('warehousePanel').style.display==='flex'&&!warehouseBusy){warehouseSelection=null;dgrWhStatus('다른 캐릭터가 창고를 변경했어요.');drawWarehouse();}});
+// Select/clear by persistent IDs, never by position. Empty/oversized selections cannot commit.
+tap('whBatchToggle',()=>{if(warehouseBusy||warehouseMode!=='deposit')return;warehouseSelection=null;warehouseBatchIds.clear();warehouseBatchMode=!warehouseBatchMode;dgrWhStatus('');drawWarehouse();});
+tap('whBatchAll',()=>{if(warehouseBusy||warehouseMode!=='deposit'||!warehouseBatchMode)return;warehouseBatchIds=new Set(warehouseBatchEligible);dgrWhStatus('');drawWarehouse();});
+tap('whBatchClear',()=>{if(warehouseBusy)return;warehouseBatchIds.clear();dgrWhStatus('');drawWarehouse();});
+function dgrWhBatchDeposit(ids){
+ if(warehouseBusy||!Array.isArray(ids)||ids.length<1||ids.length>BAG_MAX||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'))return false;
+ warehouseBusy=true;$('whAction').disabled=true;
+ const fail=e=>{warehouseBusy=false;dgrWhStatus(e.message||'선택한 장비를 맡기지 못했어요.');if(dgrWhGet(DGR_WH_WAL)!==null)saveGuardShow('공용 창고 저장 복구가 필요해요. 기존 기록을 보존했습니다. 다른 창을 닫고 다시 연결해 주세요.','storage');else drawWarehouse();};
+ return dgrWhLocked(token=>{
+   if(!warehouseAccess()||$('warehousePanel').style.display!=='flex'||warehouseMode!=='deposit'||!warehouseBatchMode||dgrWarehouseSandbox()||slotNavigation||slotBooting||fieldBossRewardBatch||!slotRawMatches()||!canChangeSave()||!saveCurrent())throw Error('마을 창고에서만 일괄 맡길 수 있어요.');
+   const vault=dgrWhRead();if(vault.raw!==warehouseViewRaw)throw Error('창고가 변경되었어요. 장비를 다시 선택해 주세요.');
+   if(ids.length>DGR_WH_CAP-dgrWhUsed(vault))throw Error('창고 빈 칸이 부족해요. 선택한 장비는 모두 가방에 유지됩니다.');
+   const records=dgrWhAllRecords();dgrWhCheckRecords(vault.items,records.map(r=>r.state));
+   const candidates=dgrWhBatchCandidates(S.inv,records);
+   if(ids.some(id=>!candidates.has(id)))throw Error('착용 중이거나 이미 이동한 장비가 있어요. 선택한 장비는 모두 가방에 유지됩니다.');
+   const selected=new Set(ids),moved=S.inv.filter(it=>selected.has(it.id)).map(it=>({...it,oc:dgrItemClass(it)}));
+   if(moved.length!==ids.length)throw Error('선택한 장비가 변경되었어요. 다시 선택해 주세요.');
+   const inv=S.inv.filter(it=>!selected.has(it.id)),stored=[...vault.items,...moved];
+   const raw=JSON.stringify({...S,inv});parseSaveRaw(raw);const after=dgrWhEncode(stored,vault.stacks);
+   const changes=new Map([[saveKey(activeId),raw],[DGR_WH_KEY,after],[checkpointKey(activeId),JSON.stringify({at:new Date().toISOString(),raw})]]);
+   rememberSave(activeId,saveBaseline);dgrWhAtomic(token,changes,new Map([[saveKey(activeId),saveBaseline],[DGR_WH_KEY,vault.raw],[SLOT_MANIFEST_KEY,slotManifestRaw]]));
+   S.inv=inv;saveBaseline=raw;warehouseViewRaw=after;warehouseSelection=null;warehouseBatchIds.clear();warehouseBusy=false;
+   dgrWhStatus(moved.length+'개 장비를 공용 창고에 보관했어요.');refreshHud(true);drawWarehouse();return true;
+ },fail);
+}
+tap('whAction',()=>warehouseMode==='deposit'&&warehouseBatchMode?dgrWhBatchDeposit([...warehouseBatchIds]):dgrWhTransfer(warehouseMode,warehouseSelection));
+window.addEventListener('storage',e=>{if((e.key===DGR_WH_KEY||e.key===null)&&$('warehousePanel').style.display==='flex'&&!warehouseBusy){warehouseSelection=null;warehouseBatchIds.clear();dgrWhStatus('다른 캐릭터가 창고를 변경했어요.');drawWarehouse();}});
 
 const DIGINI_BACKUP=(()=>{
  const classes=['knight','archer','mage'], format='digiri-save', schema=2, cap=8*1024*1024;
