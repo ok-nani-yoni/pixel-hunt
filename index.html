@@ -28,6 +28,7 @@ html,body{margin:0;height:100%;background:#0d1810;overflow:hidden;touch-action:n
 .hp .bar{width:30px;height:5px;background:#2a0b0b;border:1px solid #000;box-shadow:0 1px 0 rgba(0,0,0,.5)}
 .hp .bar i{display:block;height:100%;background:#e8473d;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .hp.me .n{display:none}.hp.me .bar{width:34px}.hp.me .bar i{background:#59de4f}
+.hp.dgrPetBar .bar{width:36px;background:#1e2b24}.hp.dgrPetBar .bar i{background:#81d9ad}.hp.dgrPetBar .nm{color:#b8f1ca}.hp.dgrPetBar .n{color:#d9efdb;font-size:8px}.hp.dgrPetBar .lv{display:none}
 .hp.big .bar{width:44px;height:6px}
 .hp .nm{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);font-size:10px;color:#ffcf6a}
 .pop{position:absolute;left:0;top:0;display:flex;align-items:center;gap:3px;font:900 13px/1 system-ui,sans-serif;white-space:nowrap;will-change:transform,opacity}
@@ -1988,7 +1989,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.65</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.66</a></footer>
       </section>
     </div>
   </div>
@@ -1998,8 +1999,8 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">몬스터 효과음·스킬 모션·상태창 개선</strong><span id="dgrNoticeVersion">v0.5.65</span></div>
-        <article class="dnCard"><h3>몬스터 고유 효과음</h3><p>125종 몬스터에 종족별 피격, 사망, 공격 준비, 발견 및 주변 울음을 추가했습니다. 거리와 동시 재생 수를 제한하고 기존 소리 설정을 유지했습니다.</p></article><article class="dnCard"><h3>활 스킬 준비 자세</h3><p>기본 요정과 레인저의 활 스킬은 발을 벌리고 몸을 숙여 힘을 모은 뒤 발사하도록 변경했습니다. 일반 공격 속도, 스킬 피해 및 재사용 대기시간은 기존과 같습니다.</p></article><article class="dnCard"><h3>상태창 보유 디르</h3><p>캐릭터 상태창 오른쪽 아래에서 보유 디르를 바로 확인할 수 있습니다. 기존 가방 표시도 유지됩니다.</p></article>
+        <div class="dnRelease"><strong id="dgrNoticeLead">전 직업 전투 균형·3기 소환 개편</strong><span id="dgrNoticeVersion">v0.5.66</span></div>
+        <article class="dnCard"><h3>전직 9종 전투 균형 재조정</h3><p>50·250·500레벨 동일 희귀 +5 장비 조건에서 60초 단일 대상 전투를 비교하여 과도한 고레벨 스킬 피해를 완화하고 약한 직업의 피해를 보완했습니다. 직접 공격과 광역 공격, 생존·지원 역할의 차이를 보존합니다. 기존 레벨·장비·저장 데이터·스킬 타격 횟수와 재사용 대기시간은 유지합니다.</p></article><article class="dnCard"><h3>소환사와 정령사 개편</h3><p>소환사는 빛의 정령·수호 골렘·거대 정령 각 1기, 최대 3기를 동시에 소환할 수 있습니다. 소환수가 동행해 적을 공격하며 개별 체력을 가지고 사망할 수 있습니다. 정령의 명령은 공격·이동 속도를 높이고 생명의 계약은 체력을 회복합니다. 사망 시 해당 소환수 재소환 대기 12초와 새 소환 공통 제한 4초를 적용합니다. 정령사는 빛의 정령 1기와 함께 싸웁니다. 소환사 완드의 손 위치를 중앙으로 조정했습니다.</p></article><article class="dnCard"><h3>총사 투사체 충돌 수정</h3><p>빠른 총알이 가까운 적을 건너뛰던 현상을 수정했습니다. 벽·사거리·관통 및 중복 타격 제한은 유지하며, 25·30·60fps에서 실제 게임 충돌을 검증했습니다.</p></article><article class="dnCard"><h3>몬스터 고유 효과음</h3><p>125종 몬스터에 종족별 피격, 사망, 공격 준비, 발견 및 주변 울음을 추가했습니다. 거리와 동시 재생 수를 제한하고 기존 소리 설정을 유지했습니다.</p></article><article class="dnCard"><h3>활 스킬 준비 자세</h3><p>기본 요정과 레인저의 활 스킬은 발을 벌리고 몸을 숙여 힘을 모은 뒤 발사하도록 변경했습니다. v0.5.65에서는 일반 공격 속도와 스킬 피해·대기시간은 유지했으며, 이번 업데이트에서 전직 스킬 피해를 별도로 조정했습니다.</p></article><article class="dnCard"><h3>상태창 보유 디르</h3><p>캐릭터 상태창 오른쪽 아래에서 보유 디르를 바로 확인할 수 있습니다. 기존 가방 표시도 유지됩니다.</p></article>
         <article class="dnCard"><h3>전투 속도와 가로모드 개선</h3><p>가로모드에서 가방은 미니맵 왼쪽, 물약·귀환은 아래로 정리하고 전투 버튼을 우측 안전영역에 맞춰 배치했습니다. 활 기본 공격 간격과 한 발 피해를 각각 30% 줄여 연사를 빠르게 했습니다. 보스 고유 기술은 예고와 범위를 조정하고 정상 회피 경로를 유지합니다. 마을 모닥불 양옆 통나무 의자 두 개를 제거했습니다. 창고 나가기 버튼은 상단에만 고정했습니다.</p></article><article class="dnCard"><h3>강화 결과 확률 개선</h3><p>성공 100%인 단계는 결과창 없이 다음 단계로 진행합니다. +9 도전까지 실패 시 유지 또는 1단계 하락이 각각 실패 확률의 절반이며, +10 도전 실패 시에만 장비가 소멸합니다. 강화창에 실제 성공·유지·하락·소멸 확률을 표시합니다.</p></article>
         <article class="dnCard"><h3>사냥터 중앙 지면 표시 수정</h3><p>던전 퇴장 후 마을 모닥불과 둥근 지면이 사냥터에 겹치던 현상을 수정했습니다. 필드에 원형 밝기 보정을 적용하지 않아 지형 색상이 자연스럽게 이어집니다.</p></article>
         <article class="dnCard"><h3>창고 장비 일괄 맡기기</h3><p>일괄 선택에서 장비를 체크하거나 전체 선택한 후 한 번에 맡길 수 있습니다. 착용 장비는 제외하며, 남은 창고 칸보다 많이 선택하면 이동하지 않습니다. 창고 상단 나가기 버튼은 고정하고 하단 중복 버튼은 제거했습니다.</p></article>
@@ -8189,7 +8190,11 @@ const MODEL_FACTORY = {
         // Soft tapered hood nest behind hair rather than concealing the character.
         const hood=shape(head,[[-.113,.032],[-.087,.126],[0,.181],[.088,.126],[.118,.032],[.099,-.077],[.04,-.103],[-.075,-.097]],.09,lining,0,.192,-.075,.011);
       }
-      const fx0=cY-(wand?.09:.11),fx1=cY+(wand?.125:.12),tipY=cY,nock=null,bowStr=null;
+      // DGR_SUMMONER_WAND_CENTER_GRIP65 — center the visible short staff on the
+      // existing palm anchor without resizing it or moving the arm skeleton.
+      const wandGripShift=wand?(cY+(.108+L10*.004)-.20)*.5:0;
+      if(wand)staff.position.y=-wandGripShift;
+      const fx0=cY-wandGripShift-(wand?.09:.11),fx1=cY-wandGripShift+(wand?.125:.12),tipY=cY-wandGripShift,nock=null,bowStr=null;
       return {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr};
     };
 
@@ -11997,10 +12002,10 @@ const JOBS = {
  magic:{cls:'knight',b:{atk:.2,hp:.1,cdr:.1},names:['마검사'],skills:['flame','thunder','meteor','inferno','starfall'],desc:'한손 마검만 사용. 물리 평타와 마법 피해를 함께 사용해요.',pal:{cape:0x3c1c5e,glow:0xb46aff}},
  paladin:{cls:'knight',b:{atk:.1,hp:.3,regen:.5,taken:.12},names:['성기사'],skills:['slam','holy','aegis','fortress','heaven'],desc:'한손 성검과 방패 전용. 물리 공격은 낮지만 방어와 회복이 뛰어나요.',pal:{cape:0xe6e0cc,glow:0xffd040}},
  ranger:{cls:'archer',b:{atk:.12,spd:.06,hp:.1},names:['레인저'],skills:['fan','boom','storm','trap','tempest'],desc:'넓은 사격과 덫으로 적을 제어하고 빠르게 움직여요.',pal:{cape:0x547128,glow:0x6ad8ff}},
- spirit:{cls:'archer',b:{atk:.12,hp:.15,cdr:.09},names:['정령사'],skills:['spiritSeed','spiritGale','spiritHeal','spiritFrost','spiritBloom'],desc:'바람·숲·물의 정령을 불러 치유와 속박을 펼쳐요.',pal:{cape:0x277c70,glow:0x91f4b7}},
+ spirit:{cls:'archer',b:{atk:.12,hp:.15,cdr:.09},names:['정령사'],skills:['spiritSeed','spiritGale','spiritHeal','spiritFrost','spiritBloom'],desc:'빛의 정령 1기를 소환해 데리고 다니며 함께 싸워요. 정령은 체력이 소진되면 소멸해요.',pal:{cape:0x277c70,glow:0x91f4b7}},
  gunner:{cls:'archer',b:{atk:.17,crit:.03},names:['총사'],skills:['gunPierce','gunBurst','gunBomb','gunSnipe','gunBarrage'],desc:'빠른 사격과 정확한 단일 공격, 폭발탄이 강점이에요.',pal:{cape:0x765340,glow:0xffc870}},
  archmage:{cls:'mage',b:{atk:.3},names:['대마법사'],skills:['fireball','blaze','archComet','firewall','phoenix'],desc:'강력한 원소 마법과 대규모 범위 공격을 다루는 마법사.',pal:{cape:0x9c392a,glow:0xff6a1a}},
- summoner:{cls:'mage',b:{atk:.15,hp:.17,cdr:.09},names:['소환사'],skills:['summonWisp','summonGuardian','summonPack','summonCircle','summonTitan'],desc:'작은 정령부터 수호자와 거대한 소환수까지 불러 함께 싸워요.',pal:{cape:0x386e8b,glow:0x8deaff}},
+ summoner:{cls:'mage',b:{atk:.15,hp:.17,cdr:.09},names:['소환사'],skills:['summonWisp','summonGuardian','summonPack','summonCircle','summonTitan'],desc:'빛의 정령·수호 골렘·거대 정령을 각 1기씩, 최대 3기 소환해 동료 중심으로 싸워요. 소환수가 쓰러지면 새 소환이 4초간 막혀요.',pal:{cape:0x386e8b,glow:0x8deaff}},
  darkmage:{cls:'mage',b:{atk:.2,cdr:.12,hp:.15},names:['흑마법사'],skills:['darkBolt','darkDrain','darkBind','darkMiasma','darkEclipse'],desc:'저주와 생명력 흡수로 적을 약화하고 어둠의 장판을 펼쳐요.',pal:{cape:0x35253f,glow:0xb16aff}}
 };
 const LEGACY_JOBS=Object.freeze({sword:'berserker',guard:'paladin',sniper:'gunner',fire:'archmage',frost:'darkmage'});
@@ -12819,6 +12824,7 @@ function dgrBossResolve(e,dt){
   const amount=Math.min(e.atk*c.scale,stat.maxHp()*c.cap/Math.max(.5,stat.taken()));
   hurtPlayer(Math.max(1,Math.round(amount)),c.from,2);
  }
+ for(const p of dgrPetActive()){const u=p.root.position,px=c.dun?u.x:nearV(u.x,c.x),pz=c.dun?u.z:nearV(u.z,c.z);if(dgrBossContains(c,px,pz)&&dgrEnemyRayClear(c.dun?c.from.x:nearV(c.from.x,u.x),c.dun?c.from.z:nearV(c.from.z,u.z),u.x,u.z,c.dun))dgrPetHurt(p,Math.min(e.atk*c.scale,p.max*.78),c.from);}
  if(!e.bossCast)return; // death may have disengaged this boss during the damage call
  for(let j=0;j<24;j++){let u,v;if(c.shape==='line'){u=rand(-c.w,c.w);v=rand(0,c.r);}else{const inner=c.shape==='fan'&&c.core>0&&Math.random()<.24,a=c.shape==='fan'&&!inner?rand(-c.w,c.w):rand(0,Math.PI*2),r=inner?c.core*Math.sqrt(Math.random()):c.shape==='fan'?Math.sqrt(c.core*c.core+Math.random()*(c.r*c.r-c.core*c.core)):c.r*Math.sqrt(Math.random());u=Math.sin(a)*r;v=Math.cos(a)*r;}const [px,py,pz]=dgrBossPoint(c,u,v);glow.spawn({x:px+c.g.position.x,y:.18,z:pz+c.g.position.z,vx:rand(-.8,.8),vz:rand(-.8,.8),vy:rand(2.5,5.5),g:7,s:rand(.09,.20),life:rand(.35,.65),col:c.color});}
  if(['burst','mark'].includes(c.shape))addFx(ringGeo,c.color,fx,.10,fz,0,.45,.38,c.r,.94);
@@ -13332,10 +13338,10 @@ function dgrEnemyRayClear(ax,az,bx,bz,dun){
  }
  return true;
 }
-function dgrEnemyRoundLaunch(e){
+function dgrEnemyRoundLaunch(e,pet=null){
  const style=e.K.attackStyle,def=DGR_ENEMY_SHOT[style];if(!def)return false;
- const P=player,dun=!!e.zone.dungeon,dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z,d=Math.hypot(dx,dz);
- if(d<.05||d>dgrEnemyShotRange(e.K)+.65||!dgrEnemyRayClear(e.pos.x,e.pos.z,P.pos.x,P.pos.z,dun))return false;
+ const P=player,dun=!!e.zone.dungeon,t=dgrPetValid(pet)?pet.root.position:P.pos,dx=t.x-e.pos.x,dz=t.z-e.pos.z,d=Math.hypot(dx,dz);
+ if(d<.05||d>dgrEnemyShotRange(e.K)+.65||!dgrEnemyRayClear(e.pos.x,e.pos.z,t.x,t.z,dun))return false;
  const ux=dx/d,uz=dz/d,off=Math.min(e.r+.15,.85),x=e.pos.x+ux*off,z=e.pos.z+uz*off;
  let mat=DGR_ENEMY_MATS.get(style);if(!mat){mat=new THREE.MeshBasicMaterial({color:def.color});DGR_ENEMY_MATS.set(style,mat);}
  const g=new THREE.Group(),bolt=new THREE.Mesh(style==='arrow'?DGR_ENEMY_ARROW_GEO:DGR_ENEMY_ROUND_GEO,mat);
@@ -13363,15 +13369,15 @@ function dgrUpdateEnemyRounds(dt){
    const px=q.dun?P.pos.x:nearV(P.pos.x,bx),pz=q.dun?P.pos.z:nearV(P.pos.z,bz);
    if(segDist(px,pz,ax,az,bx,bz)<P.r+.20){done=true;hurtPlayer(q.dmg,q.from,1.3);
     for(let j=0;j<5;j++)glow.spawn({x:px,y:.8,z:pz,g:0,s:.07,life:.24,col:q.def.color,vx:rand(-1,1),vy:rand(.3,1.5),vz:rand(-1,1)});
-   }
+   }else if(dgrPetProjectileHit(ax,az,bx,bz,q.dun,q.dmg,q.from))done=true;
   }
   if(done){scene.remove(g);DGR_ENEMY_ROUNDS.splice(i,1);continue;}
   g.position.set(bx,GH(bx,bz)+q.height,bz);
   if(Math.random()<Math.min(1,dt*18))glow.spawn({x:ax,y:g.position.y,z:az,abs:true,g:0,s:.07,life:.18,col:q.def.color});
  }
 }
-function fireWeb(e) {
-  const P = player, n = e.K.boss ? 3 : 1, base = Math.atan2(P.pos.x - e.pos.x, P.pos.z - e.pos.z);
+function fireWeb(e,pet=null) {
+  const P = player,t=dgrPetValid(pet)?pet.root.position:P.pos,n=e.K.boss?3:1,base=Math.atan2(t.x-e.pos.x,t.z-e.pos.z);
   for (let i = 0; i < n; i++) {
     const a = base + (i - (n - 1) / 2) * .28, g = new THREE.Group();
     g.add(new THREE.Mesh(webGeo, webMat)); for (let k = 0; k < 3; k++) { const st = new THREE.Mesh(webStrandGeo, webMat); st.rotation.y = k * Math.PI / 3; g.add(st); }
@@ -13391,7 +13397,7 @@ function updateWebs(dt) {
       done = true; hurtPlayer(w.dmg, w.from, 1.5);
       if (!(BUF.god > 0) && !(P.aegisT > 0)) { P.webT = 1.6; popup('거미줄!', 'info', P.pos.x, 2.4, P.pos.z, .8, 20); }
       for (let k = 0; k < 10; k++) glow.spawn({ x: P.pos.x, y: .8, z: P.pos.z, vx: rand(-2, 2), vy: rand(.5, 2), vz: rand(-2, 2), g: 4, s: rand(.05, .09), life: .4, col: 0xffffff });
-    }
+    }else if(!done&&dgrPetProjectileHit(ax,az,w.g.position.x,w.g.position.z,w.dun,w.dmg,w.from,.30))done=true;
     if (done) { scene.remove(w.g); webs.splice(i, 1); }
   }
 }
@@ -13535,7 +13541,18 @@ function fixSk(){
 }
 function skLv(id) { const i = slotIds().indexOf(id), v = i >= 0 ? S.sk[i] : 0; return v; }
 const skOffId = id => { const i = slotIds().indexOf(id); return i >= 0 && !!S.skOff[i]; };
-const skPow = id => (1 + .12 * (Math.max(1, skLv(id)) - 1)) * (1 + .15 * Math.max(0, S.tier - 1)) * dgrPaladinDamageFactor(id);
+// DGR_ROLE_DAMAGE_CURVE66 — damage only. Skill animations, pulse count,
+ // cooldown, equipment, base attacks, healing/support and save schema stay intact.
+ const DGR_JOB_SKILL_CURVES=Object.freeze({
+  berserker:[.85,.475,.37],magic:[.85,.36,.36],paladin:[1,1.05,.60],
+  ranger:[.90,.51,.35],spirit:[1,1.00,.63],gunner:[1.85,.71,.445],
+  archmage:[.80,.33,.25],summoner:[1,1,1],darkmage:[.90,.34,.31]
+ });
+ const DGR_SUMMON_PET_CURVE=Object.freeze([2.55,2.25,3.43]);
+ const DGR_SPIRIT_PET_CURVE=Object.freeze([4.5,1.20,1.0]);
+ const dgrDmgCurve=a=>{const l=clamp(topLv(),50,500);return l<=250?lerp(a[0],a[1],(l-50)/200):lerp(a[1],a[2],(l-250)/250);};
+ const dgrSkillDamageScale=()=>hasJob()?dgrDmgCurve(DGR_JOB_SKILL_CURVES[S.job]||[1,1,1]):1;
+ const skPow = id => (1 + .12 * (Math.max(1, skLv(id)) - 1)) * (1 + .15 * Math.max(0, S.tier - 1)) * dgrPaladinDamageFactor(id) * dgrSkillDamageScale();
 const skCdMul = id => 1 - .03 * (Math.max(1, skLv(id)) - 1);
 const skillList = () => slotIds().filter((id, i) => S.sk[i] > 0 && topLv() >= skReq(i));
 let curSkMul = 1;   // 지금 쓰는 스킬의 위력 배수 (스킬 레벨 · 특화 단계)
@@ -13743,9 +13760,38 @@ function shot(o) {
   if (o.size) m.scale.setScalar(o.size);
   const fw = o.fwd || .45; m.position.set(P.pos.x + Math.sin(a) * fw, (o.y || 1.05) + GH(P.pos.x, P.pos.z), P.pos.z + Math.cos(a) * fw); m.rotation.y = a; scene.add(m);
   const sp = o.speed || 20;
-  projs.push({ kind: 'shot', sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy, noRing: o.noRing,merchantManual:!!o.merchantManual });
+  const gunSweep=CUR==='archer'&&normalizedJob(S.job,CUR)==='gunner'&&sp>=24;
+  projs.push({ kind: 'shot', gunSweep, sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy, noRing: o.noRing,merchantManual:!!o.merchantManual });
 }
-function shotHit(q, e) {
+// DGR_GUN_SWEEP66 — first intersection along the actual frame segment.
+ // Uses the existing collision radius and hit set; no duplicate hit per projectile.
+ function dgrGunSweepT(ax,az,bx,bz,cx,cz,r){
+  const dx=bx-ax,dz=bz-az,rx=ax-cx,rz=az-cz,A=dx*dx+dz*dz,C=rx*rx+rz*rz-r*r;
+  if(C<=0)return 0;if(A<1e-12)return null;
+  const B=rx*dx+rz*dz,disc=B*B-A*C;if(disc<0)return null;
+  const t=(-B-Math.sqrt(disc))/A;return t>=0&&t<=1?t:null;
+ }
+ function dgrGunSweepAdvance(q,dt){
+  let ax=q.m.position.x,az=q.m.position.z;
+  const age0=q.t-dt,travel=Math.max(0,Math.min(dt,q.dur-age0));
+  let bx=ax+q.v.x*travel,bz=az+q.v.z*travel,blocked=false;
+  // A shot can hit an enemy before a wall, not through it. This uses the same
+  // existing terrain/obstacle ray check as enemy projectile and pet attacks.
+  if(!dgrEnemyRayClear(ax,az,bx,bz,!!inDungeon)){
+   blocked=true;let lo=0,hi=1;for(let i=0;i<8;i++){const m=(lo+hi)*.5;if(dgrEnemyRayClear(ax,az,ax+(bx-ax)*m,az+(bz-az)*m,!!inDungeon))lo=m;else hi=m;}
+   bx=ax+(bx-ax)*lo;bz=az+(bz-az)*lo;
+  }
+  const baseY=q.m.position.y-GH(ax,az),hits=[];
+  for(const e of combatTargets(q.merchantManual)){if(!e.alive||q.hit.has(e))continue;const [cx,cz]=ctr(e),t=dgrGunSweepT(ax,az,bx,bz,cx,cz,e.r+.35);if(t!==null)hits.push({e,t});}
+  hits.sort((a,b)=>a.t-b.t);
+  for(const {e,t} of hits){
+   if(!e.alive||q.hit.has(e))continue;
+   const x=ax+(bx-ax)*t,z=az+(bz-az)*t;q.m.position.set(x,GH(x,z)+baseY,z);q.hit.add(e);shotHit(q,e);
+   if(!q.pierce){q.t=q.dur;return;}
+  }
+  q.m.position.set(bx,GH(bx,bz)+baseY,bz);if(blocked)q.t=q.dur;
+ }
+ function shotHit(q, e) {
   const P = player, x = q.m.position.x, z = q.m.position.z;
   playerHit(e, stat.atk() * q.mul * curSkMul, P.pos, q.heavy,q.merchantManual);
   if (q.stun) dgrApplySkillStun(e,q.stun);
@@ -13772,7 +13818,7 @@ function fireBasic(t, c = 0, merchantManual=false) {
     return;
   }
   // 마법사 기본 공격: 둥근 구체를 앞으로 쏨 (반원·원 효과 없이. 화려한 효과는 스킬에서만)
-  const col = glowCol(), O = { target: t, kind: 'orb', col, y: 1.3, fwd: .75, noRing: true,merchantManual }, B = .6;   // 마법사 기본 공격 데미지 (처음의 60%)
+  const col = glowCol(), O = { target: t, kind: 'orb', col, y: 1.3, fwd: .75, noRing: true,merchantManual }, B = .6*(S.job==='summoner'?DGR_SUMMONER_HERO_HIT:1);   // Summoner's real damage is centered on companions.
   if (c === 1) shot({ ...O, speed: 20, range: 9, splash: 1, mul: .9 * B });                       // 빠르게
   else if (c === 2) { shot({ ...O, size: 1.7, speed: 13, range: 9, splash: 1.5, mul: 1.5 * B, heavy: true }); shake = Math.max(shake, .12); }   // 크게
   else if (c === 3) { shot({ ...O, speed: 16, range: 9, splash: .9, mul: .7 * B }); later(.2, () => { if (t.alive) {shot({ ...O, speed: 16, range: 9, splash: .9, mul: .7 * B });SFX.orb(false);} }); }   // 두 번
@@ -13926,9 +13972,9 @@ const CAST = {
 /* New branch-specific combat skills: independent effects on existing shared combat engine. */
 const SPEC_EXTRA={
  archComet:['원소 혜성','불꽃과 얼음 혜성으로 적 주변을 연달아 강타해요.',15,9,'meteor','raise'],
- spiritSeed:['잎새 정령탄','숲 정령의 씨앗을 적에게 쏴 주변을 묶어요.',6,8,'aGlue','cast'],
- spiritGale:['바람 정령','바람 정령이 세 방향으로 관통 기류를 날려요.',9,7,'tempest','aim'],
- spiritHeal:['정령의 축복','체력을 회복하고 짧은 보호막을 얻어요.',14,5,'holy','raise'],
+ spiritSeed:['빛의 정령 계약','정령 1기가 뒤를 따라오며 주변 몬스터에 보조 공격. 체력이 소진되면 사망, 귀환·지역전환 시 해제돼요.',12,6,'aGlue','cast'],
+ spiritGale:['정령의 돌풍','동행한 빛의 정령이 가까운 적에게 강력한 기류를 날려요. 정령이 살아 있어야 해요.',9,6,'tempest','aim'],
+ spiritHeal:['정령의 축복','내 체력과 살아 있는 동행 정령 체력 12%를 회복하고 짧은 보호막을 얻어요.',14,5,'holy','raise'],
  spiritFrost:['물의 결계','지정한 지역에 냉기를 퍼뜨려 적을 느리게 멈춰요.',16,8,'blizzard','cast'],
  spiritBloom:['숲의 심판','피어나는 정령의 빛으로 적을 다섯 번 공격해요.',24,8,'nova','raise'],
  gunPierce:['관통탄','빠른 탄환 한 발이 일직선의 적을 꿰뚫어요.',5,9,'pierce','aim'],
@@ -13936,11 +13982,11 @@ const SPEC_EXTRA={
  gunBomb:['폭발탄','폭발 범위 안의 적을 공격하고 잠시 기절시켜요.',11,8,'boom','aim'],
  gunSnipe:['정밀 사격','가장 강한 적에게 집중한 강력한 사격을 해요.',14,11,'snipe','aim'],
  gunBarrage:['집중 포화','대상 지역에 빠른 포화를 여덟 번 퍼부어요.',23,9,'arrowstorm','aim'],
- summonWisp:['빛의 정령 소환','빛의 정령이 3회 적에게 마력탄을 날려요.',7,8,'mSpark','cast'],
- summonGuardian:['수호 골렘','수호 골렘이 땅을 두 번 내려치고 보호막을 줘요.',12,6,'slam','raise'],
- summonPack:['별빛 무리 소환','두 정령이 각각 가까운 적을 두 번 공격해요. 소환수는 동시에 최대 2마리.',15,8,'fireball','raise'],
- summonCircle:['소환 결계','소환된 수호석이 다섯 차례 광역 피해를 입혀요.',19,8,'trap','cast'],
- summonTitan:['거대 정령 강림','거대 정령이 세 번 큰 광역 충격을 가해요.',27,8,'heaven','raise'],
+ summonWisp:['빛의 정령','원거리 공격형 소환수. 25초 동행하며 체력 소진 시 사망해요. 각 종류 1기, 총 3기까지.',14,8,'mSpark','cast'],
+ summonGuardian:['수호 골렘','방어형 소환수. 높은 체력으로 35초 동행하며 근거리 공격해요. 각 종류 1기, 총 3기까지.',18,6,'slam','raise'],
+ summonPack:['정령의 명령','살아 있는 소환수 모두가 6초간 공격 속도 30%·이동 속도 25% 증가해요.',25,8,'fireball','raise'],
+ summonCircle:['생명의 계약','살아 있는 소환수 체력을 각각 최대 체력의 30% 회복해요.',20,8,'holy','cast'],
+ summonTitan:['거대 정령','강력한 근거리 공격형 소환수. 30초 동행, 느리지만 강한 타격을 해요. 각 종류 1기, 총 3기까지.',26,8,'heaven','raise'],
  darkBolt:['암흑탄','어둠의 마력탄이 적과 그 주변을 공격해요.',5,8,'mEmber','cast'],
  darkDrain:['생명력 흡수','암흑의 기운으로 적을 공격하고 내 체력을 회복해요.',10,6,'holy','cast'],
  darkBind:['그림자 속박','그림자 고리로 주변 적을 묶고 피해를 줘요.',13,6,'prison','raise'],
@@ -13958,19 +14004,259 @@ function specOrb(o){shot({kind:'orb',col:glowCol(),trail:glowCol(),size:1.5,spee
 function specLater(t,fn){const c=CUR,j=S.job;later(t,()=>{if(started&&!player.dead&&CUR===c&&S.job===j)fn();});}
 function specZone(col,r,cycles,interval,m,stun=0){const [x,z]=aimAt(8);addFx(ringGeo,col,x,.08,z,0,cycles*interval,r,r+.2,.6);for(let i=0;i<cycles;i++)specLater(i*interval,()=>specPulse(x,z,r,m,col,{stun}));}
 const specUnits=new Set();
-const DGR_SUMMON_CAP=2;
-const DGR_SUMMON_TYPES={summonWisp:['wisp'],summonGuardian:['guardian'],summonPack:['packWisp','packShade'],summonCircle:['sentinel'],summonTitan:['titan']};
+/* DGR_SPIRIT_BOND65 — one persistent forest familiar; mage summons keep their existing
+   short-lived 2-unit cap. Pet states are runtime-only and tied to player/context identity. */
+let dgrSpiritBond=null,dgrSpiritDeathManual=null;
+const dgrPetStates=new Map(),dgrSpiritBolts=new Set();
+const DGR_SPIRIT_INTERVAL=2.55,DGR_SPIRIT_LEASH=6.0,DGR_SPIRIT_R=0.38;
+const DGR_PET_NAME={bond:'빛의 정령',wisp:'빛의 정령',guardian:'수호 골렘',packWisp:'별빛 정령',packShade:'그림자 정령',sentinel:'수호석',titan:'거대 정령'};
+function dgrPetValid(p){return !!p&&dgrPetStates.get(p.root)===p&&p.hp>0&&started&&!player.dead&&!inTown&&!fadeBusy&&specSameContext(p.context)}
+function dgrPetActive(){return [...dgrPetStates.values()].filter(dgrPetValid);}
+function dgrPetRegister(root,kind,ratio,r,height){
+ const max=Math.max(12,Math.round(stat.maxHp()*ratio)),bar=makeBar('dgrPetBar',DGR_PET_NAME[kind]||'소환 정령');
+ const p={root,kind,context:specContext(),hp:max,max,r,height,bar,inv:0,flash:0,target:null,attackCd:0};
+ root.userData.dgrPet=p;bar.el.style.display='none';dgrPetStates.set(root,p);return p;
+}
+function dgrPetUnregister(root){const p=dgrPetStates.get(root);if(!p)return;p.bar.el.remove();dgrPetStates.delete(root);delete root.userData.dgrPet;}
+function dgrSpiritClearBolts(){
+ for(const q of dgrSpiritBolts){scene.remove(q.mesh);q.mesh.geometry.dispose();q.mesh.material.dispose();}
+ dgrSpiritBolts.clear();
+}
+function dgrSpiritRelease(dead=false){
+ const p=dgrSpiritBond;if(!p)return;
+ dgrSpiritBond=null;dgrPetUnregister(p.root);scene.remove(p.root);
+ p.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
+ dgrSpiritClearBolts();
+ if(dead){dgrSpiritDeathManual=activeId;skCd.spiritSeed=Math.max(skCd.spiritSeed||0,18);message('빛의 정령이 소멸했습니다. 18초 후 직접 다시 소환하세요.','info',2.7);}
+}
+function dgrPetHurt(p,dmg,from){
+ if(!dgrPetValid(p)||p.inv>0)return false;
+ const damage=Math.max(1,Math.round(dmg*.95));p.hp=Math.max(0,p.hp-damage);p.inv=.28;p.flash=.22;
+ popup('-'+damage,'hurt',p.root.position.x,p.height+.2,p.root.position.z,.6,18);
+ if(p.hp<=0){
+  const {x,z}=p.root.position;for(let i=0;i<8;i++)glow.spawn({x,y:.5,z,vx:rand(-1,1),vy:rand(.3,2),vz:rand(-1,1),g:0,s:.07,life:.45,col:0x86dcb1});
+  if(p===dgrSpiritBond)dgrSpiritRelease(true);else {const cfg=DGR_SUMMONER_PROFILE[p.kind];if(cfg){skCd[cfg.id]=Math.max(12,skCd[cfg.id]||0);dgrSummonDeathLock=4;dgrSummonDeathContext=specContext();}releaseSpecUnit(p.root);}
+ }
+ return true;
+}
+function dgrPetHeal(p,ratio){if(!dgrPetValid(p))return false;const n=Math.min(p.max-p.hp,Math.round(p.max*ratio));if(n<=0)return false;p.hp+=n;popup('+'+n,'heal',p.root.position.x,p.height+.25,p.root.position.z,.6,18);return true;}
+function dgrPetPrune(){
+ if(dgrSpiritBond&&(!dgrPetValid(dgrSpiritBond)||CUR!=='archer'||S.job!=='spirit'||!skillList().includes('spiritSeed')))dgrSpiritRelease(false);
+ for(const p of [...dgrPetStates.values()])if(p!==dgrSpiritBond&&!dgrPetValid(p))releaseSpecUnit(p.root);
+ if(!dgrSpiritBond&&dgrSpiritBolts.size)dgrSpiritClearBolts();
+}
+function dgrPetTick(dt){
+ dgrPetPrune();for(const p of dgrPetActive()){p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);}
+}
+function dgrPetBars(){
+ for(const p of dgrPetStates.values()){
+  const q=p.root.position;placeBar(p.bar,q.x,p.height+.15,q.z,p.hp,p.max,dgrPetValid(p));
+ }
+}
+function dgrSpiritCanSummon(){return !inTown&&!fadeBusy&&!player.dead&&CUR==='archer'&&S.job==='spirit'&&!dgrSpiritBond;}
+function dgrSpiritNeedsSummon(){return dgrSpiritCanSummon()&&dgrSpiritDeathManual!==activeId;}
+function dgrSpiritSafeSpot(out,px,pz,r=.28){
+ // Existing field and dungeon collision, no modifications to terrain or the player's position.
+ out.set(px,0,pz);collide(out,r);
+ for(let pass=0;pass<2;pass++)for(const e of enemies){
+  if(!e.alive||!e.h?.root?.visible)continue;const [x,z]=ctr(e),dx=out.x-x,dz=out.z-z,D=Math.hypot(dx,dz),m=e.r+r+.06;
+  if(D<m){const a=D>.005?Math.atan2(dx,dz):player.face+Math.PI;out.x=x+Math.sin(a)*m;out.z=z+Math.cos(a)*m;collide(out,r);}
+ }
+ return out;
+}
+function dgrSpiritFollowPoint(){
+ const P=player,a=P.face,fx=Math.sin(a),fz=Math.cos(a),x=P.pos.x-fx*1.55+Math.cos(a)*.70,z=P.pos.z-fz*1.55-Math.sin(a)*.70;
+ const spot=dgrSpiritSafeSpot(new THREE.Vector3(),x,z,DGR_SPIRIT_R);
+ // Tight corners may place the chosen point inside the owner's silhouette: try the other side.
+ if(spot.distanceTo(P.pos)<.92)dgrSpiritSafeSpot(spot,P.pos.x-fx*1.25-Math.cos(a)*.75,P.pos.z-fz*1.25+Math.sin(a)*.75,DGR_SPIRIT_R);
+ return spot;
+}
+function dgrSpiritSummon(){
+ if(!dgrSpiritCanSummon())return false;
+ const unit=new THREE.Group(),visual=new THREE.Group();unit.name='DGR_FOREST_FAMILIAR';unit.add(visual);
+ const wingL=new THREE.Group(),wingR=new THREE.Group(),tail=new THREE.Group();
+ const colors={body:0x355c51,leaf:0x7aaf8d,edge:0xc9ebad,core:0x86f4d1,dark:0x203431,gold:0xe0c07a};
+ function shape(parent,geo,color,pos,scale,rotation=[0,0,0],emit=.05){
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:emit,flatShading:true}));
+  m.position.fromArray(pos);m.scale.fromArray(scale);m.rotation.set(...rotation);m.castShadow=false;parent.add(m);return m;
+ }
+ const oct=(g,c,p,s,r=[],em=.05)=>shape(g,new THREE.OctahedronGeometry(.5),c,p,s,r.length?r:[0,0,0],em);
+ const ico=(g,c,p,s,r=[],em=.05)=>shape(g,new THREE.IcosahedronGeometry(.5,0),c,p,s,r.length?r:[0,0,0],em);
+ // An original slender woodland guardian, leaf mask, antler branch points and petal wings.
+ ico(visual,colors.body,[0,.80,0],[.44,.64,.29]);ico(visual,colors.dark,[0,1.15,.04],[.43,.43,.36]);
+ oct(visual,colors.leaf,[0,.94,.13],[.30,.49,.17],[0,0,.09]);
+ oct(visual,colors.core,[0,.86,.23],[.145,.22,.095],[],.58);
+ for(const side of [-1,1]){
+  ico(visual,colors.leaf,[side*.18,1.25,.015],[.20,.24,.26],[0,side*.22,side*.25]);
+  oct(visual,colors.edge,[side*.23,1.47,-.005],[.11,.39,.11],[0,0,side*-.40],.12);
+  oct(visual,colors.gold,[side*.34,1.53,-.02],[.085,.21,.08],[0,0,side*.38],.10);
+  oct(visual,colors.dark,[side*.095,1.18,.205],[.125,.085,.05],[0,0,side*.22]);
+  oct(visual,colors.core,[side*.095,1.182,.238],[.058,.032,.025],[0,0,side*.22],.65);
+  const wing=side<0?wingL:wingR;wing.position.set(side*.13,.97,-.04);visual.add(wing);
+  oct(wing,colors.leaf,[side*.22,.015,-.05],[.31,.55,.09],[0,side*.25,-side*.6]);
+  oct(wing,colors.edge,[side*.32,-.19,-.075],[.23,.49,.09],[0,side*.25,-side*.8],.09);
+  oct(wing,colors.body,[side*.10,-.33,.01],[.17,.35,.11],[0,0,side*.25]);
+ }
+ tail.position.set(0,.55,-.05);visual.add(tail);
+ for(let i=0;i<3;i++)oct(tail,i%2?colors.leaf:colors.body,[(i%2?.055:-.045),-.14-i*.15,-i*.045],[.19-i*.03,.38-i*.04,.17-i*.02],[.28,0,i%2?.15:-.12]);
+ const spot=dgrSpiritFollowPoint();unit.position.set(spot.x,GH(spot.x,spot.z),spot.z);unit.rotation.y=player.face;scene.add(unit);
+ const p=dgrPetRegister(unit,'bond',.30,DGR_SPIRIT_R,1.65);p.visual=visual;p.wings=[wingL,wingR];p.tail=tail;p.phase=0;p.attackCd=.5;p.lastPos=player.pos.clone();dgrSpiritBond=p;dgrSpiritDeathManual=null;
+ column(unit.position.x,unit.position.z,0x91f0c1,.3);message('빛의 정령이 동행합니다.','lv',1.8);return true;
+}
+function dgrSpiritEnemy(p,range=6.0){
+ if(!dgrPetValid(p))return null;
+ const valid=e=>{
+  if(!e||e.fieldMerchant||!enemies.includes(e)||!e.alive||!e.h?.root?.visible||e.appear<.75)return false;
+  const [x,z]=ctr(e),P=player.pos,U=p.root.position;
+  return Math.hypot(x-P.x,z-P.z)-e.r<=DGR_SPIRIT_LEASH&&Math.hypot(x-U.x,z-U.z)-e.r<=range&&dgrEnemyRayClear(U.x,U.z,x,z,!!inDungeon);
+ };
+ if(valid(player.target))return player.target;
+ let best=null,bd=Infinity;for(const e of enemies)if(valid(e)){const [x,z]=ctr(e),d=Math.hypot(x-p.root.position.x,z-p.root.position.z)-e.r;if(d<bd){best=e;bd=d;}}
+ return best;
+}
+function dgrSpiritBolt(p,e,mul,stun=0){
+ if(!dgrPetValid(p)||!e?.alive||e.fieldMerchant||dgrSpiritBolts.size>=3)return false;
+ const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.115),new THREE.MeshBasicMaterial({color:0xa4ffcb}));
+ mesh.position.copy(p.root.position);mesh.position.y+=.93+p.visual.position.y;scene.add(mesh);
+ dgrSpiritBolts.add({mesh,p,e,mul,stun,age:0});p.target=e;p.cast=.4;
+ return true;
+}
+function dgrSpiritBoltClear(q){scene.remove(q.mesh);q.mesh.geometry.dispose();q.mesh.material.dispose();dgrSpiritBolts.delete(q);}
+function dgrSpiritUpdate(dt){
+ const p=dgrSpiritBond;if(!dgrPetValid(p))return;
+ const U=p.root,P=player.pos,goal=dgrSpiritFollowPoint(),d=Math.hypot(goal.x-U.position.x,goal.z-U.position.z);
+ const next=new THREE.Vector3();let travel=0;
+ if(d>5.6){U.position.copy(goal);}else if(d>.065){
+  const t=Math.min(d,Math.max(2.1,4.7*stat.move())*dt,Math.max(.06,d*.14));next.copy(U.position).lerp(goal,t/d);dgrSpiritSafeSpot(next,next.x,next.z,p.r);travel=Math.hypot(next.x-U.position.x,next.z-U.position.z);U.position.copy(next);
+ }
+ U.position.y=GH(U.position.x,U.position.z);p.phase+=dt;p.cast=Math.max(0,(p.cast||0)-dt);
+ const e=dgrSpiritEnemy(p);p.target=e;const [tx,tz]=e?ctr(e):[goal.x+(P.x-goal.x)*.5,goal.z+(P.z-goal.z)*.5];
+ U.rotation.y=angLerp(U.rotation.y,Math.atan2(tx-U.position.x,tz-U.position.z),1-Math.exp(-dt*9));
+ p.visual.position.y=Math.sin(p.phase*4.4)*.048+Math.min(.08,travel*1.3);
+ p.visual.scale.setScalar(1+Math.sin(Math.min(1,p.cast/.4)*Math.PI)*.09);p.wings[0].rotation.z=.12*Math.sin(p.phase*4.8)-p.cast*.30;p.wings[1].rotation.z=-.12*Math.sin(p.phase*4.8)+p.cast*.30;p.tail.rotation.x=.17*Math.sin(p.phase*4.3);
+ p.attackCd=Math.max(0,p.attackCd-dt);
+ if(e&&p.attackCd<=0&&dgrSpiritBolt(p,e,.43*Math.min(1.32,1+.04*(Math.max(1,skLv('spiritSeed'))-1))*dgrDmgCurve(DGR_SPIRIT_PET_CURVE)))p.attackCd=DGR_SPIRIT_INTERVAL*dgrDmgCurve([.57,1,1]);
+ for(const q of [...dgrSpiritBolts]){
+  q.age+=dt;const target=q.e,[x,z]=target?.alive?ctr(target):[0,0],m=q.mesh.position,goal=new THREE.Vector3(x,GH(x,z)+Math.min(1.4,target?.h?.height*.45||.7),z);
+  if(!dgrPetValid(q.p)||!target?.alive||target.fieldMerchant||!enemies.includes(target)||q.age>1.3||Math.hypot(x-P.x,z-P.z)-target.r>DGR_SPIRIT_LEASH+.8||!dgrEnemyRayClear(m.x,m.z,x,z,!!inDungeon)){dgrSpiritBoltClear(q);continue;}
+  const dist=m.distanceTo(goal);if(dist<=Math.max(.25,13*dt)){
+   playerHit(target,stat.atk()*q.mul,q.p.root.position,false,false);if(q.stun)dgrApplySkillStun(target,q.stun);
+   dgrSpiritBoltClear(q);continue;
+  }
+  m.lerp(goal,Math.min(1,13*dt/dist));q.mesh.rotation.y+=dt*5;if(Math.random()<dt*18)glow.spawn({abs:1,x:m.x,y:m.y,z:m.z,g:0,s:.05,life:.18,col:0x8ce8bd});
+ }
+}
+// Enemy's normal attack may choose a nearby, visibly engaged pet only if the player
+// is significantly farther away; bosses always aim their main attacks at the player.
+function dgrPetTarget(e){
+ if(e.K?.boss||!started||player.dead||inTown)return null;
+ if(e.bite>=0)return dgrPetValid(e.dgrPetBite)?e.dgrPetBite:null;
+ if(e.state==='cast'||e.state==='spit')return dgrPetValid(e.dgrPetCast)?e.dgrPetCast:null;
+ if(e.state!=='chase')return null;
+ const [x,z]=ctr(e),P=player.pos,playerD=Math.hypot(x-P.x,z-P.z);let best=null,bd=playerD-.85;
+ for(const p of dgrPetActive()){
+  const U=p.root.position,D=Math.hypot(x-U.x,z-U.z);
+  if(Math.hypot(U.x-P.x,U.z-P.z)>4.7||D>3.5+e.r||D>=bd||!dgrEnemyRayClear(x,z,U.x,U.z,!!inDungeon))continue;
+  // Familiar attacks can draw a normal enemy's attention; stationary mage minions
+  // are vulnerable during their short attack duration, but cannot pull remote foes.
+  if(p.kind==='bond'&&p.target!==e&&D>1.65+e.r)continue;
+  best=p;bd=D;
+ }
+ return best;
+}
+function dgrPetProjectileHit(ax,az,bx,bz,dun,dmg,from,r=.20){
+ let best=null,dist=Infinity;
+ for(const p of dgrPetActive()){
+  const u=p.root.position,x=dun?u.x:nearV(u.x,bx),z=dun?u.z:nearV(u.z,bz);
+  if(segDist(x,z,ax,az,bx,bz)>=p.r+r)continue;
+  const d=Math.hypot(x-ax,z-az);if(d<dist){dist=d;best=p;}
+ }
+ return best?dgrPetHurt(best,dmg,from):false;
+}
+
+/* DGR_SUMMONER_BOND_OVERHAUL65 — three mortal summon species, two concurrent,
+   long enough for a real support buff and heal. Stat/gear damage scaling remains on player. */
+const DGR_SUMMONER_PROFILE=Object.freeze({
+ wisp:{id:'summonWisp',life:25,interval:2.35,base:.90,range:5.3,move:4.4,hp:.22},
+ guardian:{id:'summonGuardian',life:35,interval:3.0,base:.40,range:2.3,move:3.3,hp:.45},
+ titan:{id:'summonTitan',life:30,interval:3.45,base:1.00,range:2.8,move:2.7,hp:.38}
+});
+let dgrSummonDeathLock=0,dgrSummonDeathContext=null;
+const DGR_SUMMONER_HERO_HIT=.55,DGR_SUMMONER_HASTE=1.30,DGR_SUMMONER_MOVE=1.25,DGR_SUMMONER_BUFF_TIME=6;
+function dgrSummonerPetPower(p){return (1+Math.min(.45,.05*(Math.max(1,skLv(DGR_SUMMONER_PROFILE[p.kind].id))-1)))*dgrDmgCurve(DGR_SUMMON_PET_CURVE);}
+function dgrSummonerLive(){return dgrPetActive().filter(p=>Object.hasOwn(DGR_SUMMONER_PROFILE,p.kind));}
+function dgrSummonerEnemy(p,range,from=p.root.position){
+ let best=null,dist=Infinity;const P=player.pos;
+ for(const e of enemies){
+  if(!e.alive||!e.h?.root?.visible||e.fieldMerchant||e.appear<.75)continue;
+  const [x,z]=ctr(e),d=Math.hypot(x-from.x,z-from.z)-e.r;
+  if(d>range||Math.hypot(x-P.x,z-P.z)-e.r>6.7||!dgrEnemyRayClear(from.x,from.z,x,z,!!inDungeon))continue;
+  if(e===player.target)return e;
+  if(d<dist){dist=d;best=e;}
+ }
+ return best;
+}
+function dgrSummonerFormation(i){
+ const P=player,a=P.face,spots=[[-1.05,1.45],[1.05,1.45],[0,2.65]],[side,back]=spots[Math.min(2,i)];
+ return dgrSpiritSafeSpot(new THREE.Vector3(),P.pos.x-Math.sin(a)*back+Math.cos(a)*side,P.pos.z-Math.cos(a)*back-Math.sin(a)*side,.34);
+}
+function dgrSummonerAttack(p,e){
+ const cfg=DGR_SUMMONER_PROFILE[p.kind],at=stat.atk()*cfg.base*dgrSummonerPetPower(p),U=p.root.position,[x,z]=ctr(e);
+ p.cast=.37;p.target=e;
+ // Actual attack event, no player pose or damage stat mutation.
+ if(p.kind==='wisp'){
+  playerHit(e,at,U,false,false);
+  for(let j=0;j<9;j++){const t=j/8;glow.spawn({x:lerp(U.x,x,t),y:.8+.15*Math.sin(t*Math.PI),z:lerp(U.z,z,t),g:0,s:.07,life:.22,col:0xa7efff});}
+ }else{
+  playerHit(e,at,U,p.kind==='titan',false);
+  addFx(ringGeo,p.kind==='titan'?0xecd097:0x8bc7d6,U.x,.1,U.z,0,.35,.4,cfg.range,.78);
+  // One hit on one monster per action keeps the sustained DPS bounded.
+  for(let j=0;j<8;j++)glow.spawn({x:x+rand(-.5,.5),y:.25,z:z+rand(-.5,.5),vx:rand(-1,1),vy:rand(.6,2.4),vz:rand(-1,1),g:6,s:.07,life:.3,col:0xe9d4a1});
+ }
+}
+function dgrSummonerTick(dt){
+ if(dgrSummonDeathContext&&!specSameContext(dgrSummonDeathContext)){dgrSummonDeathLock=0;dgrSummonDeathContext=null;}else dgrSummonDeathLock=Math.max(0,dgrSummonDeathLock-dt);
+ const rows=dgrSummonerLive();
+ rows.forEach((p,i)=>{
+  const cfg=DGR_SUMMONER_PROFILE[p.kind],U=p.root.position,P=player.pos;
+  if((p.life=(p.life||0)-dt)<=0){releaseSpecUnit(p.root);return;}
+  p.cast=Math.max(0,(p.cast||0)-dt);p.haste=Math.max(0,(p.haste||0)-dt);
+  const boosted=p.haste>0,form=dgrSummonerFormation(i);
+  let e=dgrSummonerEnemy(p,Math.max(cfg.range,5),U),close=e?dgrSummonerEnemy(p,cfg.range,U):null;
+  let goal=form;
+  // Short local pursuit only. Never pull monster or companion far from owner.
+  if(e&&!close&&Math.hypot(U.x-P.x,U.z-P.z)<4.5){
+   const [x,z]=ctr(e),dir=new THREE.Vector3(U.x-x,0,U.z-z).normalize();goal=dgrSpiritSafeSpot(new THREE.Vector3(),x+dir.x*(e.r+1.0),z+dir.z*(e.r+1.0),p.r);
+   if(Math.hypot(goal.x-P.x,goal.z-P.z)>4.8)goal=form;
+  }else if(close&&Math.hypot(U.x-P.x,U.z-P.z)<4.8)goal=U;
+  const D=Math.hypot(goal.x-U.x,goal.z-U.z);if(D>6.2){U.copy(form);}else if(D>.055){const step=Math.min(D,cfg.move*(boosted?DGR_SUMMONER_MOVE:1)*dt);const q=new THREE.Vector3().copy(U).lerp(goal,step/D);dgrSpiritSafeSpot(q,q.x,q.z,p.r);U.copy(q);}
+  // Avoid visually occupying the same slot as another summoned unit.
+  for(const other of rows){if(other===p||!dgrPetValid(other))continue;const Q=other.root.position,dx=U.x-Q.x,dz=U.z-Q.z,dist=Math.hypot(dx,dz),gap=p.r+other.r+.13;if(dist<gap){const a=dist>.001?Math.atan2(dx,dz):player.face+(i?1:-1)*Math.PI/2;dgrSpiritSafeSpot(U,Q.x+Math.sin(a)*gap,Q.z+Math.cos(a)*gap,p.r);}}
+  U.y=GH(U.x,U.z);close=dgrSummonerEnemy(p,cfg.range,U);p.target=close||e;
+  const aim=close?ctr(close):[P.x,P.z];p.root.rotation.y=angLerp(p.root.rotation.y,Math.atan2(aim[0]-U.x,aim[1]-U.z),1-Math.exp(-dt*9));
+  p.attackCd=Math.max(0,p.attackCd-dt*(boosted?DGR_SUMMONER_HASTE:1));
+  if(close&&p.attackCd<=0){dgrSummonerAttack(p,close);p.attackCd=cfg.interval;}
+  const visual=p.root.userData.visual;if(visual){visual.scale.setScalar(1+.10*Math.sin(Math.PI*Math.min(1,p.cast/.37)));if(boosted&&Math.random()<dt*5)glow.spawn({x:U.x+rand(-.2,.2),y:.6,z:U.z+rand(-.2,.2),g:0,vy:.5,s:.05,life:.3,col:0xe7dd99});}
+ });
+}
+
+const DGR_SUMMON_CAP=3; // All three distinct species may coexist.
+const DGR_SUMMON_TYPES={summonWisp:['wisp'],summonGuardian:['guardian'],summonTitan:['titan']};
 function specContext(){return [activeId,CUR,S.job,zoneNow(),inDungeon,inTown];}
 function specSameContext(q){const now=specContext();return q?.every((v,i)=>v===now[i]);}
 function pruneSpecUnits(){for(const o of [...specUnits])if(!started||player.dead||inTown||!specSameContext(o.userData.specContext))releaseSpecUnit(o);}
 function canSummonSkill(id){
- const kinds=DGR_SUMMON_TYPES[id];if(!kinds)return true;
+ if(id==='spiritSeed'){dgrPetPrune();return dgrSpiritCanSummon();}
+ if(id==='spiritGale')return dgrPetValid(dgrSpiritBond)&&!!dgrSpiritEnemy(dgrSpiritBond);
+ if(id==='summonPack')return dgrSummonerLive().some(p=>!(p.haste>0));
+ if(id==='summonCircle')return dgrSummonerLive().some(p=>p.hp<p.max);
+ const kinds=DGR_SUMMON_TYPES[id];if(!kinds)return true;if(inTown||fadeBusy||dgrSummonDeathLock>0&&specSameContext(dgrSummonDeathContext))return false;
  pruneSpecUnits();
  return kinds.length+specUnits.size<=DGR_SUMMON_CAP && ![...specUnits].some(o=>kinds.includes(o.userData.specKind));
 }
 
-function releaseSpecUnit(o){if(!specUnits.delete(o))return;scene.remove(o);o.traverse(n=>{if(n.isMesh){n.material.dispose();if(n.geometry!==orbGeoS)n.geometry.dispose();}});}
-function clearSpecUnits(){for(const o of [...specUnits])releaseSpecUnit(o);}
+function releaseSpecUnit(o){if(!specUnits.delete(o))return;dgrPetUnregister(o);scene.remove(o);o.traverse(n=>{if(n.isMesh){n.material.dispose();if(n.geometry!==orbGeoS)n.geometry.dispose();}});}
+function clearSpecUnits(){for(const o of [...specUnits])releaseSpecUnit(o);dgrSpiritRelease(false);dgrSummonDeathLock=0;dgrSummonDeathContext=null;}
 window.addEventListener('pagehide',clearSpecUnits);
 
 function specSummon(kind,x,z,cycles,interval,m,rad,size=1){
@@ -14018,15 +14304,15 @@ function specSummon(kind,x,z,cycles,interval,m,rad,size=1){
   }
   if(!low)make(new THREE.BoxGeometry(.28,.12,.045),trim,0,.55,.47,.3);
  }
- unit.position.set(x,GH(x,z),z);unit.scale.setScalar(size);scene.add(unit);specUnits.add(unit);column(x,z,col,.4);
- for(let i=0;i<cycles;i++)specLater(i*interval,()=>{if(!specUnits.has(unit)||!specSameContext(unit.userData.specContext)||player.dead||inTown)return;const near=nearest(8,unit.position),[tx,tz]=near?ctr(near):[x,z];if(orb){column(tx,tz,col,.23);specPulse(tx,tz,rad,m,col);}else specPulse(x,z,rad,m,col,{heavy:true,stun:.3});unit.rotation.y+=.6;});
- later(cycles*interval+.5,()=>releaseSpecUnit(unit));
+ unit.position.set(x,GH(x,z),z);unit.scale.setScalar(size);scene.add(unit);specUnits.add(unit);
+ const cfg=DGR_SUMMONER_PROFILE[kind];if(!cfg){releaseSpecUnit(unit);return false;}
+ const p=dgrPetRegister(unit,kind,cfg.hp,Math.min(.75,.31*size),size*(kind==='titan'?1.75:1.45));p.life=cfg.life;p.attackCd=.6;p.haste=0;const pos=dgrSummonerFormation(specUnits.size-1);unit.position.set(pos.x,GH(pos.x,pos.z),pos.z);column(pos.x,pos.z,col,.4);return true;
 }
 const SPEC_CAST={
  archComet(){const [x,z]=aimAt(9);column(x,z,0xff9b45,.5);specPulse(x,z,3.1,3.1,0xffa45f,{heavy:true});specLater(.35,()=>{column(x,z,0x98ddff,.5);specPulse(x,z,3.1,3,0x98ddff,{stun:.6});});},
- spiritSeed(){specOrb({target:nearest(8),size:1.5,mul:3,splash:1.5,stun:.8,col:0x89f4b7});},
- spiritGale(){const P=player,t=faceNear(8),a=P.face;for(const d of [-.32,0,.32])specOrb({a:a+d,home:false,pierce:true,col:0xb2fff1,size:1.9,mul:d===0?2.4:1.6,speed:15});},
- spiritHeal(){specHeal(.22);player.shieldT=Math.max(player.shieldT,2.5);specPulse(player.pos.x,player.pos.z,2.6,1.1,0x8df4a8);},
+ spiritSeed(){dgrSpiritSummon();},
+ spiritGale(){const p=dgrSpiritBond,e=dgrSpiritEnemy(p);if(p&&e)dgrSpiritBolt(p,e,2.25*curSkMul,.35);},
+ spiritHeal(){specHeal(.22);dgrPetHeal(dgrSpiritBond,.12);player.shieldT=Math.max(player.shieldT,2.5);specPulse(player.pos.x,player.pos.z,2.6,1.1,0x8df4a8);},
  spiritFrost(){specZone(0x8ef0d9,3.2,5,.6,1.25,.45);},
  spiritBloom(){specZone(0xb4ff95,4.2,5,.45,2.8,.25);},
  gunPierce(){shot({target:nearest(10),home:false,pierce:true,size:.75,speed:42,range:12,mul:3,col:0xffe1a1,trail:0xffd040,heavy:true});SFX.gun(true);},
@@ -14036,8 +14322,8 @@ const SPEC_CAST={
  gunBarrage(){const [x,z]=aimAt(9);for(let i=0;i<8;i++)specLater(i*.19,()=>{for(let j=0;j<3;j++)fall(x+rand(-3,3),z+rand(-3,3),0xffd79a);specPulse(x,z,3.8,1.7,0xffb85a);SFX.gun(false);});},
  summonWisp(){const P=player;specSummon('wisp',P.pos.x+.9,P.pos.z+.6,3,.55,1.5,1.2,.85);},
  summonGuardian(){const P=player,[x,z]=aimAt(6,2);P.shieldT=Math.max(P.shieldT,3);specSummon('guardian',x,z,2,.8,3.2,2.5,1.1);},
- summonPack(){const P=player;for(let i=0;i<2;i++){const a=i*Math.PI;specSummon(i?'packShade':'packWisp',P.pos.x+Math.sin(a)*1.5,P.pos.z+Math.cos(a)*1.5,2,.8,1.7,1.3,.8);}},
- summonCircle(){const [x,z]=aimAt(8);specSummon('sentinel',x,z,5,.55,1.65,3.2,1.25);},
+ summonPack(){for(const p of dgrSummonerLive())p.haste=DGR_SUMMONER_BUFF_TIME;},
+ summonCircle(){for(const p of dgrSummonerLive())dgrPetHeal(p,.30);},
  summonTitan(){const [x,z]=aimAt(8);specSummon('titan',x,z,3,.9,4.6,4.3,2.1);},
  darkBolt(){specOrb({target:nearest(9),size:1.85,mul:2.5,splash:1.9,col:0xb56aff,heavy:true});},
  darkDrain(){const t=nearest(7),[x,z]=t?ctr(t):[player.pos.x,player.pos.z];const n=hitArea(x,z,2.2,2.2);if(n)specHeal(.16);column(x,z,0xa05bff,.35);addFx(ringGeo,0xb36aff,x,.08,z,0,.4,.4,2.6,.8);},
@@ -14240,7 +14526,7 @@ function castSkill(id) {
   return true;
 }
 function updateSkills(dt) {
-  const P = player;pruneSpecUnits();
+  const P = player;pruneSpecUnits();dgrPetTick(dt);dgrSummonerTick(dt);
   for (const k in skCd) skCd[k] = Math.max(0, skCd[k] - dt);
   for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; curSkMul = timers[i].m || 1;jobLegacyFxId=timers[i].vfx||null;timers.splice(i, 1);try{f();}finally{curSkMul=1;jobLegacyFxId=null;} } }
   for (let i = projs.length - 1; i >= 0; i--) {
@@ -14257,9 +14543,9 @@ function updateSkills(dt) {
     } else if (q.kind === 'shot') {
       if(q.tg?.fieldMerchant&&!combatAuto&&!q.merchantManual)q.tg=null;
       if (q.tg && q.tg.alive && !q.pierce) { const [cx, cz] = ctr(q.tg); tmp.set(cx - q.m.position.x, 0, cz - q.m.position.z); const d = tmp.length(); if (d > .01) q.v.copy(tmp.multiplyScalar(q.sp / d)); }
-      { const g0 = GH(q.m.position.x, q.m.position.z); q.m.position.addScaledVector(q.v, dt); q.m.position.y += GH(q.m.position.x, q.m.position.z) - g0; } q.m.rotation.y = Math.atan2(q.v.x, q.v.z); if (q.sk === 'orb') q.m.rotation.x += dt * 9;
+      if(q.gunSweep)dgrGunSweepAdvance(q,dt);else { const g0 = GH(q.m.position.x, q.m.position.z); q.m.position.addScaledVector(q.v, dt); q.m.position.y += GH(q.m.position.x, q.m.position.z) - g0; } q.m.rotation.y = Math.atan2(q.v.x, q.v.z); if (q.sk === 'orb') q.m.rotation.x += dt * 9;
       if (Math.random() < (q.sk === 'orb' ? .9 : .6)) glow.spawn({ abs: 1, x: q.m.position.x, y: q.m.position.y, z: q.m.position.z, g: 0, s: (q.sk === 'orb' ? rand(.08, .13) : .05) * q.m.scale.x, life: .18, col: q.trail });
-      for (const e of combatTargets(q.merchantManual)) { if (!e.alive || q.hit.has(e)) continue; const [cx, cz] = ctr(e); if (Math.hypot(cx - q.m.position.x, cz - q.m.position.z) < e.r + .35) { q.hit.add(e); shotHit(q, e); if (!q.pierce) { q.t = q.dur; break; } } }
+      if(!q.gunSweep)for (const e of combatTargets(q.merchantManual)) { if (!e.alive || q.hit.has(e)) continue; const [cx, cz] = ctr(e); if (Math.hypot(cx - q.m.position.x, cz - q.m.position.z) < e.r + .35) { q.hit.add(e); shotHit(q, e); if (!q.pierce) { q.t = q.dur; break; } } }
     } else if (q.kind === 'fall') { q.m.position.y = lerp(q.y0, .1, k); if (k >= 1) for (let j = 0; j < 3; j++) debris.spawn({ x: q.m.position.x, y: .1, z: q.m.position.z, vx: rand(-1, 1), vy: rand(1, 2), vz: rand(-1, 1), s: .06, life: .4, col: 0x7a5933 }); }
     else if (q.kind === 'col') { q.m.material.opacity = .95 * (1 - k); q.m.scale.set(1 - k * .7, 1, 1 - k * .7); }
     else if (q.kind === 'streak') { q.m.material.opacity = .9 * (1 - k); q.m.scale.y = q.m.scale.z = 1 - k * .5; q.m.position.x += dt * .8; }
@@ -14273,7 +14559,7 @@ function updateSkills(dt) {
         for (let j = 0; j < 20; j++) glow.spawn({ x: q.tx, y: .4, z: q.tz, vx: rand(-6, 6), vy: rand(2, 6), vz: rand(-6, 6), g: 8, s: rand(.08, .16), life: rand(.3, .6), col: 0xffb040 });
       }
     }
-    if (k >= 1) { scene.remove(q.m); q.m.material.dispose(); projs.splice(i, 1); }
+    if (k >= 1 || q.gunSweep&&q.t>=q.dur) { scene.remove(q.m); q.m.material.dispose(); projs.splice(i, 1); }
   }
   curSkMul = 1;jobLegacyFxId=null;
   SKB.cry = Math.max(0, SKB.cry - dt); SKB.foc = Math.max(0, SKB.foc - dt);
@@ -14309,12 +14595,13 @@ function updateSkills(dt) {
   P.shieldT = Math.max(0, P.shieldT - dt); P.aegisT = Math.max(0, P.aegisT - dt); P.spinT = Math.max(0, P.spinT - dt);
   bubble.visible = P.shieldT > 0 || P.aegisT > 0 || P.fortT > 0;
   if (bubble.visible) { bubble.position.set(P.pos.x, 1, P.pos.z); bubble.material.color.setHex(P.aegisT > 0 ? 0xfff1a0 : 0xd9b24a); bubble.material.opacity = (P.aegisT > 0 ? .32 : .18) + Math.sin(time * 10) * .05; }
+  dgrSpiritUpdate(dt);
   // 자동 사용
   if (combatAuto && S.auto && started && !paused && !P.bowPendingSerial) for (const id of skillList()) {
     if (dgrSkillCdLeft(id) > 0 || skOffId(id)) continue;
     const hpRatio=P.hp/stat.maxHp();
     const nearby=nearest(SK[id].r);
-    const ready=(id==='holy'||id==='spiritHeal') ? (hpRatio<.75 || (hpRatio<.95&&!!nearby))
+    const ready=id==='spiritSeed' ? dgrSpiritNeedsSummon() : id==='summonPack' ? (!!nearby&&dgrSummonerLive().some(p=>!(p.haste>0))) : id==='summonCircle' ? dgrSummonerLive().some(p=>p.hp<p.max*.75) : (id==='holy'||id==='spiritHeal') ? (hpRatio<.75 || (hpRatio<.95&&!!nearby))
       : id==='aegis' ? (hpRatio<=.40&&!!nearby&&!(BUF.god>0)&&!(P.aegisT>0))
       : id==='blades' ? (!!nearby&&!dgrRageActive())
       : id==='fortress' ? (hpRatio<.90&&!!nearby)
@@ -14355,9 +14642,9 @@ const DGR_HUD_SHORT=Object.freeze({
  snipe:'저격',arrowstorm:'천궁',trap:'덫지대',tempest:'회오리',firewall:'불의벽',phoenix:'불사조',prison:'감옥',absolute:'영도',
  pierce:'관통',volley:'연사',rain:'화살비',fan:'부채',boom:'폭발탄',storm:'폭풍',
  fireball:'화염구',blaze:'불꽃',icebolt:'얼음창',nova:'서리폭',blizzard:'눈보라',whirl:'회오리',dash:'질풍',blades:'분노',flame:'검기',thunder:'낙뢰',meteor:'메테오',slam:'대지',holy:'성광',aegis:'신성방',
- archComet:'혜성',spiritSeed:'정령탄',spiritGale:'바람',spiritHeal:'축복',spiritFrost:'물결계',spiritBloom:'심판',
+ archComet:'혜성',spiritSeed:'빛정령',spiritGale:'돌풍',spiritHeal:'축복',spiritFrost:'물결계',spiritBloom:'심판',
  gunPierce:'관통탄',gunBurst:'점사',gunBomb:'폭발탄',gunSnipe:'정밀사',gunBarrage:'포화',
- summonWisp:'빛정령',summonGuardian:'골렘',summonPack:'쌍소환',summonCircle:'결계',summonTitan:'거대령',
+ summonWisp:'빛정령',summonGuardian:'골렘',summonPack:'명령',summonCircle:'회복',summonTitan:'거대령',
  darkBolt:'암흑탄',darkDrain:'흡수',darkBind:'속박',darkMiasma:'저주',darkEclipse:'흑월'
 });
 function dgrHudSkillShort(id){return DGR_HUD_SHORT[id]||Array.from(SK[id].n.split(' ').pop()).slice(0,3).join('');}
@@ -14409,8 +14696,11 @@ function drawSkw() {
   tg($('skwAuto'),S.auto);$('skwAuto').setAttribute('aria-pressed',String(!!S.auto));
   $('skwP').innerHTML = `${hasJob()?JOBS[S.job].names[0]+' 전용 스킬':'기본 스킬 2개 · Lv10/20 · Lv50에 전직'}<br>남은 포인트 <b style="color:#ffd27a">${f}</b> · 10레벨마다 1점 · 최대 ${SK_MAX}레벨`;
   $('skwL').innerHTML = ids.map((id, i) => { const lv = S.sk[i], lock = topLv() < skReq(i);
-    const nx = lv < SK_MAX ? ((id==='blades'||id==='aegis')?'다음 레벨: 대기시간 -3% · 효과 지속시간 유지':`다음 레벨: 위력 +12%, 대기시간 -3%`) : '최고 레벨';
-    return `<div class="shr"><div class="ihd">${SKI[id]}<div><h3 style="color:${lv ? '#ffe3a0' : '#a89a80'}">${SK[id].n} <small>Lv ${lv}/${SK_MAX}</small></h3><p>${SK[id].d}<br>${lock ? `<span style="color:#ff8a7a">Lv ${skReq(i)}부터 배울 수 있어요</span>` : lv ? nx : '포인트 1점으로 배워요'}</p></div></div>
+    const kind=Object.keys(DGR_SUMMONER_PROFILE).find(k=>DGR_SUMMONER_PROFILE[k].id===id);
+    const support=['blades','aegis','fortress','summonPack','summonCircle'].includes(id);
+    const nx=lv>=SK_MAX?'최고 레벨':support?'다음 레벨: 기본 대기시간 -3%p · 효과 유지':kind?'다음 레벨: 소환수 기본 공격 위력 +5%p, 기본 대기시간 -3%p':id==='spiritSeed'?(lv<9?'다음 레벨: 정령 기본 공격 위력 +4%p, 기본 대기시간 -3%p':'다음 레벨: 기본 대기시간 -3%p'):'다음 레벨: 기본 피해 성장 +12%p, 기본 대기시간 -3%p';
+    const actual=!lv||lock?'':kind?`<br><span style="color:#b9ddba">소환수 공격 1회: 내 공격력의 약 ${Math.round(DGR_SUMMONER_PROFILE[kind].base*dgrSummonerPetPower({kind})*100)}% · 치명타 별도</span>`:id==='spiritSeed'?`<br><span style="color:#b9ddba">정령 기본 공격 1회: 내 공격력의 약 ${Math.round(.43*Math.min(1.32,1+.04*(lv-1))*dgrDmgCurve(DGR_SPIRIT_PET_CURVE)*100)}% · 치명타 별도</span>`:support?'':`<br><span style="color:#b9ddba">현재 스킬 피해 성장 ×${skPow(id).toFixed(2)} (스킬 자체 배수 별도)</span>`;
+    return `<div class="shr"><div class="ihd">${SKI[id]}<div><h3 style="color:${lv ? '#ffe3a0' : '#a89a80'}">${SK[id].n} <small>Lv ${lv}/${SK_MAX}</small></h3><p>${SK[id].d}<br>${lock ? `<span style="color:#ff8a7a">Lv ${skReq(i)}부터 배울 수 있어요</span>` : lv ? nx : '포인트 1점으로 배워요'}${actual}</p></div></div>
       <div class="sbt"><button type="button" class="g" data-up="${i}" ${lock || !f || lv >= SK_MAX ? 'disabled' : ''}>${lv ? '+1' : '배우기'}</button>${lv ? `<button type="button" data-off="${i}">${S.skOff[i] ? '자동 꺼짐' : '자동 켜짐'}</button>` : ''}</div></div>`; }).join('');
 }
 function openSkw() { drawSkw(); show('skw'); }
@@ -14566,7 +14856,7 @@ function updatePlayer(dt) {
 function disengageEnemy(e) {
   dgrBossReset(e);if (!e.alive) return;
   if (['chase','wind','charge','spit','cast','slam','recover'].includes(e.state)) e.state='return';
-  e.bite=-1;e.biteHit=false;e.wind=0;e.hitDone=true;e.move=0;
+  e.bite=-1;e.biteHit=false;e.wind=0;e.hitDone=true;e.move=0;e.dgrPetBite=null;e.dgrPetCast=null;
 }
 function disengageEnemies(list=enemies) { for (const e of list) disengageEnemy(e); }
 function clearEnemyWebs() { dgrBossClearAll(enemies);for (const w of webs) scene.remove(w.g); webs.length=0; for(const q of DGR_ENEMY_ROUNDS)scene.remove(q.g);DGR_ENEMY_ROUNDS.length=0; }
@@ -14601,7 +14891,7 @@ function updateEnemy(e, dt) {
   }
   // Compare to the nearest periodic copy before calculating the pursuit direction.
   { const kx = Math.round((P.pos.x - e.pos.x) / WORLD), kz = Math.round((P.pos.z - e.pos.z) / WORLD); if (kx || kz) { e.pos.x += kx * WORLD; e.pos.z += kz * WORLD; } }
-  const [ecx, ecz] = ctr(e), dx = P.pos.x - ecx, dz = P.pos.z - ecz, d = Math.hypot(dx, dz);
+  const [ecx, ecz] = ctr(e), petAim=dgrPetTarget(e),aimPos=petAim?petAim.root.position:P.pos,dx=aimPos.x-ecx,dz=aimPos.z-ecz,d=Math.hypot(dx,dz);
   const hx = nearV(e.zone.x, e.pos.x), hz = nearV(e.zone.z, e.pos.z);
   const homeD = Math.hypot(e.pos.x - hx, e.pos.z - hz);
   const hot=e.zone.hotspot&&activeHotspot;
@@ -14612,8 +14902,8 @@ function updateEnemy(e, dt) {
   if(!canPursue)disengageEnemy(e);
   let vx = 0, vz = 0; e.move = 0;
   e.biteCd -= dt; e.slamCd=(e.slamCd??2)-dt; e.rangedCd=(e.rangedCd??rand(1.2,2.4))-dt; e.st -= dt; e.webCd = (e.webCd ?? rand(.4, 1.4)) - dt;
-  const reach = e.r + P.r + .3;
-  const dun = !!e.zone.dungeon, nav = dun ? dunNav(ecx, ecz, P.pos.x, P.pos.z) : null;
+  const reach = e.r + (petAim?petAim.r:P.r) + .3;
+  const dun = !!e.zone.dungeon, nav = dun ? dunNav(ecx, ecz, aimPos.x, aimPos.z) : null;
   if(e.bossCcLock>0)e.bossCcLock=Math.max(0,e.bossCcLock-dt);
   dgrBossAdvance(e,dt);if(canPursue)dgrMonsterAmbient(e,d);
   if (e.stun > 0) {
@@ -14627,19 +14917,19 @@ function updateEnemy(e, dt) {
       break;
     case 'chase':
       if (!canPursue) { disengageEnemy(e); break; }
-      if (dun && (nav[0] !== P.pos.x || nav[1] !== P.pos.z)) {   // 다른 방에 있으면 통로 입구를 거쳐서 감
+      if (dun && (nav[0] !== aimPos.x || nav[1] !== aimPos.z)) {   // 다른 방에 있으면 통로 입구를 거쳐서 감
         const nx = nav[0] - ecx, nz = nav[1] - ecz, nd = Math.hypot(nx, nz) || 1;
         vx = nx / nd * K.chase; vz = nz / nd * K.chase; e.move = 1; e.face = angLerp(e.face, Math.atan2(nx, nz), 1 - Math.exp(-dt * 10)); break;
       }
       e.face = angLerp(e.face, Math.atan2(dx, dz), 1 - Math.exp(-dt * 10));
       if (e.bite >= 0) break;
       if(K.boss&&dgrBossTry(e,d))break;
-      if (d < reach && e.biteCd <= 0) { e.bite = 0; e.biteHit = false; e.biteCd = K.bcd; dgrMonsterVoice(e,'attack');break; }
+      if (d < reach && e.biteCd <= 0) { e.bite = 0; e.biteHit = false; e.biteCd = K.bcd;e.dgrPetBite=petAim; dgrMonsterVoice(e,'attack');break; }
       const style=K.attackStyle,shot=DGR_ENEMY_SHOT[style],maxR=style==='web'?(K.boss?8.5:7.5):dgrEnemyShotRange(K);
-      if(style&&d>reach+.20&&d<=maxR&&dgrEnemyRayClear(ecx,ecz,P.pos.x,P.pos.z,dun)){
-        if(style==='web'&&e.webCd<=0){e.state='spit';e.wind=0;dgrMonsterVoice(e,'attack');break;}
+      if(style&&d>reach+.20&&d<=maxR&&dgrEnemyRayClear(ecx,ecz,aimPos.x,aimPos.z,dun)){
+        if(style==='web'&&e.webCd<=0){e.state='spit';e.wind=0;e.dgrPetCast=petAim;dgrMonsterVoice(e,'attack');break;}
         if(shot&&e.rangedCd<=0){
-          e.state='cast';e.wind=0;dgrMonsterVoice(e,'attack');
+          e.state='cast';e.wind=0;e.dgrPetCast=petAim;dgrMonsterVoice(e,'attack');
           addFx(ringGeo,shot.color,e.pos.x,.08,e.pos.z,0,shot.wind,.72*K.scale,.95*K.scale,.65);
           break;
         }
@@ -14651,10 +14941,10 @@ function updateEnemy(e, dt) {
     case 'bossSkill': dgrBossResolve(e,dt);break;
     case 'cast': {
       const def=DGR_ENEMY_SHOT[K.attackStyle];
-      if(!canPursue||!def||d<=reach+.15||d>dgrEnemyShotRange(K)+.6||!dgrEnemyRayClear(ecx,ecz,P.pos.x,P.pos.z,dun)){e.state='chase';e.wind=0;e.rangedCd=.55;break;}
+      if(!canPursue||!def||(e.dgrPetCast&&!dgrPetValid(e.dgrPetCast))||d<=reach+.15||d>dgrEnemyShotRange(K)+.6||!dgrEnemyRayClear(ecx,ecz,aimPos.x,aimPos.z,dun)){e.state='chase';e.wind=0;e.rangedCd=.55;e.dgrPetCast=null;break;}
       e.wind=Math.min(1,e.wind+dt/def.wind);
       e.face=angLerp(e.face,Math.atan2(dx,dz),1-Math.exp(-dt*12));
-      if(e.wind>=1){dgrEnemyRoundLaunch(e);e.rangedCd=rand(...def.cd);e.state='recover';e.st=.22;e.wind=0;}
+      if(e.wind>=1){dgrEnemyRoundLaunch(e,petAim);e.dgrPetCast=null;e.rangedCd=rand(...def.cd);e.state='recover';e.st=.22;e.wind=0;}
       break;
     }
     case 'slam':
@@ -14669,10 +14959,10 @@ function updateEnemy(e, dt) {
     // Old transient states, if any, are reset without attack/movement.
     case 'wind': case 'charge': e.state='chase';e.wind=0;break;
     case 'spit':
-      if(!canPursue||!K.canWeb||d<=reach+.1||d>(K.boss?8.5:7.5)+.5||!dgrEnemyRayClear(ecx,ecz,P.pos.x,P.pos.z,dun)){e.state='chase';e.wind=0;e.webCd=.65;break;}
+      if(!canPursue||!K.canWeb||(e.dgrPetCast&&!dgrPetValid(e.dgrPetCast))||d<=reach+.1||d>(K.boss?8.5:7.5)+.5||!dgrEnemyRayClear(ecx,ecz,aimPos.x,aimPos.z,dun)){e.state='chase';e.wind=0;e.webCd=.65;e.dgrPetCast=null;break;}
       e.wind = Math.min(1, e.wind + dt / .45);
       e.face = angLerp(e.face, Math.atan2(dx, dz), 1 - Math.exp(-dt * 12));
-      if (e.wind >= 1) { fireWeb(e); e.webCd = K.boss ? 2.4 : rand(3, 4.5); e.state = 'chase'; e.wind = 0; }
+      if (e.wind >= 1) { fireWeb(e,petAim);e.dgrPetCast=null; e.webCd = K.boss ? 2.4 : rand(3, 4.5); e.state = 'chase'; e.wind = 0; }
       break;
     case 'recover':
       if (e.st <= 0) e.state = 'chase';
@@ -14688,8 +14978,8 @@ function updateEnemy(e, dt) {
   }
   if (e.bite >= 0) {
     e.bite += dt / .4;
-    if (!e.biteHit && e.bite >= .5) { e.biteHit = true; if (d < reach + .35) hurtPlayer(e.atk, e.pos, K.boss ? 8 : 4); }
-    if (e.bite >= 1) e.bite = -1;
+    if (!e.biteHit && e.bite >= .5) { e.biteHit = true;if(e.dgrPetBite){const p=e.dgrPetBite;if(dgrPetValid(p)&&Math.hypot(p.root.position.x-ecx,p.root.position.z-ecz)<e.r+p.r+.65)dgrPetHurt(p,e.atk,e.pos);}else if (d < reach + .35) hurtPlayer(e.atk, e.pos, K.boss ? 8 : 4); }
+    if (e.bite >= 1){e.bite=-1;e.dgrPetBite=null;}
   }
   const kbm = 1;
   if(e.bossCast&&e.state==='bossSkill'){e.pos.copy(e.bossCast.from);e.kb.set(0,0,0);e.face=e.bossCast.aim;}else {
@@ -15753,6 +16043,7 @@ function frame() {
   if (glLost) { clock.getDelta(); bgm.tick(false,true); return; }
   const real = Math.min(clock.getDelta(), .05);
   if(!started&&$('start').dataset.titleStage==='selection'){if(dgrRankTick)dgrRankTick(real);bgm.tick(false);return;} // DGR_PAINTED_SELECT_FRAME_GATE
+  dgrPetPrune();
   let dt = real;
   if (hitstop > 0) { hitstop -= real; dt = 0; }
   if (paused||saveBlocked||!started) dt = 0;
@@ -15822,7 +16113,7 @@ function frame() {
   if(!shopShown&&$('shopB').style.display!=='none')$('shopB').style.display='none';drawMerchantTalk();
   dgrWarehouseWorldUI();
   // HP 바
-  placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);
+  placeBar(player.bar, player.pos.x, hero.height + .35, player.pos.z, player.hp, stat.maxHp(), !player.dead);dgrPetBars();
   for (const e of enemies) placeBar(e.bar, e.pos.x, e.h.height + .3, e.pos.z, e.hp, e.maxHp, false);   // 몬스터 체력은 완전히 비공개 (게이지·숫자 모두 숨김)
   { const T = $('tname'), e = tgtE;   // 치고 있는 몬스터 이름
     if (e && e.alive && e.state !== 'dead' && performance.now() < tgtUntil && !player.dead) {
@@ -16370,7 +16661,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.65',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.66',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
@@ -16467,7 +16758,7 @@ function drawInv() {
   const crit = critPct(stat.crit()), critD=critPct(stat.critD()), mv = Math.round(Math.min(.15, eqStat('mv')) * 1000) / 10;
   const ms = MAIN_STAT[CUR], sp = Math.round(Math.min(.2, eqOp('spd') / 100) * 1000)/10, mvAll = Math.round(Math.min(.2, eqStat('mv') + eqOp('mv') / 100) * 1000) / 10;
   $('gN').textContent=dgrWalletText();$('dgrBagCurrency').setAttribute('aria-label',dgrWalletText()+' 디르');
-  $('invS').innerHTML = `공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 캠프 회복 능력 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${dgrIncomingFlat()}</b>${dgrIsPaladin()?' · 방패 피해 감소 <b>'+Math.round(eqStat('guard')*1000)/10+'%</b>':''}${CUR==='knight'&&S.job==='magic'?' · 마법 스킬 기본 위력 <b>'+Math.round(stat.atkB()*dgrMagicSkillFactor())+'</b>':''} · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b>${dgrBerserkerBasic()?'<br><small>대검 평타: 공격 간격 +45% · 타격 피해 +40%</small>':''}${dgrBowBasic()?'<br><small>활 평타: 발사 간격 −30% · 화살당 피해 −30%</small>':''}`;
+  $('invS').innerHTML = `기본 공격력 <b>${stat.atkB()}</b> · 체력 <b>${stat.maxHp()}</b> · 캠프 회복 능력 <b>${stat.regen()}/s</b><br>치명타 확률 <b>${crit}%</b> · 치명타 피해량 <b>${critD}%</b><br>공격 속도 <b>+${sp}%</b> · 이동 속도 <b>+${mvAll}%</b><br>대미지 감소 <b>${dgrIncomingFlat()}</b>${dgrIsPaladin()?' · 방패 피해 감소 <b>'+Math.round(eqStat('guard')*1000)/10+'%</b>':''}${CUR==='knight'&&S.job==='magic'?' · 마법 스킬 기본 위력 <b>'+Math.round(stat.atkB()*dgrMagicSkillFactor())+'</b>':''} · ${OP_N[ms]} <b>${eqOp(ms)}</b> · 체력(CON) <b>${eqOp('CON')}</b>${dgrBerserkerBasic()?'<br><small>대검 평타: 공격 간격 +45% · 타격 피해 +40%</small>':''}${dgrBowBasic()?'<br><small>활 평타: 발사 간격 −30% · 화살당 피해 −30%</small>':''}`;
   const gearView=$('inv').dataset.dgrView==='gear',wornCount=SLOTS.filter(sl=>dgrCanEquip(S.eq[sl])).length;
   $('dgrEquippedHeading').textContent='착용 중인 장비 ('+wornCount+')';
   $('invE').innerHTML = gearView?dgrGearViewSlots().map(sl => { const it = S.eq[sl]; return it ? `<button type="button" class="ic2${selIt === it.id ? ' sel' : ''}" style="--g:${GCOL[it.g]}" data-id="${it.id}"><i class="eqm">${dgrCanEquip(it)?'착용':'미적용'}</i>${itemIcon(it)}${gearBadges(it)}<span class="dgrGearName">${itemBaseName(it)}</span></button>` : `<button type="button" class="ic2 emp">${itemIcon({s:sl,lv:1,g:0})}<small>${SLOT_N[sl]}</small>비어 있음</button>`; }).join(''):'';
