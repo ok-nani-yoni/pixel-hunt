@@ -1920,7 +1920,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.62</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.63</a></footer>
       </section>
     </div>
   </div>
@@ -1930,7 +1930,8 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">창고 아이템 일괄 보관</strong><span id="dgrNoticeVersion">v0.5.62</span></div>
+        <div class="dnRelease"><strong id="dgrNoticeLead">사냥터 지면 표시 수정</strong><span id="dgrNoticeVersion">v0.5.63</span></div>
+        <article class="dnCard"><h3>사냥터 중앙 지면 표시 수정</h3><p>던전 퇴장 후 마을 모닥불과 둥근 지면이 사냥터에 겹치던 현상을 수정했습니다. 필드에 원형 밝기 보정을 적용하지 않아 지형 색상이 자연스럽게 이어집니다.</p></article>
         <article class="dnCard"><h3>창고 장비 일괄 맡기기</h3><p>일괄 선택에서 장비를 체크하거나 전체 선택한 후 한 번에 맡길 수 있습니다. 착용 장비는 제외하며, 남은 창고 칸보다 많이 선택하면 이동하지 않습니다. 창고 상단·하단 나가기 버튼은 유지됩니다.</p></article>
         <article class="dnCard"><h3>강화 전용 팝업</h3><p>현재 강화 단계와 다음 단계, 성공·실패 확률, 비용과 보유 디르, 능력치 변화를 강화 전에 확인할 수 있습니다. 결과를 별도로 표시하며 중복 차감 방지 기능을 적용했습니다. 창고 나가기 버튼은 모든 화면에서 상단과 하단에 고정했습니다. 기존 확률과 비용은 그대로이며 +9→+10 실패 시에만 아이템이 소멸합니다.</p></article>
         <article class="dnCard"><h3>판타지 마을 리뉴얼</h3><p>캠프의 이동 가능 면적을 약 2.3배 넓혔습니다. 광장·창고·대장간·주택과 돌길을 배치하고 기존 잡상인 및 사냥터 이동 기능을 유지했습니다.</p></article>
@@ -2265,9 +2266,9 @@ const postScene = new THREE.Scene();
 const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const postMat = new THREE.ShaderMaterial({
   defines: { DGR_BLOOM_SAMPLES: GFX[graphicsQuality].bloom },
-  uniforms: { tex: { value: null }, dep: { value: null }, px: { value: new THREE.Vector2(1, 1) } },
+  uniforms: { tex: { value: null }, dep: { value: null }, px: { value: new THREE.Vector2(1, 1) }, vignette: {value:.55} },
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `uniform sampler2D tex;uniform sampler2D dep;uniform vec2 px;varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tex;uniform sampler2D dep;uniform vec2 px;uniform float vignette;varying vec2 vUv;
     vec3 toSRGB(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
     void main(){
       vec3 c=toSRGB(texture2D(tex,vUv).rgb);
@@ -2292,7 +2293,7 @@ const postMat = new THREE.ShaderMaterial({
       c=mix(vec3(l),c,1.2);
       c=mix(c,c*vec3(.82,.9,1.18),(1.-smoothstep(.15,.6,l))*.45);
       c=mix(c,c*vec3(1.08,1.02,.9),smoothstep(.55,.95,l)*.5);
-      vec2 q=vUv-.5; c*=1.-dot(q,q)*.55;
+      vec2 q=vUv-.5; c*=1.-dot(q,q)*vignette;
       c=floor(clamp(c,0.,1.)*30.+.5)/30.;
       gl_FragColor=vec4(c,1.);}`,
   depthTest: false, depthWrite: false
@@ -2469,7 +2470,7 @@ function makeMiniBase(src) {
   const g = miniBase.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(src, 0, 0, MB, MB);
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, MB, MB);
   const k = MB / WORLD;
-  for (const o of obstacles) { if (o.r < .3) continue; g.fillStyle = 'rgba(8,22,10,.75)'; g.fillRect(Math.round((o.x + HALF) * k) - 1, Math.round((o.z + HALF) * k) - 1, 2, 2); }
+  for (const o of obstacles) { if (o.camp || o.r < .3) continue; g.fillStyle = 'rgba(8,22,10,.75)'; g.fillRect(Math.round((o.x + HALF) * k) - 1, Math.round((o.z + HALF) * k) - 1, 2, 2); }
 }
 /* MEADOW_ART_V2 — cosmetic first field only */
 function meadowPathD(x,z) {
@@ -3847,7 +3848,7 @@ function campArtFlush(parent){
 }
 /* 캠프: 돌 화덕 · 모닥불 · 천막 2동 */
 const CAMP_OBS0 = obstacles.length;   // 여기부터 마을 물건
-const camp = new THREE.Group(); camp.position.set(TC, 0, TC); scene.add(camp);
+const camp = new THREE.Group(); camp.position.set(TC, 0, TC); camp.visible=false; scene.add(camp);
 const campAsh=new THREE.Mesh(new THREE.CircleGeometry(.93,22),LM(0x4a4136));campAsh.rotation.x=-Math.PI/2;campAsh.position.y=.025;campAsh.receiveShadow=true;camp.add(campAsh);
 for(let i=0;i<14;i++){
   const a=i/14*Math.PI*2,r=.79;
@@ -3861,7 +3862,7 @@ for(let i=0;i<4;i++){
 }
 const fireG = new THREE.Group(); fireG.position.y = .2; camp.add(fireG);
 const flames = [[0xff5a12, .42, .95], [0xffa21e, .3, .75], [0xfff1a0, .16, .45]].map(([c, r, h]) => { const f = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), new THREE.MeshBasicMaterial({ color: c })); f.position.y = h / 2; fireG.add(f); return f; });
-const fireLight = new THREE.PointLight(0xff8a2a, 14, 11, 1.6); fireLight.position.set(0, 1.1, 0); camp.add(fireLight);
+const fireLight = new THREE.PointLight(0xff8a2a, 14, 11, 1.6); fireLight.position.set(0, 1.1, 0); fireLight.visible=false; camp.add(fireLight);
 obstacles.push({ x: 0, z: 0, r: 1.05 });
 const tentGeo = (() => { const s = new THREE.Shape(); s.moveTo(-1.15, 0); s.lineTo(1.15, 0); s.lineTo(0, 1.5); s.lineTo(-1.15, 0); const g = new THREE.ExtrudeGeometry(s, { depth: 2.3, bevelEnabled: false }); g.translate(0, 0, -1.15); return g; })();
 const sideSignForCamp=x=>x<0?1:-1;
@@ -15002,7 +15003,7 @@ function leaveDungeon(byDeath) {
     clearEnemyWebs();
     enemies.length = 0; enemies.push(...owStash); owStash = [];
     enemies.forEach(e => { e.h.root.visible = e.alive; });
-    tiles.forEach(t => t.visible = true); camp.visible = true; butterflies.forEach(b => b.g.visible = BIO.fly);
+    tiles.forEach(t => t.visible = true); camp.visible = false; butterflies.forEach(b => b.g.visible = BIO.fly);
     chests.forEach(c => c.m.g.visible = c.state !== 'gone');
     arena.visible = false; exitP.g.visible = false; backP.g.visible = false; restoreLights();
     {   // 깨든 포기하든(입구로 나옴·귀환·죽음) 나오면 그 던전은 바로 사라짐
@@ -15409,6 +15410,8 @@ function frame() {
   }
   // 모닥불
   flames.forEach((f, i) => { const k = 1 + Math.sin(time * (11 + i * 4) + i) * .12 + Math.sin(time * 23 + i * 2) * .06; f.scale.set(1 / k, k, 1 / k); f.rotation.y += real * (2 + i); });
+  // DGR_FIELD_GROUND63: the circular camp floor and its point light are town-only, including dungeon returns.
+  camp.visible=!!inTown&&!inDungeon;fireLight.visible=camp.visible;
   fireLight.intensity = 12 + Math.sin(time * 13) * 2 + Math.sin(time * 29) * 1.2;
   emberT -= real; if (inTown && emberT <= 0) { emberT = .09; glow.spawn({ x: camp.position.x + rand(-.3, .3), y: .5, z: camp.position.z + rand(-.3, .3), vx: rand(-.3, .3), vy: rand(1.2, 2.2), vz: rand(-.3, .3), g: -.4, s: rand(.04, .08), life: rand(.7, 1.3), col: Math.random() < .5 ? 0xffb030 : 0xff6a1a }); }
 
@@ -15424,7 +15427,7 @@ function frame() {
   if(dgrRankTick)dgrRankTick(real);
   fieldMerchant.visible=fieldMerchantActive();
   syncChristmas();
-  if(started||$('start').dataset.titleStage!=='selection'){renderer.setRenderTarget(rt); renderer.render(scene, cam);
+  if(started||$('start').dataset.titleStage!=='selection'){postMat.uniforms.vignette.value=started&&!inTown&&!inDungeon?0:.55;renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);}
 
   // Merchant label and shop action track the same projected NPC, not the HUD.
@@ -15992,7 +15995,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.62',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.63',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
