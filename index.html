@@ -1928,6 +1928,25 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
  #game:has(>#start[style*="display: none"]):has(>#inv[style*="display: flex"],>#opt[style*="display: flex"]) #dgrXmasBanner{top:calc(env(safe-area-inset-top) + 76px)}
 }
 </style>
+<style id="dgrForgeSingleV67">
+#game.dgrForgeOnly #inv,#game.dgrForgeOnly #invPop{visibility:hidden!important;pointer-events:none!important}
+#game #dgrEnhanceDialog[data-recent-outcome="success"][data-state="preview"] #dgrEnhanceStatus{font-size:11px;padding:5px 7px;color:#c3eba9;background:#243a2b;border-color:#628b60}
+#game #dgrEnhanceDialog[data-recent-outcome="failure"][data-state="preview"] #dgrEnhanceStatus{font-size:11px;padding:5px 7px;color:#efdbb4;background:#3b3022;border-color:#a38b5d}
+#game #dgrEnhanceDialog[data-recent-outcome="downgrade"][data-state="preview"] #dgrEnhanceStatus{font-size:11px;padding:5px 7px;color:#ffd49e;background:#493323;border-color:#c9975c}
+#game #dgrEnhanceDialog:is([data-terminal-max="true"],[data-state="destroyed"],[data-state="blocked"]) :is(.dgrEnhanceOdds,.dgrEnhanceMeter,.dgrEnhanceStats,.dgrEnhanceCost){display:none}
+#game #dgrEnhanceDialog:is([data-terminal-max="true"],[data-state="destroyed"],[data-state="blocked"]) .dgrEnhanceRule{grid-column:1/-1}
+#game #dgrEnhanceDialog[data-forge-fx="success"] .dgrEnhanceLevels{animation:dgrForgeGold .72s ease-out both}
+#game #dgrEnhanceDialog[data-forge-fx="success"] #dgrEnhanceArt{animation:dgrForgeArtGold .72s ease-out both}
+#game #dgrEnhanceDialog[data-forge-fx="success"] #dgrEnhanceFrom{animation:dgrForgeNumber .46s ease-out both;color:#ffe29b}
+#game #dgrEnhanceDialog[data-forge-fx="downgrade"] .dgrEnhanceLevels{animation:dgrForgeAmber .55s ease-out both}
+#game #dgrEnhanceDialog[data-forge-fx="destroyed"] #dgrEnhanceArt{animation:dgrForgeDim .62s ease-out both}
+@keyframes dgrForgeGold{0%{box-shadow:0 0 0 #f2c46644,inset 0 0 0 #ffe8a500}30%{box-shadow:0 0 16px #f5c86cab,inset 0 0 16px #ffe8a538;border-color:#fce1a1}100%{box-shadow:0 0 0 #f2c46600,inset 0 0 0 #ffe8a500}}
+@keyframes dgrForgeArtGold{0%{box-shadow:0 0 0 #fbe1a400}30%{box-shadow:0 0 18px #f5c86cab}100%{box-shadow:0 0 0 #fbe1a400}}
+@keyframes dgrForgeNumber{0%{transform:scale(1)}30%{transform:scale(1.14);text-shadow:0 0 12px #f3ce75}100%{transform:scale(1);text-shadow:none}}
+@keyframes dgrForgeAmber{0%,100%{box-shadow:none}35%{box-shadow:inset 0 0 14px #e1a35b58;border-color:#d6a35d}}
+@keyframes dgrForgeDim{0%{opacity:1}100%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){#game #dgrEnhanceDialog[data-forge-fx] :is(.dgrEnhanceLevels,#dgrEnhanceArt,#dgrEnhanceFrom){animation:none!important}}
+</style>
 </head>
 <body>
 <div id="game">
@@ -1989,7 +2008,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.66</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.67</a></footer>
       </section>
     </div>
   </div>
@@ -1999,12 +2018,12 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">전 직업 전투 균형·3기 소환 개편</strong><span id="dgrNoticeVersion">v0.5.66</span></div>
-        <article class="dnCard"><h3>전직 9종 전투 균형 재조정</h3><p>50·250·500레벨 동일 희귀 +5 장비 조건에서 60초 단일 대상 전투를 비교하여 과도한 고레벨 스킬 피해를 완화하고 약한 직업의 피해를 보완했습니다. 직접 공격과 광역 공격, 생존·지원 역할의 차이를 보존합니다. 기존 레벨·장비·저장 데이터·스킬 타격 횟수와 재사용 대기시간은 유지합니다.</p></article><article class="dnCard"><h3>소환사와 정령사 개편</h3><p>소환사는 빛의 정령·수호 골렘·거대 정령 각 1기, 최대 3기를 동시에 소환할 수 있습니다. 소환수가 동행해 적을 공격하며 개별 체력을 가지고 사망할 수 있습니다. 정령의 명령은 공격·이동 속도를 높이고 생명의 계약은 체력을 회복합니다. 사망 시 해당 소환수 재소환 대기 12초와 새 소환 공통 제한 4초를 적용합니다. 정령사는 빛의 정령 1기와 함께 싸웁니다. 소환사 완드의 손 위치를 중앙으로 조정했습니다.</p></article><article class="dnCard"><h3>총사 투사체 충돌 수정</h3><p>빠른 총알이 가까운 적을 건너뛰던 현상을 수정했습니다. 벽·사거리·관통 및 중복 타격 제한은 유지하며, 25·30·60fps에서 실제 게임 충돌을 검증했습니다.</p></article><article class="dnCard"><h3>몬스터 고유 효과음</h3><p>125종 몬스터에 종족별 피격, 사망, 공격 준비, 발견 및 주변 울음을 추가했습니다. 거리와 동시 재생 수를 제한하고 기존 소리 설정을 유지했습니다.</p></article><article class="dnCard"><h3>활 스킬 준비 자세</h3><p>기본 요정과 레인저의 활 스킬은 발을 벌리고 몸을 숙여 힘을 모은 뒤 발사하도록 변경했습니다. v0.5.65에서는 일반 공격 속도와 스킬 피해·대기시간은 유지했으며, 이번 업데이트에서 전직 스킬 피해를 별도로 조정했습니다.</p></article><article class="dnCard"><h3>상태창 보유 디르</h3><p>캐릭터 상태창 오른쪽 아래에서 보유 디르를 바로 확인할 수 있습니다. 기존 가방 표시도 유지됩니다.</p></article>
+        <div class="dnRelease"><strong id="dgrNoticeLead">실제 투사체 스킬 효과·강화창 통합</strong><span id="dgrNoticeVersion">v0.5.67</span></div>
+        <article class="dnCard"><h3>전 직업 스킬 이펙트 개편</h3><p>기본·전직 51개 스킬의 불필요한 바닥 문양을 제거하고 실제 검기·화살·탄환·마력탄·낙하 및 명중 효과를 강조했습니다. 덫·불의 벽·결계·저주처럼 필요한 영역 효과는 남겼으며 소환수 버프·회복은 동료를 따라 표시합니다. 기존 피해·범위·스킬 대기시간과 판정은 유지합니다.</p></article><article class="dnCard"><h3>강화창 중복 해결</h3><p>강화 중 가방과 아이템 세부 창은 숨기고 강화창 하나만 표시합니다. 성공·유지·하락은 같은 창의 이펙트와 수치로 확인하며 바로 다음 강화가 가능합니다. +10 완료나 소멸 시에만 종료합니다. 연속 터치와 중복 확인에 따른 추가 차감을 방지합니다.</p></article><article class="dnCard"><h3>전직 9종 전투 균형 재조정</h3><p>50·250·500레벨 동일 희귀 +5 장비 조건에서 60초 단일 대상 전투를 비교하여 과도한 고레벨 스킬 피해를 완화하고 약한 직업의 피해를 보완했습니다. 직접 공격과 광역 공격, 생존·지원 역할의 차이를 보존합니다. 기존 레벨·장비·저장 데이터·스킬 타격 횟수와 재사용 대기시간은 유지합니다.</p></article><article class="dnCard"><h3>소환사와 정령사 개편</h3><p>소환사는 빛의 정령·수호 골렘·거대 정령 각 1기, 최대 3기를 동시에 소환할 수 있습니다. 소환수가 동행해 적을 공격하며 개별 체력을 가지고 사망할 수 있습니다. 정령의 명령은 공격·이동 속도를 높이고 생명의 계약은 체력을 회복합니다. 사망 시 해당 소환수 재소환 대기 12초와 새 소환 공통 제한 4초를 적용합니다. 정령사는 빛의 정령 1기와 함께 싸웁니다. 소환사 완드의 손 위치를 중앙으로 조정했습니다.</p></article><article class="dnCard"><h3>총사 투사체 충돌 수정</h3><p>빠른 총알이 가까운 적을 건너뛰던 현상을 수정했습니다. 벽·사거리·관통 및 중복 타격 제한은 유지하며, 25·30·60fps에서 실제 게임 충돌을 검증했습니다.</p></article><article class="dnCard"><h3>몬스터 고유 효과음</h3><p>125종 몬스터에 종족별 피격, 사망, 공격 준비, 발견 및 주변 울음을 추가했습니다. 거리와 동시 재생 수를 제한하고 기존 소리 설정을 유지했습니다.</p></article><article class="dnCard"><h3>활 스킬 준비 자세</h3><p>기본 요정과 레인저의 활 스킬은 발을 벌리고 몸을 숙여 힘을 모은 뒤 발사하도록 변경했습니다. v0.5.65에서는 일반 공격 속도와 스킬 피해·대기시간은 유지했으며, v0.5.66에서 전직 스킬 피해를 별도로 조정했습니다.</p></article><article class="dnCard"><h3>상태창 보유 디르</h3><p>캐릭터 상태창 오른쪽 아래에서 보유 디르를 바로 확인할 수 있습니다. 기존 가방 표시도 유지됩니다.</p></article>
         <article class="dnCard"><h3>전투 속도와 가로모드 개선</h3><p>가로모드에서 가방은 미니맵 왼쪽, 물약·귀환은 아래로 정리하고 전투 버튼을 우측 안전영역에 맞춰 배치했습니다. 활 기본 공격 간격과 한 발 피해를 각각 30% 줄여 연사를 빠르게 했습니다. 보스 고유 기술은 예고와 범위를 조정하고 정상 회피 경로를 유지합니다. 마을 모닥불 양옆 통나무 의자 두 개를 제거했습니다. 창고 나가기 버튼은 상단에만 고정했습니다.</p></article><article class="dnCard"><h3>강화 결과 확률 개선</h3><p>성공 100%인 단계는 결과창 없이 다음 단계로 진행합니다. +9 도전까지 실패 시 유지 또는 1단계 하락이 각각 실패 확률의 절반이며, +10 도전 실패 시에만 장비가 소멸합니다. 강화창에 실제 성공·유지·하락·소멸 확률을 표시합니다.</p></article>
         <article class="dnCard"><h3>사냥터 중앙 지면 표시 수정</h3><p>던전 퇴장 후 마을 모닥불과 둥근 지면이 사냥터에 겹치던 현상을 수정했습니다. 필드에 원형 밝기 보정을 적용하지 않아 지형 색상이 자연스럽게 이어집니다.</p></article>
         <article class="dnCard"><h3>창고 장비 일괄 맡기기</h3><p>일괄 선택에서 장비를 체크하거나 전체 선택한 후 한 번에 맡길 수 있습니다. 착용 장비는 제외하며, 남은 창고 칸보다 많이 선택하면 이동하지 않습니다. 창고 상단 나가기 버튼은 고정하고 하단 중복 버튼은 제거했습니다.</p></article>
-        <article class="dnCard"><h3>강화 전용 팝업</h3><p>현재·다음 강화, 성공·유지·하락·소멸의 전체 확률, 비용과 보유 디르, 능력치 변화를 강화 전에 확인할 수 있습니다. 100% 성공 단계는 강화창에서 바로 다음 단계로 진행합니다. +9까지 실패 확률을 유지와 1단계 하락에 절반씩 나누며, +9→+10 실패만 장비가 소멸합니다. 중복 차감 방지 기능은 유지됩니다. 창고 나가기 버튼은 모든 화면에서 상단에만 고정했습니다. 기존 성공률과 비용은 그대로이며 +9→+10 실패 시에만 아이템이 소멸합니다.</p></article>
+        <article class="dnCard"><h3>강화 전용 팝업</h3><p>현재·다음 강화, 성공·유지·하락·소멸의 전체 확률, 비용과 보유 디르, 능력치 변화를 강화 전에 확인할 수 있습니다. 강화는 하나의 창에서 진행합니다. 모든 성공과 장비 유지·하락 결과는 같은 강화창의 효과 및 수치로 표시하고 바로 재시도할 수 있습니다. 최대 강화와 소멸 때만 재강화가 종료됩니다. +9까지 실패 확률을 유지와 1단계 하락에 절반씩 나누며, +9→+10 실패만 장비가 소멸합니다. 중복 차감 방지 기능은 유지됩니다. 창고 나가기 버튼은 모든 화면에서 상단에만 고정했습니다. 기존 성공률과 비용은 그대로이며 +9→+10 실패 시에만 아이템이 소멸합니다.</p></article>
         <article class="dnCard"><h3>판타지 마을 리뉴얼</h3><p>캠프의 이동 가능 면적을 약 2.3배 넓혔습니다. 광장·창고·대장간·주택과 돌길을 배치하고 기존 잡상인 및 사냥터 이동 기능을 유지했습니다.</p></article>
         <article class="dnCard"><h3>50칸 공용 창고</h3><p>마을 창고에 접근하면 같은 브라우저의 캐릭터 5개가 공유하는 창고를 이용할 수 있습니다. 장비 강화·옵션은 유지하고 소모품은 종류별 한 칸으로 최대 50칸을 사용합니다. 착용 중인 장비는 보관할 수 없으며 가방 용량은 기존 40칸입니다. 다른 기기와 자동 동기화되지는 않습니다.</p></article>
         <article class="dnCard"><h3>기사 전직 장비와 전투 밸런스</h3><p>광전사는 양손검으로 높은 물리 피해, 마검사는 한손검과 마법 스킬, 성기사는 한손검과 전용 방패로 높은 방어와 생존에 특화됩니다. 방패는 실제 장비로 상점·드랍·강화에서 획득·관리할 수 있으며 착용 등급별 외형이 달라집니다.</p></article>
@@ -2205,7 +2224,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <p id="dgrEnhanceRule" class="dgrEnhanceRule"></p>
         <p id="dgrEnhanceStatus" role="status" aria-live="polite" hidden></p>
       </div>
-      <footer class="dgrEnhanceActions"><button type="button" id="dgrEnhanceCancel" autofocus>취소</button><button type="submit" id="dgrEnhanceAccept">강화하기</button><button type="button" id="dgrEnhanceDone" hidden>확인</button></footer>
+      <footer class="dgrEnhanceActions"><button type="button" id="dgrEnhanceCancel" autofocus>취소</button><button type="button" id="dgrEnhanceAccept">강화하기</button><button type="button" id="dgrEnhanceDone" hidden>확인</button></footer>
     </form>
   </dialog>
   <dialog id="dgrItemConfirm" aria-labelledby="dgrItemConfirmTitle" aria-describedby="dgrItemConfirmText">
@@ -10755,10 +10774,22 @@ const chopGeo = new THREE.PlaneGeometry(.35, 1.9);
 const ringGeo = new THREE.RingGeometry(.85, 1, 28);
 var jobLegacyFxId=null;
 function addFx(geo, color, x, y, z, ry, dur, s0, s1, op = .95, flip = 0) {
-  if(jobLegacyFxId)color=jobSkillColor(color,jobLegacyFxId);
+  if(jobLegacyFxId){
+    color=jobSkillColor(color,jobLegacyFxId);
+    if(geo===ringGeo&&JOB_VFX_BOOK[jobLegacyFxId]){
+      const style=dgrV67StampKinds[jobLegacyFxId];
+      if(style)dgrV67Stamp(x,z,Math.max(s0,s1)*.86,style,color,Math.min(.55,dur));
+      // Keep only meaningful actual area boundary (and true duration); other old rings are decorative.
+      if(!DGR_V67_FIELDS.has(jobLegacyFxId))return;
+    }
+  }
+    if(['whirl','kSpin','wave','judge'].includes(jobLegacyFxId)&&(geo===slashGeo||geo===chopGeo)){
+      if(jobLegacyFxId==='wave')y=Math.max(y,.83);
+      geo=dgrV67SlashGeo(jobLegacyFxId);if(jobLegacyFxId==='wave')s0=.40;
+    }
   y += GH(x, z);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, vertexColors:!!jobLegacyFxId&&!!geo.getAttribute('color'), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.x = -Math.PI / 2; if (flip) m.scale.x = -1; g.add(m); scene.add(g);
   effects.push({ g, m, t: 0, dur, s0, s1, op });
 }
@@ -13711,8 +13742,10 @@ function flameCrescentMaterial(){
 const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.15, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff1a0, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }));
 bubble.visible = false; scene.add(bubble);
 function column(x, z, col, dur = .3) {
-  const m = new THREE.Mesh(boltGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false }));
-  m.position.set(x, 4.5, z); scene.add(m);
+  const skillCol=['thunder','archComet','heaven','darkEclipse','summonWisp','summonGuardian','summonTitan','spiritSeed'].includes(jobLegacyFxId);
+  const m = new THREE.Mesh(skillCol?dgrV67ColumnGeo(jobLegacyFxId):boltGeo, new THREE.MeshBasicMaterial({ color:skillCol&&jobLegacyFxId!=='archComet'?0xffffff:col, vertexColors:skillCol,transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false,side:skillCol?THREE.DoubleSide:THREE.FrontSide }));
+  if(skillCol)m.name='DGR_SKILL_COLUMN_'+jobLegacyFxId;
+  m.position.set(x, 4.5+(skillCol?GH(x,z):0), z); scene.add(m);
   projs.push({ kind: 'col', m, t: 0, dur });
 }
 /* 원거리 탄: 궁수 화살 · 마법사 마법탄 (따라가기, 꿰뚫기, 터지기, 얼리기) */
@@ -13755,13 +13788,14 @@ function shot(o) {
   if (o.a === undefined) P.face = a;
   const orb = kind === 'orb',gemShot=kind==='gemshot'||kind==='arrow'&&CUR==='archer'&&normalizedJob(S.job,CUR)==='gunner';
   const fanFlight=o.visual==='fanFlight'&&kind==='arrow'&&!gemShot;
-  const m = fanFlight ? new THREE.Mesh(fanFlightGeo,new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide})) :
+  const visualSkill=o.visualSkill||jobLegacyFxId,visualStyle=!fanFlight&&DGR_V67_PROJECTILES[visualSkill];
+  const m = visualStyle ? dgrV67ProjectileMesh(visualStyle) : fanFlight ? new THREE.Mesh(fanFlightGeo,new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide})) :
     new THREE.Mesh(orb ? orbGeoS : gemShot ? gemBoltGeo : arrowGeo, new THREE.MeshBasicMaterial({ color: o.col || 0xf6ecd0, transparent: orb, opacity: .95, blending: orb ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !orb }));
   if (o.size) m.scale.setScalar(o.size);
   const fw = o.fwd || .45; m.position.set(P.pos.x + Math.sin(a) * fw, (o.y || 1.05) + GH(P.pos.x, P.pos.z), P.pos.z + Math.cos(a) * fw); m.rotation.y = a; scene.add(m);
   const sp = o.speed || 20;
   const gunSweep=CUR==='archer'&&normalizedJob(S.job,CUR)==='gunner'&&sp>=24;
-  projs.push({ kind: 'shot', gunSweep, sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy, noRing: o.noRing,merchantManual:!!o.merchantManual });
+  projs.push({ kind: 'shot', visualSkill,visualStyle,gunSweep, sk: kind, m, v: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(sp), sp, tg: o.home === false ? null : o.target, t: 0, dur: (o.range || 8) / sp, mul: o.mul || 1, pierce: o.pierce, splash: o.splash || 0, stun: o.stun || 0, col: o.col || 0xf6ecd0, trail: o.trail || o.col || glowCol(), hit: new Set(), heavy: o.heavy, noRing: o.noRing,merchantManual:!!o.merchantManual });
 }
 // DGR_GUN_SWEEP66 — first intersection along the actual frame segment.
  // Uses the existing collision radius and hit set; no duplicate hit per projectile.
@@ -13793,6 +13827,7 @@ function shot(o) {
  }
  function shotHit(q, e) {
   const P = player, x = q.m.position.x, z = q.m.position.z;
+  dgrV67Impact(q);
   playerHit(e, stat.atk() * q.mul * curSkMul, P.pos, q.heavy,q.merchantManual);
   if (q.stun) dgrApplySkillStun(e,q.stun);
   if (q.splash) {
@@ -13827,7 +13862,7 @@ function fireBasic(t, c = 0, merchantManual=false) {
   for (let j = 0; j < 6; j++) glow.spawn({ x: P.pos.x + Math.sin(P.face) * .75, y: 1.3, z: P.pos.z + Math.cos(P.face) * .75, vx: rand(-1, 1), vy: rand(-.5, 1), vz: rand(-1, 1), g: 0, s: rand(.04, .07), life: .25, col: j % 2 ? col : 0xffffff });
 }
 function fall(x, z, col) {
-  const m = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: col })); m.rotation.x = Math.PI / 2; m.position.set(x, 6, z); scene.add(m);
+  const m = jobLegacyFxId==='gunBarrage'?dgrV67ProjectileMesh('pulse'):jobLegacyFxId?dgrV67ProjectileMesh('arrow'):new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: col })); m.rotation.x = Math.PI / 2; m.position.set(x, 6, z); scene.add(m);
   projs.push({ kind: 'fall', m, y0: 6, t: 0, dur: .2 });
 }
 const aimAt = (maxD, d = 4) => { const P = player, t = nearest(maxD); return t ? ctr(t) : [P.pos.x + Math.sin(P.face) * d, P.pos.z + Math.cos(P.face) * d]; };
@@ -13898,7 +13933,7 @@ const CAST = {
   tempest() { const P = player, t = nearest(9), a = t ? Math.atan2(ctr(t)[0] - P.pos.x, ctr(t)[1] - P.pos.z) : P.face; P.face = a;
     for (let i = -1; i <= 1; i++) shot({ a: a + i * .3, home: false, kind: 'orb', pierce: true, size: 2.6, speed: 11, range: 10, mul: i===0?3.3:2.1, col: 0xbfeeff, trail: 0x6ad8ff }); tone(600, .4, 'sawtooth', .04, 400); },
   firewall() { const P = player, a = P.face, pts = [1.6, 2.7, 3.8, 4.9, 6].map(d => [P.pos.x + Math.sin(a) * d, P.pos.z + Math.cos(a) * d]);
-    for (let i = 0; i < 10; i++) later(i * .3, () => { const hitThisTick=new Set();pts.forEach(([x, z]) => { hitArea(x, z, 1.3, .7,{skip:hitThisTick}); for (let j = 0; j < 4; j++) glow.spawn({ x: x + rand(-.5, .5), y: .2, z: z + rand(-.5, .5), vy: rand(2, 4), g: 0, s: rand(.1, .18), life: .5, col: j % 2 ? 0xff5a1a : 0xffd040 }); }); noise(.15, .08, 1200); }); },
+    for (let i = 0; i < 10; i++) later(i * .3, () => { const hitThisTick=new Set();dgrV67Wall(pts);pts.forEach(([x, z]) => { hitArea(x, z, 1.3, .7,{skip:hitThisTick}); for (let j = 0; j < 4; j++) glow.spawn({ x: x + rand(-.5, .5), y: .2, z: z + rand(-.5, .5), vy: rand(2, 4), g: 0, s: rand(.1, .18), life: .5, col: j % 2 ? 0xff5a1a : 0xffd040 }); }); noise(.15, .08, 1200); }); },
   phoenix() { shot({ target: nearest(10), home: false, kind: 'orb', pierce: true, size: 4.2, speed: 10, range: 12, mul: 6, splash: 2, col: 0xff8a2a, trail: 0xffd040, heavy: true }); tone(300, .6, 'sawtooth', .06, 500); shake = Math.max(shake, .4); },
   prison() { const P = player; hitArea(P.pos.x, P.pos.z, 6, 2, { stun: 3 }); SFX.slam(); addFx(ringGeo, 0x8adcff, P.pos.x, .08, P.pos.z, 0, .5, .5, 6.4, .9);
     for (const e of enemies) if (e.alive && Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < 6) for (let j = 0; j < 6; j++) debris.spawn({ x: e.pos.x + rand(-.5, .5), y: rand(.2, 1.2), z: e.pos.z + rand(-.5, .5), vx: 0, vy: rand(.5, 1.5), vz: 0, g: 2, s: rand(.12, .2), life: 3, col: 0xbfeaff }); },
@@ -14116,7 +14151,7 @@ function dgrSpiritEnemy(p,range=6.0){
 }
 function dgrSpiritBolt(p,e,mul,stun=0){
  if(!dgrPetValid(p)||!e?.alive||e.fieldMerchant||dgrSpiritBolts.size>=3)return false;
- const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.115),new THREE.MeshBasicMaterial({color:0xa4ffcb}));
+ const mesh=dgrV67ProjectileMesh('spirit',true);if(stun>0){mesh.scale.setScalar(1.8);mesh.name='DGR_SKILL_FLIGHT_spiritGale';}
  mesh.position.copy(p.root.position);mesh.position.y+=.93+p.visual.position.y;scene.add(mesh);
  dgrSpiritBolts.add({mesh,p,e,mul,stun,age:0});p.target=e;p.cast=.4;
  return true;
@@ -14140,10 +14175,10 @@ function dgrSpiritUpdate(dt){
   q.age+=dt;const target=q.e,[x,z]=target?.alive?ctr(target):[0,0],m=q.mesh.position,goal=new THREE.Vector3(x,GH(x,z)+Math.min(1.4,target?.h?.height*.45||.7),z);
   if(!dgrPetValid(q.p)||!target?.alive||target.fieldMerchant||!enemies.includes(target)||q.age>1.3||Math.hypot(x-P.x,z-P.z)-target.r>DGR_SPIRIT_LEASH+.8||!dgrEnemyRayClear(m.x,m.z,x,z,!!inDungeon)){dgrSpiritBoltClear(q);continue;}
   const dist=m.distanceTo(goal);if(dist<=Math.max(.25,13*dt)){
-   playerHit(target,stat.atk()*q.mul,q.p.root.position,false,false);if(q.stun)dgrApplySkillStun(target,q.stun);
+   dgrV67Stamp(x,z,.55,'spark',0x8ce8bd,.25,null,.5);playerHit(target,stat.atk()*q.mul,q.p.root.position,false,false);if(q.stun)dgrApplySkillStun(target,q.stun);
    dgrSpiritBoltClear(q);continue;
   }
-  m.lerp(goal,Math.min(1,13*dt/dist));q.mesh.rotation.y+=dt*5;if(Math.random()<dt*18)glow.spawn({abs:1,x:m.x,y:m.y,z:m.z,g:0,s:.05,life:.18,col:0x8ce8bd});
+  q.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),goal.clone().sub(m).normalize());m.lerp(goal,Math.min(1,13*dt/dist));if(Math.random()<dt*18)glow.spawn({abs:1,x:m.x,y:m.y,z:m.z,g:0,s:.05,life:.18,col:0x8ce8bd});
  }
 }
 // Enemy's normal attack may choose a nearby, visibly engaged pet only if the player
@@ -14326,7 +14361,7 @@ const SPEC_CAST={
  summonCircle(){for(const p of dgrSummonerLive())dgrPetHeal(p,.30);},
  summonTitan(){const [x,z]=aimAt(8);specSummon('titan',x,z,3,.9,4.6,4.3,2.1);},
  darkBolt(){specOrb({target:nearest(9),size:1.85,mul:2.5,splash:1.9,col:0xb56aff,heavy:true});},
- darkDrain(){const t=nearest(7),[x,z]=t?ctr(t):[player.pos.x,player.pos.z];const n=hitArea(x,z,2.2,2.2);if(n)specHeal(.16);column(x,z,0xa05bff,.35);addFx(ringGeo,0xb36aff,x,.08,z,0,.4,.4,2.6,.8);},
+ darkDrain(){const t=nearest(7),[x,z]=t?ctr(t):[player.pos.x,player.pos.z];const n=hitArea(x,z,2.2,2.2);if(n){specHeal(.16);dgrV67Drain(x,z);}column(x,z,0xa05bff,.35);addFx(ringGeo,0xb36aff,x,.08,z,0,.4,.4,2.6,.8);},
  darkBind(){const P=player;specPulse(P.pos.x,P.pos.z,4.6,2.4,0x9a58db,{stun:2.5});},
  darkMiasma(){specZone(0x9c47cb,3.3,7,.43,1.3,.15);},
  darkEclipse(){const [x,z]=aimAt(9);for(let i=0;i<3;i++)specLater(i*.45,()=>{column(x,z,0x9c48ec,.55);specPulse(x,z,4.6,4.1,0xb56aff,{heavy:true,stun:.55});});}
@@ -14359,92 +14394,171 @@ const JOB_VFX_BOOK={
 };
 const jobVfxActive=[];
 const jobVfxLOD={low:{detail:.45,max:3,verts:800},mid:{detail:.75,max:5,verts:1700},high:{detail:1,max:7,verts:3000}};
-const jvTAU=Math.PI*2;
-function jvPolar(r,a,y=.06){return [Math.sin(a)*r,y,Math.cos(a)*r];}
-function jvLine(buf,a,b,w){
- const dx=b[0]-a[0],dz=b[2]-a[2],d=Math.hypot(dx,dz);
- // vertical segments use local x offsets; ground segments use perpendicular thickness
- const xx=d>.001?-dz/d*w/2:w/2,zz=d>.001?dx/d*w/2:0;
- const p=[a[0]+xx,a[1],a[2]+zz],q=[a[0]-xx,a[1],a[2]-zz],r=[b[0]+xx,b[1],b[2]+zz],s=[b[0]-xx,b[1],b[2]-zz];
- buf.push(...p,...q,...r,...q,...s,...r);
-}
-function jvPath(buf,pts,w){for(let i=1;i<pts.length;i++)jvLine(buf,pts[i-1],pts[i],w);}
-function jvArc(buf,r,a,b,w,n=22,y=.05){const pts=[];for(let i=0;i<=n;i++)pts.push(jvPolar(r,a+(b-a)*i/n,y));jvPath(buf,pts,w);}
-function jvPolygon(buf,r,n,w,a=0,y=.055){const pts=[];for(let i=0;i<=n;i++)pts.push(jvPolar(r,a+jvTAU*i/n,y));jvPath(buf,pts,w);}
-function jvDiamond(buf,x,z,sz,y=.06){buf.push(x,y,z+sz,x-sz*.51,y,z,x,y,z-sz,x,y,z+sz,x,y,z-sz,x+sz*.51,y,z);}
-function jvLeaf(buf,x,z,a,r,y=.1){const p=[x+Math.sin(a)*r,y,z+Math.cos(a)*r],q=[x+Math.sin(a+1.57)*r*.5,y+.02,z+Math.cos(a+1.57)*r*.5],t=[x-Math.sin(a)*r*.65,y,z-Math.cos(a)*r*.65],u=[x-Math.sin(a+1.57)*r*.5,y+.03,z-Math.cos(a+1.57)*r*.5];buf.push(...p,...q,...t,...p,...t,...u);}
-function jvRadials(buf,r,n,w=.045,a=0,inner=.78,y=.055){for(let i=0;i<n;i++){const d=a+i*jvTAU/n;jvLine(buf,jvPolar(r*inner,d,y),jvPolar(r,d,y),w);}}
-function jvRune(buf,r,n,w=.035){jvPolygon(buf,r,n,w);jvPolygon(buf,r*.70,n,w*.8,Math.PI/n);jvRadials(buf,r*1.08,n,w,.12,.8);}
-function jvArrow(buf,a,r,tail=.12,w=.07){const p=jvPolar(r,a),q=jvPolar(r*tail,a);jvLine(buf,q,p,w);const top=jvPolar(r*.82,a-.08),bot=jvPolar(r*.82,a+.08);jvPath(buf,[top,p,bot],w);}
-function jvBolt(buf,x,z,h,w=.08){jvPath(buf,[[x-.28,h,z+.1],[x+.16,h*.67,z-.13],[x-.1,h*.44,z+.03],[x+.21,h*.24,z-.16],[x,.15,z]],w);}
-function jvCross(buf,r,w=.12,y=.12){jvLine(buf,[-r,y,0],[r,y,0],w);jvLine(buf,[0,y,-r],[0,y,r],w);}
-function jvStar(buf,r,n=5,w=.08,y=.07){const pts=[];for(let i=0;i<=n*2;i++)pts.push(jvPolar(r*(i%2?.45:1),i*Math.PI/n,y));jvPath(buf,pts,w);}
-function jvPetals(buf,r,n,w=.08){for(let i=0;i<n;i++){const a=jvTAU*i/n,p=jvPolar(r*.72,a);jvLeaf(buf,p[0],p[2],a,r*.34,.10);jvLine(buf,jvPolar(r*.24,a),jvPolar(r*.8,a),w);}}
-function jvSpiral(buf,r,arms,n,w=.085,y=.08){for(let j=0;j<arms;j++){const pts=[];for(let i=0;i<=n;i++)pts.push(jvPolar(r*(.18+.80*i/n),j*jvTAU/arms+i*1.9/n,y));jvPath(buf,pts,w);}}
-function jvGlyph(shape,r,detail){
- const A=[],B=[],C=[],n=Math.max(10,Math.round(24*detail)),w=Math.max(.055,r*.05),count=x=>Math.max(3,Math.round(x*detail));
- const ring=(buf,rad,ww=w)=>jvArc(buf,rad,0,jvTAU,ww,n);
- const line=(buf,p,q,ww=w)=>jvLine(buf,p,q,ww);
- const arcs=(buf,rad,aa,bb,ww=w)=>jvArc(buf,rad,aa,bb,ww,n);
- const sparkRing=(num,rad=.9)=>{for(let i=0;i<count(num);i++){const t=jvTAU*i/count(num),p=jvPolar(r*rad,t,.13);jvDiamond(C,p[0],p[2],r*.073,.13);}};
- const R=r;
- switch(shape){
- case 'sweep':arcs(A,R,-1.8,1.85,w*2);arcs(B,R*.79,-1.35,1.65,w*.8);break;
- case 'doubleSweep':arcs(A,R,-2.4,1.5,w*2.1);arcs(A,R*.75,.6,3.7,w*1.5);arcs(B,R*1.03,-1.4,1.2,w*.6);sparkRing(7);break;
- case 'dash':for(const d of [-.32,0,.32]){line(A,[d*R,.12,-R*.6],[d*R,.12,R*1.4],w*1.5);line(B,[d*R,.17,R*.55],[d*R,.14,R*1.65],w*.7);}jvArrow(B,0,R*1.65,.8,w*.9);break;
- case 'slashCrown':for(let i=0;i<4;i++){const a=i*Math.PI/2;arcs(A,R*(i%2?.72:1),a-.82,a+.86,w*1.75);arcs(B,R*.88,a-.45,a+.7,w*.7);}sparkRing(8);break;
- case 'wave':for(let i=0;i<3;i++){const z=.35+R*.6*i;const pts=[[-R*.55,.12,z+.07*R],[0,.16,z+R*.42],[R*.55,.12,z+.07*R]];jvPath(A,pts,w*1.6);jvPath(B,pts.map(p=>[p[0]*.88,p[1]+.03,p[2]+w]),w*.65);}break;
- case 'crossImpact':for(let i=0;i<4;i++){const a=i*jvTAU/4+.35;jvArrow(A,a,R,.28,w*1.3);}jvStar(B,R*.68,4,w*.9);ring(C,R*.96,w*.55);break;
- case 'shieldHit':jvPath(A,[[-R*.68,.13,-R*.2],[-R*.80,.3,R*.45],[0,.35,R*.96],[R*.8,.3,R*.45],[R*.68,.13,-R*.2],[0,.1,-R*.45],[-R*.68,.13,-R*.2]],w*1.55);jvCross(B,R*.42,w,.17);break;
- case 'burst':for(let i=0;i<count(10);i++)jvArrow(A,i*jvTAU/count(10),R,.4,w*1.2);ring(B,R*.62,w*.85);sparkRing(10);break;
- case 'flameBlade':for(let i=0;i<3;i++){const a=(i-1)*.26;jvArrow(A,a,R*1.6,.2,w*1.6);arcs(B,R*.60,a-.38,a+.38,w*.75);}break;
- case 'lightning':jvBolt(B,0,0,R*2.25,w*1.05);jvBolt(A,-R*.65,R*.1,R*1.65,w*1.1);jvBolt(A,R*.6,-R*.2,R*1.8,w*1.1);jvRune(C,R*.88,6,w*.65);break;
- case 'spark':jvBolt(A,0,0,R*1.65,w);jvStar(B,R*.55,4,w*.65);break;
- case 'comet':jvBolt(A,-R*.2,R*.1,R*1.55,w*1.7);jvStar(B,R*.85,5,w*.8);arcs(A,R*.9,0,jvTAU,w*.65);sparkRing(6);break;
- case 'starfall':for(let i=0;i<count(6);i++){const a=jvTAU*i/count(6),p=jvPolar(R*.68,a);jvBolt(A,p[0],p[2],R*1.4,w*.7);}jvStar(B,R,6,w*.8);ring(A,R*.78,w*.7);break;
- case 'fireCircle':for(let i=0;i<count(8);i++){const a=jvTAU*i/count(8);jvPath(A,[jvPolar(R*.7,a,.10),jvPolar(R*.92,a+.07,.55),jvPolar(R,a+.19,.18)],w*1.25);}arcs(B,R*.83,0,jvTAU,w*.8);jvRadials(C,R,count(12),w*.6,0,.9);break;
- case 'blazeRune':jvRune(A,R,6,w*.85);for(let i=0;i<6;i++){const d=i*jvTAU/6;arcs(B,R*.78,d,d+.48,w*1.45);jvArrow(C,d,R,.6,w*.65);}break;
- case 'crossRune':ring(A,R*.94,w*1.2);jvCross(B,R*.70,w*1.1,.13);jvPolygon(A,R*.78,4,w*.7,Math.PI*.25);sparkRing(8);break;
- case 'shield':jvPolygon(A,R,6,w*1.45);jvPolygon(B,R*.79,6,w*.8,0,.35);for(let i=0;i<6;i++){const a=i*jvTAU/6;line(A,jvPolar(R,a,.06),jvPolar(R*.68,a,1.0),w*.8);}break;
- case 'fortress':jvPolygon(A,R,8,w*1.45);jvPolygon(B,R*.84,8,w*.85,Math.PI/8,.15);for(let i=0;i<8;i++){const a=i*jvTAU/8;line(A,jvPolar(R,a,.1),jvPolar(R,a,1.1),w*1.1);jvDiamond(C,...[Math.sin(a)*R,Math.cos(a)*R,R*.10],.13);}break;
- case 'heaven':jvCross(B,R*.74,w*1.45,.15);jvStar(A,R,8,w*.85);ring(A,R*.82,w);for(let i=0;i<count(5);i++){const a=i*jvTAU/count(5),p=jvPolar(R*.63,a);jvBolt(B,p[0],p[2],R*1.3,w*.6);}break;
- case 'fan':for(let i=-3;i<=3;i++)jvArrow(A,i*.24,R*1.35,.2,w*.86);arcs(B,R*1.05,-.72,.72,w*.7);break;
- case 'trident':for(let i=-1;i<=1;i++){jvArrow(A,i*.39,R*1.42,.1,w*1.05);jvArrow(B,i*.39,R*.9,.22,w*.5);}break;
- case 'pierce':jvArrow(A,0,R*1.55,.05,w*1.5);jvArrow(B,0,R*1.30,.05,w*.6);break;
- case 'rain':ring(A,R,w*.65);for(let i=0;i<count(7);i++){const a=i*jvTAU/count(7),p=jvPolar(R*.72,a);line(B,[p[0]-.1,R*.95,p[2]+.16],[p[0],.12,p[2]],w*.8);}break;
- case 'vortex':jvSpiral(A,R,3,n,w);jvSpiral(B,R*.72,2,n,w*.55);sparkRing(7);break;
- case 'snare':jvPolygon(A,R,8,w*1.1,Math.PI/8);for(let i=0;i<count(8);i++){const a=i*jvTAU/count(8);jvPath(B,[jvPolar(R,a),jvPolar(R*.64,a+.12),jvPolar(R*.40,a)],w*.7);}break;
- case 'focus':jvPolygon(A,R,4,w*.75,Math.PI/4);jvRadials(B,R*1.04,4,w*.9,Math.PI/4,.60,.1);break;
- case 'seed':jvPetals(A,R,5,w*.8);jvDiamond(B,0,0,R*.32,.22);ring(C,R*.92,w*.55);break;
- case 'wind':jvSpiral(A,R,3,n,w*.9);for(let i=0;i<count(9);i++){const a=i*jvTAU/count(9);const p=jvPolar(R*.85,a);jvLeaf(B,p[0],p[2],a+Math.PI*.5,R*.19,.18);}break;
- case 'petalHalo':jvPetals(A,R,7,w*.7);jvCross(B,R*.46,w*1.0,.16);ring(C,R*.86,w*.55);break;
- case 'water':for(let i=1;i<=3;i++)arcs(A,R*(.28*i+.12),0,jvTAU,w*(1.15-i*.18));jvPetals(B,R*.83,5,w*.4);break;
- case 'bloom':jvPetals(A,R,8,w*.85);jvPetals(B,R*.55,5,w*.5);ring(C,R*.97,w*.5);break;
- case 'gemLance':jvArrow(A,0,R*1.45,.05,w*.75);for(let i=0;i<3;i++)jvDiamond(B,0,R*(.38+i*.38),R*.15,.15);break;
- case 'gemBurst':for(let i=0;i<5;i++){const a=(i-2)*.12,p=jvPolar(R*(.60+i*.18),a,.14);jvDiamond(A,p[0],p[2],R*.12,.14);jvArrow(B,a,R*1.28,.25,w*.44);}break;
- case 'gemBurstRing':for(let i=0;i<6;i++){const a=jvTAU*i/6,p=jvPolar(R*.68,a);jvDiamond(A,p[0],p[2],R*.19,.14);}jvStar(B,R,6,w*.8);ring(C,R*.78,w*.5);break;
- case 'focusBeam':jvArrow(A,0,R*1.6,.05,w*1.4);jvPolygon(B,R*.30,4,w*.7,Math.PI/4);for(const x of [-R*.2,R*.2])line(B,[x,.12,R*.30],[x,.12,R*1.45],w*.5);break;
- case 'gemRain':jvPolygon(A,R,6,w*.75);for(let i=0;i<count(9);i++){const a=i*jvTAU/count(9),p=jvPolar(R*.75,a);jvBolt(B,p[0],p[2],R*.73,w*.6);jvDiamond(C,p[0],p[2],R*.10,.06);}break;
- case 'ember':jvStar(A,R*.68,5,w*1.25);jvArc(B,R*.93,-1.7,1.7,w*.8,n);sparkRing(5);break;
- case 'shard':for(let i=0;i<3;i++)jvArrow(A,(i-1)*.22,R*1.3,.2,w*.95);jvPolygon(B,R*.45,6,w*.5);break;
- case 'dome':jvPolygon(A,R,6,w);for(let i=0;i<3;i++){arcs(B,R*.95,i*jvTAU/3,i*jvTAU/3+1.3,w*.65);}jvStar(C,R*.6,4,w*.55);break;
- case 'dualComet':jvBolt(A,-R*.48,0,R*1.55,w*1.4);jvBolt(B,R*.48,.12,R*1.55,w*1.4);jvRune(C,R,6,w*.75);break;
- case 'wall':for(let i=0;i<5;i++){const z=R*(.3+i*.27);line(A,[-R*.21,.12,z],[R*.21,.12,z],w*1.4);jvPath(B,[[-R*.17,.1,z],[0,1.25,z],[R*.17,.1,z]],w*.8);}break;
- case 'phoenix':for(const side of [-1,1])for(let i=0;i<4;i++){jvPath(A,[[0,.17,R*.1],[side*R*.48,.35,R*(.60+i*.14)],[side*R*(.73+i*.08),.25,R*(.38+i*.2)]],w*1.1);}jvArrow(B,0,R*1.45,.25,w*1.2);break;
- case 'wispPortal':jvRune(A,R,5,w);jvSpiral(B,R*.78,2,n,w*.7);jvDiamond(C,0,0,R*.16,.15);break;
- case 'guardianSeal':jvRune(A,R,4,w);jvCross(B,R*.46,w*.55,.13);for(let i=0;i<4;i++){const a=i*jvTAU/4;line(C,jvPolar(R*.9,a),jvPolar(R*.60,a,.7),w*.8);}break;
- case 'packSeal':for(let i=0;i<3;i++){const a=i*jvTAU/3,p=jvPolar(R*.55,a);jvDiamond(B,p[0],p[2],R*.22,.14);}jvPolygon(A,R,3,w*1.2);arcs(C,R*.8,0,jvTAU,w*.55);break;
- case 'runeGrid':jvRune(A,R,6,w);jvStar(B,R*.78,6,w*.8);jvRadials(C,R,count(12),w*.5,.16,.8);break;
- case 'titanSeal':jvRune(A,R,8,w*1.25);jvStar(B,R*.78,8,w*.7);for(let i=0;i<4;i++){const a=i*jvTAU/4;line(C,jvPolar(R*.83,a,.08),jvPolar(R*.83,a,1.35),w*.85);}break;
- case 'darkOrb':jvSpiral(A,R,2,n,w*1.5);jvDiamond(B,0,0,R*.29,.15);arcs(C,R,.9,4.5,w*.75);break;
- case 'drain':jvSpiral(A,R,3,n,w*1.25);jvRadials(B,R*.85,6,w*.8,0,.40);jvDiamond(C,0,0,R*.23,.15);break;
- case 'chains':jvPolygon(A,R,8,w*1.5);for(let i=0;i<count(8);i++){const a=i*jvTAU/count(8),p=jvPolar(R*.8,a);jvDiamond(B,p[0],p[2],R*.13,.12);line(C,jvPolar(R*.67,a),jvPolar(R*.32,a+.12),w*.7);}break;
- case 'miasma':for(let i=0;i<3;i++)arcs(A,R*(.48+.22*i),i*.8,i*.8+4.8,w*1.45);jvSpiral(B,R*.9,3,n,w*.65);sparkRing(7);break;
- case 'eclipse':ring(A,R,w*2);arcs(B,R*.81,-1.1,3.8,w*1.3);jvStar(C,R*.58,4,w*.85);sparkRing(8,1);break;
- default: ring(A,R,w);break;
+/* DGR_SKILL_VFX67: VFX-only meshes, no collision object, clocks or random numbers.
+   Each moving mesh remains owned by the existing projectile lifecycle. */
+const DGR_V67_PROJECTILES=Object.freeze({
+ aPow:'piercingArrow',aTri:'arrow',boom:'bombArrow',storm:'arrow',tempest:'vortex',
+ mEmber:'ember',mFrost:'ice',fireball:'fireball',phoenix:'phoenix',darkBolt:'dark',
+ gunPierce:'lance',gunBurst:'pulse',gunBomb:'bomb',gunSnipe:'lanceLong',gunBarrage:'pulse'
+});
+const DGR_V67_FIELDS=new Set(['slam','trap','inferno','blaze','firewall','spiritFrost','spiritBloom','darkBind','darkMiasma','darkEclipse','holy','spiritHeal','heaven','meteor','starfall','archComet','gunBarrage']);
+const DGR_V67_BODIES=Object.freeze({blades:'rage',aegis:'guard',fortress:'wall',holy:'heal',spiritHeal:'heal',heaven:'heal',summonPack:'command',summonCircle:'heal'});
+const dgrV67Geos=new Map();
+// Shared vertex-color meshes. Unit positive Z is flight direction; the white-hot core and
+// colored tapered tail are on the same object as the actual projectile, not a floor decal.
+function dgrV67Builder(){
+ const p=[],c=[],rgb=new THREE.Color(),tri=(a,b,d,col)=>{p.push(...a,...b,...d);rgb.set(col);for(let i=0;i<3;i++)c.push(rgb.r,rgb.g,rgb.b);};
+ const quad=(a,b,d,e,col)=>{tri(a,b,d,col);tri(a,d,e,col);};
+ function spool(rows,n,col,alternate=col){
+  for(let j=1;j<rows.length;j++){let [z0,r0]=rows[j-1],[z1,r1]=rows[j];for(let i=0;i<n;i++){
+   const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n,pt=(r,z,t)=>[Math.cos(t)*r,Math.sin(t)*r,z];
+   quad(pt(r0,z0,a),pt(r0,z0,b),pt(r1,z1,b),pt(r1,z1,a),i%2?col:alternate);
+  }}
  }
- return [A,B,C];
+ function taper(z0,z1,w0,w1,col){for(const a of [0,Math.PI/2]){const t=(z,r)=>[Math.cos(a)*r,Math.sin(a)*r,z];quad(t(z0,-w0),t(z0,w0),t(z1,w1),t(z1,-w1),col);}}
+ function finish(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeBoundingSphere();return g;}
+ return {tri,quad,spool,taper,finish};
 }
+function dgrV67ProjectileGeo(style,quality=graphicsQuality){
+ const key=quality+':'+style;if(dgrV67Geos.has(key))return dgrV67Geos.get(key);
+ const b=dgrV67Builder(),n=quality==='low'?4:6;
+ const pal={piercingArrow:[0xd9efb3,0xffffff],arrow:[0x91ce79,0xfffbd0],bombArrow:[0xff9a35,0xfff0aa],
+  vortex:[0x72d8e8,0xe8ffff],ember:[0xef6538,0xffe497],ice:[0x67cde9,0xf0ffff],fireball:[0xff7234,0xfff2ac],
+  phoenix:[0xff7130,0xffffba],dark:[0xa359d7,0xf3bbff],lance:[0xffb24e,0xfff9d4],pulse:[0xffce76,0xffffff],bomb:[0xf47c2c,0xfff0c1],lanceLong:[0xffd285,0xffffff],spirit:[0x64d9a2,0xecffe0]};
+ const [col,core]=pal[style]||pal.ember;
+ if(['piercingArrow','arrow','bombArrow'].includes(style)){
+  const s=style==='piercingArrow'?1.25:1,head=style==='bombArrow'?.16:.10;
+  b.spool([[-.55*s,.027],[.26*s,.027],[.26*s,head],[.54*s,.005]],n,core,col);
+  for(const a of [0,Math.PI/2])for(const sign of [-1,1]){
+   const pt=(z,r)=>[Math.cos(a)*r*sign,Math.sin(a)*r*sign,z];
+   b.tri(pt(-.32*s,.025),pt(-.65*s,.14),pt(-.54*s,.025),col);
+  }
+  b.taper(-1.22*s,-.50*s,.005,.063,col);
+  if(style==='bombArrow')b.spool([[.07,.02],[.16,.13],[.27,.03]],n,col,core);
+ }else if(['lance','pulse','lanceLong'].includes(style)){
+  const l=style==='lanceLong'?1.7:style==='lance'?1.2:.85;
+  b.spool([[-l,.008],[-.35,.055],[.02,.10],[.18,.06],[.40,.004]],n,col,core);
+  b.taper(-l*1.5,-.36,.001,.06,col);
+ }else{
+  const r=style==='fireball'?.17:style==='dark'?.18:style==='ice'?.115:style==='phoenix'?.12:style==='bomb'?.16:style==='vortex'?.12:.12;
+  b.spool([[-.34,.01],[-.12,r],[.09,r*.88],[.26,.01]],n,col,core);
+  b.taper(style==='phoenix'?-1.10:-.82,-.15,.006,r*.65,col);
+  if(style==='ice')b.spool([[-.33,.012],[-.14,r*.45],[.36,.075],[.55,.005]],n,core,col);
+  if(style==='dark'||style==='vortex'||style==='spirit'){
+   const count=quality==='low'?8:14,ribbons=style==='vortex'?2:1;
+   for(let j=0;j<ribbons;j++)for(let i=0;i<count;i++){
+    const point=(u,off)=>{const a=j*Math.PI+u*6.8,rr=r*(1.5+.35*u);return [Math.cos(a)*rr,Math.sin(a)*rr,.17-u*.76+off];};
+    const u=i/count,v=(i+1)/count,w=.04*(1-u)+.013;
+    b.quad(point(u,-w),point(u,w),point(v,w*.9),point(v,-w*.9),i%4===0?core:col);
+   }
+  }
+  if(style==='phoenix'){
+   // Sharply tapered, separate flame-feather ribbons instead of a single flat triangle.
+   b.spool([[.10,.065],[.24,.072],[.36,.005]],n,0xff9a2d,0xffed9a);
+   for(const side of [-1,1]){
+    const p=(x,y,z)=>[side*x,y,z];
+    b.quad(p(.02,.025,.10),p(.20,.055,-.005),p(.38,.07,-.16),p(.13,.035,-.22),0xf88a39);
+    b.quad(p(.04,.035,.075),p(.19,.063,-.01),p(.31,.08,-.135),p(.14,.04,-.09),0xffc65a);
+    for(let i=0;i<4;i++){
+     const x=.13+.052*i,z=-.12-.047*i,tip=.39+.025*i;
+     b.quad(p(x,.04,z),p(x+.055,.05,z+.05),p(tip,.085,z-.12),p(tip-.075,.055,z-.21),i%2?0xe9662d:0xffae45);
+     b.tri(p(x+.018,.054,z+.025),p(x+.042,.056,z+.035),p(tip-.028,.09,z-.13),0xfff1b5);
+    }
+   }
+  }
+  if(style==='bomb')b.spool([[-.08,.19],[.04,.19],[.18,.10]],n,col,core);
+ }
+ const g=b.finish();dgrV67Geos.set(key,g);return g;
+}
+function dgrV67ProjectileMesh(style,clone=false){
+ const geo=dgrV67ProjectileGeo(style);
+ const m=new THREE.Mesh(clone?geo.clone():geo,new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:.92,blending:THREE.NormalBlending,depthWrite:false,side:THREE.DoubleSide}));
+ m.name='DGR_SKILL_FLIGHT_'+style;return m;
+}
+function dgrV67ColumnGeo(style){
+ const key='column:'+style;if(dgrV67Geos.has(key))return dgrV67Geos.get(key);
+ const b=dgrV67Builder(),pal=style==='thunder'?[0x72a6ff,0xffffff]:style==='archComet'?[0xffffff,0xc1e7ff]:style==='darkEclipse'?[0x7544c7,0xe1abff]:style==='heaven'?[0xffcc5c,0xfffdda]:[0x8ee9e2,0xe9ffff];
+ const [col,core]=pal;
+ if(style==='thunder'){
+  const pts=[[0, -4.5,0],[.42,-2.9,-.18],[-.21,-1.2,.18],[.37,.4,0],[-.39,2.1,.25],[.16,4.5,0]];
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],d=pts[i];for(const axis of [0,2]){const off=(q,s,w)=>q.map((v,j)=>v+(j===axis?s*w:0));b.quad(off(a,-1,.10),off(a,1,.10),off(d,1,.10),off(d,-1,.10),core);b.quad(off(a,-1,.24),off(a,1,.24),off(d,1,.24),off(d,-1,.24),col);}}
+ }else{
+  for(let j=0;j<5;j++){const a=j*2.399,dx=Math.sin(a)*.32,dz=Math.cos(a)*.32;
+   b.tri([dx,-4.5,dz],[dx+.12,-3.0,dz+.08],[dx*.35,4.5,dz*.35],j%2?col:core);
+   b.tri([dx,-4.5,dz],[dx-.12,-3.0,dz-.08],[dx*.35,4.5,dz*.35],j%2?col:core);
+  }
+ }
+ const g=b.finish();dgrV67Geos.set(key,g);return g;
+}
+// Non-colliding visual bursts. Render budget shared with legacy job FX cap.
+const dgrV67StampKinds=Object.freeze({slam:'rock',trap:'trap',inferno:'fire',blaze:'fire',firewall:'fire',spiritFrost:'water',spiritBloom:'flower',darkBind:'chain',darkMiasma:'mist',darkEclipse:'shadow',holy:'heal',spiritHeal:'heal',heaven:'light',meteor:'rock',starfall:'rock',archComet:'light',gunBarrage:'spark'});
+function dgrV67Stamp(x,z,r,style,col,dur=.38,anchor=null,h=.08){
+ const budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid;
+ const g=new THREE.Group();g.name='DGR_SKILL_STAGE_'+style;g.position.set(x,GH(x,z)+h,z);
+ const n=graphicsQuality==='low'?5:9,ring=['trap','water','fire','mist','chain','flower','rock'].includes(style);
+ const b=dgrV67Builder(),white=0xfff7e5,cl=new THREE.Color(col);
+ const tint=cl.getHex(),radius=Math.min(4.8,Math.max(.25,r));
+ for(let i=0;i<n;i++){
+  const a=i*Math.PI*2/n,rad=radius*(ring?.80:style==='guard'||style==='wall'?.82:.48+.4*((i%3)/2)),px=Math.sin(a)*rad,pz=Math.cos(a)*rad;
+  const hi=style==='rock'?.4+i%3*.23:style==='fire'?.9+i%3*.45:style==='trap'?.36:style==='mist'?.8:style==='water'?.46:style==='chain'?.8:style==='guard'||style==='wall'?1.55:style==='rage'?1.25:style==='light'||style==='shadow'?1.25:.7;
+  const w=style==='chain'?.16:style==='fire'?.30:style==='rock'?.22:.12;
+  const s=[Math.cos(a)*w,0,-Math.sin(a)*w],p=[px,.02,pz],tip=[px*.78,hi,pz*.78];
+  b.tri([p[0]+s[0],p[1],p[2]+s[2]],[p[0]-s[0],p[1],p[2]-s[2]],tip,tint);
+  b.tri([px,.10,pz],[px+s[0]*.7,.20,pz+s[2]*.7],[tip[0],hi*.7,tip[2]],white);
+  if(style==='guard'||style==='wall')b.quad([px+s[0]*1.8,.05,pz+s[2]*1.8],[px-s[0]*1.8,.05,pz-s[2]*1.8],[px*.64-s[0],hi,pz*.64-s[2]],[px*.64+s[0],hi,pz*.64+s[2]],tint);
+  if(style==='chain'||style==='trap'){const a2=(i+1)*Math.PI*2/n;const q=[Math.sin(a2)*rad,.15,Math.cos(a2)*rad];b.quad([px,.12,pz],[px,.27,pz],[q[0],.27,q[2]],[q[0],.12,q[2]],tint);}
+ }
+ const geo=b.finish(),mat=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:.84,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});const m=new THREE.Mesh(geo,mat);m.userData.alpha=.84;g.add(m);
+ while(jobVfxActive.length>=budget.max)jvDrop(jobVfxActive[0]);
+ scene.add(g);jobVfxActive.push({context:specContext(),group:g,age:0,dur:Math.max(.16,Math.min(1.2,dur)),angle:0,spin:style==='rage'||style==='flower'?.35:0,effect:style,anchor,h});
+}
+function dgrV67Impact(q){
+ const style=q.m?.name?.startsWith('DGR_SKILL_FLIGHT_')?q.m.name.slice(17):null;
+ if(!style||style==='arrow'||style==='pulse')return;
+ const id=q.visualSkill||q.vfx;
+ dgrV67Stamp(q.m.position.x,q.m.position.z,q.splash?Math.min(q.splash,1.8):.58,style==='ice'?'water':style==='dark'?'shadow':style==='bomb'||style==='ember'||style==='fireball'||style==='bombArrow'?'fire':'spark',q.trail||0xffdeb0,.26,null,.35);
+}
+function dgrV67SlashGeo(style){
+ const key='slash:'+style;if(dgrV67Geos.has(key))return dgrV67Geos.get(key);
+ const b=dgrV67Builder(),n=20,arc=style==='wave'?1.8:2.75;
+ for(let i=0;i<n;i++){const a=-arc/2+arc*i/n,d=-arc/2+arc*(i+1)/n,rr=1.52,w=(.07+.32*Math.sin(Math.PI*(i+.5)/n)),pt=(t,r,z)=>[Math.sin(t)*r,Math.cos(t)*r,z];
+  b.quad(pt(a,rr-w,.0),pt(a,rr+w,.025),pt(d,rr+w,.025),pt(d,rr-w,.0),0xffac69);
+  b.quad(pt(a,rr+w*.45,.035),pt(a,rr+w,.04),pt(d,rr+w,.04),pt(d,rr+w*.45,.035),0xfff0bd);
+ }
+ const g=b.finish();dgrV67Geos.set(key,g);return g;
+}
+function dgrV67Wall(pts){
+ const b=dgrV67Builder(),ox=pts[0][0],oz=pts[0][1],oy=GH(ox,oz),n=graphicsQuality==='low'?3:5;
+ for(const [x,z] of pts){const dx=x-ox,dz=z-oz,dy=GH(x,z)-oy;for(let i=0;i<n;i++){
+  const a=i*2.399,xx=dx+Math.cos(a)*.38,zz=dz+Math.sin(a)*.38,h=1.15+(i%3)*.46;
+  b.tri([xx-.22,dy+.02,zz],[xx+.22,dy+.02,zz],[xx+.08,dy+h,zz+.12],0xff7c32);
+  b.tri([xx-.11,dy+.07,zz+.02],[xx+.11,dy+.07,zz+.02],[xx+.04,dy+h*.72,zz+.10],0xffdf9a);
+ }}
+ const g=new THREE.Group(),geo=b.finish(),mat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.82,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),m=new THREE.Mesh(geo,mat);m.userData.alpha=.82;g.add(m);g.name='DGR_SKILL_FIRE_WALL';g.position.set(ox,oy,oz);
+ const budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid;while(jobVfxActive.length>=budget.max)jvDrop(jobVfxActive[0]);scene.add(g);jobVfxActive.push({context:specContext(),group:g,age:0,dur:.36,angle:0,effect:'wallLine'});
+}
+function dgrV67Dash(id){
+ const b=dgrV67Builder(),col=id==='dash'?0xff9c61:0xffdfa0;
+ for(const side of [-1,1])for(let i=0;i<3;i++){const y=.40+i*.32,x=side*(.32+.065*i);b.tri([x,y,.22],[x+.06,y+.05,.10],[x*1.15,y-.14,-1.55+i*.16],col);}
+ const g=new THREE.Group(),geo=b.finish(),mat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.84,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),m=new THREE.Mesh(geo,mat);m.userData.alpha=.84;g.add(m);g.name='DGR_SKILL_DASH_TRAIL';g.position.copy(hero.root.position);
+ const budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid;while(jobVfxActive.length>=budget.max)jvDrop(jobVfxActive[0]);scene.add(g);jobVfxActive.push({context:specContext(),group:g,age:0,dur:.30,angle:player.face,effect:'dashTrail',anchor:hero.root,h:0});
+}
+function dgrV67Drain(x,z){
+ const P=player.pos,dist=Math.hypot(x-P.x,z-P.z);if(dist<.10)return;
+ const b=dgrV67Builder(),n=graphicsQuality==='low'?4:8;
+ for(let i=0;i<n;i++){const a=i*6.28/n;const pt=(t,w)=>[Math.cos(a+t*5)*w,Math.sin(a+t*5)*w,dist*t];b.quad(pt(0,.08),pt(0,.16),pt(1,.08),pt(1,.015),i%2?0xb36aff:0xf3b8ff);}
+ const geo=b.finish(),mat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),m=new THREE.Mesh(geo,mat);m.userData.alpha=.85;
+ const g=new THREE.Group();g.name='DGR_LIFE_DRAIN';g.add(m);g.position.set(x,GH(x,z)+.9,z);g.rotation.y=Math.atan2(P.x-x,P.z-z);
+ const budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid;while(jobVfxActive.length>=budget.max)jvDrop(jobVfxActive[0]);scene.add(g);jobVfxActive.push({group:g,age:0,dur:.38,angle:g.rotation.y,effect:'drain'});
+}
+function dgrV67Body(id){
+ if(id==='dash'||id==='kRush'){dgrV67Dash(id);return;}const kind=DGR_V67_BODIES[id];if(!kind)return;
+ const row=JOB_VFX_BOOK[id],col=new THREE.Color(row[5]||JOB_VFX_PALETTES[row[0]][0]).getHex();
+ if(id==='summonPack'||id==='summonCircle'){for(const pet of dgrSummonerLive())dgrV67Stamp(pet.root.position.x,pet.root.position.z,Math.max(.58,pet.r*1.7),kind,col,.72,pet.root,.24);return;}
+ if(id==='spiritHeal'&&dgrPetValid(dgrSpiritBond))dgrV67Stamp(dgrSpiritBond.root.position.x,dgrSpiritBond.root.position.z,.60,'heal',col,.65,dgrSpiritBond.root,.20);
+ dgrV67Stamp(player.pos.x,player.pos.z,kind==='guard'||kind==='wall'?1.12:.78,kind,col,.7,hero.root,.16);
+}
+
 function jobSkillColor(color,id){
  const row=JOB_VFX_BOOK[id];if(!row||color===undefined)return color;
  // Legacy blue/green trail palettes shift to the chosen class; modern custom skill colors already fit.
@@ -14454,47 +14568,27 @@ function jobSkillColor(color,id){
 }
 function jvDrop(o){scene.remove(o.group);for(const m of o.group.children){m.geometry.dispose();m.material.dispose();}const i=jobVfxActive.indexOf(o);if(i>=0)jobVfxActive.splice(i,1);}
 function clearJobVfx(){clearFlameSwordCharge();for(const o of [...jobVfxActive])jvDrop(o);}
+window.addEventListener('pagehide',clearJobVfx);
 function updateJobVfx(dt){
  const budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid;
  for(const u of specUnits){if(u.userData.visual){u.userData.phase=(u.userData.phase||0)+dt;const v=u.userData.visual;v.position.y=(Math.sin(u.userData.phase*3.2)*.07);if(u.userData.orb)v.rotation.y=u.userData.phase*1.3;}}
  while(jobVfxActive.length>budget.max)jvDrop(jobVfxActive[0]);
  for(const o of [...jobVfxActive]){
+  if(o.context&&!specSameContext(o.context)){jvDrop(o);continue;}
   o.age+=dt;const t=o.age/o.dur;if(t>=1){jvDrop(o);continue;}
   const e=1-Math.pow(1-Math.min(1,t*3.6),3);
-  o.group.scale.setScalar(.78+e*.25+(o.effect==='dash'?.15*t:0));
+  if(o.anchor){if(!o.anchor.parent){jvDrop(o);continue;}const p=o.anchor.position;o.group.position.set(p.x,p.y+(o.h||0)+.28*t,p.z);}
+  const swell=o.effect==='guard'||o.effect==='wall'||o.effect==='drain'||o.effect==='wallLine'?1:o.effect==='heal'||o.effect==='command'?.84+e*.16:.70+e*.40;
+  o.group.scale.setScalar(swell);
   o.group.rotation.y=o.angle+(o.spin||0)*t;
   const fade=Math.min(1,t*10+.4)*Math.pow(1-t,1.25);
   for(const m of o.group.children)m.material.opacity=m.userData.alpha*fade;
  }
 }
 function playJobVfx(id){
- if(id==='flame'||id==='fan')return; // traveling projectiles depict their own direction; no ground glyph
- const row=JOB_VFX_BOOK[id];if(!row)return;
- const [family,effect,place,r,dur,accent]=row,pal=JOB_VFX_PALETTES[family],budget=jobVfxLOD[graphicsQuality]||jobVfxLOD.mid,P=player;
- const geometryParts=jvGlyph(effect,r,budget.detail),g=new THREE.Group();
- let x=P.pos.x,z=P.pos.z,angle=P.face;
- if(place==='front'){x+=Math.sin(angle)*.9;z+=Math.cos(angle)*.9;}
- else if(place==='target'){
-  const target=nearest(Math.max(3,Math.min(9,SK[id].r||7)));
-  if(target){[x,z]=ctr(target);angle=Math.atan2(x-P.pos.x,z-P.pos.z);}
-  else {const dist=Math.min(2.7,r*.8+1);x+=Math.sin(angle)*dist;z+=Math.cos(angle)*dist;}
-  // Don't stamp a target glyph directly across the character. Keep accurate target heading.
- }
- g.position.set(x,GH(x,z)+.07,z);g.rotation.y=angle;
- const dark=family==='darkmage',col=[accent||pal[0],pal[1],pal[2]];
- let remaining=budget.verts;for(let i=0;i<3;i++){
-  if(i===2&&graphicsQuality==='low')continue;
-  const v=geometryParts[i],keep=Math.min(v.length,remaining*3);if(keep<18)continue;
-  const n=Math.floor(keep/9)*9,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v.slice(0,n),3));
-  remaining-=n/3;geo.computeBoundingSphere();
-  const alpha=(dark&&i===0)?.59:i===0?.80:i===1?.88:.56;
-  const mat=new THREE.MeshBasicMaterial({color:col[i],transparent:true,opacity:alpha,depthWrite:false,depthTest:true,side:THREE.DoubleSide,blending:(dark&&i===0)?THREE.NormalBlending:THREE.AdditiveBlending});
-  const mesh=new THREE.Mesh(geo,mat);mesh.userData.alpha=alpha;mesh.renderOrder=4+i;g.add(mesh);
- }
- if(!g.children.length)return;
- while(jobVfxActive.length>=budget.max)jvDrop(jobVfxActive[0]);
- const spin=['vortex','wind','doubleSweep','darkOrb','miasma','wispPortal'].includes(effect)?.26:0;
- scene.add(g);jobVfxActive.push({group:g,age:0,dur,angle,spin,effect,id});
+ // Actual release/travel/impact/cast anchors now own all combat graphics.
+ // No projected arrows, runes or target glyphs are drawn at button press.
+ dgrV67Body(id);
 }
 
 // DGR_BOW_SKILL_WINDUP65: only the initial release of bow projectile skills is staged.
@@ -14543,7 +14637,7 @@ function updateSkills(dt) {
     } else if (q.kind === 'shot') {
       if(q.tg?.fieldMerchant&&!combatAuto&&!q.merchantManual)q.tg=null;
       if (q.tg && q.tg.alive && !q.pierce) { const [cx, cz] = ctr(q.tg); tmp.set(cx - q.m.position.x, 0, cz - q.m.position.z); const d = tmp.length(); if (d > .01) q.v.copy(tmp.multiplyScalar(q.sp / d)); }
-      if(q.gunSweep)dgrGunSweepAdvance(q,dt);else { const g0 = GH(q.m.position.x, q.m.position.z); q.m.position.addScaledVector(q.v, dt); q.m.position.y += GH(q.m.position.x, q.m.position.z) - g0; } q.m.rotation.y = Math.atan2(q.v.x, q.v.z); if (q.sk === 'orb') q.m.rotation.x += dt * 9;
+      if(q.gunSweep)dgrGunSweepAdvance(q,dt);else { const g0 = GH(q.m.position.x, q.m.position.z); q.m.position.addScaledVector(q.v, dt); q.m.position.y += GH(q.m.position.x, q.m.position.z) - g0; } q.m.rotation.y = Math.atan2(q.v.x, q.v.z); if (q.sk === 'orb') {if(q.visualStyle==='phoenix')q.m.rotation.z=.10*Math.sin(q.t*20);else if(q.visualStyle)q.m.rotation.z+=dt*6;else q.m.rotation.x += dt * 9;}
       if (Math.random() < (q.sk === 'orb' ? .9 : .6)) glow.spawn({ abs: 1, x: q.m.position.x, y: q.m.position.y, z: q.m.position.z, g: 0, s: (q.sk === 'orb' ? rand(.08, .13) : .05) * q.m.scale.x, life: .18, col: q.trail });
       if(!q.gunSweep)for (const e of combatTargets(q.merchantManual)) { if (!e.alive || q.hit.has(e)) continue; const [cx, cz] = ctr(e); if (Math.hypot(cx - q.m.position.x, cz - q.m.position.z) < e.r + .35) { q.hit.add(e); shotHit(q, e); if (!q.pierce) { q.t = q.dur; break; } } }
     } else if (q.kind === 'fall') { q.m.position.y = lerp(q.y0, .1, k); if (k >= 1) for (let j = 0; j < 3; j++) debris.spawn({ x: q.m.position.x, y: .1, z: q.m.position.z, vx: rand(-1, 1), vy: rand(1, 2), vz: rand(-1, 1), s: .06, life: .4, col: 0x7a5933 }); }
@@ -14574,7 +14668,7 @@ function updateSkills(dt) {
   if (P.stormN > 0 && (P.stormT -= dt) <= 0) {
     curSkMul = P.stormM || 1; P.stormN--; P.stormT = .13;
     const list = enemies.filter(e => e.alive && Math.hypot(ctr(e)[0] - P.pos.x, ctr(e)[1] - P.pos.z) < 6.5), t = list[(Math.random() * list.length) | 0];
-    if (t) { shot({ target: t, speed: 26, range: 9, mul: 1.05, col: 0xbfeeff, trail: 0x6ad8ff }); tone(1100, .03, 'triangle', .025, -500); }
+    if (t) { shot({ visualSkill:'storm', target: t, speed: 26, range: 9, mul: 1.05, col: 0xbfeeff, trail: 0x6ad8ff }); tone(1100, .03, 'triangle', .025, -500); }
     P.swing = 0; P.swingHit = true; P.basicBowSwing=false;
   }
   // 천검 난무
@@ -14585,7 +14679,7 @@ function updateSkills(dt) {
   }
   // 성스러운 빛
   if (P.holyN > 0 && (P.holyT -= dt) <= 0) {
-    curSkMul = P.holyM || 1; P.holyN--; P.holyT = .5; hitArea(P.pos.x, P.pos.z, 3.2, 1);
+    curSkMul = P.holyM || 1; P.holyN--; P.holyT = .5; hitArea(P.pos.x, P.pos.z, 3.2, 1);dgrV67Stamp(P.pos.x,P.pos.z,2.6,'light',0xfff1a0,.35);
     addFx(ringGeo, 0xfff1a0, P.pos.x, .08, P.pos.z, 0, .45, .3, 3.3, .75);
     for (let j = 0; j < 8; j++) glow.spawn({ x: P.pos.x + rand(-1.5, 1.5), y: .2, z: P.pos.z + rand(-1.5, 1.5), vy: rand(2, 3.5), g: 0, s: rand(.06, .11), life: .7, col: 0xfff1a0 });
   }
@@ -16661,7 +16755,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.66',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.67',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
@@ -16773,6 +16867,7 @@ function drawInv() {
   $('invSell').style.display = shopNear ? '' : 'none';
   $('invSellRare').hidden=!shopNear;
   const f = selIt && findIt(selIt), D = $('invD');
+  if(dgrForgeActive){$('invPop').classList.remove('on');return;}
   if (!f) { selIt = null; $('invPop').classList.remove('on'); return; }
   $('invPop').classList.add('on');
   const it = f.it, st = itemStats(it), equipped=S.eq[it.s],cur=f.eq||!dgrCanEquip(equipped)?null:equipped;
@@ -16800,12 +16895,12 @@ ${dgrCanEquip(it)?cmp:''}${cur&&dgrCanEquip(it)?dgrAffixCompare(it,cur):''}${dgr
 // character, location, item contents and equipped state before executing any original transaction.
 let dgrPendingItemConfirm=null;
 function dgrOpenItemConfirm(a,f,target=null){
- const it=f.it,D=$('dgrItemConfirm');if(D.open||dgrPendingItemConfirm)return;
- const label=a==='sell'?'판매':a==='discard'?'버리기':a==='enc'?'강화 +'+(it.e+1):'1회 전환';D.dataset.action=a;
+ const it=f.it,D=$('dgrItemConfirm');if(a==='enc'){dgrOpenEnhance(f);return;}if(dgrForgeActive||!['sell','discard','convertWeapon'].includes(a)||D.open||dgrPendingItemConfirm||document.querySelector('dialog[open]'))return;
+ const label=a==='sell'?'판매':a==='discard'?'버리기':'1회 전환';D.dataset.action=a;
  $('dgrItemConfirmTitle').textContent='장비 '+label+' 확인';
  $('dgrItemConfirmArt').innerHTML=itemIcon(it);
  $('dgrItemConfirmName').textContent=itemName(it);
- $('dgrItemConfirmText').textContent=a==='sell'?'이 장비를 '+sellPrice(it)+' 디르에 판매할까요? 판매한 장비는 가방에서 사라져요.':a==='discard'?'이 장비를 버릴까요? 되돌릴 수 없으며 디르는 받지 않습니다.':a==='enc'?dgrEncOddsLabel(it.e)+'\n'+(it.e>=ENC_SAFE?'실패하면 장비가 소멸합니다. 복구할 수 없어요.':'실패 시 유지 또는 1단계 하락 · 장비 파괴 없음')+'\n비용 '+encCost(it).toLocaleString('ko-KR')+' 디르 · 성공/실패 모두 차감':DGR_WEAPON_TYPES[target].name+'으로 1회 전환할까요? ID·등급·강화·레벨·옵션은 그대로 유지되며 기존 종류로 되돌릴 수 없어요.';
+ $('dgrItemConfirmText').textContent=a==='sell'?'이 장비를 '+sellPrice(it)+' 디르에 판매할까요? 판매한 장비는 가방에서 사라져요.':a==='discard'?'이 장비를 버릴까요? 되돌릴 수 없으며 디르는 받지 않습니다.':DGR_WEAPON_TYPES[target].name+'으로 1회 전환할까요? ID·등급·강화·레벨·옵션은 그대로 유지되며 기존 종류로 되돌릴 수 없어요.';
  $('dgrItemConfirmAccept').textContent=label;
  $('dgrItemConfirmAccept').classList.toggle('danger',a!=='convertWeapon');
  dgrPendingItemConfirm={a,id:it.id,slot:activeId,eq:f.eq||null,snapshot:JSON.stringify(it),target};D.returnValue='';
@@ -16819,7 +16914,7 @@ $('dgrItemConfirm').querySelector('form').addEventListener('submit',e=>{
  const f=findIt(q.id);
  if(!started||player.dead||fadeBusy||saveBlocked||activeId!==q.slot||selIt!==q.id||!f||
     (f.eq||null)!==q.eq||JSON.stringify(f.it)!==q.snapshot||$('inv').style.display!=='flex'||!$('invPop').classList.contains('on')||
-    (q.a==='convertWeapon'&&q.target!==dgrRequiredWeapon())||(q.a==='enc'&&(q.target!==f.it.e||f.it.e<ENC_SAFE||f.it.e>=MAX_ENC))||!canChangeSave()){
+    (q.a==='convertWeapon'&&q.target!==dgrRequiredWeapon())||!canChangeSave()){
   invMsg('장비나 캐릭터 기록이 변경되었습니다. 다시 확인해 주세요.');return;
  }
  invAct(q.a,q.id);
@@ -16828,20 +16923,28 @@ $('dgrItemConfirm').querySelector('form').addEventListener('submit',e=>{
 // DGR_ENHANCE_POPUP_V61 — only the modal's explicit single confirmation can enhance.
 // The original commitEnhance remains the sole owner of all probability, currency,
 // item mutation, destruction, and atomic save/rollback behavior.
-var dgrPendingEnhance=null,dgrEnhanceBusy=false;
+// DGR_ENHANCE_SINGLE_V67 — one forge session, no stacked/reopened details.
+var dgrPendingEnhance=null,dgrEnhanceBusy=false,dgrForgeActive=false,dgrEnhanceReadyAt=0,dgrForgeFxToken=0;
+function dgrForgeEffect(outcome){const D=$('dgrEnhanceDialog'),token=++dgrForgeFxToken;if(!D.open)return;D.removeAttribute('data-forge-fx');void D.offsetWidth;D.dataset.forgeFx=outcome;setTimeout(()=>{if(token===dgrForgeFxToken)D.removeAttribute('data-forge-fx');},780);}
+function dgrFinishEnhanceSession(){
+ const wasActive=dgrForgeActive;dgrForgeFxToken++;$('dgrEnhanceDialog')?.removeAttribute('data-forge-fx');dgrForgeActive=false;dgrPendingEnhance=null;dgrEnhanceBusy=false;dgrEnhanceReadyAt=0;
+ $('game')?.classList.remove('dgrForgeOnly');
+ if(wasActive){selIt=null;encResult=null;$('invPop').classList.remove('on');if($('inv').style.display==='flex')drawInv();}
+}
 function dgrCloseEnhance(){
- const D=$('dgrEnhanceDialog');dgrPendingEnhance=null;dgrEnhanceBusy=false;
- if(D?.open)D.close();
+ const D=$('dgrEnhanceDialog');if(D?.open)D.close();
+ dgrFinishEnhanceSession();
 }
 function dgrEnhanceWallet(){const w=dgrWalletText();return w==='∞'?w:Number.isFinite(Number(w))?Number(w).toLocaleString('ko-KR')+' 디르':w+' 디르';}
 function dgrEnhanceFmt(k,v){
  return ['crit','critD','mv','guard'].includes(k)?Math.round(v*1000)/10+'%':k==='rg'?+v.toFixed(1)+'/s':String(v);
 }
 // DGR_ENHANCE_100_CONTINUOUS_V64 — one manual confirmation per guaranteed attempt.
-function dgrEnhancePreview(f,recent=null){
+function dgrEnhancePreview(f,recent=null,outcome='success'){
  const D=$('dgrEnhanceDialog'),it=f.it;
  const odds=dgrEncOdds(it.e),risk=it.e>=ENC_SAFE,cost=encCost(it),fee=dgrPayCost(cost),afford=S.gold>=fee;
- if(recent)D.dataset.guaranteedRecent='true';else D.removeAttribute('data-guaranteed-recent');
+ D.removeAttribute('data-terminal-max');D.querySelector('.dgrEnhanceLevels>div:last-child small').textContent='성공 시';
+ if(recent){D.dataset.recentOutcome=outcome;if(outcome==='success')D.dataset.guaranteedRecent='true';else D.removeAttribute('data-guaranteed-recent');}else{D.removeAttribute('data-guaranteed-recent');D.removeAttribute('data-recent-outcome');}
  D.dataset.state='preview';D.dataset.risk=String(risk);D.style.setProperty('--dgrEncGrade',GCOL[it.g]||'#e4d9b9');
  $('dgrEnhanceTitle').textContent='장비 강화';$('dgrEnhanceArt').innerHTML=itemIcon(it);$('dgrEnhanceName').textContent=itemBaseName(it);
  $('dgrEnhanceGrade').textContent=GRADE[it.g]+' · Lv '+it.lv;$('dgrEnhanceOwner').textContent=f.eq?'착용 중인 장비':'가방 속 장비';
@@ -16861,41 +16964,42 @@ function dgrEnhancePreview(f,recent=null){
  $('dgrEnhanceRule').textContent=rule;
  $('dgrEnhanceAffix').textContent='추가 옵션 · '+dgrAffixLine(it);
  const status=$('dgrEnhanceStatus');status.textContent=(recent||'')+(afford?'':(recent?'\n':'')+'보유 디르가 부족해요.');status.hidden=!recent&&afford;
- $('dgrEnhanceCancel').hidden=false;$('dgrEnhanceAccept').hidden=false;$('dgrEnhanceAccept').disabled=!afford;$('dgrEnhanceAccept').textContent='+'+(it.e+1)+' 강화하기';$('dgrEnhanceDone').hidden=true;
+ $('dgrEnhanceCancel').hidden=false;$('dgrEnhanceCancel').textContent=recent?'닫기':'취소';$('dgrEnhanceAccept').hidden=false;$('dgrEnhanceAccept').disabled=!afford;$('dgrEnhanceAccept').textContent='+'+(it.e+1)+' 강화하기';$('dgrEnhanceDone').hidden=true;
  dgrPendingEnhance={id:it.id,slot:activeId,eq:f.eq||null,snapshot:JSON.stringify(it),level:it.e,name:itemName(it)};
  // Small re-arm delay prevents a queued/double submit from accidentally rolling
  // the next stage, particularly +2→+3 where the chance falls below 100%.
- if(recent){
-  const ticket=dgrPendingEnhance,accept=$('dgrEnhanceAccept');accept.disabled=true;
-  setTimeout(()=>{if(D.open&&D.dataset.state==='preview'&&dgrPendingEnhance===ticket&&!dgrEnhanceBusy){
-   const now=findIt(ticket.id),valid=!!now&&activeId===ticket.slot&&selIt===ticket.id&&(now.eq||null)===ticket.eq&&JSON.stringify(now.it)===ticket.snapshot&&!player.dead&&!fadeBusy&&!saveBlocked&&$('inv').style.display==='flex'&&$('invPop').classList.contains('on');
+ dgrEnhanceReadyAt=0;
+ {
+  const ticket=dgrPendingEnhance,accept=$('dgrEnhanceAccept'),delay=recent?(risk?800:450):300;accept.disabled=true;dgrEnhanceReadyAt=performance.now()+delay;
+  setTimeout(()=>{if(dgrForgeActive&&D.open&&D.dataset.state==='preview'&&dgrPendingEnhance===ticket&&!dgrEnhanceBusy){
+   const now=findIt(ticket.id),valid=!!now&&activeId===ticket.slot&&selIt===ticket.id&&(now.eq||null)===ticket.eq&&JSON.stringify(now.it)===ticket.snapshot&&!player.dead&&!fadeBusy&&!saveBlocked&&$('inv').style.display==='flex';
    accept.disabled=!valid||S.gold<dgrPayCost(encCost(now.it));
-  }},340);
+  }},delay+10);
  }
 }
 function dgrOpenEnhance(f){
  const D=$('dgrEnhanceDialog'),it=f?.it;
- if(!it||D.open||dgrPendingEnhance||dgrEnhanceBusy||!started||player.dead||fadeBusy||saveBlocked||selIt!==it.id||!canChangeSave()||!Number.isInteger(it.e)||it.e<0||it.e>=MAX_ENC)return;
- dgrEnhancePreview(f);
- try{D.showModal();D.querySelector('.dgrEnhanceBody').scrollTop=0;$('dgrEnhanceCancel').focus({preventScroll:true});}catch(_){dgrPendingEnhance=null;}
+ if(!it||dgrForgeActive||D.open||dgrPendingEnhance||dgrEnhanceBusy||dgrPendingItemConfirm||document.querySelector('dialog[open]')||!started||player.dead||fadeBusy||saveBlocked||selIt!==it.id||$('inv').style.display!=='flex'||!$('invPop').classList.contains('on')||!canChangeSave()||!Number.isInteger(it.e)||it.e<0||it.e>=MAX_ENC)return;
+ dgrForgeActive=true;$('game').classList.add('dgrForgeOnly');$('invPop').classList.remove('on');
+ try{dgrEnhancePreview(f);D.showModal();D.querySelector('.dgrEnhanceBody').scrollTop=0;$('dgrEnhanceCancel').focus({preventScroll:true});}catch(_){dgrFinishEnhanceSession();}
 }
 function dgrEnhanceResult(state,text){
  const D=$('dgrEnhanceDialog');if(!D.open)return;
- D.removeAttribute('data-guaranteed-recent');D.dataset.state=state;$('dgrEnhanceTitle').textContent=state==='success'?'강화 성공':state==='destroyed'?'장비 소멸':state==='downgrade'?'강화 단계 하락':state==='failure'?'강화 실패':'강화 취소';
+ D.removeAttribute('data-guaranteed-recent');D.removeAttribute('data-recent-outcome');D.dataset.state=state;$('dgrEnhanceTitle').textContent='장비 강화';
  const status=$('dgrEnhanceStatus');status.hidden=false;status.textContent=text;
  $('dgrEnhanceWallet').textContent=dgrEnhanceWallet();
- $('dgrEnhanceCancel').hidden=true;$('dgrEnhanceAccept').disabled=true;$('dgrEnhanceAccept').hidden=true;$('dgrEnhanceDone').hidden=false;
+ $('dgrEnhanceCancel').hidden=true;$('dgrEnhanceAccept').disabled=true;$('dgrEnhanceAccept').hidden=true;$('dgrEnhanceDone').hidden=false;$('dgrEnhanceDone').textContent='닫기';
  // Focus result acknowledgment rather than allowing a second roll. Scroll down in compact viewports.
  $('dgrEnhanceDone').focus({preventScroll:true});const body=D.querySelector('.dgrEnhanceBody');body.scrollTop=body.scrollHeight;
 }
 function dgrConfirmEnhance(){
  const D=$('dgrEnhanceDialog'),q=dgrPendingEnhance;
- if(!D.open||!q||dgrEnhanceBusy||D.dataset.state!=='preview'||$('dgrEnhanceAccept').disabled)return;
+ if(!dgrForgeActive||!D.open||!q||dgrEnhanceBusy||D.dataset.state!=='preview'||$('dgrEnhanceAccept').disabled||performance.now()<dgrEnhanceReadyAt)return;
  // Consume confirmation *before* any save, sound, animation or redraw; repeated events cannot roll twice.
  dgrEnhanceBusy=true;dgrPendingEnhance=null;$('dgrEnhanceAccept').disabled=true;
  try{
   const f=findIt(q.id);
-  if(!started||player.dead||fadeBusy||saveBlocked||activeId!==q.slot||selIt!==q.id||!f||!$('invPop').classList.contains('on')||$('inv').style.display!=='flex'||(f.eq||null)!==q.eq||JSON.stringify(f.it)!==q.snapshot||f.it.e!==q.level||!canChangeSave()){
+  if(!started||player.dead||fadeBusy||saveBlocked||activeId!==q.slot||selIt!==q.id||!f||!dgrForgeActive||$('inv').style.display!=='flex'||(f.eq||null)!==q.eq||JSON.stringify(f.it)!==q.snapshot||f.it.e!==q.level||!canChangeSave()){
    invMsg('장비나 캐릭터 기록이 변경되었습니다. 다시 확인해 주세요.');dgrEnhanceResult('blocked','장비나 캐릭터 기록이 변경됐어요.\n강화하지 않았으며 디르도 사용하지 않았어요.');return;
   }
   const it=f.it,result=commitEnhance(it);
@@ -16904,34 +17008,33 @@ function dgrConfirmEnhance(){
    invMsg(reason);dgrEnhanceResult('blocked',reason+'\n디르와 장비는 그대로 유지됩니다.');return;
   }
   const paid=dgrPayCost(result.cost),receipt='\n사용한 디르: '+paid.toLocaleString('ko-KR');
-  if(result.won){
-   SFX.enhance(true);invMsg('강화 성공! '+itemName(it));flashG(.5);
-   if(ENC_RATE[q.level]===1&&it.e<MAX_ENC){
-    // commitEnhance has already persisted exactly one paid stage. Keep the same
-    // dialog open, update stats/wallet/price and arm only the explicit next press.
-    encResult={id:it.id,text:$('invMsg').textContent};player.hp=Math.min(player.hp,stat.maxHp());refreshHud(true);drawInv();
-    const next=findIt(q.id);
-    if(next&&next.it===it&&next.it.e===result.next&&(next.eq||null)===q.eq&&selIt===q.id&&D.open&&$('inv').style.display==='flex'&&$('invPop').classList.contains('on')){
-     dgrEnhancePreview(next,'+'+result.old+' → +'+result.next+' 강화 완료 · 사용 '+paid.toLocaleString('ko-KR')+' 디르');
-    }else dgrEnhanceResult('success','+'+result.old+' → +'+result.next+' 강화 성공!'+receipt);
-    return;
-   }
-   dgrEnhanceResult('success','+'+result.old+' → +'+result.next+' 강화 성공!'+receipt);
-  }
-  else if(result.destroyed){SFX.enhance(false);invMsg('강화 실패… '+q.name+' 소멸');flashR(.3);selIt=null;encResult=null;dgrEnhanceResult('destroyed','+10 강화 실패 · 장비 소멸\n'+q.name+' · 복구할 수 없어요.'+receipt);if(result.equipped)setHeroLook(lookNow());refreshHud(true);drawInv();return;}
-  else if(result.lowered){SFX.enhance(false);invMsg('강화 실패… +'+result.old+' → +'+result.next+' 1단계 하락');dgrEnhanceResult('downgrade','강화 실패 · +'+result.old+' → +'+result.next+' 1단계 하락\n장비는 파괴되지 않았어요.'+receipt);}
-  else {SFX.enhance(false);invMsg('강화 실패… +'+it.e+' 유지 (장비 파괴 없음)');dgrEnhanceResult('failure','강화 실패 · +'+it.e+' 그대로 유지\n장비는 파괴되지 않았어요.'+receipt);}
+  let outcome='success',notice='';
+  if(result.won){SFX.enhance(true);invMsg('강화 성공! '+itemName(it));notice='+'+result.old+' → +'+result.next+' 강화 성공!';}
+  else if(result.destroyed){SFX.enhance(false);invMsg('강화 실패… '+q.name+' 소멸');selIt=null;encResult=null;dgrEnhanceResult('destroyed','+10 강화 실패 · 장비 소멸\n'+q.name+' · 복구할 수 없어요.'+receipt);if(result.equipped)setHeroLook(lookNow());refreshHud(true);drawInv();dgrForgeEffect('destroyed');return;}
+  else if(result.lowered){outcome='downgrade';SFX.enhance(false);invMsg('강화 실패… +'+result.old+' → +'+result.next+' 1단계 하락');notice='강화 실패 · +'+result.old+' → +'+result.next+' 1단계 하락';}
+  else {outcome='failure';SFX.enhance(false);invMsg('강화 실패… +'+it.e+' 유지 (장비 파괴 없음)');notice='강화 실패 · +'+it.e+' 그대로 유지';}
   encResult={id:it.id,text:$('invMsg').textContent};player.hp=Math.min(player.hp,stat.maxHp());refreshHud(true);drawInv();
+  const next=findIt(q.id);
+  if(it.e<MAX_ENC&&next&&next.it===it&&next.it.e===result.next&&(next.eq||null)===q.eq&&selIt===q.id&&D.open&&dgrForgeActive&&$('inv').style.display==='flex'){
+   // The only modal stays open. Every surviving outcome becomes an inline receipt
+   // and a refreshed next manual attempt; no second "result" window or reopen loop.
+   dgrEnhancePreview(next,notice+' · 사용 '+paid.toLocaleString('ko-KR')+' 디르',outcome);dgrForgeEffect(outcome);
+   return;
+  }
+  dgrEnhanceResult(outcome,notice+(it.e>=MAX_ENC?'\n최대 강화 완료':outcome!=='success'?'\n장비는 파괴되지 않았어요.':'')+receipt);if(it.e>=MAX_ENC){D.dataset.terminalMax='true';D.dataset.risk='false';D.querySelector('.dgrEnhanceLevels>div:last-child small').textContent='최대 완료';$('dgrEnhanceFrom').textContent='+'+it.e;$('dgrEnhanceTo').textContent='+'+it.e;$('dgrEnhanceRule').textContent='최대 강화 완료 · 더 이상 강화할 수 없어요.';$('dgrEnhanceArt').innerHTML=itemIcon(it);}dgrForgeEffect(outcome);
  }finally{dgrEnhanceBusy=false;}
 }
-$('dgrEnhanceForm').addEventListener('submit',e=>{e.preventDefault();if(e.submitter?.id==='dgrEnhanceAccept')dgrConfirmEnhance();});
+$('dgrEnhanceForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();});
+$('dgrEnhanceForm').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.repeat){e.preventDefault();e.stopPropagation();}});
+$('dgrEnhanceAccept').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.detail>1)return;dgrConfirmEnhance();});
 $('dgrEnhanceCancel').addEventListener('click',dgrCloseEnhance);
 $('dgrEnhanceClose').addEventListener('click',dgrCloseEnhance);
 $('dgrEnhanceDone').addEventListener('click',dgrCloseEnhance);
 $('dgrEnhanceDialog').addEventListener('cancel',e=>{e.preventDefault();dgrCloseEnhance();});
-$('dgrEnhanceDialog').addEventListener('close',()=>{if(!$('dgrEnhanceDialog').open){dgrPendingEnhance=null;dgrEnhanceBusy=false;}});
+$('dgrEnhanceDialog').addEventListener('close',()=>{if(!$('dgrEnhanceDialog').open)dgrFinishEnhanceSession();});
 
 function invAct(a,confirmedId=null) {
+  if(dgrForgeActive)return;
   const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
   if(a!=='close'&&(player.dead||fadeBusy||!canChangeSave()))return;
   if((a==='on'&&f.eq)||(a==='off'&&!f.eq)||(a==='sell'&&(f.eq||!shopNear||!shopAccess()))||(a==='enc'&&it.e>=MAX_ENC)||(a==='discard'&&f.eq))return;
@@ -16960,20 +17063,22 @@ function invAct(a,confirmedId=null) {
   recoverLegacyLoot();player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
 }
 $('inv').addEventListener('click', e => {
+  if(dgrForgeActive){e.preventDefault();e.stopImmediatePropagation();return;}
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audioOn();
   if (b.dataset.id) { encResult=null;selIt = selIt === b.dataset.id ? null : b.dataset.id; invMsg(''); drawInv(); }
   else if (b.dataset.a) invAct(b.dataset.a);
 });
 $('invPop').addEventListener('pointerdown', e => e.stopPropagation());
 $('invPop').addEventListener('click', e => {
+  if(dgrForgeActive){e.preventDefault();e.stopImmediatePropagation();return;}
   e.stopPropagation(); audioOn();
   if (e.target.id === 'invPop') { selIt = null; drawInv(); return; }   // 바깥을 누르면 닫힘
   const b = e.target.closest('button'); if (b && b.dataset.a) invAct(b.dataset.a);
 });
 function dgrInventoryView(mode){const inv=$('inv'),gear=mode==='gear';const modeBefore=inv.dataset.dgrView;inv.dataset.dgrView=gear?'gear':'bag';if(modeBefore!==inv.dataset.dgrView)inv.querySelector('.dgrPopupBody').scrollTop=0;inv.querySelector('h2').innerHTML=(gear?ICON.gear:ICON.bag)+(gear?'착용 장비':'가방');$('invClose').setAttribute('aria-label',gear?'착용 장비 닫기':'가방 닫기');$('invClose').title=gear?'착용 장비 닫기':'가방 닫기';}
-function openInv() { if(!canChangeSave())return;dgrInventoryView('bag');dgrCloseDiscardDraft();const n=recoverLegacyLoot();if(n)saveCurrent();invMsg(n?n+'개 이전 장비를 복구했어요.':'');selIt=null;drawInv();show('inv'); }
+function openInv() { if(dgrForgeActive||!canChangeSave())return;dgrInventoryView('bag');dgrCloseDiscardDraft();const n=recoverLegacyLoot();if(n)saveCurrent();invMsg(n?n+'개 이전 장비를 복구했어요.':'');selIt=null;drawInv();show('inv'); }
 tap('bag', openInv);
-function dgrOpenEquipped(){if(!started||player.dead||fadeBusy||!canChangeSave())return;dgrCloseDiscardDraft();dgrInventoryView('gear');invMsg('');selIt=null;drawInv();show('inv');$('inv').querySelector('.dgrPopupBody').scrollTop=0;}
+function dgrOpenEquipped(){if(dgrForgeActive||!started||player.dead||fadeBusy||!canChangeSave())return;dgrCloseDiscardDraft();dgrInventoryView('gear');invMsg('');selIt=null;drawInv();show('inv');$('inv').querySelector('.dgrPopupBody').scrollTop=0;}
 tap('lv',dgrOpenEquipped);
 $('lv').addEventListener('pointerdown',e=>e.stopPropagation());
 $('invJobReset').addEventListener('click',e=>{if(e.target.closest('#jobResetUse')){e.stopPropagation();audioOn();dgrOpenJobReset();}});
