@@ -1611,7 +1611,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.56</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.57</a></footer>
       </section>
     </div>
   </div>
@@ -1621,7 +1621,8 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">캐릭터 선택창 2.5D 일러스트 개선</strong><span id="dgrNoticeVersion">v0.5.56</span></div>
+        <div class="dnRelease"><strong id="dgrNoticeLead">전 직업 양팔 모션·광전사 자세 개선</strong><span id="dgrNoticeVersion">v0.5.57</span></div>
+        <article class="dnCard"><h3>양팔 동작 및 광전사 자세 개선</h3><p>공격 후 대기·달리기·무기 수납 시 팔이 몸 안쪽으로 겹치는 현상을 수정했습니다. 광전사의 대검 준비 자세는 사선 기마 자세와 약 60도 검끝 각도로 조정했습니다.</p></article>
         <article class="dnCard"><h3>2.5D 캐릭터 선택창</h3><p>남녀 기사·요정·마법사의 일러스트를 적용했습니다. 가벼운 호흡과 머리카락·옷 움직임이 이어지며, 기존 사냥 캐릭터와 장비 저장은 변경하지 않습니다.</p></article>
         <article class="dnCard"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l2-7 5 4h4l5-4 2 7-3 8H6z" fill="#e09d68" stroke="#33241c" stroke-width="1.5"/><path d="M7 12h4m2 0h4M9 17h6" stroke="#4f261c" stroke-width="2" stroke-linecap="round"/></svg>보스 고유 스킬 추가</h3><p><b>25종 보스 × 2개</b>, 총 50가지 기술이 추가되었습니다. 필드·던전 보스마다 개별 이름과 속성 연출을 적용했습니다.</p></article>
         <article class="dnCard"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#f4c979" stroke-width="2"/><path d="M12 6v6l4 3" fill="none" stroke="#e8d9a5" stroke-width="2" stroke-linecap="round"/><path d="M3 12h2m14 0h2" stroke="#c89055" stroke-width="1.5"/></svg>보스 전투 밸런스</h3><p>공격 범위를 <b>1.55~1.85초 전</b>에 보여 주며, 고유 스킬 재사용은 <b>19~33초</b>입니다. 연속 사용은 8.5초 이상 간격을 둡니다.</p></article>
@@ -7573,7 +7574,15 @@ const MODEL_FACTORY = {
       backPos.copy(handPos).lerp(stowPos,k);backPos.z-=Math.sin(Math.PI*k)*.20;
       backQ.copy(handQ).slerp(stowQuat,k);backScale.copy(handScale).lerp(unitScale,k);
       backWeapon.position.copy(backPos);backWeapon.quaternion.copy(backQ);backWeapon.scale.copy(backScale);
-      if(!active&&!s.dead&&k>.04&&k<.98){gripWorld.copy(backPos);upper.localToWorld(gripWorld);armIK(A?AL:AR,gripWorld,Math.sin(Math.PI*k)*.65,A?1:-1);}
+      if(!active&&!s.dead&&k>.04&&k<.98){
+        // DGR_STOW_HAND_PATH56: the old IK chased the diagonal sheath point THROUGH the body.
+        // Guide only the moving palm around its own shoulder side; preserve cosmetic weapon and shield mounts.
+        const side=A?1:-1;
+        gripWorld.copy(backPos);
+        gripWorld.x=side*Math.max(.32,side*gripWorld.x);
+        gripWorld.z=Math.max(gripWorld.z,.025);
+        upper.localToWorld(gripWorld);armIK(A?AL:AR,gripWorld,Math.sin(Math.PI*k)*.48,side);
+      }
       backWeapon.visible=k>.012;sword.visible=!backWeapon.visible;
       if(backShield){
         // Shared blend and visibility thresholds: never show two shields or change the combat grip.
@@ -7771,7 +7780,9 @@ const MODEL_FACTORY = {
           flatOldX.set(0,1,0).applyQuaternion(greatQ).normalize();
           flatY.copy(flatOldX);flatY.y=0;
           if(flatY.lengthSq()>.0001){
-            flatY.normalize().multiplyScalar(Math.cos(75*Math.PI/180));flatY.y=Math.sin(75*Math.PI/180);
+            // DGR_GREAT_READY_ELEVATION60: compensate inherited nonuniform model scale
+            // so the rendered blade tip is approximately 60 degrees above the ground.
+            flatY.normalize().multiplyScalar(Math.cos(61.86*Math.PI/180));flatY.y=Math.sin(61.86*Math.PI/180);
             flatQ.setFromUnitVectors(flatOldX,flatY);
             flatQ.slerp(new THREE.Quaternion(),1-readyLift);greatQ.premultiply(flatQ);
           }
@@ -8244,6 +8255,12 @@ const MODEL_FACTORY = {
       dispose() { wCore.dispose();wRim.dispose();arcCore.dispose();arcRim.dispose();arcDot.dispose();for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
         magePhase=null;gunPulse=0;gunHold=0;
+        // DGR_ARM_IK_RESET56: the arm IK writes all three Euler axes, but each next
+        // normal FK frame previously overwrote only elbow X. Old Y/Z rotations
+        // stayed permanently latched after attacks and folded the hands into the body.
+        // Reset the desired FK axes; the existing jPrev smoother and per-frame active IK still apply.
+        AL.el.rotation.y=0;AL.el.rotation.z=0;
+        AR.el.rotation.y=0;AR.el.rotation.z=0;
         // DGR_WHIRL_TWO_TURNS_V49: replace only the rendered facing for this skill;
         // the player/entity facing, movement, hit, cooldown, range and skill duration are unchanged.
         if(K&&branch==='berserker'&&s.motionSkill==='whirl'&&!s.dead){
@@ -8579,18 +8596,16 @@ const MODEL_FACTORY = {
           // DGR_RUN_HAND_CLEARANCE49: visible natural arm clearance in the angled game view.
           // The existing front/back contralateral gait is unchanged, and the
           // shoulder keeps its anatomical pivot. Only the fully stowed free run opens the arms.
-          const handClear=free?sm(.32,.90,run)*sm(.18,.82,mv)*sm(.52,.98,stowBlend):0;
-          // DGR_RUN_HAND_RECHECK55: subtle extra clearance for bulky armor and archers.
-          // Only the existing fully stowed running pose is affected, not attacks/walking.
-          const clearance=(M?.22:K?(branch==='paladin'?.27:.28):.20)*handClear;
-          AL.sh.rotation.z=zL+clearance;AR.sh.rotation.z=zR-clearance-(A?.14*handClear:0);
-          // DGR_IDLE_HAND_CLEARANCE55: keep the visible glove beside the torso, not inside hip/skirt armor.
-          // Relax both arms naturally and slightly forward while the equipment is fully stowed.
-          // Blend away as soon as actual movement or an active combat/pose starts.
-          const idleHands=free?sm(.68,.995,stowBlend)*(1-sm(.02,.18,mv))*(1-sm(.01,.13,moving)):0;
+          // DGR_HAND_CONTINUITY56: one continuous anatomical arm-clearance envelope.
+          // Previously idle and run were independently gated by speed AND stowBlend:
+          // during walk/slowdown and 1.45s held recovery, both went to zero and palms hid at the hips.
+          // Natural weapon-side grip solvers remain authoritative after the base pose.
+          const armFree=free?1:0, gaitClear=sm(.02,.82,mv);
+          const runSpread=M?.22:K?(branch==='paladin'?.27:.28):.20;
           const idleSpread=M?.23:K?.22:.20;
-          AL.sh.rotation.z+=idleSpread*idleHands;
-          AR.sh.rotation.z-=idleSpread*idleHands;
+          const clearance=lerp(idleSpread,runSpread,gaitClear)*armFree;
+          AL.sh.rotation.z=zL+clearance;AR.sh.rotation.z=zR-clearance-(A?.14*sm(.32,.90,run)*gaitClear*armFree:0);
+          const idleHands=armFree*(1-sm(.02,.24,mv));
           AL.sh.rotation.x-=.13*idleHands;AR.sh.rotation.x-=.06*idleHands;
           AL.el.rotation.x=lerp(AL.el.rotation.x,-.28,idleHands);
           AR.el.rotation.x=lerp(AR.el.rotation.x,-.27,idleHands);
@@ -8646,8 +8661,8 @@ const MODEL_FACTORY = {
           const squat=horseHeavy>.001?(.158+.022*Math.sin(Math.PI*clamp(s.atk,0,1)))*horseHeavy:h[12]*env;
           const hold=stand*sm(0,.065,s.atk)*(1-sm(.95,1,s.atk));
           const footL=[0,0],footR=[0,0],dir=(s.combo||0)%2?-1:1;
-          legSolve(LL,-(.315+.382)*LL.hip.scale.y+squat,horseHeavy>.001?.074+.04*horseHeavy*dir:.074+h[15]*env,footL);
-          legSolve(LR,-(.315+.382)*LR.hip.scale.y+squat,horseHeavy>.001?.074-.04*horseHeavy*dir:.074+h[16]*env,footR);
+          legSolve(LL,-(.315+.382)*LL.hip.scale.y+squat,horseHeavy>.001?.074+.087*horseHeavy*dir:.074+h[15]*env,footL);
+          legSolve(LR,-(.315+.382)*LR.hip.scale.y+squat,horseHeavy>.001?.074-.087*horseHeavy*dir:.074+h[16]*env,footR);
           LL.hip.rotation.x=lerp(LL.hip.rotation.x,footL[0],hold);LR.hip.rotation.x=lerp(LR.hip.rotation.x,footR[0],hold);
           LL.knee.rotation.x=lerp(LL.knee.rotation.x,footL[1],hold);LR.knee.rotation.x=lerp(LR.knee.rotation.x,footR[1],hold);
           if(horseHeavy>.001){
@@ -8664,6 +8679,21 @@ const MODEL_FACTORY = {
           if(skillKeys&&!s.dead&&s.hurt<.40){
             const k=clamp(rigWeight,0,1)*(1-.40*gaitLayer);
             upper.rotation.y*=1+.18*k;upper.rotation.x*=1+.14*k;
+          }
+          // DGR_BERSERKER_READY_HORSE56: keep the settled, drawn 75-degree ready stance
+          // in a modest diagonal horse stance until the blade is sheathed. Both soles remain grounded.
+          // Only stationary weapon-held recovery is affected; attacks, skills and running use original legs.
+          const readyStand=free&&s.hurt<.40? (1-sm(.015,.13,mv))*(1-sm(.01,.13,moving))*(1-sm(.02,.24,stowBlend))*sm(0,.25,unsheathedHold):0;
+          if(readyStand>.001){
+            const squat=.115*readyStand,stagger=.092*readyStand,spread=.105*readyStand;
+            const dir=greatPrev%2?-1:1,fL=[0,0],fR=[0,0];
+            legSolve(LL,-(.315+.382)*LL.hip.scale.y+squat,.074+stagger*dir,fL);
+            legSolve(LR,-(.315+.382)*LR.hip.scale.y+squat,.074-stagger*dir,fR);
+            LL.hip.rotation.x=lerp(LL.hip.rotation.x,fL[0],readyStand);LR.hip.rotation.x=lerp(LR.hip.rotation.x,fR[0],readyStand);
+            LL.knee.rotation.x=lerp(LL.knee.rotation.x,fL[1],readyStand);LR.knee.rotation.x=lerp(LR.knee.rotation.x,fR[1],readyStand);
+            LL.hip.rotation.z=-Math.asin(clamp(spread/Math.max(.35,(.315+.382)*LL.hip.scale.y-squat),0,.33));
+            LR.hip.rotation.z=Math.asin(clamp(spread/Math.max(.35,(.315+.382)*LR.hip.scale.y-squat),0,.33));
+            body.position.y=lerp(body.position.y,-squat,readyStand);greatPlant=readyStand;
           }
         }
         let swiftPlant=0;
@@ -8742,7 +8772,7 @@ const MODEL_FACTORY = {
         // Keep the loaded foot nearly flat; smoothly articulate heel strike and toe-off. 
         for(const [L,phase] of [[LL,ph/TAU],[LR,ph/TAU+.5]])if(L.ankle){
           let desired=0,weight=0;
-          if(walking&&s.hurt<.35){desired=footPitch(phase,run)*moveW*walkDirection;weight=moveW;}
+          if(free&&greatPlant>.01&&s.hurt<.35){desired=0;weight=greatPlant;}else if(walking&&s.hurt<.35){desired=footPitch(phase,run)*moveW*walkDirection;weight=moveW;}
           else if(!s.dead&&s.atk>=0){desired=0;weight=.82;}
           const target=clamp(desired-L.hip.rotation.x-L.knee.rotation.x-runLean,-1.02,.74)*weight;
           L.ankle.rotation.x=lerp(L.ankle.rotation.x,target,damp(walking?45:28,dt));
@@ -8785,7 +8815,9 @@ const MODEL_FACTORY = {
           if(!s.dead&&s.hurt<.6){
             const k=gunWeight, c=s.combo||0;
             const down=(c===2&&s.atk>=0&&!skillKeys) ? .06 : 0;
-            gunGripTarget.set(lerp(.20,.055,k),lerp(.88,1.16-down,k),lerp(.15,.36-.056*gunPulse,k));
+            // Keep the free/held-recovery hand out of the torso; actual aiming uses the original target.
+            const gunRestClear=free?1-sm(.03,.45,k):0;
+            gunGripTarget.set(lerp(.20,.055,k)+.15*gunRestClear,lerp(.88,1.16-down,k),lerp(.15,.36-.056*gunPulse,k)+.07*gunRestClear);
             upper.localToWorld(gunGripTarget);
             // A stowed gun does not require its ready-hand constraint in resting or moving idle.
             const stowedFree=free?Math.max(sm(.015,.22,mv),(1-sm(.02,.18,mv))*(1-sm(.01,.13,moving)))*sm(.64,.98,stowBlend):0;
@@ -14623,7 +14655,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.56',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.57',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
