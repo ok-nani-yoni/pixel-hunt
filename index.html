@@ -1548,6 +1548,170 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
 }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style id="dgrHudInsideFrameV56">
+/* DGR_HUD_INSIDE_FRAME_V56 — only button contents, never approved button locations, hit areas, or ring dimensions. */
+#game#game>#combatControls>#combatAttack>svg.dgrPaintedControl,
+#game#game>#combatControls>#combatAttack>svg{
+ position:absolute;inset:auto;top:3px;left:50%;transform:translateX(-50%);width:24px;height:24px;
+ border-radius:4px;overflow:visible;display:block;filter:drop-shadow(0 1px 1px #0b100c);margin:0;pointer-events:none
+}
+#game#game>#combatControls>#combatAttack::after{box-shadow:inset 0 0 0 1px #d7bd82}
+#game#game>#combatControls>#combatAttack>span{
+ position:absolute;left:50%;right:auto;bottom:5px;transform:translateX(-50%);width:max-content;
+ padding:0;line-height:10px;font-size:9px;font-weight:950;white-space:nowrap;color:#fff2c9;
+}
+#game#game>#combatControls>#combatAuto>svg.dgrPaintedControl{
+ position:absolute;top:3px;left:50%;transform:translateX(-50%);width:12px;height:12px;
+ margin:0;border-radius:3px;overflow:visible;pointer-events:none
+}
+#game#game>#combatControls>#combatAuto>span,
+#game#game>#combatControls>#combatAuto>small{
+ position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:24px;
+ padding:0;line-height:7px;white-space:nowrap;font-weight:900;pointer-events:none
+}
+#game#game>#combatControls>#combatAuto>span{top:15px;font-size:7px}
+#game#game>#combatControls>#combatAuto>small{top:22px;font-size:6px}
+#game#game>#skills>.sk>svg.dgrPaintedSkill{
+ position:absolute;inset:auto;left:50%;top:8px;width:15px;height:15px;transform:translateX(-50%);
+ border-radius:3px;overflow:visible;z-index:0;margin:0;pointer-events:none
+}
+#game#game>#skills>.sk:disabled>svg.dgrPaintedSkill,
+#game#game>#skills>.sk:has(.au:not(:empty))>svg.dgrPaintedSkill{left:44%}
+#game#game>#skills>.sk>span.dgrSkillName{
+ left:50%;right:auto;bottom:2px;top:auto;transform:translateX(-50%);width:max-content;
+ max-width:24px;padding:0;background:none;font-size:7px;line-height:7px;white-space:nowrap;z-index:5;
+ color:#fff0cd;text-shadow:0 1px 2px #000,1px 0 #0c130d,-1px 0 #0c130d
+}
+#game#game>#skills>.sk .lv{
+ position:absolute;left:50%;right:auto;top:2px;transform:translateX(-50%);width:max-content;max-width:23px;
+ font-size:6px;line-height:6px;padding:0;background:none;white-space:nowrap;text-align:center;z-index:5;
+}
+#game#game>#skills>.sk .au{
+ left:auto;right:2px;top:50%;transform:translateY(-50%);width:8px;height:8px;line-height:8px;
+ font-size:6px;padding:0;border:0;border-radius:50%;background:#193a23;color:#c3ff99;text-align:center;z-index:5
+}
+#game#game>#skills>.sk .au:empty{display:none}
+#game#game>#skills>.sk:disabled .lv{color:#e8d7ab;background:none}
+#game#game>#skills>.sk:disabled .dgrSkillLock{
+ position:absolute;left:auto;right:2px;top:50%;bottom:auto;transform:translateY(-50%);
+ width:9px;height:9px;padding:0;background:#201b15;border-radius:2px;z-index:6;
+ display:grid;place-items:center;line-height:1;pointer-events:none
+}
+#game#game>#skills>.sk:disabled .dgrSkillLock>svg{width:9px;height:9px;display:block}
+#game#game>#skills>.sk:disabled>svg.dgrPaintedSkill{filter:saturate(.45) brightness(.66)}
+#game#game>#skills>.sk .cd{z-index:1;background:rgba(5,10,9,.6)}
+#game#game>#skills>.sk .cn{
+ position:absolute;inset:auto;left:50%;top:8px;transform:translateX(-50%);width:16px;height:15px;
+ font-size:11px;line-height:1;z-index:6;text-align:center;pointer-events:none
+}
+#game#game>#skills>.sk:has(.cn:not(:empty))>svg.dgrPaintedSkill{opacity:.25}
+#game#game>#skills>.sk:disabled .cn{display:none}
+#game#game>:is(#gear,#bag,#potionB,#scrollB,#skB) .dgrHudCaption{
+ position:absolute;left:50%;right:auto;bottom:4px;transform:translateX(-50%);width:max-content;
+ white-space:nowrap;text-align:center;color:#fff0cd;font:900 9px/10px system-ui,sans-serif;
+ text-shadow:0 1px 2px #000,1px 0 #17140d,-1px 0 #17140d;z-index:2;pointer-events:none
+}
+#game#game>#gear>svg,#game#game>#bag>svg,#game#game>#scrollB>.dgrRecallArt,#game#game>#potionB>.dgrPaintedConsumable{
+ position:absolute;inset:auto;left:50%;top:3px;transform:translateX(-50%);
+ width:24px;height:24px;display:block;margin:0;translate:none;overflow:visible;pointer-events:none
+}
+#game#game>#gear>svg{width:20px;height:20px}
+#game#game>#gear .dgrHudCaption{bottom:3px}
+#game#game>#bag.better::after{right:2px;top:2px;width:8px;height:8px;border-width:1px;z-index:3}
+#game#game>#potionB>.dgrPaintedConsumable{top:9px;width:18px;height:18px}
+#game#game>#potionB #potionAutoMark{
+ position:absolute;left:50%;right:auto;top:2px;bottom:auto;transform:translateX(-50%);
+ z-index:3;color:#f7db9b;font:900 7px/7px system-ui,sans-serif;text-align:center;
+}
+#game#game>#potionB #potionAutoMark:empty{display:none}
+#game#game>#potionB:has(#potionAutoMark:empty)>.dgrPaintedConsumable{top:4px;width:24px;height:24px}
+#game#game>:is(#scrollB,#potionB) .dgrHudCaption{left:4px;bottom:3px;transform:none;font-size:8px;line-height:10px}
+#game#game>#potionB #potionN,#game#game>#scrollB #scrollN{
+ position:absolute;right:3px;bottom:3px;top:auto;left:auto;z-index:3;
+ padding:0 1px;min-width:0;line-height:10px;font:900 7px/10px system-ui,sans-serif;
+ background:none;border:0;color:#fff2cd;text-shadow:0 1px 1px #000;white-space:nowrap
+}
+#game#game>#skB{overflow:hidden;padding:0}
+#game#game>#skB>svg.dgrPaintedControl{position:absolute;inset:auto;top:4px;left:50%;transform:translateX(-50%);width:26px;height:26px;margin:0;overflow:visible}
+#game#game>#skB.has .dgrHudCaption{left:5px;right:auto;transform:none;bottom:4px}
+#game#game>#skB #skBn{
+ top:auto;right:4px;bottom:4px;min-width:11px;height:10px;padding:0 2px;border-width:1px;
+ border-radius:3px;font:900 8px/8px system-ui,sans-serif;text-align:center
+}
+#game#game>#rankHud{gap:1px;padding:2px 0;font-size:9px;line-height:10px;overflow:hidden}
+#game#game>#rankHud>svg{width:20px;height:17px;flex:none}
+#game#game>#rankHud>span{flex:none;line-height:10px;font-size:9px;white-space:nowrap}
+#game#game>#dgrBossStatus{font-size:10px;line-height:1.2;padding:4px 3px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#game#game>#mini{overflow:hidden;object-fit:contain;border-radius:3px}
+#game#game>#shopB{overflow:hidden;white-space:nowrap}
+#game#game>#shopB>svg{width:15px;height:15px;vertical-align:middle;flex:none}
+#game#game>#shopB>span{font-size:11px;line-height:1.15}
+
+/* FULL-BLEED REVISION: art fills the existing button interior. Compact text rides OVER the art rather than reserving a separate art area. */
+#game#game>#combatControls>:is(#combatAttack,#combatAuto),
+#game#game>#skills>.sk{overflow:hidden;isolation:isolate}
+#game#game>#combatControls>#combatAttack>svg.dgrPaintedControl,
+#game#game>#combatControls>#combatAttack>svg,
+#game#game>#combatControls>#combatAuto>svg.dgrPaintedControl,
+#game#game>#skills>.sk>svg.dgrPaintedSkill,
+#game#game>#skills>.sk:disabled>svg.dgrPaintedSkill,
+#game#game>#skills>.sk:has(.au:not(:empty))>svg.dgrPaintedSkill{
+ position:absolute;inset:0;width:100%;height:100%;margin:0;transform:none;
+ border-radius:50%;overflow:hidden;filter:none;object-fit:cover;pointer-events:none;
+}
+#game#game>#combatControls>#combatAttack::after{box-shadow:inset 0 0 0 1px #d7bd82,inset 0 -7px 8px #080a0b9e}
+#game#game>#combatControls>#combatAttack>span{bottom:4px;z-index:4;font-size:9px;line-height:10px;text-shadow:0 1px 2px #000,1px 0 #000,-1px 0 #000,0 -1px #000}
+#game#game>#combatControls>#combatAuto>span{top:auto;bottom:3px;z-index:4;text-shadow:0 1px 2px #000,1px 0 #000,-1px 0 #000,0 -1px #000}
+#game#game>#combatControls>#combatAuto>small{top:3px;bottom:auto;z-index:4;padding:0 2px;border-radius:2px;background:#0a1711b8;text-shadow:0 1px #000}
+#game#game>#skills>.sk>span.dgrSkillName{
+ bottom:3px;padding:1px 2px;line-height:7px;
+ background:#090e0a99;border-radius:2px;text-shadow:0 1px 2px #000,1px 0 #000,-1px 0 #000,0 -1px #000;
+}
+#game#game>#skills>.sk .lv{top:2px;background:#17120db0;padding:0 1px;border-radius:2px;color:#fff2ce}
+#game#game>#skills>.sk:disabled .lv{background:#17120db0;color:#f5e5bf}
+#game#game>#skills>.sk:disabled>svg.dgrPaintedSkill{filter:saturate(.62) brightness(.78)}
+#game#game>#skills>.sk:has(.cn:not(:empty))>svg.dgrPaintedSkill{opacity:.62}
+#game#game>:is(#gear,#bag,#scrollB,#potionB,#skB,#rankHud){overflow:hidden;isolation:isolate}
+#game#game>#gear>svg,#game#game>#bag>svg,#game#game>#scrollB>.dgrRecallArt,
+#game#game>#potionB>.dgrPaintedConsumable,
+#game#game>#potionB:has(#potionAutoMark:empty)>.dgrPaintedConsumable,
+#game#game>#skB>svg.dgrPaintedControl,#game#game>#rankHud>svg{
+ position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);
+ margin:0;transform:none;translate:none;display:block;border-radius:2px;overflow:hidden;pointer-events:none;
+}
+#game#game>:is(#gear,#bag,#potionB,#scrollB,#skB) .dgrHudCaption{
+ z-index:5;background:#100d09a6;padding:0 1px;border-radius:2px;
+ text-shadow:0 1px 2px #000,1px 0 #000,-1px 0 #000,0 -1px #000;
+}
+#game#game>:is(#scrollB,#potionB) .dgrHudCaption{padding:0;left:4px}
+#game#game>#potionB #potionAutoMark{background:#140f09bb;padding:0 2px;border-radius:2px}
+#game#game>#potionB #potionN,#game#game>#scrollB #scrollN{z-index:6;background:#150e09a6;border-radius:2px}
+#game#game>#skB #skBn{z-index:6}
+#game#game>#rankHud>span{position:absolute;z-index:3;left:50%;bottom:3px;transform:translateX(-50%);padding:0 1px;background:#100d09a6;border-radius:2px;text-shadow:0 1px 2px #000,1px 0 #000,-1px 0 #000}
+/* User clarification: skill art centered and unobstructed by skill-name words. */
+#game#game>#skills>.sk>span.dgrSkillName{display:none!important}
+/* Final user choice: icon-only persistent HUD controls except AUTO. Numeric information and lock/auto-state indicators remain. */
+#game#game>#combatControls>#combatAttack>span,
+#game#game>#skills>.sk .lv,
+#game#game>:is(#gear,#bag,#potionB,#scrollB,#skB) .dgrHudCaption,
+#game#game>#rankHud>span{display:none!important}
+#game#game>#skills>.sk .au:not(:empty){
+ font-size:0!important;line-height:0;width:5px;height:5px;
+ top:7px;right:5px;transform:none;background:#baff9a;box-shadow:0 0 0 1px #173b20,0 0 3px #80ff71
+}
+#game#game>#potionB #potionAutoMark:not(:empty){
+ font-size:0!important;line-height:0;padding:0;
+ width:6px;height:6px;left:4px;top:4px;transform:none;border-radius:50%;
+ background:#baff9a;box-shadow:0 0 0 1px #173b20,0 0 3px #80ff71
+}
+#game#game>#combatControls>#combatAttack::after{box-shadow:inset 0 0 0 1px #d7bd82}
+#game#game>#skills>.sk:disabled .dgrSkillLock{top:5px;right:4px;transform:none}
+#game#game>#potionB #potionN,#game#game>#scrollB #scrollN{
+ padding:0 2px;font:900 9px/10px system-ui,sans-serif;
+ background:#150e09b8;border-radius:2px
+}
+#game#game>#skB #skBn{font-size:9px}
+</style>
 <style id="dgrPaintedSelectV56">
 #game #start .dgrSelectedStage img[data-painted-select="1"]{image-rendering:auto;transform:none;filter:none;animation:none;will-change:auto;object-fit:contain;object-position:center bottom;}
 #game #start .slotCard img.heroArt,#game #slotCreateDialog #slotCreateArt{image-rendering:auto}
@@ -1575,7 +1739,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
     <button id="uR" class="up o" type="button"><span class="ic"></span><span>캠프 회복속도</span><span class="v"></span><span class="c"><i></i><b></b></span></button>
   </div>
   <div id="skills" role="group" aria-label="스킬 실행"></div>
-  <button id="skB" class="o" type="button" aria-label="전체 스킬 보기">스킬<i id="skBn">0</i></button>
+  <button id="skB" class="o" type="button" aria-label="전체 스킬 보기"><span class="dgrHudCaption" aria-hidden="true">스킬</span><i id="skBn">0</i></button>
   <div id="combatControls" role="group" aria-label="전투 조작"><button id="combatAuto" type="button" aria-pressed="true"><span>AUTO</span><small>ON</small></button><button id="combatAttack" type="button" aria-label="기본 공격"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 3l3 1-2 6-13 14-5-5 14-14z" fill="#d9e4e9" stroke="#42352a" stroke-width="1.5"/><path d="M26 5L12 21" stroke="#fff5cc" stroke-width="1.4"/><path d="M5 17l10 10-3 3L2 20z" fill="#d4a45c" stroke="#624325" stroke-width="1.3"/><path d="M7 23l4 4-5 5-4-4z" fill="#785136"/></svg><span>공격</span></button></div>
   <div id="xpbar" class="o"><b>EXP</b><span id="dgrXmasXP" hidden title="12월 24~25일 한국시간 경험치 2배">🎄 ×2</span><div id="xpb"><i id="xpf"></i><div class="dgrXpReadout"><span id="dgrXpKills" title="총 몬스터 사냥 수" aria-label="총 몬스터 사냥 수"><span id="icK" aria-hidden="true"></span><span id="kN">0</span></span><span id="xpt">0 / 35</span></div></div></div>
   <div id="msg" class="o"></div>
@@ -1611,7 +1775,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.57</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.58</a></footer>
       </section>
     </div>
   </div>
@@ -1621,7 +1785,9 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">전 직업 양팔 모션·광전사 자세 개선</strong><span id="dgrNoticeVersion">v0.5.57</span></div>
+        <div class="dnRelease"><strong id="dgrNoticeLead">장비 외형·아이콘 중심 버튼 개선</strong><span id="dgrNoticeVersion">v0.5.58</span></div>
+        <article class="dnCard"><h3>전 직업 장비 외형 개선</h3><p>무기·투구·갑옷·장갑·신발은 장착한 아이템의 일반~전설 등급에 따라 외형이 달라집니다. 영웅·전설 무기 장식을 강조했습니다. 기존 캐릭터 몸체·능력치·저장은 유지됩니다.</p></article>
+        <article class="dnCard"><h3>전투 버튼 아이콘 중심 디자인</h3><p>AUTO 외 버튼 글씨를 없애고 그림을 프레임 중앙에 크게 배치했습니다. 물약·귀환 수량과 스킬 잠금·재사용 대기시간은 계속 표시됩니다.</p></article>
         <article class="dnCard"><h3>양팔 동작 및 광전사 자세 개선</h3><p>공격 후 대기·달리기·무기 수납 시 팔이 몸 안쪽으로 겹치는 현상을 수정했습니다. 광전사의 대검 준비 자세는 사선 기마 자세와 약 60도 검끝 각도로 조정했습니다.</p></article>
         <article class="dnCard"><h3>2.5D 캐릭터 선택창</h3><p>남녀 기사·요정·마법사의 일러스트를 적용했습니다. 가벼운 호흡과 머리카락·옷 움직임이 이어지며, 기존 사냥 캐릭터와 장비 저장은 변경하지 않습니다.</p></article>
         <article class="dnCard"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l2-7 5 4h4l5-4 2 7-3 8H6z" fill="#e09d68" stroke="#33241c" stroke-width="1.5"/><path d="M7 12h4m2 0h4M9 17h6" stroke="#4f261c" stroke-width="2" stroke-linecap="round"/></svg>보스 고유 스킬 추가</h3><p><b>25종 보스 × 2개</b>, 총 50가지 기술이 추가되었습니다. 필드·던전 보스마다 개별 이름과 속성 연출을 적용했습니다.</p></article>
@@ -5382,6 +5548,20 @@ function validCostumes(v){
 function currentCostumeId(){return null;}
 function costumeBonus(stat){return 0;}
 
+/* DGR_EQUIPPED_VISUAL_GRADE_V1: five independent fitted visual slots, not character level.
+   Empty/incompatible slots retain the previous base art, never display a fabricated grade. */
+const DGR_VISUAL_SLOTS=Object.freeze(['weapon','helm','armor','glove','boots']);
+function normalizeDgrVisualGrades(v){
+ const result={};
+ for(const k of DGR_VISUAL_SLOTS){const g=v?.[k];result[k]=Number.isInteger(g)&&g>=0&&g<=4?g:null;}
+ return result;
+}
+function dgrVisualGear(eq,cls,job){
+ return normalizeDgrVisualGrades(Object.fromEntries(DGR_VISUAL_SLOTS.map(k=>{
+  const it=eq?.[k];return [k,it&&it.s===k&&dgrCanEquip(it,cls,job)?it.g:null];
+ })));
+}
+function dgrVisualGearKey(v){return DGR_VISUAL_SLOTS.map(k=>v?.[k]??'-').join('|');}
 const MODEL_FACTORY = {
   _part(parent, w, h, d, col, x, y, z, mats, round) {
     const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); m.userData.base = col; mats.push(m);
@@ -5391,7 +5571,7 @@ const MODEL_FACTORY = {
   _flash(mats) { return v => { for (const m of mats) { if (v > 0) m.emissive.setScalar(v * .95); else if (m.userData.glow) m.emissive.setHex(m.userData.glow).multiplyScalar(.55); else m.emissive.setScalar(0); } }; },
 
   /* Same animation rig, class-specific geometry authored for each 50-level transformation. */
-  hero(look = 0, cls = 'knight', selectedBranch = null, selectedCostume = null, selectedGender = 'female', selectedWeaponType = 'gun') {
+  hero(look = 0, cls = 'knight', selectedBranch = null, selectedCostume = null, selectedGender = 'female', selectedWeaponType = 'gun', selectedGear = null) {
     const gender=selectedGender==='male'?'male':'female',male=gender==='male';
     const costume=null; // retired outfits cannot be applied even by a stale model invocation
     const L10 = clamp(Math.trunc(look), 0, 10), K = cls === 'knight', A = cls === 'archer', M = cls === 'mage';
@@ -7489,6 +7669,307 @@ const MODEL_FACTORY = {
     };
 
     const {root,pose,body,upper,head,wings,LL,LR,hairT,cape,cape2,tails,AL,AR,sword,core,fx0,fx1,tipY,nock,bowStr}=A?buildFieldElf():(M?buildAdultMage():K?buildAdultKnight():buildBase());
+    /* DGR_EQUIPPED_FORM_V1: visual-only fitted equipment. Every grade is driven by
+       one actual equipped slot. Bone pivots, body, clothing, grip, foot contact,
+       attack timing, damage/range, and saves remain unchanged. */
+    const gear=normalizeDgrVisualGrades(selectedGear);
+    const gradePal=[
+      {base:0x574537,cloth:0x49372e,metal:0x66584d,low:0x372e28,hi:0xb09b83,trim:0x957b61,gem:null},
+      {base:0x424e3c,cloth:0x354235,metal:0x626b53,low:0x394033,hi:0xb7bea1,trim:0xa5a580,gem:null},
+      {base:0x32475e,cloth:0x243145,metal:0x818da0,low:0x46536a,hi:0xccd9e6,trim:0xa4bed4,gem:0x327cc3},
+      {base:0x493154,cloth:0x39293f,metal:0x817788,low:0x4a3b52,hi:0xd6c8dc,trim:0xbcabc6,gem:0x9f50cd},
+      {base:0x6a533b,cloth:0x4a3743,metal:0xbbb8ac,low:0x75603b,hi:0xe9e3d0,trim:0xc6a05b,gem:0xe9c66e}
+    ];
+    function mountedGear(root,slot,bone){
+      const g=group(bone);g.name='DGR_ITEM_'+slot;g.userData.dgrSlot=slot;g.userData.grade=gear[slot];return g;
+    }
+    // Matte leather and softly polished faceted metal, no extra emissive layers.
+    const gearMat=(col,metal=true)=>{
+      const key=-(0x2000000+col+(metal?0:0x1000000));
+      if(!mats.has(key))mats.set(key,metal?new THREE.MeshPhongMaterial({color:col,specular:0x77736e,shininess:26,flatShading:true,side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({color:col,flatShading:true,side:THREE.DoubleSide}));
+      return mats.get(key);
+    };
+    const Gshape=(pa,pts,depth,col,x=0,y=0,z=0,bevel=.006,metal=true)=>{
+      const sh=new THREE.Shape();pts.forEach(([a,b],i)=>i?sh.lineTo(a,b):sh.moveTo(a,b));sh.closePath();
+      const geo=new THREE.ExtrudeGeometry(sh,{depth,steps:1,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:1,curveSegments:1});
+      geo.translate(0,0,-depth/2);OWN.add(geo);return mesh(geo,gearMat(col,metal),x,y,z,pa);
+    };
+    const Gplate=(pa,pts,col,x,y,z,depth,metal=true)=>{
+      const n=pts.length,v=[],ix=[];
+      for(const [s,d] of [[1,0],[.89,depth*.35],[.55,depth*.84]])for(const [a,b] of pts)v.push(x+a*s,y+b*s,z+d);
+      v.push(x,y,z+depth);
+      for(let k=0;k<2;k++)for(let j=0;j<n;j++){const a=k*n+j,b=k*n+(j+1)%n,c=(k+1)*n+(j+1)%n,d=(k+1)*n+j;ix.push(a,b,d,b,c,d);}
+      for(let j=0;j<n;j++)ix.push(2*n+j,2*n+(j+1)%n,3*n);
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(ix);geo.computeVertexNormals();OWN.add(geo);return mesh(geo,gearMat(col,metal),0,0,0,pa);
+    };
+    const Gloft=(pa,rings,col,n=16,from=0,to=Math.PI*2,metal=true,cap=true)=>{
+      const v=[],ix=[],full=Math.abs(to-from-Math.PI*2)<.01,cols=full?n:n+1;
+      // Ring values: height, half-width, half-depth, forward offset, horizontal offset.
+      for(const [y,rx,rz,cz=0,cx=0] of rings)for(let j=0;j<cols;j++){const a=from+(to-from)*j/n;v.push(cx+Math.sin(a)*rx,y,cz+Math.cos(a)*rz);}
+      for(let k=0;k<rings.length-1;k++)for(let j=0;j<n;j++){
+        const a=k*cols+j,b=k*cols+(j+1)%cols,c=(k+1)*cols+(j+1)%cols,d=(k+1)*cols+j;ix.push(a,b,d,b,c,d);
+      }
+      if(full&&cap)for(let j=1;j<n-1;j++){ix.push(0,j+1,j);const p=(rings.length-1)*cols;ix.push(p,p+j,p+j+1);}
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(ix);geo.computeVertexNormals();OWN.add(geo);return mesh(geo,gearMat(col,metal),0,0,0,pa);
+    };
+    const Gline=(pa,a,b,w,col,metal=true)=>{
+      const [x,y,z]=a,[xx,yy,zz]=b;const q=mesh(BOX,gearMat(col,metal),(x+xx)/2,(y+yy)/2,(z+zz)/2,pa);
+      const d=new THREE.Vector3(xx-x,yy-y,zz-z);q.scale.set(w,d.length()+.004,w);q.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return q;
+    };
+    const Ggem=(pa,x,y,z,w,h,d,col)=>{
+      const geo=new THREE.OctahedronGeometry(1,0);OWN.add(geo);const q=mesh(geo,gearMat(col),x,y,z,pa);q.scale.set(w,h,d);return q;
+    };
+    const Gdot=(pa,x,y,z,r,col)=>{
+      const geo=new THREE.SphereGeometry(1,8,5);OWN.add(geo);const q=mesh(geo,gearMat(col),x,y,z,pa);q.scale.set(r,r,r*.7);return q;
+    };
+    const detailDiamond=(g,x,y,z,sz,p)=>{
+      Gshape(g,[[0,sz*1.35],[sz*.74,0],[0,-sz*1.35],[-sz*.74,0]],.011,p.trim,x,y,z,.003);
+      if(p.gem)Ggem(g,x,y,z+.013,sz*.43,sz*.84,.012,p.gem);
+    };
+    const meshBounds=new THREE.Box3(),meshy=o=>{
+      if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();o.updateMatrix();
+      meshBounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrix);return (meshBounds.min.y+meshBounds.max.y)*.5;
+    };
+    // Reassign only an old equipped-part mesh's material; shared hair/skin/cloth material objects are never mutated.
+    const recolor=(o,p,kind='plate')=>{
+      if(!o.isMesh||!o.material?.color||o.material.vertexColors)return;
+      const c=o.material.color.getHex(),r=c>>16&255,g=c>>8&255,b=c&255,lum=(r*.2126+g*.7152+b*.0722)/255;
+      const col=kind==='cloth'?(lum>.63?p.trim:lum>.38?p.base:p.cloth):kind==='boot'?(lum>.65?p.hi:lum>.35?p.metal:lum>.19?p.base:p.low):lum>.67?p.hi:lum>.46?p.metal:lum>.25?p.base:p.low;
+      o.material=mk(col); // Legacy surface stays matte and batched; only new forged overlays use polished material.
+    };
+    const direct=(bone,p,test,kind)=>{if(!bone)return;for(const o of [...bone.children])if(o.isMesh&&(!test||test(o,meshy(o))))recolor(o,p,kind);};
+    const mapGrade=(slot,fn)=>{const n=gear[slot];if(n!==null)fn(n,gradePal[n]);};
+    // Each piece is mounted to the same running / attacking bone as the existing piece.
+    function installEquippedVisual(){
+      mapGrade('helm',(n,p)=>{
+        const cap=mountedGear(root,'helm',head),width=K?.132:A?.135:.126;
+        if(K){
+          // Open-face helmet, brow above eyes; split cheek plates do not cover face or change hair.
+          const dome=n===0?[[.205,width,.126,-.012],[.244,width,.127,-.012],[.282,.107,.108,-.016],[.315,.068,.070,-.022],[.331,.019,.021,-.025]]
+            :n===1?[[.207,width,.126,-.013],[.249,width,.126,-.013],[.292,.096,.100,-.018],[.334,.033,.045,-.021],[.343,.009,.015,-.022]]
+            :[[.207,width,.126,-.013],[.251,width,.127,-.013],[.292,.099,.102,-.018],[.325,.052,.058,-.021],[.346+n*.003,.009,.015,-.022]];
+          Gloft(cap,dome.map(([y,rx,rz,cz])=>[y+(y>.31?.008:0),rx,rz+(y<.30?.017:.006),cz+.003]),p.metal,18);
+          Gloft(cap,[[.205,width+.005,.148,-.008],[.223,width+.006,.151,-.008]],p.trim,18);
+          Gloft(cap,[[.076,.114,.114,-.019],[.134,.134,.123,-.022],[.212,.132,.126,-.011]],p.metal,16,.83,Math.PI*2-.83,true,false);
+          for(const s of [-1,1]){
+            const xy=n>=2?[[.082,.201],[.125,.221],[.142,.185],[.125,.109],[.102,.083],[.084,.137]]:[[.085,.203],[.129,.201],[.13,.153],[.113,.085],[.087,.101],[.081,.154]];
+            Gplate(cap,xy.map(([x,y])=>[s*x,y-.15]),p.metal,0,.15,.056,.023);
+            Gline(cap,[s*.113,.191,.079],[s*.106,.112,.083],.010,p.hi);
+            if(n>=3){
+              const wing=Gshape(cap,[[0,.002],[s*.038,.022],[s*.029,.070],[s*.005,.054],[-s*.010,.014]],.018,p.trim,s*.101,.245,.026,.003);
+              if(n===4)Gline(cap,[s*.112,.274,.025],[s*.146,.319,.026],.011,p.hi);
+            }
+          }
+          const brow=n===0?[[-.122,.007],[-.047,.010],[0,.007],[.047,.010],[.122,.007],[.121,-.014],[0,-.018],[-.121,-.014]]
+            :[[-.125,.003],[-.053,.014],[0,.031],[.053,.014],[.125,.003],[.117,-.013],[0,.005],[-.117,-.013]];
+          Gshape(cap,brow,.020,p.hi,0,.216,.142,.003);
+          if(n===0)for(const s of [-1,1])Gdot(cap,s*.086,.218,.151,.008,p.trim);
+          else Gline(cap,[0,.235,.150],[0,.32,.058],.013,p.trim);
+          if(n>=2)detailDiamond(cap,0,.257,.151,.028,p);
+          // A small swept crest for heroic steel; ceremonial gilded rays for legend.
+          if(n===3||n===4){
+            const crest=n===3?0x633b86:p.hi;
+            Gshape(cap,[[-.042,.009],[-.037,.072],[-.014,.100],[.026,.077],[.037,.012]],.028,crest,0,.283,-.075,.005,n===4);
+            Gloft(cap,[[.35,.032,.033,-.070],[.389,.043,.045,-.103],[.380,.045,.043,-.143],[.337,.038,.035,-.173],[.287,.022,.022,-.174]],crest,12,0,Math.PI*2,false);
+            if(n===4)for(const s of [-1,1])Gshape(cap,[[0,0],[s*.027,.064],[s*.036,.020],[s*.028,-.006]],.016,p.trim,s*.057,.267,.055,.002);
+          }
+        }else if(A){
+          // Hood follows archer temples and cheek opening. The long elf ears remain visible.
+          const hood=[[.209,.136,.124,-.022],[.258,.143,.132,-.025],[.309,.103,.099,-.033],[.350,.024,.037,-.047]];
+          Gloft(cap,hood,p.cloth,18,0,Math.PI*2,false);Gloft(cap,[[.103,.109,.115,-.038],[.159,.132,.133,-.04],[.222,.143,.13,-.025]],p.cloth,18,1.05,Math.PI*2-1.05,false,false);
+          for(const s of [-1,1]){
+            Gshape(cap,[[s*.060,.080],[s*.121,.073],[s*.140,.027],[s*.111,-.065],[s*.084,-.079],[s*.089,.003]],.023,p.base,0,.17,.077,.005,false);
+            Gline(cap,[s*.094,.23,.108],[s*.115,.181,.101],.011,p.trim);
+            if(n>=2)Gshape(cap,[[0,0],[s*.035,.017],[s*.050,.060],[s*.012,.039]],.014,p.trim,s*.102,.266,.014,.003);
+          }
+          Gshape(cap,[[-.125,.002],[-.067,.027],[0,.047],[.067,.027],[.125,.002],[.107,-.011],[0,.019],[-.107,-.011]],.021,p.trim,0,.236,.114,.004);
+          if(n>=2)detailDiamond(cap,0,.268,.135,.029,p);
+          if(n>=3){const s=1;Gshape(cap,[[0,0],[.039,.028],[.056,.104],[.025,.082],[-.004,.032]],.012,n===3?p.hi:p.trim,.13,.25,-.008,.003); }
+        }else{
+          // The mage's actual paper-doll head remains unchanged under a modest bent pointed hat.
+          Gloft(cap,[[.255,.170,.150,-.020],[.268,.185,.158,-.020],[.282,.144,.133,-.018]],p.base,24,0,Math.PI*2,false);
+          Gloft(cap,[[.275,.131,.122,-.02],[.33,.109,.103,-.026],[.390,.078,.074,-.035,.012],[.444,.041,.048,-.040,.037],[.460,.013,.025,-.048,.075],[.425,.006,.009,-.051,.105]],p.cloth,18,0,Math.PI*2,false);
+          Gloft(cap,[[.281,.139,.127,-.018],[.300,.140,.130,-.018]],p.trim,18);
+          Gloft(cap,[[.262,.182,.157,-.020],[.269,.184,.159,-.020]],p.trim,24);
+          if(n<2)Gshape(cap,[[-.025,.018],[.025,.018],[.025,-.018],[-.025,-.018]],.016,p.trim,0,.294,.121,.002);
+          if(n>=2)detailDiamond(cap,0,.318,.122,.037,p);
+          if(n>=3)for(const s of [-1,1])Gshape(cap,[[0,0],[s*.042,.048],[s*.035,.085],[s*.015,.053]],.012,p.trim,s*.073,.292,.044,.003);
+          if(n===4)Ggem(cap,.105,.413,-.048,.016,.028,.015,p.gem);
+        }
+      });
+      mapGrade('armor',(n,p)=>{
+        const chest=mountedGear(root,'armor',upper),plateMetal=n>=2||(K&&n===1);
+        // Preserve the red knight tabard and all class-specific under-clothes exactly.
+        // Only direct torso armor mesh and tasset shell receive the material grade.
+        direct(upper,p,(o,y)=>y>.865&&y<1.33&&o.material.color.getHex()!==0x4f5352||(K&&y>.40&&y<.755&&Math.abs(o.position.x)>.13),K?'plate':'cloth');
+        if(K)for(const leg of [LL,LR])direct(leg.hip,p,o=>o.material.color.getHex()!==0x4f5352,'plate');
+        const widths=K?[.217,.228,.237,.240,.243]:A?[.176,.183,.190,.196,.202]:[.173,.178,.187,.191,.197];
+        const w=widths[n],z=K?.239:A?.201:.206,y=1.069;
+        const silhouette=n===0?[[-w,.104],[-w*.72,.15],[0,.143],[w*.72,.15],[w,.104],[w*.86,-.085],[0,-.133],[-w*.86,-.085]]
+          :n===1?[[-w,.089],[-w*.79,.16],[0,.139],[w*.79,.16],[w,.089],[w*.85,-.055],[0,-.139],[-w*.85,-.055]]
+          :[[-w,.087],[-w*.83,.166],[-w*.34,.171],[0,.133],[w*.34,.171],[w*.83,.166],[w,.087],[w*.82,-.055],[w*.48,-.103],[0,-.148],[-w*.48,-.103],[-w*.82,-.055]];
+        Gplate(chest,silhouette,K?p.metal:p.base,0,y,z,.033,plateMetal);
+        if(n<=1){
+          // Buckled leather straps or simple olive lamellae on the underlying body.
+          if(n===0){Gline(chest,[-w*.78,y+.11,z+.03],[w*.59,y-.093,z+.03],.037,p.low,false);Gline(chest,[w*.66,y+.10,z+.039],[-w*.58,y-.09,z+.039],.030,p.base,false);}
+          else for(const s of [-1,1]){Gline(chest,[s*w*.76,y+.12,z+.034],[s*w*.17,y-.05,z+.039],.016,p.hi);Gline(chest,[s*w*.17,y-.05,z+.039],[0,y-.12,z+.029],.015,p.trim);}
+          for(const s of [-1,1])Gdot(chest,s*w*.77,y+.103,z+.035,.011,p.trim);
+        }else{
+          // Distinct pointed overlapping facets, not an emissive overlay.
+          for(const s of [-1,1]){
+            Gplate(chest,[[0,.134],[s*w*.78,.145],[s*w*.87,.058],[s*w*.44,-.017],[0,-.073]],p.metal,0,y,z+.019,.037);
+            Gline(chest,[s*w*.78,y+.143,z+.059],[0,y-.072,z+.059],.014,p.hi);
+            Gline(chest,[s*w*.87,y+.060,z+.051],[s*w*.47,y-.067,z+.05],.011,p.trim);
+            if(n>=3)Gshape(chest,[[0,.081],[s*.046,.042],[s*.035,-.045],[0,-.095],[-s*.013,-.030]],.009,n===4?p.trim:p.low,s*w*.55,y-.038,z+.043,.002);
+          }
+          detailDiamond(chest,0,y+.058,z+.066,n>=3?.034:.027,p);
+        }
+        for(const [s,arm] of [[1,AL],[-1,AR]]){
+          const shoulder=mountedGear(root,'armor',arm.sh);direct(arm.sh,p,null,K?'plate':'cloth');
+          const ww=K?.09:A?.072:.073,zz=K?.108:A?.085:.087;
+          const pp=n<=1?[[-ww,.039],[-ww*.63,.060],[ww*.62,.06],[ww,.022],[ww*.66,-.046],[-ww*.72,-.046]]
+            :[[-ww,.045],[-ww*.52,.071],[ww*.42,.073],[ww,.028],[ww*(n===4?1.10:1.0),-.02],[ww*.51,-.058],[-ww*.75,-.051]];
+          Gplate(shoulder,pp.map(([x,y])=>[x*s,y]),n<2?p.base:p.metal,s*.007,-.052,zz,n>=2?.030:.022,plateMetal);
+          const count=[1,2,2,3,3][n];for(let j=0;j<count;j++){
+            const yy=-.11-j*.033;
+            Gshape(shoulder,pp.map(([x,y])=>[s*x*(.91-j*.1),y*.44]),.021,j%2?p.base:p.metal,s*(.007+j*.003),yy,zz-.012*j,.004,plateMetal);
+            if(n>=2)Gline(shoulder,[-ww*.50,yy-.007,zz+.012-j*.012],[ww*.50,yy-.007,zz+.012-j*.012],.009,p.trim);
+          }
+          if(n>=3)Gshape(shoulder,[[0,-.018],[s*.088,.012],[s*.107,.052],[s*.041,.040],[-s*.010,.010]],.016,n===4?p.trim:p.hi,s*.007,-.026,zz+.016,.003);
+        }
+        if(K&&n>=2)for(const s of [-1,1]){
+          const tasset=group(chest,s*.185,.681,.18);tasset.rotation.y=s*.27;tasset.rotation.z=s*.07;
+          Gshape(tasset,[[-.083,.041],[.081,.041],[.069,-.062],[0,-.086],[-.069,-.061]],.029,p.metal,0,0,0,.005);
+          Gline(tasset,[-.068,.032,.021],[0,-.048,.023],.010,p.trim);Gline(tasset,[.068,.032,.021],[0,-.048,.023],.010,p.trim);
+        }
+      });
+      mapGrade('glove',(n,p)=>{
+        for(const [s,arm] of [[1,AL],[-1,AR]]){
+          const glove=mountedGear(root,'glove',arm.el);
+          // Existing fingers and palms keep their exact shape, location, timing and held prop.
+          direct(arm.el,p,(o,y)=>y<-.015,'boot');
+          if(arm.wrist)direct(arm.wrist,p,null,'boot');
+          const z=K?.116:A?.091:.09,w=K?.073:.058;
+          const pts=n<=1?[[-w,.065],[w,.065],[w*.94,-.053],[0,-.073],[-w*.94,-.053]]
+            :[[-w,.067],[0,.084],[w,.067],[w*.92,-.034],[0,-.086],[-w*.92,-.034]];
+          Gplate(glove,pts,n<2?p.base:p.metal,0,-.112,z,.021,n>=2||K);
+          for(const j of [-.058,-.174])Gline(glove,[-w*.71,j,z+.020],[w*.71,j,z+.020],n===0?.012:.014,p.trim);
+          if(n>=2)detailDiamond(glove,0,-.092,z+.034,.023,p);
+          if(n>=3)for(const x of [-1,1])Gline(glove,[x*w*.69,-.053,z+.021],[x*w*.46,-.164,z+.032],.009,n===4?p.trim:p.hi);
+        }
+      });
+      mapGrade('boots',(n,p)=>{
+        for(const [s,leg] of [[-1,LL],[1,LR]]){
+          const boot=mountedGear(root,'boots',leg.knee);direct(leg.knee,p,null,'boot');
+          direct(leg.ankle,p,o=>o.material.color.getHex()!==0x30363b&&o.material.color.getHex()!==0x322828,'boot');
+          const ww=K?.076:.064,zz=K?.136:.103;
+          const shin=n<=1?[[-ww,.071],[ww,.071],[ww*.74,-.111],[-ww*.74,-.111]]
+            :[[-ww*.85,.063],[0,.111],[ww*.85,.063],[ww*.72,-.076],[0,-.125],[-ww*.72,-.076]];
+          Gplate(boot,shin,n<2?p.base:p.metal,0,-.139,zz,.025,K||n>=2);
+          if(n<2)for(const y of [-.087,-.202])Gline(boot,[-ww*.80,y,zz+.023],[ww*.80,y,zz+.023],.012,p.trim);
+          else{
+            const z=zz+.024;Gline(boot,[-ww*.66,-.070,z],[0,-.134,z],.011,p.trim);Gline(boot,[ww*.66,-.070,z],[0,-.134,z],.011,p.trim);
+            Gline(boot,[0,-.134,z],[0,-.242,z],.010,p.hi);detailDiamond(boot,0,-.084,z+.008,.023,p);
+            if(n>=3)for(const h of [-1,1])Gshape(boot,[[0,-.015],[h*.033,.014],[h*.044,.060],[h*.015,.046]],.010,n===4?p.trim:p.hi,h*.042,-.069,zz+.013,.002);
+          }
+          if(leg.ankle){const foot=group(leg.ankle);Gshape(foot,[[-.065,.018],[.065,.018],[.066,-.016],[0,-.030],[-.066,-.016]],.013,n<2?p.trim:p.metal,0,-.065,.166,.002);if(n>=2)Gline(foot,[-.052,-.073,.173],[.052,-.073,.173],.009,p.trim);}
+        }
+      });
+      mapGrade('weapon',(n,p)=>{
+        if(K&&n===0)p={...p,metal:0x68645f,low:0x45423f,hi:0xa9a19a};
+        if(K&&n===1)p={...p,metal:0x6c7568,low:0x464d45,hi:0xaebbad};
+        // Original weapon rig, grip, display/back copy, and FX anchor are retained.
+        const axe=sword.getObjectByName('DGR_BLUE_BLADE_EDGE_UP');
+        if(K&&axe&&sword.userData.specialtyBlade){
+          const [ww,l]=sword.userData.specialtyBlade,w=ww/2*(n===4?1.47:n===3?1.24:1),heavy=branch==='berserker',guardW=heavy?.262:branch==='magic'?.124:branch==='paladin'?.158:.184;
+          // Only the forged visible blade and guard: keep the actual hilt and animation core object.
+          for(const o of [...axe.children])if(o.isMesh){if(o.position.y>=.071)o.visible=false;else recolor(o,p,'plate');}
+          const g=mountedGear(root,'weapon',axe);
+          const outline=n===0?[[-w,0],[w,0],[w*.96,l*.82],[0,l],[-w*.96,l*.82]]
+            :n===1?[[-w*.83,0],[w*.83,0],[w,l*.23],[w*.94,l*.79],[0,l],[-w*.94,l*.79],[-w,l*.23]]
+            :n===2?[[-w*.93,0],[w*.93,0],[w*1.06,l*.16],[w*.92,l*.80],[w*.50,l*.94],[0,l],[-w*.50,l*.94],[-w*.92,l*.80],[-w*1.06,l*.16]]
+            :n===3?[[ -w*.82,0],[w*.82,0],[w*1.08,l*.16],[w*.78,l*.24],[w*.90,l*.49],[w*.79,l*.65],[w*1.06,l*.78],[w*.62,l*.91],[0,l],[-w*.62,l*.91],[-w*1.06,l*.78],[-w*.79,l*.65],[-w*.90,l*.49],[-w*.78,l*.24],[-w*1.08,l*.16]]
+            :[[-w*.75,0],[w*.75,0],[w*1.10,l*.14],[w*.93,l*.25],[w*.65,l*.34],[w*.70,l*.56],[w*1.05,l*.74],[w*.79,l*.82],[w*.43,l*.96],[0,l],[-w*.43,l*.96],[-w*.79,l*.82],[-w*1.05,l*.74],[-w*.70,l*.56],[-w*.65,l*.34],[-w*.93,l*.25],[-w*1.10,l*.14]];
+          Gshape(g,outline,heavy?.044:.028,p.metal,0,.15,0,.008);
+          // Beveled plane is two narrow facets; the dark central fuller remains visible at a 1px game raster.
+          for(const z of [-1,1]){
+            const face=z*(heavy?.030:.021);
+            Gshape(g,outline.map(([a,b])=>[a*.80,b]),.006,p.low,0,.15,face,.002);
+            Gshape(g,[[0,0],...outline.filter(([a])=>a>0).map(([a,b])=>[a*.76,b]),[0,l*.985]],.009,p.metal,0,.15,face+z*.005,.001);
+            Gshape(g,[[0,l*.985],...outline.filter(([a])=>a<0).map(([a,b])=>[a*.76,b]),[0,0]],.009,p.hi,0,.15,face+z*.005,.001);
+            if(n>=2){
+              const lineW=w*(n===4?.18:.15);
+              Gshape(g,[[-lineW*.83,l*.052],[0,l*.025],[lineW*.83,l*.052],[lineW,l*.76],[0,l*.90],[-lineW,l*.76]],.008,n===4?p.trim:p.gem,0,.15,face+z*.012,.001);
+              if(n>=3)detailDiamond(g,0,.15+l*.095,face+z*.020,Math.min(w*.33,.04),p);
+            }else Gshape(g,[[-w*.035,0],[w*.035,0],[w*.035,l*.77],[0,l*.92],[-w*.035,l*.77]],.004,p.hi,0,.15,face+z*.011,.001);
+          }
+          const gw=guardW*(n===4?1.27:n===3?1.13:1);
+          const guard=n===0?[[-gw,.022],[-gw*.94,-.025],[0,-.021],[gw*.94,-.025],[gw,.022],[0,.032]]
+            :n===1?[[-gw,.030],[-gw*.92,-.045],[-gw*.34,-.018],[0,-.004],[gw*.34,-.018],[gw*.92,-.045],[gw,.030],[0,.045]]
+            :n<4?[[-gw,.042],[-gw*.90,-.047],[-gw*.37,-.013],[0,-.028],[gw*.37,-.013],[gw*.90,-.047],[gw,.042],[gw*.46,.083],[0,.046],[-gw*.46,.083]]
+            :[[-gw,.080],[-gw*.95,-.044],[-gw*.37,-.007],[0,-.042],[gw*.37,-.007],[gw*.95,-.044],[gw,.080],[gw*.63,.053],[gw*.33,.094],[0,.059],[-gw*.33,.094],[-gw*.63,.053]];
+          Gshape(g,guard,heavy?.061:.045,n===4?p.trim:p.hi,0,.103,0,.006);
+          if(n>=2)for(const z of [-1,1])detailDiamond(g,0,.123,z*(heavy?.039:.028),Math.min(w*.4,.037),p);
+          if(n>=3)for(const side of [-1,1]){
+            const wing=[[0,-.015],[side*gw*.23,.042],[side*gw*.46,.098],[side*gw*.80,.13],[side*gw*.64,.035],[side*gw*.42,-.021]];
+            Gshape(g,wing,heavy?.025:.018,n===4?p.hi:p.trim,side*gw*.22,.117,0,.003);
+            if(n===4)Gshape(g,[[0,0],[side*gw*.24,.03],[side*gw*.34,.068],[side*gw*.12,.043]],.014,p.trim,side*gw*.48,.15,.004,.002);
+          }
+        }else if(M){
+          // The actual short wand or long staff is never resized. Retain sculpted motif and core.
+          const g=mountedGear(root,'weapon',sword);
+          for(const o of [...sword.children])if(o!==g)o.traverse(x=>{if(x.isMesh&&x!==core)recolor(x,p,'plate');});
+          if(core?.material?.color)core.material=gearMat(p.gem||p.hi);
+          const y=tipY-.08,r=branch==='summoner'?.060:.085;
+          Gloft(g,[[y-.13,r*.54,r*.54],[y-.105,r*.64,r*.64]],p.trim,12);
+          if(n>=1)for(const s of [-1,1])Gshape(g,[[0,-.021],[s*r*.73,.026],[s*r,.072],[s*r*.22,.026]],.016,n===4?p.trim:p.hi,s*r*.6,y,0,.003);
+          if(n>=3){
+            Gshape(g,[[0,.026],[r*.6,0],[0,-.03],[-r*.6,0]],.013,p.trim,0,y-.08,r*.42,.002);
+            for(const s of [-1,1]){
+              Gshape(g,[[0,-.035],[s*r*.72,.010],[s*r*1.55,.075],[s*r*1.32,.105],[s*r*.61,.08],[s*r*.43,.025]],.023,n===4?p.trim:p.hi,s*r*.40,y-.03,0,.003);
+              if(n===4)Ggem(g,s*r*.98,y+.04,.016,r*.24,.032,.020,p.gem);
+            }
+          }
+        }else if(A){
+          const g=mountedGear(root,'weapon',sword);
+          if(branch==='gunner'){
+            // Cosmetic gemstones and trim on the existing fictional magical caster silhouette.
+            for(const o of [...sword.children])if(o!==g&&o!==nock&&o!==core&&o.isMesh)recolor(o,p,'plate');
+            if(core?.material?.color)core.material=gearMat(p.gem||p.hi);
+            const x=core.position.x;
+            for(const s of [-1,1]){
+              const q=Gshape(g,[[-.065,.02],[.035,.035],[.065,-.005],[.015,-.039],[-.06,-.024]],.011,n===4?p.trim:p.metal,x+.18,.09,s*.071,.003);
+              if(n>=2)Ggem(g,x+.18,.09,s*.080,.023,.021,.012,p.gem);
+              if(n>=3){
+                Gline(g,[x+.05,.125,s*.087],[x+.25,.122,s*.079],.013,p.trim);
+                // Purely ornamental magic crystal crest, no functional firearm parts.
+                Gshape(g,[[-.065,.006],[-.021,.068],[.037,.053],[.064,.009],[.020,.022]],.012,n===4?p.hi:p.trim,x+.15,.117,s*.071,.003);
+                if(n===4)Ggem(g,x+.15,.155,s*.074,.026,.039,.018,p.gem);
+              }
+            }
+          }else{
+            // Only limbs and inlay; animated real bowstring, arrow, draw anchor, and grip stay exactly as authored.
+            for(const o of [...sword.children])if(o!==g&&o!==bowStr&&o!==nock&&o!==core&&o.isMesh)recolor(o,p,'plate');
+            const bx=sword.userData.gripX??core.position.x+.008;
+            for(const s of [-1,1]){
+              const y=s*fx1*.79,x=bx*.28;
+              const leaf=n<=1?[[0,0],[-.025,s*.025],[-.012,s*.057],[.013,s*.031]]
+                :[[0,0],[-.055,s*.018],[-.074,s*.064],[-.030,s*.054],[.015,s*.023]];
+              Gshape(g,leaf,.022,n<2?p.trim:p.hi,x,y,.007,.003,n>=2);
+              if(n>=2)Ggem(g,x+.009,y,.025,.025,.035,.020,p.gem);
+              if(n>=3){
+                Gline(g,[x-.01,y,.027],[bx*.69,s*fx1*.38,.024],.011,p.trim);
+                const scale=n===4?1.30:1.0;
+                Gshape(g,[[0,0],[-.112*scale,-s*.024],[-.158*scale,s*.060],[-.105*scale,s*.081],[-.041,s*.028]],.023,n===4?p.trim:p.hi,x,y-s*.028,.007,.004);
+                if(n===4)Ggem(g,x-.075,y+s*.018,.025,.030,.043,.023,p.gem);
+              }
+            }
+          }
+        }
+      });
+    }
+    installEquippedVisual();
+
     // Same material + same moving bone can share a draw call; never batch animated
     // weapon components or change the topology of the approved starting model.
     if (root.isGroup) {
@@ -7496,11 +7977,12 @@ const MODEL_FACTORY = {
       root.traverse(o=>{if(!o.isMesh)bones.push(o);});
       const v=new THREE.Vector3(), n=new THREE.Vector3(), normalMatrix=new THREE.Matrix3();
       for(const bone of bones){
+        let fitted=false;for(let a=bone;a;a=a.parent)if(a.userData.dgrSlot){fitted=true;break;}
         if(!L10&&!costume){let w=bone;while(w&&w!==sword)w=w.parent;if(w===sword)continue;}
         const groups=new Map();
         for(const o of bone.children) {
           if(!o.isMesh||o===core||o===bowStr||!o.visible||o.children.length||
-             !o.geometry.attributes.normal||!o.material.isMeshLambertMaterial||o.material.vertexColors) continue;
+             !o.geometry.attributes.normal||!(o.material.isMeshLambertMaterial||(fitted&&o.material.isMeshPhongMaterial))||o.material.vertexColors) continue;
           const key=o.material.id+'/'+o.castShadow+'/'+o.receiveShadow;
           if(!groups.has(key)) groups.set(key,[]);
           groups.get(key).push(o);
@@ -8250,7 +8732,7 @@ const MODEL_FACTORY = {
     }
 
     return {
-      root, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, gender, fx0, fx1, weaponType,
+      root, get displayWeapon(){return backWeapon.visible?backWeapon:sword;}, height:M ? (L10===8?2.57:2.46) : K ? (L10>1?2.21:2.10) : (L10>2?2.16:2.05), sword, tipY, look:L10, cls, branch, costume, gender, fx0, fx1, weaponType, gearKey:dgrVisualGearKey(gear), visualGrades:Object.freeze({...gear}),
       flash(v) { for(const [key,m] of mats) m.emissive.setHex(v > 0 ? 0xffffff : key >= 0x1000000 ? key - 0x1000000 : 0).multiplyScalar(v > 0 ? v*.76 : 1); },
       dispose() { wCore.dispose();wRim.dispose();arcCore.dispose();arcRim.dispose();arcDot.dispose();for(const m of mats.values())m.dispose();for(const r of OWN)r.dispose(); },
       update(dt, s) {
@@ -10828,9 +11310,9 @@ const cost = { a: () => Math.round(15 * 1.45 ** S.ua), h: () => Math.round(15 * 
 const lookFor = l => Math.min(10, Math.floor(l / 50));   // 변신: 50레벨마다, 10번 (Lv500이 마지막)
 let hero = null;
 function setHeroLook(lk, force=false) {
-  const branch=heroBranch(CUR,S.job,lk), costume=currentCostumeId();
-  if (!force && hero && hero.look === lk && hero.cls === CUR && hero.branch === branch && hero.costume===costume && (branch!=='gunner'||hero.weaponType===dgrGunMode())) return;
-  const sc = CUR === 'archer' ? 1.12 : 1.18; const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR, branch, costume, activeGender(),dgrGunMode()); hero.root.scale.setScalar(sc); hero.height *= sc; scene.add(hero.root);
+  const branch=heroBranch(CUR,S.job,lk), costume=currentCostumeId(),visualGear=dgrVisualGear(S.eq,CUR,S.job),gearKey=dgrVisualGearKey(visualGear);
+  if (!force && hero && hero.look === lk && hero.cls === CUR && hero.branch === branch && hero.costume===costume && hero.gearKey===gearKey && (branch!=='gunner'||hero.weaponType===dgrGunMode())) return;
+  const sc = CUR === 'archer' ? 1.12 : 1.18; const prev = hero; hero = MODEL_FACTORY.hero(lk, CUR, branch, costume, activeGender(),dgrGunMode(),visualGear); hero.root.scale.setScalar(sc); hero.height *= sc; scene.add(hero.root);
   if (prev) { hero.root.position.copy(prev.root.position); hero.root.rotation.y = prev.root.rotation.y; scene.remove(prev.root); prev.dispose(); }
 }
 setHeroLook(lookNow());
@@ -11326,7 +11808,7 @@ const DGR_HUD_FACE_ART={"knight_male":"data:image/webp;base64,UklGRk4zAABXRUJQVl
 function dgrDrawHudFace(){const img=$('dgrHudFace'),key=CUR+'_'+activeGender();if(img.dataset.faceKey!==key){img.src=DGR_HUD_FACE_ART[key]||DGR_HUD_FACE_ART.knight_female;img.dataset.faceKey=key;}}
 function refreshHud(force) {
   dgrDrawHudFace();
-  if(hero?.branch==='gunner'&&hero.weaponType!==dgrGunMode())setHeroLook(lookNow());
+  if(hero&&(hero.gearKey!==dgrVisualGearKey(dgrVisualGear(S.eq,CUR,S.job))||(hero.branch==='gunner'&&hero.weaponType!==dgrGunMode())))setHeroLook(lookNow());
   const need = stat.need();
   const key = [CUR, hero.look, S.level, S.exp, S.gold, S.kills, S.ua, S.uh, S.ur, S.job, S.tier, S.auto,S.inv.length,S.pendingLoot.length,Object.keys(S.eq).length].join();
   if (key === hudKey && !force) return; hudKey = key;
@@ -12631,6 +13113,29 @@ function heroFx(dt) {
 /* 스킬 버튼 */
 const skBox = $('skills');
 let skBtns = [];
+/* HUD abbreviations are display-only. Full skill names, lock requirements and auto status remain in aria/title and the skillbook. */
+const DGR_HUD_SHORT=Object.freeze({
+ kSpin:'회전',kRush:'돌진',kBash:'밀치기',kCry:'함성',kCleave:'가르기',
+ aPow:'강사격',aTri:'세갈래',aGlue:'점착',aFocus:'집중',aRain:'화살비',
+ mEmber:'불씨탄',mFrost:'서리탄',mSpark:'정전기',mShield:'보호막',mRock:'운석',
+ wave:'대검',judge:'처형',inferno:'지옥불',starfall:'유성우',fortress:'수호벽',heaven:'심판',
+ snipe:'저격',arrowstorm:'천궁',trap:'덫지대',tempest:'회오리',firewall:'불의벽',phoenix:'불사조',prison:'감옥',absolute:'영도',
+ pierce:'관통',volley:'연사',rain:'화살비',fan:'부채',boom:'폭발탄',storm:'폭풍',
+ fireball:'화염구',blaze:'불꽃',icebolt:'얼음창',nova:'서리폭',blizzard:'눈보라',whirl:'회오리',dash:'질풍',blades:'분노',flame:'검기',thunder:'낙뢰',meteor:'메테오',slam:'대지',holy:'성광',aegis:'신성방',
+ archComet:'혜성',spiritSeed:'정령탄',spiritGale:'바람',spiritHeal:'축복',spiritFrost:'물결계',spiritBloom:'심판',
+ gunPierce:'관통탄',gunBurst:'점사',gunBomb:'폭발탄',gunSnipe:'정밀사',gunBarrage:'포화',
+ summonWisp:'빛정령',summonGuardian:'골렘',summonPack:'쌍소환',summonCircle:'결계',summonTitan:'거대령',
+ darkBolt:'암흑탄',darkDrain:'흡수',darkBind:'속박',darkMiasma:'저주',darkEclipse:'흑월'
+});
+function dgrHudSkillShort(id){return DGR_HUD_SHORT[id]||Array.from(SK[id].n.split(' ').pop()).slice(0,3).join('');}
+function dgrHudLabelsInside(){
+ for(const [id,name] of Object.entries({gear:'설정',bag:'가방',potionB:'물약',scrollB:'귀환'})){
+  const b=$(id);if(!b.querySelector('.dgrHudCaption')){const span=document.createElement('span');span.className='dgrHudCaption';span.setAttribute('aria-hidden','true');span.textContent=name;b.append(span);}
+ }
+ for(const id of ['gear','bag','potionB','skB','rankHud','combatAttack']){const b=$(id);b.title=b.getAttribute('aria-label')||b.title;}
+ $('mini').setAttribute('aria-label','미니맵 · 사냥터 지도 열기');$('mini').title='미니맵 · 사냥터 지도 열기';
+}
+
 function buildSkillBar() {
   dgrDrawPaintedControls();
   skBtns.forEach(b => b.el.remove()); skBtns = [];
@@ -12639,14 +13144,14 @@ function buildSkillBar() {
   slotIds().forEach((id,i) => {
     const unlocked=available.has(id);
     const el = document.createElement('button'); el.type = 'button'; el.className = 'sk o';
-    el.innerHTML = SKI[id] + `<span>${SK[id].n.split(' ').pop()}</span><div class="cd"></div><div class="cn"></div><b class="lv">${skLv(id)}</b><b class="au">${combatAuto&&S.auto&&!skOffId(id) ? 'AUTO' : ''}</b>`;
+    el.innerHTML = SKI[id] + `<span class="dgrSkillName">${dgrHudSkillShort(id)}</span><div class="cd"></div><div class="cn"></div><b class="lv">${skLv(id)}</b><b class="au">${combatAuto&&S.auto&&!skOffId(id) ? 'A' : ''}</b>`;
     // 전투 버튼은 수동 발동만, 자동 사용 설정은 스킬 창에서만 변경.
-    el.dataset.skill=id;el.dataset.slotIndex=String(i);el.disabled=!unlocked;
+    el.dataset.skill=id;el.dataset.slotIndex=String(i);el.disabled=!unlocked;el.title=SK[id].n+(unlocked?(combatAuto&&S.auto&&!skOffId(id)?' · 자동 사용':' · 수동 사용'):' · 잠김');
     el.setAttribute('aria-label',SK[id].n+(unlocked?' 직접 사용':topLv()<skReq(i)?' Lv '+skReq(i)+' 해금':' 배우지 않음'));
     if(!unlocked){
       el.setAttribute('aria-disabled','true');el.querySelector('.lv').textContent=topLv()<skReq(i)?'Lv'+skReq(i):'미습득';
       el.querySelector('.au').textContent='';
-      el.insertAdjacentHTML('beforeend','<span class="dgrSkillLock" aria-hidden="true" style="background:none;right:auto;bottom:auto;padding:0">🔒</span>');
+      el.insertAdjacentHTML('beforeend','<span class="dgrSkillLock" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.3 5V3.4a2.7 2.7 0 0 1 5.4 0V5" stroke="#f0c474" fill="none" stroke-width="1.6"/><rect x="2" y="5" width="8" height="6" rx="1" fill="#e5b66c"/><path d="M6 7v2" stroke="#62431e" stroke-width="1.2"/></svg></span>');
     }
     el.addEventListener('pointerdown', e=>e.stopPropagation());
     el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(saveBlocked||!started||el.disabled||!skillList().includes(id))return;audioOn();castSkill(id);});
@@ -13824,7 +14329,7 @@ $('potionThresholds').addEventListener('click',e=>{
 // 귀환 주문서 (상점에서 삼, 처음 3장)
 const SCROLL_PRICE = 30; let recallT = 0,paidRecallPending=false;
 if (!Number.isInteger(S.scroll)) S.scroll = 3;
-function drawScroll() { $('scrollN').textContent = S.scroll; }
+function drawScroll() { const n=S.scroll;$('scrollN').textContent=n>999?'999+':n;$('scrollB').title='귀환 주문서 '+n+'장';$('scrollB').setAttribute('aria-label',$('scrollB').title); }
 function useScroll() {
   if (!started || player.dead || recallT > 0 || fadeBusy) return;
   if (inTown) { message('이미 마을이에요', 'info', 1.4); return; }
@@ -14509,7 +15014,8 @@ function dgrTitlePortrait(d,v,img,fallback){
 
  const look=clamp(Math.max(lookFor(v?.level||1),lookFor(v?.maxLv||0),Math.trunc(Number(v?.bestLook)||0)),0,10),branch=normalizedJob(v?.job,d.cls);
  const equipped=v?.eq?.weapon,compatible=equipped&&dgrCanEquip(equipped,d.cls,v?.job),weapon=compatible&&equipped.wt==='gunlong'?'gunlong':'gun',grade=compatible?equipped.g:undefined;
- const key=[d.cls,d.gender,look,branch||'',weapon,grade??''].join(':');
+ const visualGear=dgrVisualGear(v?.eq,d.cls,v?.job);
+ const key=[d.cls,d.gender,look,branch||'',weapon,grade??'',dgrVisualGearKey(visualGear)].join(':');
  const active=()=>token===dgrTitlePortraitToken&&!started&&!glLost&&!document.hidden&&$('start').dataset.titleStage==='selection'&&$('start').style.display!=='none';
  const put=uri=>{if(active()){walk.style.setProperty('--dgr-walk-cycle',DGR_TITLE_CYCLE.toFixed(3)+'s');walk.style.backgroundImage='url("'+uri+'")';walk.hidden=false;img.hidden=true;img.dataset.livePortrait='1';}};
  if(!active())return;
@@ -14527,7 +15033,7 @@ function dgrTitlePortrait(d,v,img,fallback){
    const fill=new THREE.DirectionalLight(0xc4ddf2,.75);fill.position.set(4,2,3);studio.add(fill);
    const rim=new THREE.DirectionalLight(0xf7dbac,1.0);rim.position.set(1,3,-4);studio.add(rim);
    // Exact rig, no NPC, no gameplay player/physics/combat functions, no new WebGL context.
-   const make=()=>{model=MODEL_FACTORY.hero(look,d.cls,branch,null,d.gender,weapon);studio.add(model.root);t=0;};
+   const make=()=>{model=MODEL_FACTORY.hero(look,d.cls,branch,null,d.gender,weapon,visualGear);studio.add(model.root);t=0;};
    const step=(clock,advance=true)=>{if(advance)t+=dt;const a=dgrTitleAttackState(d.cls,clock);model.update(dt,{t,weaponRarity:grade,pose:null,poseT:0,motionSkill:null,motionAge:0,face:0,combo:a.combo,move:0,travel:0,travelX:0,travelZ:0,atk:a.atk,hurt:0,dead:0,wind:0,charge:false,swingHit:false});model.root.updateMatrixWorld(true);};
    const warm=()=>{for(let i=0;i<36;i++)step(-1);};
    const bb=new THREE.Box3(),tmpBox=new THREE.Box3();
@@ -14655,7 +15161,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.57',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.58',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
@@ -15320,6 +15826,7 @@ MODEL_FACTORY.loadGLB('assets/wolf-3d.glb').then(g => {
   WG = MODEL_FACTORY.prepQuad(g, 1.3, { 0: 'body', 1: 'body', 2: 'head', 3: 'tail', 4: 'l1', 5: 'l1', 6: 'l0', 7: 'l0', 8: 'l3', 9: 'l3', 10: 'l2', 11: 'l2' }, recolor);
   for (const e of enemies) if (e.K.model === 'beast' && e.K.shape === 'wolf') { const vis = e.h.root.visible; scene.remove(e.h.root); e.h = MODEL_FACTORY.make(e.K, e.stage); e.h.root.visible = vis; e.h.root.position.copy(e.pos); scene.add(e.h.root); }
 }).catch(err => console.log('wolf model not loaded', err && err.message));
+dgrHudLabelsInside();
 slotBooting=false;
 resumeTitleAction();
 dgrOpenNotice(true);
