@@ -1757,7 +1757,93 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
 .whStackRow button{min-height:34px;padding:3px 6px;background:#3d4d37;border:1px solid #9c8353;color:#f3e1b8;border-radius:3px;font:800 11px/1 system-ui,sans-serif}
 .whStackRow button:disabled,.whQty:disabled{opacity:.5}
 #whStackList .whEmpty{text-align:center;color:#cbbd9d;font-size:11px}
-</style></head>
+</style><style id="dgrEnhancePopupV61">
+/* DGR_ENHANCE_POPUP_V61 — one independent forge dialog; no gameplay pause. */
+#game #dgrEnhanceDialog{position:fixed;inset:0;width:min(calc(100vw - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),420px);max-width:420px;max-height:min(570px,calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));margin:auto;padding:0;overflow:hidden;color:#e9ddc4;border:1px solid #b49a66;border-radius:8px;background:radial-gradient(ellipse at 50% 0%,#574a2f88,transparent 55%),linear-gradient(145deg,#28352d,#131b18 68%);box-shadow:0 0 0 2px #222920,0 14px 38px #000b;box-sizing:border-box}
+#game #dgrEnhanceDialog::backdrop{background:#090d0bc5}
+#game #dgrEnhanceDialog::after{content:"";position:absolute;inset:0;background-image:var(--dgr-ui-frame);background-size:100% 100%;background-repeat:no-repeat;pointer-events:none;z-index:3}
+#game #dgrEnhanceForm{display:flex;flex-direction:column;max-height:inherit;min-height:0;padding:21px 15px 13px;box-sizing:border-box;position:relative;z-index:4;gap:0;margin:0}
+#game #dgrEnhanceDialog .dgrEnhanceHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 9px;border-bottom:1px solid #92774a80;flex:none}
+#game #dgrEnhanceTitle{font:900 19px/1.2 system-ui;color:#ffdea2;text-shadow:0 2px 2px #0b100b;margin:0;white-space:nowrap}
+#game .dgrEnhanceSigil{color:#e4c478;font-size:17px;text-shadow:0 0 6px #e4ba65aa}
+#game .dgrEnhanceHeadSub{margin-left:auto;font-size:10px;letter-spacing:.12em;color:#b5a481}
+#game #dgrEnhanceClose{border:1px solid #796746;background:#242b23;color:#e6d5af;font:bold 20px/1 system-ui;min-width:32px;min-height:32px;border-radius:3px;cursor:pointer}
+#game .dgrEnhanceBody{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-color:#8e794e #1c261d;min-height:0;flex:1 1 auto;padding:10px 2px 6px;display:grid;gap:8px;box-sizing:border-box}
+#game .dgrEnhanceItem{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid #806b48;background:radial-gradient(ellipse at 15% 30%,#62574255,#20291f);box-shadow:inset 0 0 0 2px #1b241c;min-width:0}
+#game #dgrEnhanceArt{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #796447;background:radial-gradient(ellipse,#485044,#151c18);border:1px solid var(--dgrEncGrade,#a48e60);border-radius:3px}
+#game #dgrEnhanceArt>svg,#game #dgrEnhanceArt .dgrItemIcon{width:50px;height:50px;display:block}
+#game .dgrEnhanceItem>div{display:grid;gap:3px;min-width:0}
+#game #dgrEnhanceGrade{font:800 11px/1.2 system-ui;color:var(--dgrEncGrade,#e2d3b0)}
+#game #dgrEnhanceName{font:800 15px/1.3 system-ui;color:#f5e3be;overflow-wrap:anywhere}
+#game #dgrEnhanceOwner{font:650 10px/1.3 system-ui;color:#acb5a4}
+#game .dgrEnhanceLevels{display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;text-align:center;background:linear-gradient(110deg,#18221c,#34403177,#18221c);border:1px solid #796a4b;padding:7px 3px}
+#game .dgrEnhanceLevels>div{display:grid;gap:1px;justify-items:center}
+#game .dgrEnhanceLevels small,#game .dgrEnhanceOdds small,#game .dgrEnhanceCost small{font:700 11px/1.3 system-ui;color:#c1b699}
+#game .dgrEnhanceLevels b{font:900 27px/1.12 system-ui;color:#e4d9b9}
+#game #dgrEnhanceTo{color:#f5ca76;text-shadow:0 0 8px #b6924c4f}
+#game .dgrEnhanceLevels>span{color:#bd9758;font-size:19px;line-height:1;text-shadow:0 2px #1b1c16}
+#game .dgrEnhanceOdds,#game .dgrEnhanceCost{display:grid;grid-template-columns:1fr 1fr;background:#18221c;gap:4px;border:1px solid #5e5c43;padding:6px 8px}
+#game .dgrEnhanceOdds>div,#game .dgrEnhanceCost>div{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+#game .dgrEnhanceOdds>div+div,#game .dgrEnhanceCost>div+div{border-left:1px solid #6f654766;padding-left:8px}
+#game .dgrEnhanceOdds strong,#game .dgrEnhanceCost strong{font:800 13px/1.2 system-ui;color:#f5e0ab;overflow-wrap:anywhere;text-align:right}
+#game #dgrEnhanceRate{color:#a9df91;font-size:17px}
+#game #dgrEnhanceFail{color:#cfbcab;font-size:15px}
+#game .dgrEnhanceMeter{height:5px;background:#56413a;border:1px solid #8f795168;margin-top:-5px;overflow:hidden;box-shadow:0 1px #131b16}
+#game #dgrEnhanceMeterFill{display:block;background:linear-gradient(90deg,#658754,#b0d58d);height:100%;width:100%}
+#game .dgrEnhanceStats{border:1px solid #645f42;padding:6px 9px;background:linear-gradient(145deg,#23342a,#17211b)}
+#game .dgrEnhanceStats h3{font:800 11px/1.3 system-ui;color:#e0c998;margin:0 0 5px}
+#game #dgrEnhanceStats{display:grid;gap:4px}
+#game #dgrEnhanceStats>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;font:700 11px/1.25 system-ui;color:#dcd1b6}
+#game #dgrEnhanceStats .dgrEnhanceDelta{color:#a8dc8e;font-weight:800}
+#game .dgrEnhanceRule{margin:0;padding:8px 9px;border:1px solid #756d4d;background:#243127;color:#e9dcb7;font:800 12px/1.4 system-ui;white-space:pre-line}
+#game #dgrEnhanceDialog[data-risk="true"] .dgrEnhanceRule{background:#381c20;border-color:#cc696c;color:#ffd0d0}
+#game #dgrEnhanceDialog[data-risk="true"] #dgrEnhanceFail{color:#ff9f9f}
+#game #dgrEnhanceStatus{margin:0;padding:10px;border:1px solid #8f7954;background:#283224;color:#f2d8a6;font:850 13px/1.5 system-ui;text-align:center;white-space:pre-line}
+#game #dgrEnhanceStatus[hidden],#game #dgrEnhanceDialog button[hidden]{display:none!important}
+#game #dgrEnhanceDialog[data-state="success"] #dgrEnhanceStatus{border-color:#6d9f6b;color:#bef1a5;background:#233b29}
+#game #dgrEnhanceDialog[data-state="destroyed"] #dgrEnhanceArt{filter:grayscale(1);opacity:.6}
+#game #dgrEnhanceDialog[data-state="destroyed"] #dgrEnhanceStatus{border-color:#d27777;color:#ffbcbc;background:#412326}
+#game .dgrEnhanceActions{display:grid;grid-template-columns:1fr 1.45fr;gap:8px;flex:none;padding:9px 1px 0;border-top:1px solid #947a4d70}
+#game .dgrEnhanceActions button{min-height:43px;padding:7px 6px;border:1px solid #a18b5a;border-radius:3px;color:#f3e0ba;background:linear-gradient(#434a3d,#28332a);box-shadow:inset 0 0 0 1px #24291e;font:800 13px/1.2 system-ui;cursor:pointer;overflow-wrap:anywhere}
+#game #dgrEnhanceAccept,#game #dgrEnhanceDone{background:linear-gradient(#dac48f,#a98850 55%,#765f3c);color:#201c13;text-shadow:0 1px #ebd5a1;border-color:#e3c98f}
+#game #dgrEnhanceDialog[data-risk="true"] #dgrEnhanceAccept{background:linear-gradient(#a65250,#69252b);color:#ffe3e1;border-color:#db9390;text-shadow:0 1px #4b1d22}
+#game .dgrEnhanceActions button:disabled{opacity:.45;cursor:not-allowed}
+#game #dgrEnhanceDialog button:focus-visible{outline:2px solid #ffe0a1;outline-offset:1px}
+#game #dgrEnhanceDone{grid-column:1/-1}
+@media(orientation:landscape) and (max-height:450px){
+ #game #dgrEnhanceDialog{width:min(82vw,620px);max-width:620px}
+ #game #dgrEnhanceForm{padding:18px 16px 12px}
+ #game .dgrEnhanceHead{padding-bottom:5px!important}
+ #game .dgrEnhanceBody{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-top:6px;gap:5px 8px}
+ #game .dgrEnhanceItem{grid-column:1;grid-row:1}
+ #game .dgrEnhanceLevels{grid-column:2;grid-row:1}
+ #game .dgrEnhanceOdds{grid-column:1;grid-row:2}
+ #game .dgrEnhanceMeter{grid-column:1;grid-row:3}
+ #game .dgrEnhanceCost{grid-column:2;grid-row:2/4}
+ #game .dgrEnhanceStats{grid-column:1;grid-row:4}
+ #game .dgrEnhanceRule{grid-column:2;grid-row:4;align-self:start}
+ #game #dgrEnhanceStatus{grid-column:1/-1;grid-row:5}
+ #game .dgrEnhanceActions{padding-top:5px}
+}
+@media(max-height:330px) and (orientation:landscape){#game #dgrEnhanceForm{padding-top:16px;padding-bottom:8px}#game .dgrEnhanceActions button{min-height:39px}}
+/* Narrow screens: keep the currency unit intact and align each balance below its label. */
+#game .dgrEnhanceCost>div{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-content:center}
+#game .dgrEnhanceCost small{white-space:nowrap}
+#game .dgrEnhanceCost strong{font-size:12px;white-space:nowrap;overflow-wrap:normal;text-align:left}
+</style>
+<style id="dgrWarehouseExitFix">
+/* Fixed redundant exits outside the scroller, including safe areas on mobile Safari. */
+#game #warehousePanel.panel.dgrPopup{box-sizing:border-box!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+#game #warehousePanel.panel.dgrPopup>.dgrPopupHeader{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;min-height:44px!important;max-height:none!important;padding:3px 8px!important;width:calc(100% - 16px)!important;margin:4px 8px 0!important;z-index:10!important;box-sizing:border-box!important;overflow:visible!important}
+#game #warehousePanel.panel.dgrPopup>.dgrPopupHeader::before,#game #warehousePanel.panel.dgrPopup>.dgrPopupHeader::after{display:none!important}
+#game #warehousePanel.panel.dgrPopup>.dgrPopupHeader h2{flex:1 1 0!important;min-width:0!important;text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game #warehousePanel #warehouseClose,#game #warehousePanel #warehouseExit{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:92px!important;height:42px!important;min-height:42px!important;padding:0 12px!important;color:#fff4cb!important;font:850 14px/1.15 system-ui,sans-serif!important;background:linear-gradient(#72472e,#492b1c)!important;border:1px solid #d3ae69!important;border-radius:5px!important;box-shadow:inset 0 0 0 1px #37261b,0 1px 4px #20170f!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;touch-action:manipulation!important;white-space:nowrap!important;z-index:11!important}
+#game #warehousePanel.panel.dgrPopup>.dgrPopupBody{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding-bottom:8px!important}
+#game #warehouseExitFooter{display:flex!important;justify-content:center!important;align-items:center!important;flex:0 0 auto!important;padding:4px 8px 6px!important;margin:0 8px 4px!important;box-sizing:border-box!important;position:relative!important;z-index:10!important;background:#302819!important;border-top:1px solid #a48652!important}
+#game #warehousePanel #warehouseExit{width:100%!important}
+@media(orientation:landscape) and (max-height:420px){#game #warehousePanel.panel.dgrPopup>.dgrPopupHeader{min-height:40px!important;padding-block:0!important}#game #warehousePanel #warehouseClose,#game #warehousePanel #warehouseExit{height:38px!important;min-height:38px!important}#game #warehouseExitFooter{padding-block:2px!important;margin-bottom:2px!important}}
+</style>
+</head>
 <body>
 <div id="game">
   <canvas id="cv"></canvas>
@@ -1818,7 +1904,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.60</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.61</a></footer>
       </section>
     </div>
   </div>
@@ -1828,7 +1914,8 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">마을 확장·공용 창고·기사 전직 개편</strong><span id="dgrNoticeVersion">v0.5.60</span></div>
+        <div class="dnRelease"><strong id="dgrNoticeLead">장비 강화 전용 팝업 추가</strong><span id="dgrNoticeVersion">v0.5.61</span></div>
+        <article class="dnCard"><h3>강화 전용 팝업</h3><p>현재 강화 단계와 다음 단계, 성공·실패 확률, 비용과 보유 디르, 능력치 변화를 강화 전에 확인할 수 있습니다. 결과를 별도로 표시하며 중복 차감 방지 기능을 적용했습니다. 창고 나가기 버튼은 모든 화면에서 상단과 하단에 고정했습니다. 기존 확률과 비용은 그대로이며 +9→+10 실패 시에만 아이템이 소멸합니다.</p></article>
         <article class="dnCard"><h3>판타지 마을 리뉴얼</h3><p>캠프의 이동 가능 면적을 약 2.3배 넓혔습니다. 광장·창고·대장간·주택과 돌길을 배치하고 기존 잡상인 및 사냥터 이동 기능을 유지했습니다.</p></article>
         <article class="dnCard"><h3>50칸 공용 창고</h3><p>마을 창고에 접근하면 같은 브라우저의 캐릭터 5개가 공유하는 창고를 이용할 수 있습니다. 장비 강화·옵션은 유지하고 소모품은 종류별 한 칸으로 최대 50칸을 사용합니다. 착용 중인 장비는 보관할 수 없으며 가방 용량은 기존 40칸입니다. 다른 기기와 자동 동기화되지는 않습니다.</p></article>
         <article class="dnCard"><h3>기사 전직 장비와 전투 밸런스</h3><p>광전사는 양손검으로 높은 물리 피해, 마검사는 한손검과 마법 스킬, 성기사는 한손검과 전용 방패로 높은 방어와 생존에 특화됩니다. 방패는 실제 장비로 상점·드랍·강화에서 획득·관리할 수 있으며 착용 등급별 외형이 달라집니다.</p></article>
@@ -1976,7 +2063,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
     </div>
   </div>
   <div id="warehousePanel" class="panel dgrPopup" role="dialog" aria-labelledby="warehouseTitle">
-    <header class="dgrPopupHeader"><h2 class="o" id="warehouseTitle">공용 창고</h2><button id="warehouseClose" type="button" class="dgrPopupClose" aria-label="창고 닫기" title="창고 닫기">×</button></header>
+    <header class="dgrPopupHeader"><h2 class="o" id="warehouseTitle">공용 창고</h2><button id="warehouseClose" type="button" class="dgrPopupClose" aria-label="창고 닫기" title="창고 닫기">나가기 ✕</button></header>
     <div class="dgrPopupBody">
       <div id="whCounts" class="ist" aria-live="polite"></div>
       <div id="whTabs" role="group" aria-label="창고 작업"><button id="whDepositTab" type="button" aria-pressed="true">맡기기 · 가방</button><button id="whWithdrawTab" type="button" aria-pressed="false">찾기 · 창고</button></div>
@@ -1985,6 +2072,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
       <p id="whStatus" role="status" aria-live="polite"></p>
       <details id="whStacks"><summary id="whStackSummary">소모품 · 종류마다 1칸</summary><div id="whStackList"></div></details><div id="whGrid" role="group" aria-label="이동 가능한 장비"></div>
     </div>
+    <footer id="warehouseExitFooter"><button id="warehouseExit" type="button" aria-label="창고 나가기">창고 나가기</button></footer>
   </div>
   <div id="inv" class="panel dgrPopup" data-dgr-view="bag">
     <header class="dgrPopupHeader"><h2 class="o">가방</h2><button class="dgrPopupClose" type="button" aria-label="가방 닫기" title="가방 닫기" id="invClose"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header>
@@ -2011,6 +2099,22 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
     </div>
   </div>
   <div id="invPop"><div id="invD" class="o"></div></div>
+  <dialog id="dgrEnhanceDialog" aria-labelledby="dgrEnhanceTitle" aria-describedby="dgrEnhanceRule" data-state="preview">
+    <form id="dgrEnhanceForm" method="dialog">
+      <header class="dgrEnhanceHead"><span aria-hidden="true" class="dgrEnhanceSigil">◆</span><h2 id="dgrEnhanceTitle">장비 강화</h2><span class="dgrEnhanceHeadSub">강화의 제단</span><button type="button" id="dgrEnhanceClose" aria-label="강화 창 닫기">×</button></header>
+      <div class="dgrEnhanceBody">
+        <div class="dgrEnhanceItem"><span id="dgrEnhanceArt" aria-hidden="true"></span><div><small id="dgrEnhanceGrade"></small><strong id="dgrEnhanceName"></strong><span id="dgrEnhanceOwner"></span></div></div>
+        <div class="dgrEnhanceLevels" aria-label="강화 단계"><div><small>현재 강화</small><b id="dgrEnhanceFrom">+0</b></div><span aria-hidden="true">➜</span><div><small>성공 시</small><b id="dgrEnhanceTo">+1</b></div></div>
+        <div class="dgrEnhanceOdds"><div><small>성공 확률</small><strong id="dgrEnhanceRate">100%</strong></div><div><small>실패 확률</small><strong id="dgrEnhanceFail">0%</strong></div></div>
+        <div class="dgrEnhanceMeter" aria-hidden="true"><i id="dgrEnhanceMeterFill"></i></div>
+        <div class="dgrEnhanceCost"><div><small>강화 비용</small><strong id="dgrEnhanceCost"></strong></div><div><small>보유 디르</small><strong id="dgrEnhanceWallet"></strong></div></div>
+        <section class="dgrEnhanceStats"><h3>성공 시 장비 능력치</h3><div id="dgrEnhanceStats"></div></section>
+        <p id="dgrEnhanceRule" class="dgrEnhanceRule"></p>
+        <p id="dgrEnhanceStatus" role="status" aria-live="polite" hidden></p>
+      </div>
+      <footer class="dgrEnhanceActions"><button type="button" id="dgrEnhanceCancel" autofocus>취소</button><button type="submit" id="dgrEnhanceAccept">강화하기</button><button type="button" id="dgrEnhanceDone" hidden>확인</button></footer>
+    </form>
+  </dialog>
   <dialog id="dgrItemConfirm" aria-labelledby="dgrItemConfirmTitle" aria-describedby="dgrItemConfirmText">
     <form method="dialog"><h2 id="dgrItemConfirmTitle">장비 확인</h2><div class="dgrItemConfirmItem"><span id="dgrItemConfirmArt" aria-hidden="true"></span><strong id="dgrItemConfirmName"></strong></div><p id="dgrItemConfirmText"></p><div class="dgrItemConfirmActions"><button id="dgrItemConfirmCancel" value="cancel" autofocus>취소</button><button id="dgrItemConfirmAccept" value="accept" class="danger">확인</button></div></form>
   </dialog>
@@ -15356,9 +15460,9 @@ function show(id) {
  panels.forEach(k=>$(k).style.display=k===id?'flex':'none');
  if(id==='zones'){$('zones').querySelector('.dgrPopupBody').scrollTop=0;$('zList').scrollTop=0;}
  if(started&&id)clearMenuInput();
- if(id!=='inv'){$('invPop').classList.remove('on');dgrCloseDiscardDraft();}
+ if(id!=='inv'){$('invPop').classList.remove('on');dgrCloseDiscardDraft();dgrCloseEnhance();}
 }
-function closeMenus(){panels.forEach(k=>$(k).style.display='none');$('invPop').classList.remove('on');dgrCloseDiscardDraft();clearMenuInput();}
+function closeMenus(){dgrCloseEnhance();panels.forEach(k=>$(k).style.display='none');$('invPop').classList.remove('on');dgrCloseDiscardDraft();clearMenuInput();}
 function gameplayMenuOpen(){return started&&(menuOpen()||$('job').style.display==='flex'||!!document.querySelector('dialog[open]'));}
 let liveMenuTimer=0,liveBagKey='';
 const dgrBagLiveKey=()=>JSON.stringify([S.level,S.gold,S.ua,S.uh,S.ur,S.inv,S.eq,S.pendingLoot.length,shopNear,S.job]);
@@ -15866,7 +15970,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.60',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.61',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
@@ -15992,10 +16096,10 @@ ${it.s==='weapon'?`<div class="cur"><b>${dgrWeaponUseText(it)}</b>${DGR_WEAPON_T
 ${dgrCanEquip(it)?cmp:''}${cur&&dgrCanEquip(it)?dgrAffixCompare(it,cur):''}${dgrCanEquip(it)?critPreview:''}
   ${dgrRelicOrigin(it)}
   ${cur ? `<div class="cur">지금 착용: <b style="color:${GCOL[cur.g]}">${itemName(cur)}</b><br>${stLine(itemStats(cur))}<br><span class="dgrAffixLine">${dgrAffixLine(cur)}</span></div>` : f.eq ? `<div class="cur">${dgrCanEquip(it)?'지금 착용 중이에요':'장비 슬롯에 보관 중 · 능력치 미적용'}</div>` : `<div class="cur">${SLOT_N[it.s]} 칸이 비어 있어요</div>`}
-  ${encPreview(it)}
+  ${it.e>=MAX_ENC?encPreview(it):''}
   <div class="ibt">${f.eq ? `<button type="button" data-a="off">벗기</button>` : `<button type="button" class="g" data-a="on" ${dgrCanEquip(it)?'':'disabled'}>${dgrCanEquip(it)?'착용하기':'직업 제한'}</button>`}
   ${dgrCanConvertLegacy(it)?'<button type="button" class="g" data-a="convertWeapon">이전 무기 1회 전환</button>':''}
-  ${it.e < MAX_ENC ? `<button type="button" data-a="enc"${it.e>=ENC_SAFE?' class="r dgrEncRiskButton"':''}>강화 +${it.e + 1} (${ICON.coin}${ec} 디르 · ${rate}%)${it.e>=ENC_SAFE?' · 실패 시 소멸':''}</button>` : '<button type="button" disabled>+10 최대 강화</button>'}
+  ${it.e < MAX_ENC ? `<button type="button" data-a="enc"${it.e>=ENC_SAFE?' class="r dgrEncRiskButton"':''}>강화 창 열기 · +${it.e + 1}</button>` : '<button type="button" disabled>+10 최대 강화</button>'}
   ${f.eq ? '' : shopNear ? `<button type="button" class="r" data-a="sell">팔기 ${ICON.coin}${sellPrice(it)} 디르</button>` : ''}
   ${f.eq?'':'<button type="button" class="r dgrDiscard" data-a="discard">버리기</button>'}</div>
   ${encResult?.id===it.id?'<div class="dgrEncResult" role="status">'+encResult.text+'</div>':''}
@@ -16030,6 +16134,80 @@ $('dgrItemConfirm').querySelector('form').addEventListener('submit',e=>{
  invAct(q.a,q.id);
 });
 
+// DGR_ENHANCE_POPUP_V61 — only the modal's explicit single confirmation can enhance.
+// The original commitEnhance remains the sole owner of all probability, currency,
+// item mutation, destruction, and atomic save/rollback behavior.
+var dgrPendingEnhance=null,dgrEnhanceBusy=false;
+function dgrCloseEnhance(){
+ const D=$('dgrEnhanceDialog');dgrPendingEnhance=null;dgrEnhanceBusy=false;
+ if(D?.open)D.close();
+}
+function dgrEnhanceWallet(){const w=dgrWalletText();return w==='∞'?w:Number.isFinite(Number(w))?Number(w).toLocaleString('ko-KR')+' 디르':w+' 디르';}
+function dgrEnhanceFmt(k,v){
+ return ['crit','critD','mv','guard'].includes(k)?Math.round(v*1000)/10+'%':k==='rg'?+v.toFixed(1)+'/s':String(v);
+}
+function dgrOpenEnhance(f){
+ const D=$('dgrEnhanceDialog'),it=f?.it;
+ if(!it||D.open||dgrPendingEnhance||dgrEnhanceBusy||!started||player.dead||fadeBusy||saveBlocked||selIt!==it.id||!canChangeSave()||!Number.isInteger(it.e)||it.e<0||it.e>=MAX_ENC)return;
+ const chance=Math.round(ENC_RATE[it.e]*100),risk=it.e>=ENC_SAFE,cost=encCost(it),fee=dgrPayCost(cost),afford=S.gold>=fee;
+ D.dataset.state='preview';D.dataset.risk=String(risk);D.style.setProperty('--dgrEncGrade',GCOL[it.g]||'#e4d9b9');
+ $('dgrEnhanceTitle').textContent='장비 강화';$('dgrEnhanceArt').innerHTML=itemIcon(it);$('dgrEnhanceName').textContent=itemBaseName(it);
+ $('dgrEnhanceGrade').textContent=GRADE[it.g]+' · Lv '+it.lv;$('dgrEnhanceOwner').textContent=f.eq?'착용 중인 장비':'가방 속 장비';
+ $('dgrEnhanceFrom').textContent='+'+it.e;$('dgrEnhanceTo').textContent='+'+(it.e+1);
+ $('dgrEnhanceRate').textContent=chance+'%';$('dgrEnhanceFail').textContent=(100-chance)+'%';$('dgrEnhanceMeterFill').style.width=chance+'%';
+ $('dgrEnhanceCost').textContent=(fee===0&&cost>0?'무료':fee.toLocaleString('ko-KR')+' 디르');
+ $('dgrEnhanceWallet').textContent=dgrEnhanceWallet();
+ const from=itemStats(it),to=itemStats({...it,e:it.e+1}),box=$('dgrEnhanceStats');box.replaceChildren();
+ for(const k of Object.keys(to)){
+  const row=document.createElement('div'),label=document.createElement('span'),values=document.createElement('span'),delta=document.createElement('span'),a=from[k]||0,b=to[k]||0;
+  label.textContent=ST_N[k];values.textContent=dgrEnhanceFmt(k,a)+' → '+dgrEnhanceFmt(k,b);delta.className='dgrEnhanceDelta';delta.textContent=a===b?'—':'+'+dgrEnhanceFmt(k,b-a);
+  row.append(label,values,delta);box.append(row);
+ }
+ const rule=risk?'⚠ 실패 시 장비 소멸 · 복구 불가\n+9 → +10 시도에서만 파괴 위험이 있어요.':chance===100?'성공 확정 · 추가 옵션은 유지돼요.':'실패해도 +'+it.e+' 그대로 유지 · 장비 파괴 없음';
+ $('dgrEnhanceRule').textContent=rule;
+ const status=$('dgrEnhanceStatus');status.textContent=afford?'':'보유 디르가 부족해요.';status.hidden=afford;
+ $('dgrEnhanceCancel').hidden=false;$('dgrEnhanceAccept').hidden=false;$('dgrEnhanceAccept').disabled=!afford;$('dgrEnhanceAccept').textContent='+'+(it.e+1)+' 강화하기';$('dgrEnhanceDone').hidden=true;
+ dgrPendingEnhance={id:it.id,slot:activeId,eq:f.eq||null,snapshot:JSON.stringify(it),level:it.e,name:itemName(it)};
+ try{D.showModal();D.querySelector('.dgrEnhanceBody').scrollTop=0;$('dgrEnhanceCancel').focus({preventScroll:true});}catch(_){dgrPendingEnhance=null;}
+}
+function dgrEnhanceResult(state,text){
+ const D=$('dgrEnhanceDialog');if(!D.open)return;
+ D.dataset.state=state;$('dgrEnhanceTitle').textContent=state==='success'?'강화 성공':state==='destroyed'?'장비 소멸':state==='failure'?'강화 실패':'강화 취소';
+ const status=$('dgrEnhanceStatus');status.hidden=false;status.textContent=text;
+ $('dgrEnhanceWallet').textContent=dgrEnhanceWallet();
+ $('dgrEnhanceCancel').hidden=true;$('dgrEnhanceAccept').disabled=true;$('dgrEnhanceAccept').hidden=true;$('dgrEnhanceDone').hidden=false;
+ // Focus result acknowledgment rather than allowing a second roll. Scroll down in compact viewports.
+ $('dgrEnhanceDone').focus({preventScroll:true});const body=D.querySelector('.dgrEnhanceBody');body.scrollTop=body.scrollHeight;
+}
+function dgrConfirmEnhance(){
+ const D=$('dgrEnhanceDialog'),q=dgrPendingEnhance;
+ if(!D.open||!q||dgrEnhanceBusy||D.dataset.state!=='preview'||$('dgrEnhanceAccept').disabled)return;
+ // Consume confirmation *before* any save, sound, animation or redraw; repeated events cannot roll twice.
+ dgrEnhanceBusy=true;dgrPendingEnhance=null;$('dgrEnhanceAccept').disabled=true;
+ try{
+  const f=findIt(q.id);
+  if(!started||player.dead||fadeBusy||saveBlocked||activeId!==q.slot||selIt!==q.id||!f||!$('invPop').classList.contains('on')||$('inv').style.display!=='flex'||(f.eq||null)!==q.eq||JSON.stringify(f.it)!==q.snapshot||f.it.e!==q.level||!canChangeSave()){
+   invMsg('장비나 캐릭터 기록이 변경되었습니다. 다시 확인해 주세요.');dgrEnhanceResult('blocked','장비나 캐릭터 기록이 변경됐어요.\n강화하지 않았으며 디르도 사용하지 않았어요.');return;
+  }
+  const it=f.it,result=commitEnhance(it);
+  if(!result.ok){
+   const reason=result.reason==='gold'?'디르가 부족해요.':result.reason==='max'?'+10 최대 강화예요.':result.reason==='missing'?'장비 선택을 다시 확인해 주세요.':'강화를 저장하지 못했어요.';
+   invMsg(reason);dgrEnhanceResult('blocked',reason+'\n디르와 장비는 그대로 유지됩니다.');return;
+  }
+  const paid=dgrPayCost(result.cost),receipt='\n사용한 디르: '+paid.toLocaleString('ko-KR');
+  if(result.won){SFX.enhance(true);invMsg('강화 성공! '+itemName(it));flashG(.5);dgrEnhanceResult('success','+'+result.old+' → +'+result.next+' 강화 성공!'+receipt);}
+  else if(result.destroyed){SFX.enhance(false);invMsg('강화 실패… '+q.name+' 소멸');flashR(.3);selIt=null;encResult=null;dgrEnhanceResult('destroyed','+10 강화 실패 · 장비 소멸\n'+q.name+' · 복구할 수 없어요.'+receipt);if(result.equipped)setHeroLook(lookNow());refreshHud(true);drawInv();return;}
+  else {SFX.enhance(false);invMsg('강화 실패… +'+it.e+' 유지 (장비 파괴 없음)');dgrEnhanceResult('failure','강화 실패 · +'+it.e+' 그대로 유지\n장비는 파괴되지 않았어요.'+receipt);}
+  encResult={id:it.id,text:$('invMsg').textContent};player.hp=Math.min(player.hp,stat.maxHp());refreshHud(true);drawInv();
+ }finally{dgrEnhanceBusy=false;}
+}
+$('dgrEnhanceForm').addEventListener('submit',e=>{e.preventDefault();if(e.submitter?.id==='dgrEnhanceAccept')dgrConfirmEnhance();});
+$('dgrEnhanceCancel').addEventListener('click',dgrCloseEnhance);
+$('dgrEnhanceClose').addEventListener('click',dgrCloseEnhance);
+$('dgrEnhanceDone').addEventListener('click',dgrCloseEnhance);
+$('dgrEnhanceDialog').addEventListener('cancel',e=>{e.preventDefault();dgrCloseEnhance();});
+$('dgrEnhanceDialog').addEventListener('close',()=>{if(!$('dgrEnhanceDialog').open){dgrPendingEnhance=null;dgrEnhanceBusy=false;}});
+
 function invAct(a,confirmedId=null) {
   const f = selIt && findIt(selIt); if (!f) return; const it = f.it;
   if(a!=='close'&&(player.dead||fadeBusy||!canChangeSave()))return;
@@ -16055,21 +16233,7 @@ function invAct(a,confirmedId=null) {
     if(!saveCurrent()){S.inv=priorInv;S.pendingLoot=priorLegacy;invMsg('저장 실패로 장비를 버리지 않았어요.');return;}
     selIt=null;encResult=null;invMsg(itemName(it)+'을(를) 버렸어요.');refreshHud(true);drawInv();return;
   }
-  if (a === 'enc') {
-    if(S.gold<dgrPayCost(encCost(it))){invMsg('디르가 부족해요');return;}
-    const targetId=it.id,targetLevel=it.e,targetName=itemName(it),chance=Math.round(ENC_RATE[targetLevel]*100);
-    // DGR_ENHANCE_CUSTOM_CONFIRM_V50 — exact same verified item dialog and stale state checks.
-    if(targetLevel>=ENC_SAFE&&confirmedId!==it.id){dgrOpenItemConfirm('enc',f,targetLevel);return;}
-    const now=findIt(targetId);if(!now||now.it!==it||it.e!==targetLevel||player.dead||fadeBusy||!canChangeSave())return;
-    const result=commitEnhance(it);
-    if(!result.ok){invMsg(result.reason==='gold'?'디르가 부족해요':result.reason==='max'?'+10 최대 강화예요':result.reason==='missing'?'장비 선택을 다시 확인해 주세요.':'강화를 저장하지 못했어요. 디르와 장비는 유지됩니다.');return;}
-    if(result.won){SFX.enhance(true);invMsg(`강화 성공! ${itemName(it)}`);flashG(.5);}
-    else if(result.destroyed){
-      SFX.enhance(false);invMsg('강화 실패… '+targetName+' 소멸');flashR(.3);selIt=null;encResult=null;
-      if(result.equipped)setHeroLook(lookNow());refreshHud(true);drawInv();return;
-    }else {SFX.enhance(false);invMsg(`강화 실패… +${it.e} 유지 (장비 파괴 없음)`);}
-    encResult={id:it.id,text:$('invMsg').textContent};player.hp=Math.min(player.hp,stat.maxHp());refreshHud(true);drawInv();return;
-  }
+  if (a === 'enc') { dgrOpenEnhance(f);return; }
   recoverLegacyLoot();player.hp = Math.min(player.hp, stat.maxHp()); refreshHud(true); drawInv();
 }
 $('inv').addEventListener('click', e => {
@@ -16434,7 +16598,7 @@ function dgrWhTransfer(kind,id){
    return true;
  },fail);
 }
-$('warehouseB').addEventListener('pointerdown',e=>e.stopPropagation());tap('warehouseB',openWarehouse);tap('warehouseClose',closeMenus);
+$('warehouseB').addEventListener('pointerdown',e=>e.stopPropagation());tap('warehouseB',openWarehouse);tap('warehouseClose',closeMenus);tap('warehouseExit',closeMenus);
 for(const [id,mode] of [['whDepositTab','deposit'],['whWithdrawTab','withdraw']])tap(id,()=>{if(warehouseBusy)return;warehouseMode=mode;warehouseSelection=null;dgrWhStatus('');drawWarehouse(true);});
 $('whGrid').addEventListener('click',e=>{const b=e.target.closest('[data-wh-index]');if(!b||warehouseBusy)return;e.stopPropagation();try{const list=dgrWhDisplay(),it=list.find(q=>q.id===warehouseShownIds[Number(b.dataset.whIndex)]);if(!it)return;if(warehouseMode==='withdraw'&&dgrWhRead().raw!==warehouseViewRaw){warehouseSelection=null;dgrWhStatus('창고가 변경되었어요. 다시 선택해 주세요.');drawWarehouse();return;}warehouseSelection=it.id;dgrWhStatus('');drawWarehouse();}catch(err){dgrWhStatus(err.message);}});
 function dgrWhCount(k){const n=S[k]??0;if(!Number.isSafeInteger(n)||n<0)throw Error('현재 소모품 수량이 올바르지 않아요.');return n;}
