@@ -2009,7 +2009,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.72</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.73</a></footer>
       </section>
     </div>
   </div>
@@ -2019,7 +2019,8 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">장비 등급 우선 밸런스·사운드 개선</strong><span id="dgrNoticeVersion">v0.5.72</span></div>
+        <div class="dnRelease"><strong id="dgrNoticeLead">필드 원형 바닥 완전 제거</strong><span id="dgrNoticeVersion">v0.5.73</span></div>
+        <article class="dnCard"><h3>사냥터 원형 바닥 제거</h3><p>안개 늪 등 7개 사냥터의 인공 원형 수면·용암 바닥을 없애고 기존 지형과 자연스럽게 연결했습니다.</p></article>
         <article class="dnCard"><h3>장비 등급 우선 밸런스</h3><p>일반 → 고급 → 희귀 → 영웅 → 전설 → 신화 순으로 같은 종류·강화의 기본 능력치가 높아집니다. 아이템 레벨은 같은 등급 안의 작은 개성 차이로 유지하고 실제 능력치는 착용자 레벨에 맞춰 성장합니다. 같은 주요 능력치의 추가 옵션은 등급 차이를 뒤집지 않도록 제한하며, 기존 장비와 옵션 기록·강화 단계는 유지됩니다.</p></article>
         <article class="dnCard"><h3>전투 사운드 균형 개선</h3><p>배경 음악의 실제 출력은 약 37% 낮추고 몬스터 피격·공격·경계·사망 효과음은 최대 약 60% 높였습니다. 주변 울음소리는 약 30% 높이고 거리 감쇠·동시 재생 제한과 기존 음악 볼륨 설정을 유지합니다.</p></article>
         <article class="dnCard"><h3>가방 터치·AUTO·장비 등급 개편</h3><p>가방 터치 영역과 조작 우선순위를 보완하고 가방 내부를 조작하는 동안 자동 갱신을 잠시 멈춥니다. 전투 AUTO 하나로 기본 공격과 자동 설정한 배운 스킬을 사용하며, 개별 자동 끄기는 유지됩니다. 활 스킬 시전 중 중복 입력으로 발사가 취소되는 현상을 보완했습니다.</p><p>장비 등급은 일반·고급·희귀·영웅·전설·신화의 6종입니다. 각 등급에 어울리는 이름, 능력치, 개별 외형을 적용합니다. 보스 전용 장비는 별도 등급이 아닌 획득처로 표시합니다. 기존 장비의 수치와 강화·옵션·저장 기록을 그대로 보존합니다. 신화는 Lv250 이상 보스의 전설급 드랍 중 5% 확률로 획득하며 같은 레벨 전설보다 기본 능력치가 25% 높습니다. 운명의 전직 주문서는 100,000디르로 조정했습니다.</p></article><article class="dnCard"><h3>소환수 시간 제한 해제·전투 개선</h3><p>소환사의 빛의 정령·수호 골렘·거대 정령은 이제 시간 제한 없이 동행하고 체력이 소진되면 사망합니다. 정령사의 빛의 정령도 사냥터·던전 이동 및 마을 대기 중 체력을 유지합니다. 살아 있는 소환수를 중복 소환하여 회복할 수 없으며, 플레이어 사망·캐릭터 또는 전직 변경·접속 종료 시 소환 상태는 해제됩니다. 근접 소환수끼리 길을 막지 않도록 우회를 개선하고, 레벨과 장비 변경 시 남은 체력 비율을 유지합니다. 소환수 피해 계수와 기존 사망 후 재소환 제한은 유지됩니다.</p></article><article class="dnCard"><h3>활·총 기본 공격 속도 조정</h3><p>요정·레인저·정령사의 활 기본 공격은 약 25% 빨라졌습니다. 총사는 훨씬 빠른 연속 사격을 하되 한 발 피해량을 조정했습니다. 화살과 마력탄의 발사·비행 속도를 높이고, 활의 빠른 투사체가 낮은 프레임에서도 적을 지나치지 않도록 개선했습니다. 스킬 위력과 재사용 시간, 단거리·장거리 총의 사거리와 피해 차이는 유지합니다.</p></article><article class="dnCard"><h3>소환수 독립 전투·외형 개편</h3><p>빛의 정령, 수호 골렘, 거대 정령이 필드를 돌아다니며 몬스터를 각자 찾아 추격·공격하고, 멀어지면 소환사에게 돌아옵니다. 소환수는 반격을 받아 체력이 감소하거나 사망할 수 있습니다. 3종 외형을 개선하고 정령사의 빛의 정령에도 동일한 외형을 적용했습니다. 기존 능력치와 스킬 재사용 시간은 유지됩니다.</p></article><article class="dnCard"><h3>전 직업 스킬 이펙트 개편</h3><p>기본·전직 51개 스킬의 불필요한 바닥 문양을 제거하고 실제 검기·화살·탄환·마력탄·낙하 및 명중 효과를 강조했습니다. 덫·불의 벽·결계·저주처럼 필요한 영역 효과는 남겼으며 소환수 버프·회복은 동료를 따라 표시합니다. 기존 피해·범위·스킬 대기시간과 판정은 유지합니다.</p></article><article class="dnCard"><h3>강화창 중복 해결</h3><p>강화 중 가방과 아이템 세부 창은 숨기고 강화창 하나만 표시합니다. 성공·유지·하락은 같은 창의 이펙트와 수치로 확인하며 바로 다음 강화가 가능합니다. +10 완료나 소멸 시에만 종료합니다. 연속 터치와 중복 확인에 따른 추가 차감을 방지합니다.</p></article><article class="dnCard"><h3>전직 9종 전투 균형 재조정</h3><p>50·250·500레벨 동일 희귀 +5 장비 조건에서 60초 단일 대상 전투를 비교하여 과도한 고레벨 스킬 피해를 완화하고 약한 직업의 피해를 보완했습니다. 직접 공격과 광역 공격, 생존·지원 역할의 차이를 보존합니다. 기존 레벨·장비·저장 데이터·스킬 타격 횟수와 재사용 대기시간은 유지합니다.</p></article><article class="dnCard"><h3>소환사와 정령사 개편</h3><p>소환사는 빛의 정령·수호 골렘·거대 정령 각 1기, 최대 3기를 동시에 소환할 수 있습니다. 소환수가 동행해 적을 공격하며 개별 체력을 가지고 사망할 수 있습니다. 정령의 명령은 공격·이동 속도를 높이고 생명의 계약은 체력을 회복합니다. 사망 시 해당 소환수 재소환 대기 12초와 새 소환 공통 제한 4초를 적용합니다. 정령사는 빛의 정령 1기와 함께 싸웁니다. 소환사 완드의 손 위치를 중앙으로 조정했습니다.</p></article><article class="dnCard"><h3>총사 투사체 충돌 수정</h3><p>빠른 총알이 가까운 적을 건너뛰던 현상을 수정했습니다. 벽·사거리·관통 및 중복 타격 제한은 유지하며, 25·30·60fps에서 실제 게임 충돌을 검증했습니다.</p></article><article class="dnCard"><h3>몬스터 고유 효과음</h3><p>125종 몬스터에 종족별 피격, 사망, 공격 준비, 발견 및 주변 울음을 추가했습니다. 거리와 동시 재생 수를 제한하고 기존 소리 설정을 유지했습니다.</p></article><article class="dnCard"><h3>활 스킬 준비 자세</h3><p>기본 요정과 레인저의 활 스킬은 발을 벌리고 몸을 숙여 힘을 모은 뒤 발사하도록 변경했습니다. v0.5.65에서는 일반 공격 속도와 스킬 피해·대기시간은 유지했으며, v0.5.66에서 전직 스킬 피해를 별도로 조정했습니다.</p></article><article class="dnCard"><h3>상태창 보유 디르</h3><p>캐릭터 상태창 오른쪽 아래에서 보유 디르를 바로 확인할 수 있습니다. 기존 가방 표시도 유지됩니다.</p></article>
@@ -3142,16 +3143,6 @@ function buildLandmarks(idx, theme) {
     }
   };
 
-  const addWaterDisc = (r, color, yPos, emissive = 0x000000, eInt = 0, op = 0.78) => {
-    const m = addMesh(
-      grp,
-      new THREE.CylinderGeometry(r, r, 0.6, 40),
-      lmMat(color, 0.16, 0.25, emissive, eInt, op < 1, op),
-      0, yPos, 0
-    );
-    m.castShadow = false;
-    return m;
-  };
 
   switch (theme.lType) {
     case 'meadow_pine': {
@@ -3193,7 +3184,6 @@ function buildLandmarks(idx, theme) {
       break;
     }
     case 'swamp_mist': {
-      addWaterDisc(28, 0x2a6963, -0.4, 0x164e4a, 0.15, 0.72);
       ringPts(10, 22, 42).forEach(([x, z]) => {
         const y = gY(x, z);
         const h = 7 + rng() * 6;
@@ -3243,12 +3233,10 @@ function buildLandmarks(idx, theme) {
       break;
     }
     case 'oasis_palms': {
-      addWaterDisc(19, 0x0ea5e9, -0.8, 0x0284c7, 0.25, 0.80);
       ringPts(10, 18, 30).forEach(([x, z]) => makePalm(x, z, 7.5 + rng() * 5.0, 0x2f9e44));
       break;
     }
     case 'beach_palms': {
-      addWaterDisc(26, 0x22d3ee, -1.6, 0x0891b2, 0.2, 0.72);
       ringPts(8, 16, 36).forEach(([x, z]) => { if (x > 0) makePalm(x, z, 8 + rng() * 4.5, 0x37b24d); });
       ringPts(6, 18, 36).forEach(([x, z]) => addMesh(grp, new THREE.DodecahedronGeometry(2.0 + rng() * 1.5, 0), lmMat(0x9ca3af, 0.85), x, gY(x, z) + 0.8, z));
       break;
@@ -3277,7 +3265,6 @@ function buildLandmarks(idx, theme) {
       break;
     }
     case 'toxic_pools': {
-      addWaterDisc(24, 0x65a30d, -0.5, 0x84cc16, 0.58, 0.82);
       ringPts(12, 18, 40).forEach(([x, z]) => {
         const y = gY(x, z);
         const r = 1.6 + rng() * 2.1;
@@ -3302,7 +3289,6 @@ function buildLandmarks(idx, theme) {
       break;
     }
     case 'volcano_vents': {
-      addWaterDisc(16, 0xff4500, -1.6, 0xff5500, 1.35, 0.96);
       ringPts(10, 22, 42).forEach(([x, z]) => {
         const y = gY(x, z);
         const h = 7 + rng() * 9;
@@ -3312,7 +3298,6 @@ function buildLandmarks(idx, theme) {
       break;
     }
     case 'lava_river': {
-      addWaterDisc(22, 0xff3b00, -1.8, 0xff5500, 1.3, 0.96);
       ringPts(12, 16, 42).forEach(([x, z]) => {
         const y = gY(x, z);
         const h = 6 + rng() * 11;
@@ -3326,7 +3311,6 @@ function buildLandmarks(idx, theme) {
       break;
     }
     case 'fairy_glow': {
-      addWaterDisc(22, 0x701a75, -0.5, 0xa21caf, 0.45, 0.78);
       ringPts(12, 16, 40).forEach(([x, z]) => {
         const y = gY(x, z);
         const h = 4.5 + rng() * 5.5;
@@ -3398,7 +3382,7 @@ function buildLandmarks(idx, theme) {
       let x = c.position.x, z = c.position.z;
       if (Math.hypot(x, z) < 11) { x += SPOT[0]; z += SPOT[1]; }
       c.position.set(x, y, z); c.scale.multiplyScalar(.5);
-      if (gt === 'CylinderGeometry' && c.geometry.parameters.radiusTop >= 10) { c.position.y = .03; c.scale.y = .08; c.receiveShadow = true; c.castShadow = false; c.renderOrder = -1; }   // 연못·용암 호수는 땅 위에 얇게
+      // Field ground is rendered exclusively by the continuous terrain mesh; no landmark floor discs.
       out.add(c);
       // 땅에 선 큰 물체는 부딪히게
       if (c.geometry && !/Torus/.test(gt) && c.position.y < 4) {
@@ -3409,7 +3393,7 @@ function buildLandmarks(idx, theme) {
       }
       else if (!c.geometry) obs.push({ x, z, r: .6 });
     }
-    const ponds = out.children.filter(c => c.geometry && c.geometry.type === 'CylinderGeometry' && c.geometry.parameters.radiusTop >= 10).map(c => ({ x: c.position.x, z: c.position.z, r: c.geometry.parameters.radiusTop * c.scale.x + .8 }));
+    const ponds = []; // No artificial floor circles, flattened pond footprints or phantom map marks.
     // 그리는 횟수를 줄이려고 같은 재질끼리 한 덩어리로 합침
     out.updateMatrixWorld(true);
     const buckets = new Map();
@@ -3871,6 +3855,7 @@ function applyBiome(i) {
   applyIndoorField(i);
   syncHotspot(i);
   syncRegularHomes(i);
+  if(groundMat.map?.image)makeMiniBase(groundMat.map.image);
 }
 
 /* DGR_CAMP_ART_V51 — original local environment art only; unchanged collision registry and NPC. */
@@ -17080,7 +17065,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.72',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.73',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
