@@ -2009,7 +2009,7 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
           <button id="bOpt" class="mb o" type="button">옵션</button>
           <button id="bRank" class="mb o" type="button">♛ 모험가 랭킹</button>
         </div>
-        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.71</a></footer>
+        <footer class="startCredit"><span>제작자: 사이먼</span><a class="dgrVersionLink" href="https://diziri-simon-developer.civilchalet128.chatgpt.site/" target="_blank" rel="noopener noreferrer">v0.5.72</a></footer>
       </section>
     </div>
   </div>
@@ -2019,7 +2019,9 @@ html:has(#inv[style*="display: flex"]),body:has(#inv[style*="display: flex"]),#g
         <button id="dgrNoticeClose" type="button" aria-label="공지 닫기">×</button>
       </header>
       <div class="dnBody" tabindex="0" aria-label="업데이트 내용">
-        <div class="dnRelease"><strong id="dgrNoticeLead">가방 터치·AUTO·장비 등급 개편</strong><span id="dgrNoticeVersion">v0.5.71</span></div>
+        <div class="dnRelease"><strong id="dgrNoticeLead">장비 등급 우선 밸런스·사운드 개선</strong><span id="dgrNoticeVersion">v0.5.72</span></div>
+        <article class="dnCard"><h3>장비 등급 우선 밸런스</h3><p>일반 → 고급 → 희귀 → 영웅 → 전설 → 신화 순으로 같은 종류·강화의 기본 능력치가 높아집니다. 아이템 레벨은 같은 등급 안의 작은 개성 차이로 유지하고 실제 능력치는 착용자 레벨에 맞춰 성장합니다. 같은 주요 능력치의 추가 옵션은 등급 차이를 뒤집지 않도록 제한하며, 기존 장비와 옵션 기록·강화 단계는 유지됩니다.</p></article>
+        <article class="dnCard"><h3>전투 사운드 균형 개선</h3><p>배경 음악의 실제 출력은 약 37% 낮추고 몬스터 피격·공격·경계·사망 효과음은 최대 약 60% 높였습니다. 주변 울음소리는 약 30% 높이고 거리 감쇠·동시 재생 제한과 기존 음악 볼륨 설정을 유지합니다.</p></article>
         <article class="dnCard"><h3>가방 터치·AUTO·장비 등급 개편</h3><p>가방 터치 영역과 조작 우선순위를 보완하고 가방 내부를 조작하는 동안 자동 갱신을 잠시 멈춥니다. 전투 AUTO 하나로 기본 공격과 자동 설정한 배운 스킬을 사용하며, 개별 자동 끄기는 유지됩니다. 활 스킬 시전 중 중복 입력으로 발사가 취소되는 현상을 보완했습니다.</p><p>장비 등급은 일반·고급·희귀·영웅·전설·신화의 6종입니다. 각 등급에 어울리는 이름, 능력치, 개별 외형을 적용합니다. 보스 전용 장비는 별도 등급이 아닌 획득처로 표시합니다. 기존 장비의 수치와 강화·옵션·저장 기록을 그대로 보존합니다. 신화는 Lv250 이상 보스의 전설급 드랍 중 5% 확률로 획득하며 같은 레벨 전설보다 기본 능력치가 25% 높습니다. 운명의 전직 주문서는 100,000디르로 조정했습니다.</p></article><article class="dnCard"><h3>소환수 시간 제한 해제·전투 개선</h3><p>소환사의 빛의 정령·수호 골렘·거대 정령은 이제 시간 제한 없이 동행하고 체력이 소진되면 사망합니다. 정령사의 빛의 정령도 사냥터·던전 이동 및 마을 대기 중 체력을 유지합니다. 살아 있는 소환수를 중복 소환하여 회복할 수 없으며, 플레이어 사망·캐릭터 또는 전직 변경·접속 종료 시 소환 상태는 해제됩니다. 근접 소환수끼리 길을 막지 않도록 우회를 개선하고, 레벨과 장비 변경 시 남은 체력 비율을 유지합니다. 소환수 피해 계수와 기존 사망 후 재소환 제한은 유지됩니다.</p></article><article class="dnCard"><h3>활·총 기본 공격 속도 조정</h3><p>요정·레인저·정령사의 활 기본 공격은 약 25% 빨라졌습니다. 총사는 훨씬 빠른 연속 사격을 하되 한 발 피해량을 조정했습니다. 화살과 마력탄의 발사·비행 속도를 높이고, 활의 빠른 투사체가 낮은 프레임에서도 적을 지나치지 않도록 개선했습니다. 스킬 위력과 재사용 시간, 단거리·장거리 총의 사거리와 피해 차이는 유지합니다.</p></article><article class="dnCard"><h3>소환수 독립 전투·외형 개편</h3><p>빛의 정령, 수호 골렘, 거대 정령이 필드를 돌아다니며 몬스터를 각자 찾아 추격·공격하고, 멀어지면 소환사에게 돌아옵니다. 소환수는 반격을 받아 체력이 감소하거나 사망할 수 있습니다. 3종 외형을 개선하고 정령사의 빛의 정령에도 동일한 외형을 적용했습니다. 기존 능력치와 스킬 재사용 시간은 유지됩니다.</p></article><article class="dnCard"><h3>전 직업 스킬 이펙트 개편</h3><p>기본·전직 51개 스킬의 불필요한 바닥 문양을 제거하고 실제 검기·화살·탄환·마력탄·낙하 및 명중 효과를 강조했습니다. 덫·불의 벽·결계·저주처럼 필요한 영역 효과는 남겼으며 소환수 버프·회복은 동료를 따라 표시합니다. 기존 피해·범위·스킬 대기시간과 판정은 유지합니다.</p></article><article class="dnCard"><h3>강화창 중복 해결</h3><p>강화 중 가방과 아이템 세부 창은 숨기고 강화창 하나만 표시합니다. 성공·유지·하락은 같은 창의 이펙트와 수치로 확인하며 바로 다음 강화가 가능합니다. +10 완료나 소멸 시에만 종료합니다. 연속 터치와 중복 확인에 따른 추가 차감을 방지합니다.</p></article><article class="dnCard"><h3>전직 9종 전투 균형 재조정</h3><p>50·250·500레벨 동일 희귀 +5 장비 조건에서 60초 단일 대상 전투를 비교하여 과도한 고레벨 스킬 피해를 완화하고 약한 직업의 피해를 보완했습니다. 직접 공격과 광역 공격, 생존·지원 역할의 차이를 보존합니다. 기존 레벨·장비·저장 데이터·스킬 타격 횟수와 재사용 대기시간은 유지합니다.</p></article><article class="dnCard"><h3>소환사와 정령사 개편</h3><p>소환사는 빛의 정령·수호 골렘·거대 정령 각 1기, 최대 3기를 동시에 소환할 수 있습니다. 소환수가 동행해 적을 공격하며 개별 체력을 가지고 사망할 수 있습니다. 정령의 명령은 공격·이동 속도를 높이고 생명의 계약은 체력을 회복합니다. 사망 시 해당 소환수 재소환 대기 12초와 새 소환 공통 제한 4초를 적용합니다. 정령사는 빛의 정령 1기와 함께 싸웁니다. 소환사 완드의 손 위치를 중앙으로 조정했습니다.</p></article><article class="dnCard"><h3>총사 투사체 충돌 수정</h3><p>빠른 총알이 가까운 적을 건너뛰던 현상을 수정했습니다. 벽·사거리·관통 및 중복 타격 제한은 유지하며, 25·30·60fps에서 실제 게임 충돌을 검증했습니다.</p></article><article class="dnCard"><h3>몬스터 고유 효과음</h3><p>125종 몬스터에 종족별 피격, 사망, 공격 준비, 발견 및 주변 울음을 추가했습니다. 거리와 동시 재생 수를 제한하고 기존 소리 설정을 유지했습니다.</p></article><article class="dnCard"><h3>활 스킬 준비 자세</h3><p>기본 요정과 레인저의 활 스킬은 발을 벌리고 몸을 숙여 힘을 모은 뒤 발사하도록 변경했습니다. v0.5.65에서는 일반 공격 속도와 스킬 피해·대기시간은 유지했으며, v0.5.66에서 전직 스킬 피해를 별도로 조정했습니다.</p></article><article class="dnCard"><h3>상태창 보유 디르</h3><p>캐릭터 상태창 오른쪽 아래에서 보유 디르를 바로 확인할 수 있습니다. 기존 가방 표시도 유지됩니다.</p></article>
         <article class="dnCard"><h3>전투 속도와 가로모드 개선</h3><p>가로모드에서 가방은 미니맵 왼쪽, 물약·귀환은 아래로 정리하고 전투 버튼을 우측 안전영역에 맞춰 배치했습니다. 활 기본 공격 간격과 한 발 피해를 각각 30% 줄여 연사를 빠르게 했습니다. 보스 고유 기술은 예고와 범위를 조정하고 정상 회피 경로를 유지합니다. 마을 모닥불 양옆 통나무 의자 두 개를 제거했습니다. 창고 나가기 버튼은 상단에만 고정했습니다.</p></article><article class="dnCard"><h3>강화 결과 확률 개선</h3><p>성공 100%인 단계는 결과창 없이 다음 단계로 진행합니다. +9 도전까지 실패 시 유지 또는 1단계 하락이 각각 실패 확률의 절반이며, +10 도전 실패 시에만 장비가 소멸합니다. 강화창에 실제 성공·유지·하락·소멸 확률을 표시합니다.</p></article>
         <article class="dnCard"><h3>사냥터 중앙 지면 표시 수정</h3><p>던전 퇴장 후 마을 모닥불과 둥근 지면이 사냥터에 겹치던 현상을 수정했습니다. 필드에 원형 밝기 보정을 적용하지 않아 지형 색상이 자연스럽게 이어집니다.</p></article>
@@ -10963,11 +10965,11 @@ const DGR_MONSTER_PROFILES=Object.freeze({
  fallback: ['rasp',   130,  520, 1700,.60,.45,.22,.86]
 });
 const DGR_MONSTER_EVENT=Object.freeze({
- hit:{len:.72,pitch:1.17,vol:.075,range:13,global:150,local:420,priority:1},
- death:{len:1.46,pitch:.85,vol:.085,range:15,global:220,local:700,priority:2},
- alert:{len:1.18,pitch:.98,vol:.064,range:12,global:650,local:2200,priority:1},
- attack:{len:.89,pitch:1.05,vol:.060,range:12,global:350,local:930,priority:1},
- ambient:{len:1.30,pitch:.94,vol:.038,range:8.5,global:2600,local:4200,priority:0}
+ hit:{len:.72,pitch:1.17,vol:.120,range:13,global:150,local:420,priority:1},
+ death:{len:1.46,pitch:.85,vol:.136,range:15,global:220,local:700,priority:2},
+ alert:{len:1.18,pitch:.98,vol:.1024,range:12,global:650,local:2200,priority:1},
+ attack:{len:.89,pitch:1.05,vol:.096,range:12,global:350,local:930,priority:1},
+ ambient:{len:1.30,pitch:.94,vol:.0494,range:8.5,global:2600,local:4200,priority:0}
 });
 const DGR_MONSTER_RATE=24000;
 function dgrMonsterHash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -11056,7 +11058,7 @@ function dgrMonsterVoice(e,event,accent=false){
  if(now-(sfxLast.get(key)??-Infinity)<ev.global||(!important&&now-(sfxLast.get('monster:any')??-Infinity)<90)||now-(r.last.get(event)??-Infinity)<ev.local||(!important&&now-r.any<115))return false;
  const gain=(DGR_MONSTER_PROFILES[e.K.arch]||DGR_MONSTER_PROFILES.fallback)[7];
  const distance=(1/(1+(d/5.0)**2))*Math.max(0,Math.min(1,(range-d)/3));
- const vol=Math.min(.13,ev.vol*distance*gain*(e.K.boss?1.26:e.role==='big'?1.06:1)*(accent?1.12:1));
+ const vol=Math.min(.20,ev.vol*distance*gain*(e.K.boss?1.26:e.role==='big'?1.06:1)*(accent?1.12:1));
  if(vol<.003)return false;
  for(const v of sfxVoices)if(v.end<=AC.currentTime)sfxReleaseVoice(v);
  // A fatal strike replaces that monster's earlier grunt instead of suppressing its distinct death cry.
@@ -12099,19 +12101,25 @@ const itemBaseName = it => (it.u&&DGR_RELIC_BY_ID[it.u]?DGR_RELIC_BY_ID[it.u].na
 const itemTitle = it => (it.e ? '+' + it.e + ' ' : '') + itemBaseName(it);
 const itemName = it => '[' + GRADE[it.g] + '] ' + itemTitle(it);
 const gearBadges = it => '<span class="dgrGearTags"><span class="dgrGearGrade">'+GRADE[it.g]+'</span><span class="dgrGearLevel">+'+it.e+'</span></span>';
-const itPow = it => (5 + .8 * it.lv) * GMUL[it.g] * (1 + .08 * it.e);
+/* DGR_GRADE_FIRST_V72: grade is the power ladder; item level gives only a narrow within-grade variation.
+   Character level supplies progression; keep stored item lv/id/options and enhancement intact. */
+const dgrGearPlayerLv=()=>Math.max(1,Math.min(MAX_LV,Number(S.level)||1));
+const dgrGearVariant=it=>.97+.06*(Math.max(1,Math.min(MAX_LV,Number(it.lv)||1))-1)/(MAX_LV-1);
+const itPow = it => (5 + .8 * dgrGearPlayerLv()) * GMUL[it.g] * dgrGearVariant(it) * (1 + .08 * it.e);
+const dgrGearInt=(v,it)=>Math.round(v)+it.g;
+const dgrGearRegen=(v,it)=>+(v+.1*it.g).toFixed(1);
 function itemStats(it) {   // 아이템 하나가 주는 능력치
   const p = itPow(it), o = {};
-  if (it.s === 'weapon') o.atk = Math.round(p*(DGR_WEAPON_TYPES[dgrWeaponType(it)]?.power||1));
-  if(it.s==='shield'){o.hp=Math.round(p*.55);o.red=Math.max(1,Math.round(p*.025));o.guard=+Math.min(.18,.045+.00014*it.lv+.012*it.g+.0025*it.e).toFixed(3);}
-  if (it.s === 'helm') o.hp = Math.round(p * 1.5);
-  if (it.s === 'armor') o.hp = Math.round(p * 3);
-  if (it.s === 'glove') { o.atk = Math.round(p * .3); o.crit = +(.01 + .01 * it.g + .004 * it.e).toFixed(3); }
-  if (it.s === 'boots') { o.hp = Math.round(p); o.mv = +(.015 + .015 * it.g + .003 * it.e).toFixed(3); }
-  if (it.s === 'ring') { o.atk = Math.round(p * .25); o.rg = +(p * .02).toFixed(1); }
-  if(it.s==='necklace')o.hp=Math.round(p*.4);
-  if(it.s==='earring')o.critD=+(.005+.003*it.g+.001*it.e).toFixed(3);
-  if(it.s==='belt')o.rg=+(p*.008).toFixed(1);
+  if (it.s === 'weapon') o.atk = dgrGearInt(p*(DGR_WEAPON_TYPES[dgrWeaponType(it)]?.power||1),it);
+  if(it.s==='shield'){o.hp=dgrGearInt(p*.55,it);o.red=Math.max(1,dgrGearInt(p*.025,it));o.guard=+Math.min(.18,.045+.00014*dgrGearPlayerLv()+.012*it.g+.0025*it.e).toFixed(3);}
+  if (it.s === 'helm') o.hp = dgrGearInt(p * 1.5,it);
+  if (it.s === 'armor') o.hp = dgrGearInt(p * 3,it);
+  if (it.s === 'glove') { o.atk = dgrGearInt(p * .3,it); o.crit = +(.01 + .01 * it.g + .004 * it.e).toFixed(3); }
+  if (it.s === 'boots') { o.hp = dgrGearInt(p,it); o.mv = +(.015 + .015 * it.g + .003 * it.e).toFixed(3); }
+  if (it.s === 'ring') { o.atk = dgrGearInt(p * .25,it); o.rg = dgrGearRegen(p * .02,it); }
+  if(it.s==='necklace')o.hp=dgrGearInt(p*.4,it);
+  if(it.s==='earring')o.critD=+(.008+.008*it.g+.001*it.e).toFixed(3);
+  if(it.s==='belt')o.rg=dgrGearRegen(p*.008,it);
   return o;
 }
 const ST_N = { atk: '공격력', hp: '체력', crit: '치명타 확률', critD:'치명타 피해량',mv: '이동 속도', rg: '회복',red:'대미지 감소',guard:'받는 피해 감소' };
@@ -12451,7 +12459,24 @@ function rollOps(it,allowCritDamage=true) {
   for (let i = 0; i < n && pool.length; i++) { const k = pool.splice((Math.random() * pool.length) | 0, 1)[0]; const o = rollOp(k, it); const same = ops.find(x => x[0] === o[0]); if (same) same[1] = +(same[1] + o[1]).toFixed(1); else ops.push(o); }
   return ops;
 }
-function eqOp(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it && dgrCanEquip(it) && it.op) for (const [a, v] of it.op) if (a === k) t += v; } return t; }
+/* Saved affixes stay verbatim, including old named relics. Scale only flat numeric applied bonuses,
+   using the original roll quality and current character level. Cap direct same-stat extra bonuses
+   so a lower-grade maximum cannot beat the higher-grade minimum at the same enhancement. */
+function dgrEffectiveOps(it){
+ const base=itemStats(it), lvl=dgrGearPlayerLv();
+ return (it.op||[]).map(([k,raw])=>{
+  if(['crit','critD','mv'].includes(k)&&base[k]!==undefined){const limit={crit:.8,critD:.6,mv:1.3}[k];return [k,Math.min(raw,limit)];}
+  if(!['hp','dmg','red','rg'].includes(k))return [k,raw];
+  const old=dgrAffixRange(k,it),now=dgrAffixRange(k,{...it,lv:lvl});
+  const q=Math.max(0,Math.min(1,old.max===old.min?1:(raw*old.step-old.min)/(old.max-old.min)));
+  let v=(now.min+(now.max-now.min)*q)/now.step;
+  const direct=k==='dmg'?'atk':k;
+  if(base[direct]!==undefined)v=Math.min(v,base[direct]*.09);
+  const step=k==='rg'?10:1;
+  return [k,Math.max(0,Math.floor(v*step+1e-8)/step)];
+ });
+}
+function eqOp(k,eq=S.eq) { let t = 0; if (eq) for (const sl of SLOTS) { const it = eq[sl]; if (it && dgrCanEquip(it) && it.op) for (const [a, v] of dgrEffectiveOps(it)) if (a === k) t += v; } return t; }
 const opFmt = ([k, v]) => `${OP_N[k]} +${v}${k === 'crit' || k === 'critD' ? '%p' : k === 'spd' || k === 'mv' || k === 'exp' ? '%' : k === 'rg' ? '/s' : ''}`;
 function migrateItems() { const ids=new Set();for (const it of [...(S.inv || []), ...Object.values(S.eq || {}), ...(S.pendingLoot || []), ...(S.shop || [])]) if(it){if(!it.op)it.op=rollOps(it,false);if(typeof it.id!=='string'||!it.id||ids.has(it.id))it.id=freshItemId();ids.add(it.id);}}
 function freshItemId(){try{return crypto.randomUUID();}catch(_){return Date.now().toString(36)+'-'+(itemSeq++)+'-'+Math.random().toString(36).slice(2);}}
@@ -16256,7 +16281,8 @@ const bgm = (() => {
   const trackFor=(z,mode)=>mode==='title'||mode==='town'?'town':mode==='boss'?'boss':mode==='dungeon'?'dungeon':'region_'+String(clamp(Number.isInteger(z)?z:0,0,24)).padStart(2,'0');
   const titleFor=k=>k==='town'?'마을 / 메인 화면':k==='boss'?'보스 전투':k==='dungeon'?'던전':BIOMES[Number(k.slice(-2))]?.name||'사냥터';
   const draw=()=>{el.classList.toggle('on',enabled);el.textContent=enabled?'켜짐':'꺼짐';el.setAttribute('aria-pressed',String(enabled));range.value=String(volume);val.textContent=volume+'%';status.textContent=!enabled?'배경 음악 꺼짐':!unlocked?'화면을 누르면 음악이 재생됩니다':document.hidden?'일시 정지':active?titleFor(active.key):pending?'음악 불러오는 중…':failedKey===lastWanted?'다시 시도할 때까지 음악 없음':'음악 준비 중';};
-  const level=()=>volume/100*.76;
+  /* DGR_AUDIO_MIX_V72: keep saved slider percentage, reduce music output gain by 37%. */
+  const level=()=>volume/100*.48;
   function persist(){try{localStorage.setItem(KE,enabled?'1':'0');localStorage.setItem(KV,String(volume));}catch(e){}}
   function abort(){if(pending){pending.controller.abort();pending=null;}serial++;}
   function dispose(node){if(!node)return;try{node.src.stop();}catch(e){}try{node.src.disconnect();node.gain.disconnect();}catch(e){}}
@@ -17054,7 +17080,7 @@ $('slotCreateCancel').addEventListener('click',()=> $('slotCreateDialog').close(
 $('slotCreateName').addEventListener('keydown',e=>e.stopPropagation());
 drawCls();
 /* Notice is shown only on first splash entry of this document. A manual reopen remains possible. */
-const DGR_NOTICE_VERSION='0.5.71',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
+const DGR_NOTICE_VERSION='0.5.72',DGR_NOTICE_PREF='dgr-notice-hidden-v1';
 function dgrNoticeHidden(){try{return localStorage.getItem(DGR_NOTICE_PREF)===DGR_NOTICE_VERSION;}catch(_){return false;}}
 function dgrOpenNotice(auto=false){
  const dlg=$('dgrNotice'),title=$('start');
@@ -17103,9 +17129,9 @@ $('bag').innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false
 $('bag').addEventListener('pointerdown', e => e.stopPropagation()); $('shopB').addEventListener('pointerdown', e => e.stopPropagation());
 const findIt = id => { for (const sl of SLOTS) if (S.eq[sl] && S.eq[sl].id === id) return { it: S.eq[sl], eq: sl }; const i = S.inv.findIndex(x => x.id === id); return i >= 0 ? { it: S.inv[i], i } : null; };
 const stLine = o => Object.keys(o).map(k => stFmt(k, o[k])).join(' · ');
-const dgrAffixLine=it=>it.op?.length?it.op.map(opFmt).join(' · '):'추가 옵션 없음';
+const dgrAffixLine=it=>it.op?.length?dgrEffectiveOps(it).map(opFmt).join(' · '):'추가 옵션 없음';
 function dgrAffixCompare(it,cur){
- const a=Object.fromEntries(it.op||[]),b=Object.fromEntries(cur.op||[]);
+ const a=Object.fromEntries(dgrEffectiveOps(it)),b=Object.fromEntries(dgrEffectiveOps(cur));
  const changes=Object.keys({...a,...b}).map(k=>{const n=+((a[k]||0)-(b[k]||0)).toFixed(1);if(!n)return '';const label=opFmt([k,Math.abs(n)]).replace(' +',n>0?' ▲':' ▼');return '<span class="'+(n>0?'up2':'dn2')+'">'+label+'</span>';}).filter(Boolean);
  return changes.length?'<div class="dgrAffixCompare"><small>추가 옵션 비교</small><br>'+changes.join(' · ')+'</div>':'<div class="dgrAffixCompare"><small>추가 옵션 동일</small></div>';
 }
@@ -17175,7 +17201,7 @@ function drawInv() {
   const nextEq=f.eq?S.eq:{...S.eq,[it.s]:it}, cf=critPct(critChanceFor(nextEq)), cd=critPct(critDamageFor(nextEq));
   const critPreview=`<div class="critPreview">${f.eq?'현재 적용':'착용 시'} 치명타 확률 <b>${cf}%</b> · 피해량 <b>${cd}%</b><br><small>최대 확률 55% · 최대 피해량 250%</small></div>`;
   const ec = encCost(it), rate = it.e < MAX_ENC ? Math.round(ENC_RATE[it.e] * 100) : 0;
-  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><small>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br>${stLine(st)}<div class="dgrAffixLine"><small>추가 옵션</small><br>${dgrAffixLine(it)}</div></div></div>
+  D.innerHTML = `<header class="dgrPopupHeader"><h2>장비 상세</h2><button class="dgrPopupClose" type="button" aria-label="장비 상세 닫기" title="장비 상세 닫기" data-a="close"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h2l4 4 4-4h2v2l-4 4 4 4v2h-2l-4-4-4 4H2v-2l4-4-4-4z"/></svg></button></header><div class="dgrPopupBody"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><small>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${SLOT_N[it.s]} · 아이템 Lv ${it.lv}</small><br><small>능력치: 착용자 Lv ${dgrGearPlayerLv()} 기준 · 등급 우선</small><br>${stLine(st)}<div class="dgrAffixLine"><small>추가 옵션</small><br>${dgrAffixLine(it)}</div></div></div>
 ${it.s==='shield'?`<div class="cur"><b>성기사 전용 방패</b> · ${dgrCanEquip(it)?'착용 가능 · 방어 및 방패 스킬 활성':'현재 직업은 사용 불가 · 능력치 미적용'}</div>`:''}
 ${it.s==='weapon'?`<div class="cur"><b>${dgrWeaponUseText(it)}</b>${DGR_WEAPON_TYPES[dgrWeaponType(it)]?.reach?`<br>평타 사거리 ${DGR_WEAPON_TYPES[dgrWeaponType(it)].reach} · 공격력 ${Math.round(DGR_WEAPON_TYPES[dgrWeaponType(it)].damage*100)}%` : ''} · ${dgrCanEquip(it)?'착용 가능':'현재 직업은 사용 불가 · 능력치 미적용'}${dgrCanConvertLegacy(it)?'<br>이전 버전 무기: 같은 레벨·등급·강화·옵션으로 현재 직업 무기에 1회 전환할 수 있어요.':''}</div>`:''}
 ${dgrCanEquip(it)?cmp:''}${cur&&dgrCanEquip(it)?dgrAffixCompare(it,cur):''}${dgrCanEquip(it)?critPreview:''}
@@ -17547,7 +17573,7 @@ function dgrConsumeJobReset(){
 function drawShop() {
   if(inTown)stockShop();
   $('shopG').innerHTML = `${ICON.coin}<b>${dgrWalletText()}</b> 디르 · 가방 ${S.inv.length} / ${BAG_MAX}<br>${inTown?Math.floor(S.level / 10) * 10 + 10+'레벨이 되면 새 물건이 들어와요':'이요한의 여행 상점 · 귀환 주문서와 회복 물약 보급'}`;
-  $('shopL').innerHTML = dgrPotionShopRow()+(inTown?dgrJobResetShopRow():'')+`<div class="shr"><div class="ihd">${DGR_RETURN_ART}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < dgrPayCost(SCROLL_PRICE) ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 디르</button></div>` + (inTown?S.shop:[]).map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><p>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${it.s==='weapon'?dgrWeaponUseText(it):it.s==='shield'?'성기사 전용 방패':SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.s==='weapon'&&DGR_WEAPON_TYPES[dgrWeaponType(it)]?.reach?` · 사거리 ${DGR_WEAPON_TYPES[dgrWeaponType(it)].reach} / 공격력 ${Math.round(DGR_WEAPON_TYPES[dgrWeaponType(it)].damage*100)}%`:''}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${it.op.map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < dgrPayCost(buyPrice(it)) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 디르</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
+  $('shopL').innerHTML = dgrPotionShopRow()+(inTown?dgrJobResetShopRow():'')+`<div class="shr"><div class="ihd">${DGR_RETURN_ART}<div><h3 style="color:#5fd0ff">귀환 주문서</h3><p>누르고 1초 뒤 마을로 돌아가요 · 가진 것 ${S.scroll}장</p></div></div><button type="button" class="g" data-sc="1" ${S.gold < dgrPayCost(SCROLL_PRICE) ? 'disabled' : ''}>${ICON.coin}${SCROLL_PRICE} 디르</button></div>` + (inTown?S.shop:[]).map((it, i) => `<div class="shr"><div class="ihd">${itemIcon(it)}<div><h3 style="color:${GCOL[it.g]}">${itemTitle(it)}</h3><p>등급 <strong style="color:${GCOL[it.g]}">${GRADE[it.g]}</strong> · ${it.s==='weapon'?dgrWeaponUseText(it):it.s==='shield'?'성기사 전용 방패':SLOT_N[it.s]} · ${stLine(itemStats(it))}${it.s==='weapon'&&DGR_WEAPON_TYPES[dgrWeaponType(it)]?.reach?` · 사거리 ${DGR_WEAPON_TYPES[dgrWeaponType(it)].reach} / 공격력 ${Math.round(DGR_WEAPON_TYPES[dgrWeaponType(it)].damage*100)}%`:''}${it.op && it.op.length ? `<br><span style="color:#9fe8ff">${dgrEffectiveOps(it).map(opFmt).join(' · ')}</span>` : ''}</p></div></div><button type="button" class="g" data-b="${i}" ${S.gold < dgrPayCost(buyPrice(it)) ? 'disabled' : ''}>${ICON.coin}${buyPrice(it)} 디르</button></div>`).join('') || '<p class="ist">오늘 물건은 다 팔렸어요.</p>';
 }
 $('shop').addEventListener('click', e => {
   const p=e.target.closest('button[data-potion-buy]');if(p){e.stopPropagation();audioOn();if(!p.disabled)dgrPotionBuy(Number(p.dataset.potionBuy));return;}
